@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "deps:check": "syncpack lint",
+    "deps:fix": "syncpack fix"
+  },
+  "devDependencies": {
+    "syncpack": "15.6.0",
+    "turbo": "2.11.17"
+  }
+}

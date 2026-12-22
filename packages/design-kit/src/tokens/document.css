@@ -1,0 +1,96 @@
+/*
+ * 문서 · 편집 · 근거 영역 전용 토큰 (document.css).
+ * editor-markdown, renderer, agent-ui(스트리밍 Markdown)가 함께 쓴다.
+ */
+:root {
+  /* 문서 타이포그래피 */
+  --dd-prose-font: var(--dd-font, inherit);
+  --dd-heading-font: var(--dd-prose-font);
+  --dd-text-size: 15px;
+  --dd-code-size: 13px;
+  --dd-line-height: 1.7;
+  --dd-h1-size: 1.75em;
+  --dd-h2-size: 1.4em;
+  --dd-h3-size: 1.2em;
+  --dd-h4-size: 1.05em;
+  --dd-prose-gap: 0.6em;
+  --dd-quote-border-width: 3px;
+  --dd-quote-style: normal;
+
+  /* 콜아웃 5색 */
+  --dd-callout-note: #0969da;
+  --dd-callout-tip: #1a7f37;
+  --dd-callout-important: #8250df;
+  --dd-callout-warning: #9a6700;
+  --dd-callout-caution: #cf222e;
+
+  /* 코드 · 신택스 하이라이트 6종 */
+  --dd-code: #f2f2f4;
+  --dd-code-comment: #6a737d;
+  --dd-code-keyword: #cf222e;
+  --dd-code-string: #0a5c36;
+  --dd-code-number: #0550ae;
+  --dd-code-title: #8250df;
+  --dd-code-type: #953800;
+
+  /* 표 셀 7색 */
+  --dd-cell-gray: #f1f1ef;
+  --dd-cell-orange: #fbecdd;
+  --dd-cell-yellow: #fbf3db;
+  --dd-cell-green: #edf3ec;
+  --dd-cell-blue: #e7f3f8;
+  --dd-cell-purple: #f4f0f7;
+  --dd-cell-red: #fdebec;
+
+  /* 찾기 하이라이트 */
+  --dd-find: #fff3bf;
+  --dd-find-current: #ffd43b;
+
+  /* Marker 6종 */
+  --dd-marker-evidence: #0969da;
+  --dd-marker-search: #b58900;
+  --dd-marker-change: #1a7f37;
+  --dd-marker-warning: #cf222e;
+  --dd-marker-highlight: #8250df;
+  --dd-marker-note: #6a00f5;
+  --dd-marker-notes-width: 240px;
+}
+
+[data-theme='dark'] {
+  /* 콜아웃 5색 */
+  --dd-callout-note: #58a6ff;
+  --dd-callout-tip: #3fb950;
+  --dd-callout-important: #bc8cff;
+  --dd-callout-warning: #d29922;
+  --dd-callout-caution: #f85149;
+
+  /* 코드 · 신택스 6종 */
+  --dd-code: #26262e;
+  --dd-code-comment: #8b949e;
+  --dd-code-keyword: #ff7b72;
+  --dd-code-string: #7ee787;
+  --dd-code-number: #79c0ff;
+  --dd-code-title: #d2a8ff;
+  --dd-code-type: #ffa657;
+
+  /* 표 셀 7색 */
+  --dd-cell-gray: #2a2a30;
+  --dd-cell-orange: #3a2a1e;
+  --dd-cell-yellow: #38321c;
+  --dd-cell-green: #1d3324;
+  --dd-cell-blue: #1b2f3d;
+  --dd-cell-purple: #2f233b;
+  --dd-cell-red: #3b2124;
+
+  /* 찾기 */
+  --dd-find: #5c4b14;
+  --dd-find-current: #9c790c;
+
+  /* Marker 6종 */
+  --dd-marker-evidence: #58a6ff;
+  --dd-marker-search: #e3b341;
+  --dd-marker-change: #3fb950;
+  --dd-marker-warning: #f85149;
+  --dd-marker-highlight: #bc8cff;
+  --dd-marker-note: #a66cff;
+}

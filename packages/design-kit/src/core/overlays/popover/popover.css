@@ -1,0 +1,23 @@
+.dk-popover-positioner {
+  z-index: var(--dd-z-popover);
+}
+
+.dk-popover-popup {
+  box-sizing: border-box;
+  padding: var(--dd-space-3);
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition: opacity 110ms ease, transform 110ms ease;
+}
+
+.dk-popover-popup[data-starting-style],
+.dk-popover-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}

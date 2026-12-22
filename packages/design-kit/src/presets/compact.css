@@ -1,0 +1,31 @@
+/*
+ * Compact 프리셋 — 고밀도 워크벤치·기술 문서 중심.
+ * 작은 컨트롤 높이, 촘촘한 간격, 각진 모서리, 선명한 경계선.
+ */
+[data-kit='compact'] {
+  --dd-radius-sm: 3px;
+  --dd-radius: 4px;
+  --dd-radius-lg: 6px;
+
+  --dd-ui-size: 12px;
+  --dd-ui-size-small: 11px;
+  --dd-control-height: 24px;
+  --dd-control-height-sm: 22px;
+  --dd-control-px: 7px;
+  --dd-control-px-sm: 6px;
+
+  --dd-space-1: 2px;
+  --dd-space-2: 6px;
+  --dd-space-3: 8px;
+  --dd-space-4: 12px;
+
+  --dd-text-size: 13.5px;
+  --dd-code-size: 12px;
+  --dd-line-height: 1.52;
+  --dd-h1-size: 1.5em;
+  --dd-h2-size: 1.28em;
+  --dd-h3-size: 1.12em;
+  --dd-h4-size: 1.02em;
+  --dd-prose-gap: 0.42em;
+  --dd-quote-border-width: 3px;
+}

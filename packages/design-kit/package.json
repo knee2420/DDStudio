@@ -1,0 +1,52 @@
+{
+  "name": "design-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens/base.css": "./src/tokens/base.css",
+    "./tokens/document.css": "./src/tokens/document.css",
+    "./presets/default.css": "./src/presets/default.css",
+    "./presets/editorial.css": "./src/presets/editorial.css",
+    "./presets/compact.css": "./src/presets/compact.css",
+    "./prose.css": "./src/prose/prose.css",
+    "./core/inputs/button": "./src/core/inputs/button/index.ts",
+    "./core/inputs/select": "./src/core/inputs/select/index.ts",
+    "./core/inputs/input": "./src/core/inputs/input/index.ts",
+    "./core/inputs/checkbox": "./src/core/inputs/checkbox/index.ts",
+    "./core/overlays/menu": "./src/core/overlays/menu/index.ts",
+    "./core/overlays/popover": "./src/core/overlays/popover/index.ts",
+    "./core/overlays/tooltip": "./src/core/overlays/tooltip/index.ts",
+    "./core/layout/card": "./src/core/layout/card/index.ts",
+    "./core/layout/tabs": "./src/core/layout/tabs/index.ts",
+    "./core/layout/toolbar": "./src/core/layout/toolbar/index.ts",
+    "./core/layout/badge": "./src/core/layout/badge/index.ts"
+  },
+  "scripts": {
+    "dev:page": "vite --config dev/vite.config.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/browser-playwright": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-boundaries": "7.4.5",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

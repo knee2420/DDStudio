@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/syncpack/schema.json",
+  "versionGroups": [
+    {
+      "label": "peerDependencies는 '이 범위면 받아 준다'는 표시라 범위로 둔다",
+      "dependencyTypes": ["peer"],
+      "isIgnored": true
+    },
+    {
+      "label": "@tiptap/y-tiptap은 Tiptap이 옮겨 온 Yjs 연결 부분이라 버전이 따로 간다. @tiptap/extension-collaboration이 요구하는 범위에서 고른다",
+      "dependencies": ["@tiptap/y-tiptap"]
+    },
+    {
+      "label": "@tiptap/*는 서로 정확한 버전으로 묶여 있어 모두 같은 버전이어야 한다. 올릴 때 이 한 줄만 바꾼다",
+      "dependencies": ["@tiptap/**"],
+      "pinVersion": "3.35.3"
+    }
+  ],
+  "semverGroups": [
+    {
+      "label": "peerDependencies는 범위로 둔다",
+      "dependencyTypes": ["peer"],
+      "isIgnored": true
+    },
+    {
+      "label": "그 밖의 의존성은 정확한 버전으로 고정한다 (^, ~ 없이)",
+      "range": ""
+    }
+  ]
+}

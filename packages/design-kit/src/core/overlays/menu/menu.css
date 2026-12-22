@@ -1,0 +1,76 @@
+.dk-menu {
+  box-sizing: border-box;
+  min-width: 220px;
+  max-width: 360px;
+  max-height: 320px;
+  padding: 6px;
+  overflow: auto;
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+}
+
+.dk-menu-group {
+  padding: 8px 8px 4px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+  font-weight: 600;
+}
+
+.dk-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--dd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dk-menu-item:hover:not(:disabled),
+.dk-menu-item[aria-selected='true'] {
+  background: var(--dd-hover);
+}
+
+.dk-menu-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dk-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  color: var(--dd-muted);
+  flex-shrink: 0;
+}
+
+.dk-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dk-menu-detail {
+  margin-inline-start: auto;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+
+.dk-menu-empty {
+  padding: 10px 8px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+  text-align: center;
+}

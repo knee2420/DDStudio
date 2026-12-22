@@ -1,0 +1,12 @@
+/*
+ * 기본 디자인 킷 프리셋 (Default / Clean).
+ * base.css + document.css의 기본값을 그대로 쓰되, 프리셋 전환 지점을 명시한다.
+ */
+[data-kit='default'] {
+  --dd-radius-sm: 6px;
+  --dd-radius: 8px;
+  --dd-radius-lg: 12px;
+  --dd-text-size: 15px;
+  --dd-line-height: 1.7;
+  --dd-quote-style: normal;
+}

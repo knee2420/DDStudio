@@ -4,13 +4,15 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
+    "lint": "pnpm lint:repo && turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "deps:check": "syncpack lint",
-    "deps:fix": "syncpack fix"
+    "deps:check": "syncpack lint && node scripts/check-single-copy.mjs",
+    "deps:fix": "syncpack fix",
+    "lint:repo": "depcruise apps packages --config .dependency-cruiser.cjs"
   },
   "devDependencies": {
+    "dependency-cruiser": "18.9.1",
     "syncpack": "15.6.0",
     "turbo": "2.11.17"
   }

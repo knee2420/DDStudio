@@ -1,0 +1,55 @@
+.dk-card {
+  --dk-card-accent: var(--dd-border);
+  box-sizing: border-box;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+}
+
+.dk-card[data-variant='panel'] {
+  background: var(--dd-panel);
+}
+
+.dk-card[data-variant='floating'] {
+  border-color: transparent;
+  box-shadow: var(--dd-shadow);
+}
+
+.dk-card[data-variant='synced'] {
+  border-color: var(--dd-accent);
+}
+
+.dk-card[data-variant='callout'] {
+  --dk-card-accent: var(--dd-callout-note);
+  padding: 10px 14px;
+  border: 0;
+  border-inline-start: 4px solid var(--dk-card-accent);
+  border-radius: var(--dd-radius-sm);
+  background: color-mix(in srgb, var(--dk-card-accent) 7%, transparent);
+}
+
+.dk-card[data-variant='callout'][data-tone='tip'] {
+  --dk-card-accent: var(--dd-callout-tip);
+}
+
+.dk-card[data-variant='callout'][data-tone='important'] {
+  --dk-card-accent: var(--dd-callout-important);
+}
+
+.dk-card[data-variant='callout'][data-tone='warning'] {
+  --dk-card-accent: var(--dd-callout-warning);
+}
+
+.dk-card[data-variant='callout'][data-tone='caution'] {
+  --dk-card-accent: var(--dd-callout-caution);
+}
+
+.dk-card[data-padding='sm'] {
+  padding: var(--dd-space-2) var(--dd-space-3);
+}
+
+.dk-card[data-padding='md'] {
+  padding: var(--dd-space-3) var(--dd-space-4);
+}

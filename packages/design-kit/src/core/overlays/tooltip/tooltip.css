@@ -1,0 +1,22 @@
+.dk-tooltip-positioner {
+  z-index: var(--dd-z-tooltip);
+}
+
+.dk-tooltip-popup {
+  padding: 4px 8px;
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-text);
+  color: var(--dd-background);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size-small);
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: var(--dd-shadow);
+  transition: opacity 100ms ease, transform 100ms ease;
+}
+
+.dk-tooltip-popup[data-starting-style],
+.dk-tooltip-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.95);
+}

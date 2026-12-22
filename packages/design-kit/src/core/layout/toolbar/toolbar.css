@@ -1,0 +1,35 @@
+.dk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--dd-radius);
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+}
+
+.dk-toolbar[data-surface='floating'] {
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+}
+
+.dk-toolbar[data-surface='bar'] {
+  padding: 4px 8px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dk-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dk-toolbar-separator {
+  width: 1px;
+  height: 16px;
+  margin-inline: 4px;
+  background: var(--dd-border);
+}

@@ -1,0 +1,57 @@
+.dk-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dk-checkbox-label[data-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dk-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1.5px solid var(--dd-border);
+  border-radius: 4px;
+  background: var(--dd-background);
+  color: var(--dd-on-color);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.dk-checkbox:hover:not([data-disabled]) {
+  border-color: var(--dd-accent);
+}
+
+.dk-checkbox:focus-visible {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: 2px;
+}
+
+.dk-checkbox[data-checked] {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent);
+}
+
+.dk-checkbox[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dk-checkbox-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

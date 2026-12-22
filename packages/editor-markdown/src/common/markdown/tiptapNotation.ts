@@ -1,0 +1,58 @@
+import {
+  createAtomBlockMarkdownSpec,
+  createBlockMarkdownSpec,
+  createInlineMarkdownSpec,
+  parseAttributes,
+  serializeAttributes,
+  type JSONContent,
+  type MarkdownTokenizer,
+} from '@tiptap/core';
+
+/**
+ * Tiptap 확장이 없는 노드의 저장 표기. 표기는 Tiptap의 세 가지만 쓴다.
+ * - 안에 블록을 담는 것: `:::이름 {키="값"}` … `:::`
+ * - 안이 빈 블록: `:::이름 {키="값"} :::`
+ * - 문장 안: `[이름 키="값"]`
+ */
+
+export function containerBlock(name: string, allowedAttributes: string[] = [], emptyContent: JSONContent[] = [{ type: 'paragraph' }]) {
+  const spec = createBlockMarkdownSpec({ nodeName: name, allowedAttributes, ...attributes });
+  const parse: typeof spec.parseMarkdown = (token, helpers) => {
+    const node = spec.parseMarkdown(token, helpers) as JSONContent;
+    return node.content?.length ? node : { ...node, content: emptyContent };
+  };
+  return { ...spec, parseMarkdown: parse };
+}
+
+export const atomBlock = (name: string, allowedAttributes: string[] = []) =>
+  createAtomBlockMarkdownSpec({ nodeName: name, allowedAttributes, ...attributes });
+
+export function inlineAtom(nodeName: string, name: string, allowedAttributes: string[]) {
+  const spec = createInlineMarkdownSpec({ nodeName, name, allowedAttributes, selfClosing: true, ...attributes });
+  return { ...spec, markdownTokenizer: requireAttribute(spec.markdownTokenizer, allowedAttributes) };
+}
+
+/** Tiptap은 이름만 맞으면 읽어서 `[date](주소)` 같은 링크까지 가져간다. 이 속성 가운데 하나라도 있을 때만 읽게 한다 */
+export const requireAttribute = (tokenizer: MarkdownTokenizer, names: string[]): MarkdownTokenizer => ({
+  ...tokenizer,
+  tokenize: (...args) => {
+    const token = tokenizer.tokenize(...args);
+    return names.some((name) => typeof token?.attributes?.[name] === 'string') ? token : undefined;
+  },
+});
+
+/** 표기를 깨는 글자는 문자 참조로 적는다 */
+const CODES: [string, string][] = [['"', '&quot;'], ['{', '&#123;'], ['}', '&#125;'], ['[', '&#91;'], [']', '&#93;'], ['|', '&#124;']];
+
+const encode = (value: string) =>
+  CODES.reduce((text, [char, code]) => text.replaceAll(char, code), value.replace(/\n/g, ' ').replace(/&(?=\w+;|#\d+;)/g, '&amp;'));
+const decode = (value: string) => CODES.reduce((text, [char, code]) => text.replaceAll(code, char), value).replaceAll('&amp;', '&');
+
+const mapText = (attrs: Record<string, unknown>, change: (value: string) => string) =>
+  Object.fromEntries(Object.entries(attrs).map(([key, value]) => [key, typeof value === 'string' ? change(value) : value]));
+
+const attributes = {
+  serializeAttributes: (attrs: Record<string, unknown>): string =>
+    serializeAttributes(mapText(Object.fromEntries(Object.entries(attrs).filter(([, value]) => value !== '')), encode)),
+  parseAttributes: (source: string): Record<string, unknown> => mapText(parseAttributes(source), decode),
+};

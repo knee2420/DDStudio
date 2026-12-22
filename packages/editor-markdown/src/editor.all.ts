@@ -1,0 +1,60 @@
+import type { AnyExtension } from '@tiptap/core';
+import type { Contribution } from './common/contribution';
+import { Services, type EditorServices } from './common/services';
+import { blockEditing } from './contrib/blockEditing/common/contribution';
+import { callout } from './contrib/callout/common/contribution';
+import { codeBlock } from './contrib/codeBlock/common/contribution';
+import { columns } from './contrib/columns/common/contribution';
+import { documentEmbed } from './contrib/documentEmbed/common/contribution';
+import { find } from './contrib/find/common/contribution';
+import { footnote } from './contrib/footnote/common/contribution';
+import { frontmatter } from './contrib/frontmatter/common/contribution';
+import { hashtag } from './contrib/hashtag/common/contribution';
+import { image } from './contrib/image/common/contribution';
+import { marker } from './contrib/marker/common/contribution';
+import { media } from './contrib/media/common/contribution';
+import { mention } from './contrib/mention/common/contribution';
+import { suggestions } from './contrib/suggestions/common/contribution';
+import { syncedBlock } from './contrib/syncedBlock/common/contribution';
+import { table } from './contrib/table/common/contribution';
+import { tableOfContents } from './contrib/tableOfContents/common/contribution';
+import { tabs } from './contrib/tabs/common/contribution';
+import { taskList } from './contrib/taskList/common/contribution';
+import { webEmbed } from './contrib/webEmbed/common/contribution';
+import { wikilink } from './contrib/wikilink/common/contribution';
+import { wordCount } from './contrib/wordCount/common/contribution';
+
+/**
+ * contrib 등록 목록 (VS Code editor.all.ts와 같은 역할). 화면 없이 쓴다. 메뉴 항목도 이 순서로 나온다.
+ * 코어(common, browser)는 contrib를 모르고, contrib는 여기와 editor.all.browser.ts에서만 모인다.
+ */
+export const contributions: Contribution[] = [
+  frontmatter,
+  callout,
+  codeBlock,
+  taskList,
+  image,
+  media,
+  webEmbed,
+  table,
+  columns,
+  tabs,
+  tableOfContents,
+  mention,
+  footnote,
+  wikilink,
+  documentEmbed,
+  hashtag,
+  syncedBlock,
+  blockEditing,
+  find,
+  marker,
+  suggestions,
+  wordCount,
+];
+
+/** 등록한 기능의 확장 모두. 화면 없이 쓴다 */
+export const contribExtensions = (services: EditorServices = {}): AnyExtension[] => [
+  Services.configure({ services }),
+  ...contributions.flatMap(({ extensions }) => extensions),
+];

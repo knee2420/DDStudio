@@ -6,6 +6,7 @@ import { floatingPanel, type FloatingPanelProps } from '../../../browser/floatin
 import type { MenuItem } from '../../../common/menuItem';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
+import './selectionMenu.css';
 
 const MARKS = [
   ['bold', 'B'],
@@ -23,7 +24,7 @@ function SelectionMenuPanel({ editor, items }: FloatingPanelProps & { items: Men
   if (address !== null) {
     return (
       <form
-        className="dd-toolbar"
+        className="dd-controls dd-toolbar"
         onSubmit={(event) => {
           event.preventDefault();
           const chain = editor.chain().focus().extendMarkRange('link');
@@ -41,7 +42,7 @@ function SelectionMenuPanel({ editor, items }: FloatingPanelProps & { items: Men
     );
   }
   return (
-    <div className="dd-toolbar" role="toolbar">
+    <div className="dd-controls dd-toolbar" role="toolbar">
       <select value="" aria-label={message(services, 'handle.turnInto')} onChange={(event) => items.find((item) => item.id === event.target.value)?.run(editor)}>
         <option value="" disabled>
           {message(services, 'handle.turnInto')}

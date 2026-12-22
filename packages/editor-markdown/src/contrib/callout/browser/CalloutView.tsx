@@ -2,6 +2,7 @@ import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewP
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { Callout, CALLOUT_TYPES } from '../common/Callout';
+import './calloutView.css';
 
 type CalloutType = (typeof CALLOUT_TYPES)[number];
 
@@ -12,7 +13,7 @@ function CalloutView({ node, editor, updateAttributes }: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="dd-callout" data-callout={known ?? 'note'}>
-      <div className="dd-callout-head" contentEditable={false}>
+      <div className="dd-controls dd-callout-head" contentEditable={false}>
         <select value={known ?? type} disabled={!editor.isEditable} aria-label={message(services, 'block.callout')} onChange={(event) => updateAttributes({ type: event.target.value })}>
           {!known && <option value={type}>{type}</option>}
           {CALLOUT_TYPES.map((name: CalloutType) => (

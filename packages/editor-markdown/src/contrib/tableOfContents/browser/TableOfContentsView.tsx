@@ -3,7 +3,7 @@ import { TableOfContentsBlock } from '../common/TableOfContents';
 import { HeadingList } from './HeadingList';
 
 const TableOfContentsView = ({ editor }: NodeViewProps) => (
-  <NodeViewWrapper className="dd-toc">
+  <NodeViewWrapper className="dd-controls dd-toc">
     <HeadingList editor={editor} />
   </NodeViewWrapper>
 );

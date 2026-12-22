@@ -1,12 +1,10 @@
 import { HardBreak as TiptapHardBreak } from '@tiptap/extension-hard-break';
-import { Heading as TiptapHeading } from '@tiptap/extension-heading';
 import { Link as TiptapLink } from '@tiptap/extension-link';
-import { ListItem as TiptapListItem } from '@tiptap/extension-list';
 import { Paragraph as TiptapParagraph } from '@tiptap/extension-paragraph';
 import { Underline as TiptapUnderline } from '@tiptap/extension-underline';
 import { escapeLineStarts, linkForm } from './escapeText';
 
-/** StarterKit의 확장 가운데 저장 표기를 고쳐 쓰는 것 */
+/** StarterKit의 확장 가운데 저장 표기만 고쳐 쓰는 것. 제목은 Heading.ts, 글머리 기호는 BulletList.ts에 있다 */
 
 export const Paragraph = TiptapParagraph.extend({
   // 엔진은 이미지 하나뿐인 문단을 풀어 버린다. 이미지는 문장 안에 들어가므로 문단으로 둔다
@@ -24,30 +22,12 @@ export const Paragraph = TiptapParagraph.extend({
   },
 });
 
-export const Heading = TiptapHeading.extend({
-  // `# C #`의 마지막 #은 닫는 표기로 읽혀 사라진다
-  renderMarkdown(node, helpers, context) {
-    return this.parent!(node, helpers, context).replace(/(\s)(#+)$/, '$1\\$2');
-  },
-});
-
 export const HardBreak = TiptapHardBreak.extend({
   addAttributes: () => ({ source: { default: '  \n', rendered: false } }),
   parseMarkdown: (token) => ({ type: 'hardBreak', attrs: { source: token.raw } }),
   // 제목은 한 줄이어야 해서 <br>로 쓴다
   renderMarkdown: (node, _helpers, context) =>
     context.parentType === 'heading' ? '<br>' : (node.attrs?.source ?? '  \n'),
-});
-
-const EMBEDS = ['youtube', 'video', 'audio', 'pdf', 'bookmark', 'embed', 'documentEmbed', 'syncedBlock'];
-
-export const ListItem = TiptapListItem.extend({
-  // 엔진은 항목이 글로 시작하지 않으면 빈 문단을 앞에 넣는다. `- :::pdf {…} :::`를 한 줄로 되돌려 쓴다
-  renderMarkdown(node, helpers, context) {
-    const [first, second] = node.content ?? [];
-    const padded = first?.type === 'paragraph' && !first.content?.length && EMBEDS.includes(second?.type ?? '');
-    return this.parent!(padded ? { ...node, content: node.content!.slice(1) } : node, helpers, context);
-  },
 });
 
 export const Underline = TiptapUnderline.extend({

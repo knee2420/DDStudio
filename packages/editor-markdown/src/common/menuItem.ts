@@ -34,6 +34,6 @@ export const basicMenuItems: MenuItem[] = [
   ),
   { id: 'quote', group: 'text', label: 'block.quote', icon: '❝', keywords: ['quote'], turnInto: true, run: (editor) => editor.commands.setBlockquote() },
   { id: 'divider', group: 'text', label: 'block.divider', icon: '—', keywords: ['divider', 'line', 'hr'], run: (editor) => editor.commands.setHorizontalRule() },
-  { id: 'bulletList', group: 'list', label: 'block.bulletList', icon: '•', keywords: ['bullet', 'list'], turnInto: true, run: (editor) => editor.commands.toggleBulletList() },
+  { id: 'bulletList', group: 'list', label: 'block.bulletList', icon: '•', keywords: ['bullet', 'list'], turnInto: true, run: (editor) => editor.commands.setBulletList() },
   { id: 'orderedList', group: 'list', label: 'block.orderedList', icon: '1.', keywords: ['number', 'ordered', 'list'], turnInto: true, run: (editor) => editor.commands.toggleOrderedList() },
 ];

@@ -1,0 +1,59 @@
+.dd-editor .tableWrapper {
+  overflow-x: auto;
+}
+.dd-editor table {
+  border-collapse: collapse;
+}
+.dd-editor :is(th, td) {
+  position: relative;
+  min-width: 80px;
+  padding: 6px 10px;
+  border: 1px solid var(--dd-border);
+  vertical-align: top;
+}
+.dd-editor th {
+  background: var(--dd-panel);
+  text-align: start;
+}
+.dd-editor .tiptap :is(th, td) > p {
+  margin: 0;
+}
+
+/* 셀 색. .dd-swatch는 색을 고르는 버튼 */
+.dd-toolbar .dd-swatch {
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px var(--dd-border);
+  font-size: var(--dd-ui-size-small);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='gray'] {
+  background: var(--dd-cell-gray);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='orange'] {
+  background: var(--dd-cell-orange);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='yellow'] {
+  background: var(--dd-cell-yellow);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='green'] {
+  background: var(--dd-cell-green);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='blue'] {
+  background: var(--dd-cell-blue);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='purple'] {
+  background: var(--dd-cell-purple);
+}
+:is(.dd-editor :is(th, td), .dd-swatch)[data-color='red'] {
+  background: var(--dd-cell-red);
+}
+.dd-editor .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  background: var(--dd-accent);
+  content: '';
+  opacity: 0.12;
+  pointer-events: none;
+}

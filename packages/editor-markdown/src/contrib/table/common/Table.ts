@@ -11,7 +11,7 @@ declare module '@tiptap/core' {
   }
 }
 
-/** 고를 수 있는 셀 색. 파일에는 이름만 남고, 실제 색은 style.css의 --dd-cell-<이름>이 정한다 */
+/** 고를 수 있는 셀 색. 파일에는 이름만 남고, 실제 색은 tokens.css의 --dd-cell-<이름>이 정한다 */
 export const CELL_COLORS = ['gray', 'orange', 'yellow', 'green', 'blue', 'purple', 'red'] as const;
 
 const color = {

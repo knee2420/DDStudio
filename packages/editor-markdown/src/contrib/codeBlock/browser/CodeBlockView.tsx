@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { CODE_LANGUAGES, CodeBlock } from '../common/CodeBlock';
+import './codeBlockView.css';
 
 function CodeBlockView({ node, editor, updateAttributes }: NodeViewProps) {
   const services = servicesOf(editor);
@@ -17,7 +18,7 @@ function CodeBlockView({ node, editor, updateAttributes }: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="dd-code-block" data-wrap={wrap}>
-      <div className="dd-code-bar" contentEditable={false}>
+      <div className="dd-controls dd-code-bar" contentEditable={false}>
         <select value={language ?? ''} disabled={!editor.isEditable} aria-label={message(services, 'code.language')} onChange={(event) => updateAttributes({ language: event.target.value || null })}>
           <option value="">{message(services, 'code.plain')}</option>
           {/* 목록에 없는 언어도 적힌 이름을 지킨다 */}

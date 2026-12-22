@@ -5,6 +5,7 @@ import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { Image } from '../common/Image';
 import { ImageCropper } from './ImageCropper';
+import './imageView.css';
 
 function ImageView({ node, editor, selected, updateAttributes }: NodeViewProps) {
   const services = servicesOf(editor);
@@ -35,7 +36,7 @@ function ImageView({ node, editor, selected, updateAttributes }: NodeViewProps) 
         <img src={url} alt={alt ?? ''} title={title || undefined} data-drag-handle />
       )}
       {selected && editor.isEditable && !cropping && (
-        <div className="dd-image-bar">
+        <div className="dd-controls dd-image-bar">
           <input value={alt ?? ''} placeholder={message(services, 'image.alt')} aria-label={message(services, 'image.alt')} onChange={(event) => updateAttributes({ alt: event.target.value })} />
           {services.saveFile && (
             <button type="button" onClick={() => setCropping(true)}>

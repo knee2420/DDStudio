@@ -7,6 +7,7 @@ import { servicesOf } from '../../../common/services';
 import { getMarkers } from '../common/Marker';
 import { MARKER_KINDS, type MarkerKind } from '../common/markerTypes';
 import { markerAnchor } from './markerAnchor';
+import './markerCard.css';
 
 const openKey = new PluginKey<string | null>('openMarker');
 
@@ -59,7 +60,7 @@ function MarkerCardPanel({ editor, id }: { editor: Editor; id: string }) {
         close();
       }}
     >
-      <div className="dd-toolbar">
+      <div className="dd-controls dd-toolbar">
         <span className="dd-marker-number" data-marker={marker.kind}>
           {marker.number}
         </span>

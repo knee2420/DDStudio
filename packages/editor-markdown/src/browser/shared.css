@@ -1,0 +1,113 @@
+/*
+ * 여러 화면이 함께 쓰는 것. react.ts가 가장 먼저 읽어서, 각 화면의 CSS가 이것을 고쳐 쓸 수 있다.
+ * dd-controls: 안의 버튼, 입력, 선택 목록을 같은 모양으로 만든다
+ */
+.dd-controls :is(button, input, select) {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.dd-controls button {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.dd-controls button:hover {
+  background: var(--dd-hover);
+}
+.dd-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dd-controls button[aria-pressed='true'] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+.dd-controls input:where(:not([type='checkbox'])) {
+  padding: 4px 8px;
+  box-shadow: inset 0 0 0 1px var(--dd-border);
+}
+
+/* 선택 목록. base-select면 펼친 목록도 우리가 꾸밀 수 있다 (Chromium 135부터) */
+.dd-controls select,
+.dd-controls select::picker(select) {
+  appearance: base-select;
+}
+.dd-controls select {
+  align-items: center;
+  min-height: 0;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.dd-controls select:is(:hover, :open) {
+  background: var(--dd-hover);
+}
+.dd-controls select::picker-icon {
+  color: var(--dd-muted);
+  font-size: 0.7em;
+}
+.dd-controls select::picker(select) {
+  max-height: 320px;
+  margin-block: 4px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+  color: var(--dd-text);
+  font-size: var(--dd-ui-size);
+  font-weight: 400;
+}
+.dd-controls option {
+  min-height: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.dd-controls option:is(:hover, :focus-visible) {
+  background: var(--dd-hover);
+  outline: none;
+}
+.dd-controls option:checked {
+  color: var(--dd-accent);
+}
+
+/* 떠 있는 화면 */
+.dd-popup,
+.dd-floating {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+}
+.dd-floating {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+}
+.dd-popup[hidden] {
+  display: none;
+}
+.dd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+}
+.dd-toolbar > div {
+  display: flex;
+  align-items: center;
+}
+.dd-toolbar > div + div {
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid var(--dd-border);
+}

@@ -1,0 +1,22 @@
+/* 동영상, PDF, 임베드처럼 바깥 것을 담는 상자 */
+.dd-media :is(iframe, video) {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: var(--dd-panel);
+  aspect-ratio: 16 / 9;
+}
+.dd-media[data-media='pdf'] iframe {
+  height: 480px;
+  aspect-ratio: auto;
+}
+.dd-media audio {
+  width: 100%;
+}
+.dd-media-name {
+  padding: 4px 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+  cursor: grab;
+}

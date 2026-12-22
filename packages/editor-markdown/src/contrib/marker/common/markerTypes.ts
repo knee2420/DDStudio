@@ -1,6 +1,6 @@
 import type { DocumentRange, DocumentTarget } from '../../../common/documentTarget';
 
-/** Marker의 종류. 더할 때는 여기에 한 줄, 이름은 locales의 `marker.<종류>`, 색은 style.css의 `--dd-marker-<종류>` */
+/** Marker의 종류. 더할 때는 여기에 한 줄, 이름은 locales의 `marker.<종류>`, 색은 tokens.css의 `--dd-marker-<종류>` */
 export const MARKER_KINDS = ['note', 'evidence', 'search', 'change', 'warning', 'highlight'] as const;
 export type MarkerKind = (typeof MARKER_KINDS)[number];
 

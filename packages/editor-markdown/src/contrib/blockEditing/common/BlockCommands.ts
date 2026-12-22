@@ -1,6 +1,8 @@
 import { Extension, type CommandProps } from '@tiptap/core';
-import type { EditorState, Transaction } from '@tiptap/pm/state';
-import { NodeSelection, Selection } from '@tiptap/pm/state';
+import { Selection, TextSelection } from '@tiptap/pm/state';
+import { blockAt, listOf, siblingBlocks } from '../../../common/blocks';
+import { BlockSelection, selectedBlocks } from '../../../common/blockSelection';
+import { deleteBlocks, mapBlock, placeBlock } from '../../../common/editBlocks';
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -11,81 +13,88 @@ declare module '@tiptap/core' {
       moveBlockDown: () => ReturnType;
       /** 고른 블록을 바로 아래에 하나 더 */
       duplicateBlock: () => ReturnType;
+      /** 아래에 빈 블록을 넣고 커서를 둔다. 목록 항목이면 같은 종류의 항목이다. at은 블록 안의 자리이고, 안 적으면 커서가 있는 블록이다 */
+      insertBlockBelow: (at?: number) => ReturnType;
       /** 고른 블록을 지운다 */
       deleteBlock: () => ReturnType;
     };
   }
 }
 
-/** 고른 범위를 덮는 블록들. 목록 안이면 항목, 표 안이면 표 전체다 */
-export function selectedBlocks(state: Pick<EditorState, 'selection'>) {
-  const { selection } = state;
-  const range = selection.$from.blockRange(selection.$to, (node) => !['tableRow', 'tableHeader', 'tableCell', 'table'].includes(node.type.name) && !node.isTextblock);
-  if (selection instanceof NodeSelection && selection.node.isBlock) {
-    const { $from } = selection;
-    return { from: selection.from, to: selection.to, parent: $from.parent, index: $from.index(), endIndex: $from.index() + 1 };
-  }
-  if (!range) return null;
-  // 항목 안의 첫 문단이면 항목을 고른 것으로 본다
-  const item = range.$from.node(range.depth);
-  if (/^(listItem|taskItem)$/.test(item.type.name) && range.startIndex === 0) {
-    const index = range.$from.index(range.depth - 1);
-    return { from: range.$from.before(range.depth), to: range.$from.after(range.depth), parent: range.$from.node(range.depth - 1), index, endIndex: index + 1 };
-  }
-  return { from: range.start, to: range.end, parent: range.parent, index: range.startIndex, endIndex: range.endIndex };
-}
-
+/** 옆 블록을 반대쪽으로 옮긴다. 고른 블록은 그대로여서 안의 커서도 지켜진다 */
 function move({ tr, dispatch }: CommandProps, direction: -1 | 1): boolean {
-  const blocks = selectedBlocks(tr);
-  if (!blocks) return false;
-  const { from, to, parent, index, endIndex } = blocks;
-  const neighbor = parent.maybeChild(direction < 0 ? index - 1 : endIndex);
-  if (!neighbor) return false;
+  const blocks = selectedBlocks(tr.selection);
+  if (blocks.length === 0) return false;
+  const siblings = siblingBlocks(tr.doc, blocks[0]);
+  const first = siblings.findIndex(({ from }) => from === blocks[0].from);
+  const neighbor = siblings[direction < 0 ? first - 1 : first + blocks.length];
+  // 하위 항목과 그 바깥 블록을 함께 고르면 나란하지 않아서 옮기지 않는다
+  if (!neighbor || blocks.some(({ from }, index) => siblings[first + index]?.from !== from)) return false;
   if (!dispatch) return true;
-  const offset = direction * neighbor.nodeSize;
-  const { selection } = tr;
-  // 옆 블록을 반대쪽으로 옮긴다. 고른 블록은 그대로여서 안의 커서도 지켜진다
-  if (direction < 0) tr.delete(from - neighbor.nodeSize, from).insert(to - neighbor.nodeSize, neighbor);
-  else tr.delete(to, to + neighbor.nodeSize).insert(from, neighbor);
-  shiftSelection(tr, selection, offset);
+  const steps = tr.steps.length;
+  placeBlock(tr, direction < 0 ? blocks.at(-1)!.to : blocks[0].from, neighbor.node, listOf(tr.doc, neighbor));
+  deleteBlocks(tr, [mapBlock(neighbor, tr, steps)]);
   tr.scrollIntoView();
   return true;
 }
 
-/** 고른 것을 종류 그대로(글자, 블록 하나, 블록 여럿) 옮긴 자리에 다시 고른다 */
-function shiftSelection(tr: Transaction, selection: Selection, offset: number): void {
+function duplicate({ tr, dispatch }: CommandProps): boolean {
+  const { doc, selection } = tr;
+  const blocks = selectedBlocks(selection);
+  if (blocks.length === 0) return false;
+  if (!dispatch) return true;
+  let end = blocks.at(-1)!.to;
+  const starts = blocks.map((block) => {
+    const start = placeBlock(tr, end, block.node, listOf(doc, block));
+    end = start + block.node.nodeSize;
+    return start;
+  });
+  // 하나면 커서나 고른 글자를 새 블록의 같은 자리로, 여럿이면 새 블록들을 고른다
+  const offset = starts[0] - blocks[0].from;
   const { anchor, head } = selection;
-  tr.setSelection(Selection.fromJSON(tr.doc, { ...selection.toJSON(), anchor: anchor + offset, head: head + offset }));
+  tr.setSelection(
+    blocks.length === 1
+      ? Selection.fromJSON(tr.doc, { ...selection.toJSON(), anchor: anchor + offset, head: head + offset })
+      : BlockSelection.create(tr.doc, starts[0], end),
+  );
+  tr.scrollIntoView();
+  return true;
 }
 
-/** 블록 이동, 복제, 삭제 */
+function insertBelow({ tr, dispatch }: CommandProps, at?: number): boolean {
+  const block = at === undefined ? selectedBlocks(tr.selection).at(-1) : blockAt(tr.doc.resolve(at));
+  if (!block) return false;
+  if (!dispatch) return true;
+  const list = listOf(tr.doc, block);
+  const paragraph = tr.doc.type.schema.nodes.paragraph.create();
+  const start = placeBlock(tr, block.to, list ? block.node.type.create(null, paragraph) : paragraph, list);
+  tr.setSelection(TextSelection.create(tr.doc, start + (list ? 2 : 1))).scrollIntoView();
+  return true;
+}
+
+/** 블록 이동, 복제, 추가, 삭제 */
 export const BlockCommands = Extension.create({
   name: 'blockCommands',
   addCommands: () => ({
     moveBlockUp: () => (props) => move(props, -1),
     moveBlockDown: () => (props) => move(props, 1),
-    duplicateBlock: () => ({ tr, dispatch }) => {
-      const blocks = selectedBlocks(tr);
-      if (!blocks) return false;
-      if (!dispatch) return true;
-      const size = blocks.to - blocks.from;
-      const { selection } = tr;
-      tr.insert(blocks.to, tr.doc.slice(blocks.from, blocks.to).content);
-      shiftSelection(tr, selection, size);
-      tr.scrollIntoView();
-      return true;
-    },
+    duplicateBlock: () => duplicate,
+    insertBlockBelow: (at) => (props) => insertBelow(props, at),
     deleteBlock: () => ({ tr, dispatch }) => {
-      const blocks = selectedBlocks(tr);
-      if (!blocks) return false;
-      if (dispatch) tr.deleteRange(blocks.from, blocks.to).scrollIntoView();
+      const blocks = selectedBlocks(tr.selection);
+      if (blocks.length === 0) return false;
+      if (dispatch) {
+        deleteBlocks(tr, blocks);
+        tr.scrollIntoView();
+      }
       return true;
     },
   }),
   addKeyboardShortcuts() {
     return {
-      'Mod-Shift-ArrowUp': () => this.editor.commands.moveBlockUp(),
-      'Mod-Shift-ArrowDown': () => this.editor.commands.moveBlockDown(),
+      // 더 옮길 곳이 없어도 받는다. 넘기면 브라우저가 글자를 고른다
+      'Mod-Shift-ArrowUp': () => this.editor.commands.moveBlockUp() || true,
+      'Mod-Shift-ArrowDown': () => this.editor.commands.moveBlockDown() || true,
       'Mod-d': () => this.editor.commands.duplicateBlock(),
     };
   },

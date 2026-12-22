@@ -38,3 +38,23 @@ test('메뉴를 연 채 스크롤하면 손잡이가 블록을 따라간다', as
   await expect.poll(() => window.scrollY).toBeGreaterThan(0);
   await expect.poll(gap).toBeCloseTo(before, 0);
 });
+
+test('골라 둔 여러 블록을 함께 끈다. 단계가 달라도 된다', async () => {
+  const opened = await openEditor('첫째\n\n- 하나\n- 둘\n\n문단\n');
+  opened.cursorAfter('둘');
+  await userEvent.keyboard('{Escape}{Shift>}{ArrowDown}{/Shift}');
+  await userEvent.hover(page.getByText('문단'));
+  await userEvent.dragAndDrop(page.getByRole('button', { name: /끌어서/ }), page.getByText('첫째'), { targetPosition: { x: 5, y: 2 } });
+  await expect.poll(opened.markdown).toBe('- 둘\n\n문단\n\n첫째\n\n- 하나\n');
+  // 옮긴 블록이 골라진 채로 남는다
+  await expect.poll(() => opened.container.querySelectorAll('.dd-selected-block').length).toBe(2);
+});
+
+test('목록의 항목 여럿을 목록 안에서 끈다', async () => {
+  const opened = await openEditor('- 하나\n- 둘\n- 셋\n');
+  opened.cursorAfter('둘');
+  await userEvent.keyboard('{Escape}{Shift>}{ArrowDown}{/Shift}');
+  await userEvent.hover(page.getByText('셋'));
+  await userEvent.dragAndDrop(page.getByRole('button', { name: /끌어서/ }), page.getByText('하나'), { targetPosition: { x: 2, y: 1 } });
+  await expect.poll(opened.markdown).toBe('- 둘\n- 셋\n- 하나\n');
+});

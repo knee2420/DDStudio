@@ -1,0 +1,13 @@
+.dd-bookmark {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+  color: var(--dd-text) !important;
+  text-decoration: none;
+}
+.dd-bookmark :is(span, small) {
+  color: var(--dd-muted);
+}

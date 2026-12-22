@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { message } from './messages';
 import type { MessageKey } from '../common/messageKey';
 import { servicesOf } from '../common/services';
+import './sourceInput.css';
 
 interface SourceInputProps {
   editor: Editor;
@@ -31,7 +32,7 @@ export function SourceInput({ editor, label, accept, onSubmit }: SourceInputProp
   if (!editor.isEditable) return null;
   return (
     <form
-      className="dd-source-input"
+      className="dd-controls dd-source-input"
       onSubmit={(event) => {
         event.preventDefault();
         if (source.trim()) onSubmit(source.trim());

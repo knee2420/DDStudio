@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { Tabs, tabStart } from '../common/Tabs';
+import './tabsView.css';
 
 /** 열린 탭의 위치. 파일에는 남지 않는다 */
 const openTabs = new PluginKey<number[]>('openTabs');
@@ -38,7 +39,7 @@ function TabsView({ node, editor, getPos }: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="dd-tabs">
-      <div className="dd-tabs-bar" role="tablist" contentEditable={false}>
+      <div className="dd-controls dd-tabs-bar" role="tablist" contentEditable={false}>
         {Array.from({ length: node.childCount }, (_, index) => {
           const title = node.child(index).attrs.title as string;
           return renaming === index ? (

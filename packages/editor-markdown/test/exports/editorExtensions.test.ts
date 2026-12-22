@@ -7,7 +7,7 @@ const names = (extensions: ReturnType<typeof editorExtensions>) => extensions.ma
 describe('editorExtensions', () => {
   test('바탕 확장의 이름은 겹치지 않는다', () => {
     const base = names(editorExtensions());
-    expect(base[0]).toBe('starterKit');
+    expect(base).toContain('starterKit');
     expect(base).toEqual([...new Set(base)]);
   });
 

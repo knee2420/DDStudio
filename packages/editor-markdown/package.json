@@ -4,8 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./react": "./src/react.ts",
-    "./style.css": "./src/style.css"
+    "./react": "./src/react.ts"
   },
   "scripts": {
     "postinstall": "playwright install chromium",

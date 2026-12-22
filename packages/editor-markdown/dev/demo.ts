@@ -1,5 +1,6 @@
 import type { AnyExtension, Editor } from '@tiptap/core';
 import type { GroupId } from './groups';
+import type { Spec } from './spec';
 
 /**
  * 페이지 규약. "DDStudio 에디터 기능"의 불릿 하나 = 폴더 하나 = 페이지 하나.
@@ -20,6 +21,10 @@ export interface Demo {
   description: string;
   /** 위키 본문 (Markdown). 보통 같은 폴더의 doc.md */
   doc: string;
+  /** 이 블록의 명세. 있으면 본문 앞에 표로 나온다 */
+  spec?: Spec;
+  /** 이 기능의 CSS 파일. src부터 적는다. 라이브 데모의 CSS 칸에 나온다 */
+  css?: string[];
   /** 라이브 데모에서 켜는 확장. 적지 않으면 contrib를 모두 켠다 */
   extensions?: AnyExtension[];
   /** 라이브 데모에 처음 띄울 Markdown. 보통 같은 폴더의 roundtrip.md */

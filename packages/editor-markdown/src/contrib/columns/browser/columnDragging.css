@@ -1,0 +1,23 @@
+.dd-columns {
+  display: flex;
+  gap: 24px; /* ColumnDragging.ts의 GAP */
+}
+.dd-editor .tiptap[contenteditable='true'] .dd-columns {
+  cursor: col-resize;
+}
+.dd-column {
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: auto;
+}
+.dd-column > :first-child {
+  margin-block-start: 0;
+}
+/* 옆에 놓일 자리 */
+.dd-drop-side {
+  position: fixed;
+  z-index: 40;
+  width: 3px;
+  background: var(--dd-accent);
+  pointer-events: none;
+}

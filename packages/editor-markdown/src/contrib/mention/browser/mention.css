@@ -1,0 +1,7 @@
+.dd-mention,
+.dd-date {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}

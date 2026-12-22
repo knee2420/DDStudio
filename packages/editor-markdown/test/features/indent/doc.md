@@ -9,6 +9,7 @@
 ## 단축키
 
 - 안으로 `Tab`, 밖으로 `Shift+Tab`
+- 첫 항목에서 `Tab`, 맨 바깥 항목에서 `Shift+Tab`은 그대로 둡니다.
 
 ## Markdown 표기
 

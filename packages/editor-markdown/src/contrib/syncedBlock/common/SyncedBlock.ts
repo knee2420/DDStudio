@@ -1,5 +1,8 @@
 import { mergeAttributes, Node } from '@tiptap/core';
-import type { Selection } from '@tiptap/pm/state';
+import { Selection } from '@tiptap/pm/state';
+import { contentOf } from '../../../common/blocks';
+import { selectedBlocks } from '../../../common/blockSelection';
+import { deleteBlocks, mapBlock, placeBlock } from '../../../common/editBlocks';
 import { atomBlock, containerBlock } from '../../../common/markdown/tiptapNotation';
 
 declare module '@tiptap/core' {
@@ -11,13 +14,13 @@ declare module '@tiptap/core' {
   }
 }
 
-/** 고른 블록. 문서 바로 아래의 블록 단위다 */
-const topBlocks = ({ $from, $to }: Selection) => ({ from: $from.depth > 0 ? $from.before(1) : $from.pos, to: $to.depth > 0 ? $to.after(1) : $to.pos });
-
-/** 고른 블록이 이미 원본이면 그 id */
+/** 고른 블록이 원본이거나 원본 안에 있으면 그 id */
 export function selectedSourceId(selection: Selection): string | null {
-  const block = selection.$from.doc.nodeAt(topBlocks(selection).from);
-  return block?.type.name === 'syncedSource' ? block.attrs.id : null;
+  const block = selectedBlocks(selection)[0];
+  if (!block) return null;
+  const $from = selection.$from.doc.resolve(block.from);
+  const around = Array.from({ length: $from.depth + 1 }, (_, depth) => $from.node(depth));
+  return [block.node, ...around].find((node) => node.type.name === 'syncedSource')?.attrs.id ?? null;
 }
 
 /** 동기화 블록의 원본. 안의 블록을 다른 문서에서도 보고 고친다. `:::syncedSource {#id}` … `:::` */
@@ -34,10 +37,14 @@ export const SyncedSource = Node.create({
     wrapInSyncedSource: (id) => ({ tr, state, dispatch }) => {
       let used = selectedSourceId(tr.selection) !== null;
       tr.doc.descendants((node) => void (used ||= node.type.name === 'syncedSource' && node.attrs.id === id));
-      if (used) return false;
+      const blocks = selectedBlocks(tr.selection);
+      if (used || blocks.length === 0) return false;
       if (!dispatch) return true;
-      const { from, to } = topBlocks(tr.selection);
-      tr.replaceWith(from, to, state.schema.nodes.syncedSource.create({ id }, tr.doc.slice(from, to).content));
+      const source = state.schema.nodes.syncedSource.create({ id }, contentOf(tr.doc, blocks));
+      const steps = tr.steps.length;
+      const at = placeBlock(tr, blocks[0].from, source, null);
+      deleteBlocks(tr, blocks.map((block) => mapBlock(block, tr, steps)));
+      tr.setSelection(Selection.near(tr.doc.resolve(at + 1)));
       return true;
     },
   }),

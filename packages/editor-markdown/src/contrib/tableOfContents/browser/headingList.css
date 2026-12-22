@@ -1,0 +1,13 @@
+.dd-toc-list {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+:is(.dd-toc, .dd-outline) button {
+  width: 100%;
+  color: var(--dd-muted);
+  text-align: start;
+}
+.dd-toc-empty {
+  color: var(--dd-muted);
+}

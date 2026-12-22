@@ -3,6 +3,7 @@ import { useEditorState } from '@tiptap/react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { countCharacters } from '../common/CharacterCount';
+import './wordCount.css';
 
 /** 단어 수와 글자 수. 글자를 골랐으면 고른 부분만 센다. 앱이 원하는 자리에 놓는다 */
 export function WordCount({ editor }: { editor: Editor }) {

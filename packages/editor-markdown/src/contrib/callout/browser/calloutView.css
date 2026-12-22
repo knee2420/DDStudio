@@ -1,0 +1,32 @@
+.dd-callout {
+  --dd-callout: var(--dd-callout-note);
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--dd-callout);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dd-callout) 7%, transparent);
+}
+.dd-callout[data-callout='tip'] {
+  --dd-callout: var(--dd-callout-tip);
+}
+.dd-callout[data-callout='important'] {
+  --dd-callout: var(--dd-callout-important);
+}
+.dd-callout[data-callout='warning'] {
+  --dd-callout: var(--dd-callout-warning);
+}
+.dd-callout[data-callout='caution'] {
+  --dd-callout: var(--dd-callout-caution);
+}
+.dd-callout-head {
+  display: flex;
+  gap: 6px;
+  color: var(--dd-callout);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+/* 제목은 글처럼 보이게 입력 칸의 테두리를 없앤다 */
+.dd-callout-head input {
+  flex: 1;
+  padding: 1px 2px;
+  box-shadow: none;
+}

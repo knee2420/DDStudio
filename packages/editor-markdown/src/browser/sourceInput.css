@@ -1,0 +1,15 @@
+.dd-source-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-panel);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size);
+}
+.dd-source-input input {
+  flex: 1;
+  min-width: 160px;
+}

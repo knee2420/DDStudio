@@ -3,6 +3,7 @@ import { useEditorState } from '@tiptap/react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { getHeadings } from '../common/TableOfContents';
+import './headingList.css';
 
 /** 제목 목록. 누르면 그 제목으로 간다. 목차 블록과 옆 목차가 함께 쓴다 */
 export function HeadingList({ editor }: { editor: Editor }) {

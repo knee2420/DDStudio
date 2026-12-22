@@ -199,7 +199,7 @@ export function greet(name: string): string {
 
 이 줄에 마우스를 올려 보세요. 왼쪽의 `+`는 블록을 추가하고, `⋮⋮`는 끌면 옮기고 누르면 메뉴가 열립니다.
 
-- `Esc`: 블록 고르기, 이어서 `Shift+↓`로 더 고르기
+- `Esc`: 블록 고르기, 이어서 `Shift+↓`로 더 고르기. 이 항목에서 시작해 목록 아래 문단까지 이어집니다
 - `Ctrl+D`: 복제
 - `Ctrl+Shift+↑`, `Ctrl+Shift+↓`: 이동
 - `Ctrl+F`: 찾기, `Ctrl+H`: 바꾸기

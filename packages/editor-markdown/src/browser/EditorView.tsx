@@ -6,6 +6,10 @@ import { editorExtensions } from '../common/editorExtensions';
 import { isMarkdownUpdate } from '../common/markdownEditing';
 import { servicesOf } from '../common/services';
 import { message } from './messages';
+import { BlockPlaceholder } from './placeholder';
+import './bulletList.css';
+import './editorView.css';
+import './heading.css';
 
 export interface EditorViewProps {
   /** 처음 내용 (Markdown). 처음 한 번만 읽는다. 그 뒤에 파일이 바깥에서 바뀌면 `editor.commands.updateMarkdown(markdown)`으로 넘긴다 */
@@ -24,7 +28,7 @@ export interface EditorViewProps {
 
 /** 편집 화면 */
 export function EditorView({ markdown, extensions, collaboration, onChange, onReady, editable = true }: EditorViewProps) {
-  const [initial] = useState(() => ({ extensions: editorExtensions(extensions, collaboration), content: markdown }));
+  const [initial] = useState(() => ({ extensions: [...editorExtensions(extensions, collaboration), BlockPlaceholder], content: markdown }));
   // 마지막으로 알려 준 Markdown. 문서 끝 빈 문단이 자동으로 붙는 것처럼 저장할 내용이 그대로인 변경은 알리지 않는다.
   const lastMarkdown = useRef<string | null>(null);
 

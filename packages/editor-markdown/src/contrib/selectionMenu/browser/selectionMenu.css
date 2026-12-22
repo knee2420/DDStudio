@@ -1,0 +1,12 @@
+.dd-toolbar [data-mark='bold'] {
+  font-weight: 700;
+}
+.dd-toolbar [data-mark='italic'] {
+  font-style: italic;
+}
+.dd-toolbar [data-mark='underline'] {
+  text-decoration: underline;
+}
+.dd-toolbar [data-mark='strike'] {
+  text-decoration: line-through;
+}

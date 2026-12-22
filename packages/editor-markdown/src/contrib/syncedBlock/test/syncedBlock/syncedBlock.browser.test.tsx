@@ -25,13 +25,13 @@ test('없는 블록이면 알려 준다', async () => {
   await expect.element(page.getByText('문서를 찾을 수 없습니다')).toBeVisible();
 });
 
-test('동기화 블록으로 복사: 블록을 원본으로 감싸고, 붙여 넣을 동기화 블록을 복사한다', async () => {
+test('동기화 블록으로 복사: 잡은 항목만 원본으로 감싸고, 붙여 넣을 동기화 블록을 복사한다', async () => {
   const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
   const opened = await openEditor('- 하나\n- 둘\n');
   await userEvent.hover(page.getByText('둘'));
   await userEvent.click(page.getByRole('button', { name: /끌어서/ }));
   await userEvent.click(page.getByRole('option', { name: '동기화 블록으로 복사' }));
-  const id = /^:::syncedSource \{#(\w+)\}\n\n- 하나\n- 둘\n\n:::\n$/.exec(opened.markdown())?.[1];
+  const id = /^- 하나\n\n:::syncedSource \{#(\w+)\}\n\n- 둘\n\n:::\n$/.exec(opened.markdown())?.[1];
   expect(id).toBeTruthy();
   expect(writeText).toHaveBeenCalledWith(`:::syncedBlock {target="지금 문서" block="${id}"} :::\n`);
 });

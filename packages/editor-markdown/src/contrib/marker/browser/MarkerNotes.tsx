@@ -7,6 +7,7 @@ import { getMarkers } from '../common/Marker';
 import { nodeIn } from '../common/markerTarget';
 import { markerAnchor } from './markerAnchor';
 import { openMarker } from './MarkerCard';
+import './markerNotes.css';
 
 export interface MarkerNotesProps {
   editor: Editor;

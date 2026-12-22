@@ -1,0 +1,25 @@
+/* 간격. 24px는 블록 손잡이가 비켜 가는 기호의 너비와 같다 (BlockHandle.tsx) */
+.dd-editor .tiptap ul:not([data-type]) {
+  margin-block: 0.4em;
+  padding-inline-start: 24px;
+  list-style-type: disc;
+}
+
+/* 하위 목록은 위 항목에 붙인다 */
+.dd-editor .tiptap li > ul:not([data-type]) {
+  margin-block: 0;
+}
+
+/* 기호: 단계마다 ● ○ ■ 를 되풀이한다 */
+.dd-editor .tiptap ul:not([data-type]) ul:not([data-type]) {
+  list-style-type: circle;
+}
+.dd-editor .tiptap ul:not([data-type]) ul:not([data-type]) ul:not([data-type]) {
+  list-style-type: square;
+}
+.dd-editor .tiptap ul:not([data-type]) ul:not([data-type]) ul:not([data-type]) ul:not([data-type]) {
+  list-style-type: disc;
+}
+.dd-editor .tiptap ul:not([data-type]) > li::marker {
+  color: var(--dd-text);
+}

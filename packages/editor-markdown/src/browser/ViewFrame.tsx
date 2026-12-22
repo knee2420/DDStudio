@@ -1,6 +1,7 @@
 import type { Editor, ExtensionConfig } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import './viewFrame.css';
 
 /** 기능이 본문 밖의 화면에 더하는 것: 요소에 붙일 속성과, 그 안의 맨 위에 놓을 것 */
 export interface ViewDecoration {

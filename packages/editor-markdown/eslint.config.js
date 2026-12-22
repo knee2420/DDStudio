@@ -9,7 +9,6 @@ const sameContrib = { contrib: '{{ from.element.captured.contrib }}' };
 /** src 바로 아래 파일들. 폴더가 아니라 파일이라 파일 분류로 가린다 */
 const ASSEMBLY = { element: { type: 'src' }, file: { categories: 'assembly' } };
 const ASSEMBLY_BROWSER = { element: { type: 'src' }, file: { categories: 'assembly-browser' } };
-const STYLE = { element: { type: 'src' }, file: { categories: 'style' } };
 const ENTRY_COMMON = { element: { type: 'src' }, file: { categories: 'entry-common' } };
 const ENTRY_BROWSER = { element: { type: 'src' }, file: { categories: 'entry-browser' } };
 
@@ -48,7 +47,6 @@ export default [
       'boundaries/files': [
         { pattern: 'src/editor.all.ts', category: 'assembly' },
         { pattern: 'src/editor.all.browser.ts', category: 'assembly-browser' },
-        { pattern: 'src/style.css', category: 'style' },
         { pattern: 'src/index.ts', category: 'entry-common' },
         { pattern: 'src/react.ts', category: 'entry-browser' },
       ],
@@ -119,11 +117,11 @@ export default [
 
             // (src는 dev와 test를 가져오지 못한다: 허용 목록에 없음)
             // 코어 테스트: 앱처럼 출구로만 가져온다. 내부 파일은 직접 가져오지 않는다
-            { from: layer('test'), allow: { to: [layer('dev', 'test'), ENTRY_COMMON, ENTRY_BROWSER, STYLE] } },
+            { from: layer('test'), allow: { to: [layer('dev', 'test'), ENTRY_COMMON, ENTRY_BROWSER] } },
             // dev 페이지: src의 코어 쪽, dev, test
             {
               from: layer('dev'),
-              allow: { to: [layer('common', 'browser', 'dev', 'test'), ENTRY_COMMON, ENTRY_BROWSER, STYLE] },
+              allow: { to: [layer('common', 'browser', 'dev', 'test'), ENTRY_COMMON, ENTRY_BROWSER] },
             },
 
             // common 층은 화면 라이브러리를 쓰지 않는다

@@ -1,0 +1,42 @@
+.dd-completion {
+  box-sizing: border-box;
+  min-width: 220px;
+  max-width: 360px;
+  max-height: 320px;
+  padding: 6px;
+  overflow: auto;
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+}
+.dd-completion-group {
+  padding: 8px 8px 4px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+.dd-completion button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.dd-completion button[aria-selected='true'] {
+  background: var(--dd-hover);
+}
+.dd-completion-icon {
+  width: 24px;
+  color: var(--dd-muted);
+  text-align: center;
+}
+.dd-completion small {
+  margin-inline-start: auto;
+  color: var(--dd-muted);
+}

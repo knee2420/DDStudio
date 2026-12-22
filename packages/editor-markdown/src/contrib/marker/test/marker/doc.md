@@ -47,7 +47,7 @@ Marker 하나는 대상 하나에 붙습니다.
 
 1. `common/markerTypes.ts`의 `MARKER_KINDS`에 이름을 적습니다.
 2. `locales`에 `marker.<종류>`를 적습니다. 빠뜨리면 타입 검사에서 걸립니다.
-3. `style.css`에 색 `--dd-marker-<종류>`와 `[data-marker='<종류>']` 규칙을 적습니다.
+3. `tokens.css`에 색 `--dd-marker-<종류>`, `markerDecorations.css`에 `[data-marker='<종류>']` 규칙을 적습니다.
 4. `test/<종류>/`에 페이지를 만듭니다. 빠뜨리면 테스트가 실패합니다.
 
 ## 저장

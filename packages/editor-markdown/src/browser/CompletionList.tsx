@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
+import './completionList.css';
 
 export interface CompletionEntry {
   key: string;

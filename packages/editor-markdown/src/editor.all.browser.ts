@@ -8,6 +8,7 @@ import { calloutView } from './contrib/callout/browser/contribution';
 import { codeBlockView } from './contrib/codeBlock/browser/contribution';
 import { columnsView } from './contrib/columns/browser/contribution';
 import { documentEmbedView } from './contrib/documentEmbed/browser/contribution';
+import { footnoteView } from './contrib/footnote/browser/contribution';
 import { hashtagView } from './contrib/hashtag/browser/contribution';
 import { imageView } from './contrib/image/browser/contribution';
 import { markerView } from './contrib/marker/browser/contribution';
@@ -21,6 +22,7 @@ import { syncedBlockView } from './contrib/syncedBlock/browser/contribution';
 import { tableView } from './contrib/table/browser/contribution';
 import { tableOfContentsView } from './contrib/tableOfContents/browser/contribution';
 import { tabsView } from './contrib/tabs/browser/contribution';
+import { taskListView } from './contrib/taskList/browser/contribution';
 import { webEmbedView } from './contrib/webEmbed/browser/contribution';
 import { wikilinkView } from './contrib/wikilink/browser/contribution';
 import { contribExtensions, contributions } from './editor.all';
@@ -29,6 +31,8 @@ import { contribExtensions, contributions } from './editor.all';
 const viewContributions: ViewContribution[] = [
   calloutView,
   codeBlockView,
+  footnoteView,
+  taskListView,
   imageView,
   mediaView,
   webEmbedView,

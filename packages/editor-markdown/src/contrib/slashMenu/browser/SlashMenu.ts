@@ -27,7 +27,10 @@ export function slashMenu(items: MenuItem[]) {
         group,
         select: (editor, range) => {
           if (item.group !== 'action') recent = [item, ...recent.filter((other) => other !== item)].slice(0, RECENT);
-          editor.chain().focus().deleteRange(range).run();
+          // 글 뒤에서 고르면 그 글은 두고 아래에 새 블록을 만든다
+          const below = item.turnInto && range.from > editor.state.doc.resolve(range.from).start();
+          const chain = editor.chain().focus().deleteRange(range);
+          (below ? chain.insertBlockBelow() : chain).run();
           item.run(editor);
         },
       });

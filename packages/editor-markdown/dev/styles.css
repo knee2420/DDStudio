@@ -287,6 +287,88 @@ body {
   line-height: 1.6;
 }
 
+/* 블록의 명세 */
+.spec h2 {
+  margin: 36px 0 8px;
+  font-size: 18px;
+}
+
+.spec h2 code,
+.spec-files code,
+.spec-empty code {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.spec-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.spec-empty {
+  margin-right: 16px;
+  font-size: 14px;
+}
+
+.spec table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.spec :is(th, td) {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  word-break: keep-all;
+}
+
+.spec th {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.spec td:first-child {
+  white-space: nowrap;
+}
+
+.spec td + td:not(:last-child) {
+  min-width: 140px;
+}
+
+.spec .missing {
+  color: var(--muted);
+}
+
+.spec-note {
+  margin: 2px 0 0;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.spec .missing .spec-note {
+  color: #b42318;
+}
+
+.spec-example {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spec-example pre {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
 /* 이전·다음 */
 .docs-pager {
   display: flex;
@@ -302,7 +384,7 @@ body {
   text-decoration: none;
 }
 
-/* 편집기 글자 모양은 src/style.css에 있다. 위키 본문만 조금 다르게 한다 */
+/* 편집기 글자 모양은 src/browser/editorView.css에 있다. 위키 본문만 조금 다르게 한다 */
 .docs-body .tiptap h2 {
   padding-bottom: 6px;
   border-bottom: 1px solid var(--border);

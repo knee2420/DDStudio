@@ -1,0 +1,42 @@
+/* 고치는 카드. 번호 바로 아래에 뜨고, 자리가 없으면 반대쪽에 뜬다 */
+.dd-marker-popup {
+  position: absolute;
+  z-index: 60;
+  top: calc(anchor(top) + 14px);
+  right: anchor(right);
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+.dd-marker-card {
+  display: flow-root;
+  width: 280px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+}
+.dd-marker-card > .dd-toolbar {
+  gap: 4px;
+  padding: 6px 8px;
+  box-shadow: none;
+}
+.dd-marker-card small {
+  color: var(--dd-muted);
+}
+.dd-marker-card .dd-toolbar > button {
+  margin-inline-start: auto;
+}
+.dd-marker-card > :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  margin: 0 8px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--dd-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+}

@@ -2,12 +2,12 @@ import { StrictMode, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Editor } from '@tiptap/core';
 import { contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, MarkerNotes, PropertiesView, WordCount } from '../src/react';
-import '../src/style.css';
 import type { Demo } from './demo';
 import { GROUPS } from './groups';
 import { Inspector } from './Inspector';
 import { Playground } from './Playground';
 import { sampleServices } from './sampleServices';
+import { SpecTables } from './SpecTables';
 import './styles.css';
 
 /** 앱이 하는 일(문서 찾기, 파일 저장 등)은 메모리에서 흉내 낸다 */
@@ -99,7 +99,7 @@ function LiveDemo({ demo }: { demo: Demo }) {
         </div>
         {around && <WordCount editor={around} />}
       </div>
-      <Inspector markdown={markdown} extensions={extensions} />
+      <Inspector markdown={markdown} extensions={extensions} css={demo.css} />
     </section>
   );
 }
@@ -117,6 +117,7 @@ function DemoPage({ page }: { page: Page }) {
       </h1>
       <p className="docs-lead">{page.demo.description}</p>
       <LiveDemo demo={page.demo} />
+      {page.demo.spec && <SpecTables spec={page.demo.spec} />}
       <div className="docs-body">
         <EditorView markdown={page.demo.doc} editable={false} />
       </div>

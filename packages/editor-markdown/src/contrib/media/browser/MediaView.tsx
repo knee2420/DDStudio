@@ -5,6 +5,8 @@ import { servicesOf } from '../../../common/services';
 import { Audio } from '../common/Audio';
 import { Pdf } from '../common/Pdf';
 import { Video } from '../common/Video';
+import '../../../browser/media.css';
+import './mediaView.css';
 
 type MediaKind = 'pdf' | 'video' | 'audio';
 const ACCEPT: Record<MediaKind, string> = { pdf: 'application/pdf', video: 'video/*', audio: 'audio/*' };

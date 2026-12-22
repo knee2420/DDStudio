@@ -14,7 +14,7 @@
 - 편집 화면: `editor-markdown/react`의 `EditorView`
 - 바깥 확장은 `extensions`로 꽂습니다. contrib 전체는 화면 없이 쓸 때 `contribExtensions(services)`, 화면에서 `contribViewExtensions(services)`입니다.
 - `parseMarkdown`과 `serializeMarkdown`에는 한 번 만든 확장 목록을 계속 넘깁니다. 목록이 같으면 변환기를 다시 만들지 않습니다.
-- 모양: 앱에서 `editor-markdown/style.css`를 가져옵니다.
+- 모양: `editor-markdown/react`에 함께 옵니다. 앱은 `:root`에 `--dd-` 토큰을 적어 바꿉니다.
 - 속성만 읽고 쓰기: `readFrontmatter(markdown)`, `writeFrontmatter(markdown, 바꿀 속성)`. 읽을 수 없는 속성을 고치려 하면 `EditorError`(`code: 'invalidFrontmatter'`)를 냅니다.
 
 ## 자리를 가리켜 읽고 바꾸기

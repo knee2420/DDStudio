@@ -4,6 +4,8 @@ import { isWebUrl } from '../../../common/fileKind';
 import { servicesOf } from '../../../common/services';
 import { Bookmark } from '../common/Bookmark';
 import { Embed } from '../common/Embed';
+import '../../../browser/media.css';
+import './webEmbedView.css';
 
 function BookmarkView({ node, editor, updateAttributes }: NodeViewProps) {
   const { url, title, description } = node.attrs as Record<'url' | 'title' | 'description', string>;

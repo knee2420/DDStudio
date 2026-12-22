@@ -5,7 +5,6 @@ import { onTestFinished } from 'vitest';
 import { sampleServices, type SampleServices } from '../dev/sampleServices';
 import type { CollaborationSession } from '../src/index';
 import { contribViewExtensions, EditorView } from '../src/react';
-import '../src/style.css';
 
 interface OpenOptions {
   services?: SampleServices;

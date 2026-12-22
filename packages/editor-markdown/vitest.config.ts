@@ -12,7 +12,7 @@ export default defineConfig({
         test: {
           name: 'common',
           // style.test.ts가 원문을 읽는다. 적지 않으면 CSS는 빈 글자로 온다
-          css: { include: [/style\.css/] },
+          css: { include: [/\.css/] },
           environment: 'node',
           include: ['test/**/*.test.ts', 'src/contrib/*/test/**/*.test.ts'],
         },

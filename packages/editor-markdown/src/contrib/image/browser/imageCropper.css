@@ -1,0 +1,23 @@
+.dd-cropper-stage {
+  position: relative;
+  width: fit-content;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+.dd-cropper-stage img {
+  display: block;
+  max-width: 100%;
+  border-radius: 4px;
+}
+.dd-cropper-area {
+  position: absolute;
+  box-shadow: 0 0 0 9999px var(--dd-dim), inset 0 0 0 2px var(--dd-on-color);
+  pointer-events: none;
+}
+.dd-cropper-area[data-shape='rounded'] {
+  border-radius: 12%;
+}
+.dd-cropper-area[data-shape='ellipse'] {
+  border-radius: 50%;
+}

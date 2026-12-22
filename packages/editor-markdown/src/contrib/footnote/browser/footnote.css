@@ -1,0 +1,15 @@
+.dd-footnote-reference {
+  color: var(--dd-accent);
+}
+.dd-footnote {
+  position: relative;
+  padding-inline-start: 24px;
+  color: var(--dd-muted);
+  font-size: 0.9em;
+}
+.dd-footnote::before {
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--dd-accent);
+  content: attr(data-footnote-text);
+}

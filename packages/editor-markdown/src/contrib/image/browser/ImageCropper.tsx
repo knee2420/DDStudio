@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core';
 import { useRef, useState, type PointerEvent } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
+import './imageCropper.css';
 
 const SHAPES = ['rectangle', 'rounded', 'ellipse'] as const;
 type Shape = (typeof SHAPES)[number];
@@ -73,7 +74,7 @@ export function ImageCropper({ editor, url, name, onDone }: ImageCropperProps) {
         <img ref={image} src={url} alt="" crossOrigin="anonymous" draggable={false} />
         <div className="dd-cropper-area" data-shape={shape} style={{ left: percent(area.x), top: percent(area.y), width: percent(area.width), height: percent(area.height) }} />
       </div>
-      <div className="dd-image-bar">
+      <div className="dd-controls dd-image-bar">
         {SHAPES.map((name) => (
           <button key={name} type="button" aria-pressed={shape === name} onClick={() => setShape(name)}>
             {message(services, `crop.${name}`)}

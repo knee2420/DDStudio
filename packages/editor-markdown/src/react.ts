@@ -1,4 +1,7 @@
-// 출구 "./react" : 편집 화면
+// 출구 "./react" : 편집 화면. 모양은 화면마다 옆에 둔 CSS가 함께 온다
+// 아래 둘은 다른 CSS보다 먼저 읽는다
+import './browser/tokens.css';
+import './browser/shared.css';
 export { EditorView } from './browser/EditorView';
 export type { EditorViewProps } from './browser/EditorView';
 export { contribViewExtensions } from './editor.all.browser';

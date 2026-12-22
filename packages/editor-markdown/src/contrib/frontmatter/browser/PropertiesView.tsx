@@ -6,6 +6,7 @@ import { ViewFrame } from '../../../browser/ViewFrame';
 import { servicesOf } from '../../../common/services';
 import { getProperties, type PropertyValue } from '../common/frontmatter';
 import { parseProperty, PROPERTY_KINDS, propertyKind, type PropertyKind } from '../common/propertyKind';
+import './propertiesView.css';
 
 /** 문서 속성(frontmatter). 앱이 문서 위에 놓는다. 속성이 없으면 추가 버튼만 보인다 */
 export function PropertiesView({ editor }: { editor: Editor }) {
@@ -34,12 +35,12 @@ export function PropertiesView({ editor }: { editor: Editor }) {
     return () => dom.removeEventListener('keydown', onKeyDown);
   }, [editor]);
 
-  if (properties === null) return <p className="dd-properties">{message(services, 'properties.invalid')}</p>;
+  if (properties === null) return <p className="dd-controls dd-properties">{message(services, 'properties.invalid')}</p>;
   const entries = Object.entries(properties);
   if (!editable && entries.length === 0) return null;
 
   return (
-    <ViewFrame editor={editor} view="properties" className="dd-properties">
+    <ViewFrame editor={editor} view="properties" className="dd-controls dd-properties">
       {entries.map(([name, value]) => {
         const kind = propertyKind(name, value);
         return (

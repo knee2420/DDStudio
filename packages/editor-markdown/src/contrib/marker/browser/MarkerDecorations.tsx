@@ -5,6 +5,7 @@ import { nodeIn } from '../common/markerTarget';
 import type { Marker } from '../common/markerTypes';
 import { markerAnchor, markerSummary } from './markerAnchor';
 import { openMarker } from './MarkerCard';
+import './markerDecorations.css';
 
 interface Target {
   range: DocumentRange;

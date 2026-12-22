@@ -14,7 +14,7 @@ function DocumentEmbedView({ node, editor }: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="dd-document-embed">
-      <div className="dd-document-embed-head" data-drag-handle>
+      <div className="dd-controls dd-document-embed-head" data-drag-handle>
         <button type="button" title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
           {linkText(location)}
         </button>

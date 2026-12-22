@@ -1,0 +1,79 @@
+/* 본문 위의 알림 */
+.dd-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-delete-soft);
+  color: var(--dd-delete);
+  font-size: var(--dd-ui-size);
+}
+
+/* 본문. 왼쪽 여백에 손잡이가 놓인다 (blockHandle) */
+.dd-editor .tiptap {
+  padding-inline: 56px 24px;
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-text-size);
+  line-height: 1.7;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.dd-editor .tiptap[contenteditable='false'] {
+  padding-inline: 0;
+}
+.dd-editor .tiptap > * + * {
+  margin-block-start: 0.6em;
+}
+.dd-editor .tiptap :is(p, ol) {
+  margin-block: 0.4em;
+}
+.dd-editor .tiptap ol {
+  padding-inline-start: 24px;
+}
+.dd-editor .tiptap a {
+  color: var(--dd-accent);
+}
+.dd-editor .tiptap blockquote {
+  margin-inline: 0;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--dd-border);
+}
+.dd-editor .tiptap hr {
+  margin-block: 20px;
+  border: 0;
+  border-block-start: 1px solid var(--dd-border);
+}
+.dd-editor .tiptap :not(pre) > code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--dd-code);
+  font-family: var(--dd-font-code);
+  font-size: 0.9em;
+}
+.dd-raw-block,
+.dd-raw-inline {
+  color: var(--dd-muted);
+  font-family: var(--dd-font-code);
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+
+/* 함께 고치는 사람과 에이전트의 커서. 색은 참여자마다 다르다 */
+.collaboration-carets__caret {
+  position: relative;
+  margin-inline: -1px;
+  border-inline: 1px solid;
+  pointer-events: none;
+}
+.collaboration-carets__label {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 1px 6px;
+  border-radius: 4px 4px 4px 0;
+  color: var(--dd-on-color);
+  font-size: var(--dd-ui-size-small);
+  line-height: 1.5;
+  white-space: nowrap;
+  user-select: none;
+}

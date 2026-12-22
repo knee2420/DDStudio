@@ -6,6 +6,7 @@ import { message } from '../../../browser/messages';
 import type { MessageKey } from '../../../common/messageKey';
 import { servicesOf } from '../../../common/services';
 import { CELL_COLORS } from '../common/Table';
+import './tableControls.css';
 
 type Action = [icon: string, label: MessageKey, run: (chain: ChainedCommands) => ChainedCommands];
 
@@ -40,7 +41,7 @@ function TableControlsPanel({ editor }: FloatingPanelProps) {
   const can = useEditorState({ editor, selector: ({ editor }) => ({ merge: editor.can().mergeCells(), split: editor.can().splitCell() }) });
 
   return (
-    <div className="dd-toolbar" role="toolbar" aria-label={message(services, 'block.table')}>
+    <div className="dd-controls dd-toolbar" role="toolbar" aria-label={message(services, 'block.table')}>
       {ACTIONS.map((group, index) => (
         <div key={index}>
           {group.map(([icon, label, run]) => (
@@ -106,7 +107,7 @@ const addButton = (label: MessageKey, add: typeof addRow, end: (map: TableMap) =
       editor.view.dispatch(add(editor.state.tr, rect, end(map)));
     };
     return (
-      <div className="dd-toolbar">
+      <div className="dd-controls dd-toolbar">
         <button type="button" title={text} aria-label={text} onClick={run}>
           +
         </button>

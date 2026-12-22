@@ -1,0 +1,8 @@
+/* 빈 블록의 안내 글자. 자리를 차지하지 않아 커서가 글자 앞에 선다. 읽기 전용이면 보이지 않는다 */
+.dd-editor .tiptap[contenteditable='true'] [data-placeholder]::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--dd-placeholder);
+  pointer-events: none;
+}

@@ -1,0 +1,7 @@
+.dd-synced-source {
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--dd-accent);
+}
+.dd-synced-block {
+  border-color: var(--dd-accent);
+}

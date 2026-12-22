@@ -4,6 +4,7 @@ import { floatingPanel, type FloatingPanelProps } from '../../../browser/floatin
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { getSuggestions, type Suggestion } from '../common/SuggestedEdits';
+import './suggestionCard.css';
 
 /** 커서가 있는 제안 */
 const suggestionAt = ({ state }: FloatingPanelProps['editor']): Suggestion | undefined =>
@@ -15,7 +16,7 @@ function SuggestionCardPanel({ editor }: FloatingPanelProps) {
   if (!suggestion) return null;
   const { id, author, inserted, deleted } = suggestion;
   return (
-    <div className="dd-toolbar dd-suggestion-card">
+    <div className="dd-controls dd-toolbar dd-suggestion-card">
       {author && <small>{author}</small>}
       {deleted && <del>{deleted}</del>}
       {inserted && <ins>{inserted}</ins>}

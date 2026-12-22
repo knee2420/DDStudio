@@ -2,10 +2,11 @@ import { Extension, type Editor } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { NodeSelection, Plugin } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
+import './columnDragging.css';
 
 /** 블록 오른쪽 끝에서 이만큼 안에 놓으면 옆에 놓은 것으로 본다 */
 const SIDE = 60;
-/** 열과 열 사이를 잡을 수 있는 너비. style.css의 간격과 맞춘다 */
+/** 열과 열 사이를 잡을 수 있는 너비. columnDragging.css의 간격과 맞춘다 */
 const GAP = 24;
 const MIN_WIDTH = 10;
 

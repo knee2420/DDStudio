@@ -8,6 +8,7 @@ import { replaceSyncedSource } from '../../../common/markdown/section';
 import { message } from '../../../browser/messages';
 import { servicesOf, type DocumentLocation } from '../../../common/services';
 import { selectedSourceId, SyncedBlock } from '../common/SyncedBlock';
+import './syncedBlockView.css';
 
 /** 고치기를 멈추고 이만큼 지나면 원본에 저장한다 */
 const SAVE_DELAY = 400;
@@ -59,7 +60,7 @@ function SyncedBlockView({ node, editor }: NodeViewProps) {
   const editable = editor.isEditable && Boolean(location.target && services.writeDocument);
   return (
     <NodeViewWrapper className="dd-synced-block">
-      <div className="dd-document-embed-head" data-drag-handle>
+      <div className="dd-controls dd-document-embed-head" data-drag-handle>
         <button type="button" title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
           {linkText(location)}
         </button>

@@ -2,13 +2,18 @@ import type { Editor } from '@tiptap/core';
 import { expect, test } from 'vitest';
 import { contribExtensions, createEditor, findRanges } from '../src/index';
 
-/** 명령마다 실제로 할 수 있는 상황 하나. [처음 글, 커서를 둘 글자, 인자] */
+/** 명령마다 실제로 할 수 있는 상황 하나. [처음 글, 커서를 둘 글자(뒤에 |를 붙이면 글자 끝), 인자] */
 const CASES: Record<string, [markdown: string, cursor: string, ...args: unknown[]]> = {
   replaceMarkdown: ['하나\n', '하나', { at: { quote: '하나' }, markdown: '둘' }],
   updateMarkdown: ['하나\n', '하나', '둘\n'],
   moveBlockUp: ['하나\n\n둘\n', '둘'],
   moveBlockDown: ['하나\n\n둘\n', '하나'],
   duplicateBlock: ['하나\n', '하나'],
+  insertBlockBelow: ['하나\n', '하나'],
+  splitHeading: ['# 하나\n', '하나'],
+  setBulletList: ['1. 하나\n', '하나'],
+  unwrapListItem: ['- 하나\n', '하나'],
+  joinNextBlock: ['하나\n\n---\n', '하나|'],
   deleteBlock: ['하나\n\n둘\n', '하나'],
   setCallout: ['하나\n', '하나', 'tip'],
   setColumnWidths: [':::columns\n\n:::column\n\n하나\n\n:::\n\n:::column\n\n둘\n\n:::\n\n:::\n', '하나', { widths: [30, 70] }],
@@ -40,8 +45,10 @@ test('우리 명령은 모두 아래 검사를 받는다', () => {
 
 test.each(Object.entries(CASES))('%s: 할 수 있는지 묻기만 하면 아무것도 바꾸지 않는다', (name, [markdown, cursor, ...rest]) => {
   const editor = createEditor({ markdown, extensions: contribExtensions() });
-  editor.commands.setTextSelection(findRanges(editor, { quote: cursor })[0].from);
-  editor.commands.addMarker({ at: { quote: cursor }, id: 'marked' });
+  const quote = cursor.replace('|', '');
+  const range = findRanges(editor, { quote })[0];
+  editor.commands.setTextSelection(cursor === quote ? range.from : range.to);
+  editor.commands.addMarker({ at: { quote }, id: 'marked' });
   const args = rest.map((arg) => (arg === 'SUGGESTION' ? firstSuggestion(editor) : arg));
   type AnyCommands = Record<string, (...args: unknown[]) => boolean>;
 

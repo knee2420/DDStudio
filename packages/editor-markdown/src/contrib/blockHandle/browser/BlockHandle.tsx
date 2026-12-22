@@ -1,28 +1,29 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { DragHandlePlugin, normalizeNestedOptions, type DragHandleRule } from '@tiptap/extension-drag-handle';
-import { NodeRangeSelection } from '@tiptap/extension-node-range';
-import { NodeSelection, Plugin } from '@tiptap/pm/state';
+import { Plugin } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import { ReactRenderer } from '@tiptap/react';
 import { useState } from 'react';
+import { isBlock, isListItem } from '../../../common/blocks';
+import { BlockSelection } from '../../../common/blockSelection';
 import type { MenuItem } from '../../../common/menuItem';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { BlockMenu } from './BlockMenu';
+import './blockHandle.css';
 
 /** 목록 기호가 차지하는 너비 */
 const MARKER = 24;
 
-const ITEMS = ['listItem', 'taskItem'];
-const LAYOUT = ['columns', 'column', 'tabs', 'tab'];
-
-/** 잡지 않는 것: 열과 탭의 틀, 목록 항목 안의 문단, 표 안의 내용(표 전체를 잡는다) */
-const skipParts: DragHandleRule = {
-  id: 'skipParts',
-  evaluate: ({ node, parent, $pos, depth }) => {
-    const inTable = Array.from({ length: depth }, (_, index) => $pos.node(index).type.name).includes('table');
-    return inTable || LAYOUT.includes(node.type.name) || ITEMS.includes(parent?.type.name ?? '') ? 1000 : 0;
-  },
+/** 블록만 잡는다 */
+const onlyBlocks: DragHandleRule = {
+  id: 'onlyBlocks',
+  evaluate: ({ node, $pos, depth }) => (isBlock($pos, depth, node) ? 0 : 1000),
 };
+
+/** 이 블록이 이미 골라 둔 여러 블록 안에 있으면 그 선택 */
+const selectionAround = ({ state: { selection } }: Editor, pos: number) =>
+  selection instanceof BlockSelection && selection.from <= pos && selection.to > pos ? selection : null;
 
 interface HandleProps {
   editor: Editor;
@@ -41,20 +42,18 @@ function Handle({ editor, pos, items }: HandleProps) {
 
   /** 이미 여러 블록을 골랐고 이 블록이 그 안에 있으면 그대로 둔다 */
   const select = () => {
-    const { selection, doc, tr } = editor.state;
-    const covered = selection instanceof NodeRangeSelection && selection.from <= pos && selection.to > pos;
-    if (!covered && doc.nodeAt(pos)) editor.view.dispatch(tr.setSelection(NodeSelection.create(doc, pos)));
+    const { doc, tr } = editor.state;
+    if (!selectionAround(editor, pos) && doc.nodeAt(pos)) editor.view.dispatch(tr.setSelection(BlockSelection.create(doc, pos, pos + 1)));
   };
   const add = () => {
     const node = editor.state.doc.nodeAt(pos);
     if (!node) return;
-    const empty = node.type.name === 'paragraph' && node.content.size === 0;
-    const at = empty ? pos : pos + node.nodeSize;
-    const item = ITEMS.includes(node.type.name);
+    const text = isListItem(node) ? node.firstChild! : node;
+    const empty = text.isTextblock && !text.type.spec.code && text.content.size === 0;
+    const inside = pos + (isListItem(node) ? 2 : 1);
     const chain = editor.chain().focus();
-    if (!empty) chain.insertContentAt(at, item ? { type: node.type.name, content: [{ type: 'paragraph' }] } : { type: 'paragraph' });
-    // 빈 줄에서 /를 치면 뜨는 메뉴를 그대로 연다
-    chain.setTextSelection(at + (item ? 2 : 1)).insertContent('/').run();
+    // 빈 블록이면 그 자리에서, 아니면 아래에 새 블록을 만들어 / 메뉴를 연다
+    (empty ? chain.setTextSelection(inside) : chain.insertBlockBelow(inside)).insertContent('/').run();
   };
   return (
     <>
@@ -86,27 +85,51 @@ export const blockHandle = (items: MenuItem[]) =>
     addProseMirrorPlugins() {
       const { editor } = this;
       const element = document.createElement('div');
-      element.className = 'dd-block-handle';
+      element.className = 'dd-controls dd-block-handle';
       element.style.visibility = 'hidden';
       let pos = -1;
       let handle: ReactRenderer | null = null;
+      let dragged: BlockSelection | null = null;
 
       /** 첫 줄의 왼쪽. 목록이면 기호를 비켜 간다 */
       const firstLine = () => {
         const dom = editor.view.nodeDOM(pos);
         if (!(dom instanceof HTMLElement)) return null;
         const { left, top, height } = dom.getBoundingClientRect();
-        const marker = ITEMS.includes(editor.state.doc.nodeAt(pos)!.type.name) ? MARKER : 0;
+        const marker = isListItem(editor.state.doc.nodeAt(pos)!) ? MARKER : 0;
         const line = Math.min(parseFloat(getComputedStyle(dom).lineHeight) || 26, height);
         return { getBoundingClientRect: () => new DOMRect(left - marker - 4, top, 0, line) };
+      };
+
+      /** Tiptap의 손잡이는 잡은 블록 하나만 끈다. 여러 블록을 골라 두었으면 모두 끌게 바꾼다 */
+      const dragSelected = (event: DragEvent) => {
+        if (!dragged || dragged.blocks.length < 2) return;
+        const { view } = editor;
+        const { doc, tr } = view.state;
+        const { $from, $to, from, to } = dragged;
+        // 같은 목록의 항목들은 항목째 끌어야 목록 사이에 놓인다
+        const slice = $from.parent === $to.parent ? doc.slice(from, to) : dragged.content();
+        view.dispatch(tr.setSelection(dragged));
+        view.dragging = { slice, move: true, node: dragged } as unknown as typeof view.dragging;
+        showDragged(view, dragged, event);
+      };
+      /** 놓은 뒤에도 옮긴 블록들이 골라진 채로 둔다 */
+      const selectDropped = () => {
+        const { doc, selection, tr } = editor.state;
+        if (dragged && dragged.blocks.length > 1 && !(selection instanceof BlockSelection)) {
+          editor.view.dispatch(tr.setSelection(BlockSelection.create(doc, selection.from, selection.to)));
+        }
+        dragged = null;
       };
       return [
         DragHandlePlugin({
           editor,
           element,
-          nestedOptions: normalizeNestedOptions({ rules: [skipParts], edgeDetection: 'none' }),
+          nestedOptions: normalizeNestedOptions({ rules: [onlyBlocks], edgeDetection: 'none' }),
           computePositionConfig: { placement: 'left' },
           getReferencedVirtualElement: firstLine,
+          onElementDragStart: () => (dragged = selectionAround(editor, pos)),
+          onElementDragEnd: selectDropped,
           onNodeChange: (change) => {
             pos = change.pos;
             if (pos >= 0) handle?.updateProps({ pos });
@@ -117,9 +140,26 @@ export const blockHandle = (items: MenuItem[]) =>
           view: () => {
             handle = new ReactRenderer(Handle, { editor, props: { editor, pos, items } });
             element.append(handle.element);
-            return { destroy: () => handle?.destroy() };
+            // 손잡이 플러그인이 먼저 등록한 것 다음에 불린다
+            element.addEventListener('dragstart', dragSelected);
+            return {
+              destroy: () => {
+                element.removeEventListener('dragstart', dragSelected);
+                handle?.destroy();
+              },
+            };
           },
         }),
       ];
     },
   });
+
+/** 끄는 동안 마우스 옆에 보일 모습 */
+function showDragged(view: EditorView, { blocks }: BlockSelection, event: DragEvent): void {
+  const image = view.dom.cloneNode() as HTMLElement;
+  image.append(...blocks.flatMap(({ from }) => view.nodeDOM(from)?.cloneNode(true) ?? []));
+  Object.assign(image.style, { position: 'absolute', top: '-10000px' });
+  view.dom.parentElement!.append(image);
+  event.dataTransfer?.setDragImage(image, 0, 0);
+  setTimeout(() => image.remove());
+}

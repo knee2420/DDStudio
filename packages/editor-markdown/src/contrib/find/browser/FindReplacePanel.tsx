@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { message } from '../../../browser/messages';
 import type { MessageKey } from '../../../common/messageKey';
 import { servicesOf } from '../../../common/services';
+import './findReplacePanel.css';
 
 /** 찾기와 바꾸기 창. 앱이 놓아 두면 편집기에서 Ctrl+F(찾기), Ctrl+H(바꾸기)를 누를 때 보인다 */
 export function FindReplacePanel({ editor }: { editor: Editor }) {
@@ -61,7 +62,7 @@ export function FindReplacePanel({ editor }: { editor: Editor }) {
   );
   return (
     <div
-      className="dd-find"
+      className="dd-controls dd-find"
       role="search"
       onKeyDown={(event) => {
         if (event.key === 'Escape') close();

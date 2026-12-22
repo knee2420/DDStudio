@@ -1,10 +1,11 @@
 # editor-markdown
 
-Markdown 편집기 엔진 (Tiptap 3 위). 출구는 셋입니다.
+Markdown 편집기 엔진 (Tiptap 3 위). 출구는 둘입니다.
 
 - `editor-markdown`: 화면 없이 쓰는 편집기와 Markdown 변환 (`createEditor`, `hasUnknownContent`, `editorExtensions`, `contribExtensions`, `parseMarkdown`, `serializeMarkdown`, `findRanges`, `readMarkdown`, `getMarkers`, `MARKER_KINDS`, `getProperties`, `readFrontmatter`, `writeFrontmatter`)
 - `editor-markdown/react`: 편집 화면 (`EditorView`, `contribViewExtensions`)과 앱이 둘레에 놓는 화면 (`PropertiesView`, `DocumentOutline`, `MarkerNotes`, `FindReplacePanel`, `WordCount`)
-- `editor-markdown/style.css`: 모양
+
+모양(CSS)은 `editor-markdown/react`에 함께 옵니다. 앱은 `:root`에 `--dd-` 토큰을 적어 바꿉니다. 토큰 목록은 `src/browser/tokens.css`입니다.
 
 ```tsx
 const extensions = contribViewExtensions(services); // 문서를 열 때 한 번
@@ -43,14 +44,14 @@ src/
 ├ editor.all.ts           contrib 조립 목록 (화면 없이)
 ├ editor.all.browser.ts   contrib 조립 목록 (화면)
 ├ index.ts                출구 "editor-markdown"
-├ react.ts                출구 "editor-markdown/react"
-└ style.css               출구 "editor-markdown/style.css"
+└ react.ts                출구 "editor-markdown/react"
 locales/                  메뉴와 버튼의 글자 (ko, en)
 test/
 ├ exports/                export 테스트 (export 하나 = 파일 하나), 시작하기 페이지
 ├ features/<불릿>/         StarterKit이 주는 기능. 불릿마다 폴더 하나
 ├ editMarkdown.ts         기능 테스트 도우미 (화면 없이)
-└ openEditor.tsx          기능 테스트 도우미 (화면)
+├ openEditor.tsx          기능 테스트 도우미 (화면)
+└ specExamples.tsx        명세의 예시를 눌러 보는 도우미 (화면)
 dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleServices.ts에 앱 대역, agent.ts에 에이전트 대역)
                           처음 화면은 "에디터 체험": 모든 기능을 담은 sample.md를 편집기로 띄운다
 ```
@@ -60,6 +61,7 @@ dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleSe
 | 파일 | 내용 |
 |---|---|
 | `demo.ts` | 묶음, 순서, 제목, 설명 |
+| `spec.ts` | 블록의 명세. Tiptap의 자리(`addCommands`, `addKeyboardShortcuts` …)마다 표 하나. 지금은 `heading`, `bulletList`에만 있다. `testExamples(spec)`이 적힌 예시를 실제로 눌러 본다 |
 | `doc.md` | 페이지 설명 |
 | `roundtrip.md` | 읽고 다시 써도 같아야 하는 원본. 라이브 데모의 처음 내용 |
 | `<불릿>.test.ts` | 화면 없이 도는 테스트 |
@@ -85,12 +87,12 @@ dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleSe
 | 블록 | `frontmatter` | `frontmatter`, `propertyKind`, `FrontmatterEditing` | `PropertiesView` |
 | | `callout` | `Callout` | `CalloutView` |
 | | `codeBlock` | `CodeBlock` | `CodeBlockView` |
-| | `footnote` | `Footnote` | |
+| | `footnote` | `Footnote` | CSS만 |
 | | `columns` | `Columns` | `ColumnDragging` |
 | | `tabs` | `Tabs` | `TabsView` |
 | | `syncedBlock` | `SyncedBlock`, `SyncedSource` | `SyncedBlockView` |
 | | `tableOfContents` | `TableOfContents`, `TableOfContentsBlock` | `TableOfContentsView`, `DocumentOutline` |
-| 목록 | `taskList` | `TaskList` | |
+| 목록 | `taskList` | `TaskList` | CSS만 |
 | 표 | `table` | `Table`, `tableMarkdown` | `TableControls`, `TableAddRow`, `TableAddColumn` |
 | 미디어 | `image` | `Image` | `ImageView`, `ImageCropper` |
 | | `media` | `Pdf`, `Video`, `Youtube`, `Audio` | `MediaView` |
@@ -103,11 +105,24 @@ dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleSe
 | | `selectionMenu` | | `SelectionMenu` |
 | | `blockHandle` | | `BlockHandle`, `BlockMenu` |
 | Marker | `marker` | `Marker` | `MarkerDecorations`, `MarkerCard`, `MarkerNotes` |
-| 선택과 이동 | `blockEditing` | `BlockCommands` | `BlockSelection` |
+| 선택과 이동 | `blockEditing` | `BlockCommands` | `BlockSelecting` |
 | | `find` | `FindReplace` | `FindReplacePanel` |
 | | `paste` | | `HtmlPaste`, `FilePaste` |
 | 검토 | `suggestions` | `SuggestedEdits` | `SuggestionCard` |
 | | `wordCount` | `CharacterCount` | `WordCount` |
+
+### CSS
+
+화면 파일 옆에 같은 이름으로 둡니다. `CalloutView.tsx`는 `calloutView.css`를 마지막 `import`로 가져옵니다. 화면 파일이 없는 기능은 `browser/contribution.ts`가 가져옵니다.
+
+`src/browser`의 둘은 `react.ts`가 가장 먼저 읽습니다.
+
+- `tokens.css`: 색, 글꼴, 크기
+- `shared.css`: 여러 화면이 함께 쓰는 버튼과 입력, 떠 있는 화면. 버튼이나 입력이 든 바깥 요소에 `dd-controls`를 붙이면 같은 모양이 됩니다.
+
+### 블록의 기준
+
+무엇이 블록인지는 `common/blocks.ts` 한 곳에서 정하고, 고른 상태는 `common/blockSelection.ts`, 넣고 빼기는 `common/editBlocks.ts`를 씁니다. 블록을 다루는 기능은 노드 종류를 직접 따지지 않고 이 셋을 부릅니다.
 
 ## 관리 규정
 
@@ -122,7 +137,8 @@ dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleSe
 | 코어는 contrib를 모른다. contrib를 모으는 곳은 `editor.all.ts`와 `editor.all.browser.ts`뿐이다. 출구는 앱이 따로 쓰는 것만 골라 내보낸다 | `lint` |
 | contrib 폴더의 층마다 `contribution.ts`가 있고 조립 목록에 올라 있다 | `test` |
 | 명령은 `dispatch`가 없으면(`can()`으로 묻기만 하면) 아무것도 바꾸지 않는다. 새 명령은 `test/commands.test.ts`에 한 줄 적는다 | `test` |
-| 색과 글꼴은 `style.css`의 토큰 묶음에만 적는다 | `test` |
+| CSS는 쓰는 화면 파일 옆에 두고, 그 파일이 가져온다 | `test` |
+| 색과 글꼴은 `browser/tokens.css`에만 적는다 | `test` |
 | contrib끼리 서로 가져오지 않는다 | `lint` |
 | `src`는 `dev/`, `test/`, 문서·스타일 원본을 가져오지 않는다 | `lint` |
 | `src` 안의 파일은 정해진 층 중 하나에 속한다 | `lint` |

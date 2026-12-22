@@ -5,6 +5,7 @@ import { CompletionList, type CompletionListHandle } from '../../../browser/Comp
 import type { MenuItem } from '../../../common/menuItem';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
+import './blockMenu.css';
 
 interface BlockMenuProps {
   editor: Editor;

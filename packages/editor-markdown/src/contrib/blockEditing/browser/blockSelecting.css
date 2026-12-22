@@ -1,0 +1,9 @@
+.dd-editor .ProseMirror-selectednode,
+.dd-editor .dd-selected-block {
+  border-radius: 4px;
+  background: var(--dd-accent-soft);
+  outline: 2px solid var(--dd-accent-soft);
+}
+.dd-editor .dd-selecting-blocks *::selection {
+  background: transparent;
+}

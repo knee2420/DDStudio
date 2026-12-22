@@ -1,31 +1,33 @@
-import type { ButtonHTMLAttributes } from 'react';
+import { Button as BaseButton } from '@base-ui/react/button';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { mergeClassName } from '../../../shared/cn';
 import './button.css';
 
-export type ButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger' | 'icon' | 'swatch';
-export type ButtonSize = 'sm' | 'md';
+export const buttonVariants = cva('dd-btn', {
+  variants: {
+    variant: {
+      primary: 'dd-btn--primary',
+      subtle: 'dd-btn--subtle',
+      outline: 'dd-btn--outline',
+      ghost: 'dd-btn--ghost',
+      danger: 'dd-btn--danger',
+    },
+    size: {
+      xs: 'dd-btn--xs',
+      sm: 'dd-btn--sm',
+      md: 'dd-btn--md',
+      lg: 'dd-btn--lg',
+      icon: 'dd-btn--icon',
+    },
+  },
+  defaultVariants: {
+    variant: 'subtle',
+    size: 'md',
+  },
+});
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  pressed?: boolean;
-}
+export type ButtonProps = BaseButton.Props & VariantProps<typeof buttonVariants>;
 
-export function Button({
-  variant = 'ghost',
-  size = 'md',
-  pressed,
-  type = 'button',
-  className,
-  ...props
-}: ButtonProps) {
-  return (
-    <button
-      type={type}
-      data-variant={variant}
-      data-size={size}
-      aria-pressed={pressed}
-      className={className ? `dk-button ${className}` : 'dk-button'}
-      {...props}
-    />
-  );
+export function Button({ variant, size, className, ...props }: ButtonProps) {
+  return <BaseButton className={mergeClassName(buttonVariants({ variant, size }), className)} {...props} />;
 }

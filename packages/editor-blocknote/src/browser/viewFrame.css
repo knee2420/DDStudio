@@ -1,0 +1,6 @@
+.dd-view-widget {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 4px;
+}

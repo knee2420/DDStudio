@@ -1,0 +1,66 @@
+.dd-number-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+}
+
+.dd-number-field-scrub {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 500;
+  color: var(--dd-text-secondary);
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.dd-number-field-group {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--dd-control-height-md);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  overflow: hidden;
+}
+
+.dd-number-field-group:focus-within {
+  border-color: var(--dd-ring);
+  box-shadow: 0 0 0 2px var(--dd-accent-soft);
+}
+
+.dd-number-field-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  border: none;
+  background: var(--dd-panel);
+  color: var(--dd-text);
+  cursor: pointer;
+}
+
+.dd-number-field-btn:hover:not([data-disabled]) {
+  background: var(--dd-hover);
+}
+
+.dd-number-field-btn[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dd-number-field-input {
+  width: 64px;
+  min-width: 0;
+  border: none;
+  border-left: 1px solid var(--dd-border);
+  border-right: 1px solid var(--dd-border);
+  outline: none;
+  text-align: center;
+  background: transparent;
+  color: var(--dd-text);
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-sm);
+  font-variant-numeric: tabular-nums;
+}

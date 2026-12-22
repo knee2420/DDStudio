@@ -1,0 +1,50 @@
+.dd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--dd-radius-full);
+  border: 1px solid transparent;
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dd-badge--neutral {
+  background: var(--dd-subtle);
+  color: var(--dd-text-secondary);
+}
+
+.dd-badge--accent {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+
+.dd-badge--info {
+  background: var(--dd-info-soft);
+  color: var(--dd-info);
+}
+
+.dd-badge--success {
+  background: var(--dd-success-soft);
+  color: var(--dd-success);
+}
+
+.dd-badge--warning {
+  background: var(--dd-warning-soft);
+  color: var(--dd-warning);
+}
+
+.dd-badge--danger {
+  background: var(--dd-danger-soft);
+  color: var(--dd-danger);
+}
+
+.dd-badge--outline {
+  background: transparent;
+  border-color: var(--dd-border);
+  color: var(--dd-text-secondary);
+}

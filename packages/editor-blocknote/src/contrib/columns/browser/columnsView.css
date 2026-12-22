@@ -1,0 +1,14 @@
+/* BlockNote는 slot 안에 상자를 하나 더 둔다 */
+.dd-columns-row,
+.dd-columns-row > [data-node-view-content-react] {
+  display: flex;
+  gap: 24px;
+}
+.dd-columns-row > [data-node-view-content-react] {
+  flex: 1;
+  min-width: 0;
+}
+.dd-column {
+  flex: 1 1 0;
+  min-width: 0;
+}

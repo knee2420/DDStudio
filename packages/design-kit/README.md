@@ -1,26 +1,35 @@
 # design-kit
 
-DDStudio 화면 패키지들이 함께 쓰는 디자인 조각 모음 (`type: kit`).
+DDStudio 앱 전반 공용 UI 프리미티브와 베이스 토큰 패키지입니다. 문서 본문 `prose`와 에디터 전용 블록 CSS·컴포넌트는 각 에디터 패키지(`editor-markdown` 등)가 소유하며, 이 패키지는 범용 UI 조각만 제공합니다.
 
-- **Facade 없음**: 필요한 구역과 조각만 출구 경로로 꺼내 씁니다.
-- **구역 분리**: `tokens`(base / document), `presets`(default / editorial / compact), `core`(inputs / overlays / layout), `prose`(문서 인자 스타일).
-- **멀티 프리셋**: 같은 컴포넌트·`.dd-prose` 위에 `[data-kit='default' | 'editorial' | 'compact']` × `[data-theme='light' | 'dark']`를 갈아끼울 수 있습니다.
-- **토큰 단일 원천**: 색과 글꼴은 `src/tokens/*`와 `src/presets/*`에만 적고, 모든 `core` 조각과 `prose`는 `--dd-*` 변수만 참조합니다.
+## 설계 원칙
 
-## 출구
-
-- `design-kit/tokens/base.css` · `design-kit/tokens/document.css`
-- `design-kit/presets/default.css` · `design-kit/presets/editorial.css` · `design-kit/presets/compact.css`
-- `design-kit/prose.css`
-- `design-kit/core/inputs/{button,select,input,checkbox}`
-- `design-kit/core/overlays/{menu,popover,tooltip}`
-- `design-kit/core/layout/{card,tabs,toolbar,badge}`
+- **바탕 부품**: `@base-ui/react` (`1.10.0`), 트리(`@headless-tree/react`), 아이콘(`lucide-react`)
+- **스타일 레이어**: `shadcn` 패턴(`cva` + `clsx` + `tailwind-merge`) + `--dd-*` 베이스 토큰 (`Light` / `Dark` / `Compact`)
+- **조각 독립성**: 루트 `"."` Facade 없이 조각별 subpath export만 제공합니다 (`./core/<zone>/<piece>`, `./tokens/base.css`). 조각 간 교차 import를 금지합니다.
+- **상태 비보유(Stateless UI)**: 앱 상태나 비즈니스 로직을 가지지 않습니다.
 
 ## 명령
 
 | 명령 | 하는 일 |
 |---|---|
-| `pnpm --filter design-kit dev:page` | Design Book (프리셋·테마 전환 + 개별 인자 Specimen + 실시간 적용 스타일 스펙 표) |
-| `pnpm --filter design-kit test` | 토큰·출구 규약 검사(Node), 컴포넌트·프리셋 전환 검사(Chromium) |
-| `pnpm --filter design-kit lint` | 구역·조각 경계 검사 |
-| `pnpm --filter design-kit typecheck` | 타입 검사 |
+| `pnpm --filter design-kit dev:page` | Storybook 스타일 Design Book 열기 |
+| `pnpm --filter design-kit test` | 폴더·토큰·출구 검사(Node) + 상호작용·Storybook 검사(Chromium) |
+| `pnpm --filter design-kit lint` | `eslint-plugin-boundaries` 구역·조각 경계 검사 |
+| `pnpm --filter design-kit typecheck` | TypeScript 엄격 타입 검사 |
+
+## 폴더 구조
+
+```
+src/
+├ tokens/          Light/Dark/Compact 베이스 토큰 (tokens.css, base.css, index.ts)
+├ shared/          공용 클래스 병합 유틸 (cn.ts)
+└ core/
+   ├ inputs/       button, toggle, input, select, combobox, checkbox, switch, radio-group, number-field, slider, field, password-field, otp-field
+   ├ overlays/     menu, context-menu, popover, tooltip, preview-card, dialog, alert-dialog, drawer, toast, menubar, navigation-menu
+   ├ layout/       toolbar, tabs, accordion, collapsible, scroll-area, separator, card
+   ├ display/      badge, kbd, avatar, progress, meter, skeleton, spinner
+   └ composite/    listbox, command-palette, tree, providers
+dev/               Storybook 스타일 Design Book (`dev/stories/**/*.story.tsx`)
+test/              규약·토큰·출구·Chromium 브라우저 테스트
+```

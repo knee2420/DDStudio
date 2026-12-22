@@ -1,0 +1,11 @@
+.dd-editor ins,
+.dd-suggestion-card ins {
+  background: var(--dd-insert-soft);
+  color: var(--dd-insert);
+  text-decoration: none;
+}
+.dd-editor del,
+.dd-suggestion-card del {
+  background: var(--dd-delete-soft);
+  color: var(--dd-delete);
+}

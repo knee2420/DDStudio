@@ -1,0 +1,56 @@
+/* 설명. 앱이 편집기 오른쪽에 놓는다. --dd-marker-target은 대상, --dd-marker-before는 앞 설명의 아래다 */
+.dd-marker-notes {
+  anchor-name: --dd-marker-notes;
+  anchor-scope: --dd-marker-notes;
+  flex: none;
+  width: var(--dd-marker-notes-width);
+}
+.dd-marker-notes:is(:empty, [data-placement='beside']) {
+  width: 0;
+}
+.dd-marker-note {
+  position: absolute;
+  z-index: 20;
+  top: max(anchor(var(--dd-marker-target) top, 0px), var(--dd-marker-before));
+  left: anchor(--dd-marker-notes left);
+  width: var(--dd-marker-notes-width);
+  /* 대상이 숨어 있으면(접힌 탭) 설명도 숨는다 */
+  max-height: calc(9999px + 9999 * anchor-size(var(--dd-marker-target) height, -1px));
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dd-text);
+  font-family: var(--dd-font, inherit);
+  font-size: var(--dd-ui-size);
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+}
+.dd-marker-note > span:last-child > span {
+  display: block;
+  color: var(--dd-muted);
+}
+.dd-marker-note:hover strong {
+  color: var(--dd-marker);
+}
+/* 이름표로 붙이기 */
+[data-placement='beside'] > .dd-marker-note {
+  top: calc(anchor(var(--dd-marker-target) top, 0px) - 13px);
+  right: calc(anchor(var(--dd-marker-target) right, 0px) - 13px);
+  left: auto;
+  width: max-content;
+  max-width: var(--dd-marker-notes-width);
+  padding: 1px 8px 1px 1px;
+  gap: 4px;
+  border-radius: 10px;
+  background: var(--dd-background);
+  box-shadow: inset 0 0 0 1px var(--dd-marker);
+  font-size: var(--dd-ui-size-small);
+}
+[data-placement='beside'] > .dd-marker-note:not(:hover, :focus-visible) > span:last-child > span {
+  display: none;
+}

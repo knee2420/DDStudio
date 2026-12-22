@@ -1,0 +1,18 @@
+/* 본문 위의 알림 */
+.dd-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-delete-soft);
+  color: var(--dd-delete);
+  font-size: var(--dd-ui-size);
+}
+
+/* 편집기가 모르는 표기는 원문 그대로 보여 준다 */
+.dd-raw-block,
+.dd-raw-inline {
+  color: var(--dd-muted);
+  font-family: var(--dd-font-code);
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,21 @@
+/* BlockNote의 색과 글꼴 변수를 우리 토큰에 잇는다 (공식 테마 변수). 모양과 간격은 BlockNote의 기본 그대로다 */
+.dd-editor.bn-root {
+  --bn-font-family-default: var(--dd-font, inherit);
+  --bn-text-color-primary: var(--dd-text);
+  --bn-background-color-editor: transparent;
+  --bn-text-color-menu: var(--dd-text);
+  --bn-background-color-menu: var(--dd-background);
+  --bn-background-color-tooltip: var(--dd-panel);
+  --bn-background-color-hovered: var(--dd-hover);
+  --bn-text-color-selected: var(--dd-accent);
+  --bn-background-color-selected: var(--dd-accent-soft);
+  --bn-text-color-muted: var(--dd-muted);
+  --bn-text-color-placeholder: var(--dd-placeholder);
+  --bn-border-color: var(--dd-border);
+  --bn-focus-ring-color: var(--dd-accent);
+  --bn-accent-color: var(--dd-accent);
+  --bn-shadow-default: var(--dd-shadow);
+}
+.dd-editor .bn-editor {
+  font-family: var(--dd-font, inherit);
+}

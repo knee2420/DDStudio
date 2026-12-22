@@ -1,0 +1,37 @@
+.dd-collapsible {
+  display: flex;
+  flex-direction: column;
+}
+
+.dd-collapsible-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  border: none;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-radius: var(--dd-radius-xs);
+  background: transparent;
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dd-collapsible-trigger:hover {
+  background: var(--dd-hover);
+}
+
+.dd-collapsible-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition:
+    height var(--dd-motion-normal) var(--dd-ease-out),
+    opacity var(--dd-motion-normal) var(--dd-ease-out);
+}
+
+.dd-collapsible-panel[data-starting-style],
+.dd-collapsible-panel[data-ending-style] {
+  height: 0;
+  opacity: 0;
+}

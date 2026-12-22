@@ -1,54 +1,60 @@
-.dk-input {
-  box-sizing: border-box;
-  min-height: var(--dd-control-height);
-  padding: 4px var(--dd-control-px-sm);
-  border: 0;
+.dd-input {
+  width: 100%;
+  min-width: 0;
   border-radius: var(--dd-radius-sm);
-  background: var(--dd-background);
-  box-shadow: inset 0 0 0 1px var(--dd-border);
+  border: 1px solid var(--dd-border);
+  background: var(--dd-bg);
   color: var(--dd-text);
-  font-family: var(--dd-font, inherit);
+  font-family: var(--dd-ui-font);
   font-size: var(--dd-ui-size);
   line-height: 1.4;
-  transition: box-shadow 120ms ease, background-color 120ms ease;
+  transition:
+    border-color var(--dd-motion-fast) var(--dd-ease-out),
+    box-shadow var(--dd-motion-fast) var(--dd-ease-out);
 }
 
-.dk-input::placeholder {
+.dd-input::placeholder {
   color: var(--dd-muted);
 }
 
-.dk-input:focus {
+.dd-input:hover:not([data-disabled]):not(:disabled) {
+  border-color: var(--dd-border-strong);
+}
+
+.dd-input:focus {
   outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--dd-accent);
+  border-color: var(--dd-ring);
+  box-shadow: 0 0 0 2px var(--dd-accent-soft);
 }
 
-.dk-input:disabled {
-  opacity: 0.45;
-  cursor: default;
+.dd-input[data-invalid] {
+  border-color: var(--dd-danger);
 }
 
-.dk-input[data-size='sm'] {
-  min-height: var(--dd-control-height-sm);
-  padding: 2px var(--dd-control-px-sm);
-  font-size: var(--dd-ui-size-small);
+.dd-input[data-invalid]:focus {
+  box-shadow: 0 0 0 2px var(--dd-danger-soft);
 }
 
-.dk-input[data-variant='inline'] {
-  min-height: 24px;
-  padding: 2px 6px;
-  background: transparent;
-  box-shadow: none;
+.dd-input[data-disabled],
+.dd-input:disabled {
+  background: var(--dd-panel);
+  color: var(--dd-muted);
+  cursor: not-allowed;
 }
 
-.dk-input[data-variant='inline']:hover:not(:read-only):not(:disabled) {
-  background: var(--dd-hover);
+.dd-input--sm {
+  height: var(--dd-control-height-sm);
+  padding: 0 var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
 }
 
-.dk-input[data-variant='inline']:focus {
-  background: var(--dd-background);
-  box-shadow: inset 0 0 0 1.5px var(--dd-accent);
+.dd-input--md {
+  height: var(--dd-control-height-md);
+  padding: 0 var(--dd-space-3);
 }
 
-.dk-input[data-invalid='true'] {
-  box-shadow: inset 0 0 0 1.5px var(--dd-delete);
+.dd-input--lg {
+  height: var(--dd-control-height-lg);
+  padding: 0 var(--dd-space-3);
+  font-size: var(--dd-ui-size-lg);
 }

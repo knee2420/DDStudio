@@ -1,40 +1,32 @@
-import type { HTMLAttributes } from 'react';
+import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
+import { mergeClassName } from '../../../shared/cn';
 import './toolbar.css';
 
-export type ToolbarSurface = 'floating' | 'bar';
-
-export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
-  surface?: ToolbarSurface;
+function Root({ className, ...props }: BaseToolbar.Root.Props) {
+  return <BaseToolbar.Root className={mergeClassName('dd-toolbar', className)} {...props} />;
 }
 
-export function Toolbar({ surface = 'floating', className, ...props }: ToolbarProps) {
-  return (
-    <div
-      role="toolbar"
-      data-surface={surface}
-      className={className ? `dk-toolbar ${className}` : 'dk-toolbar'}
-      {...props}
-    />
-  );
+function Group({ className, ...props }: BaseToolbar.Group.Props) {
+  return <BaseToolbar.Group className={mergeClassName('dd-toolbar-group', className)} {...props} />;
 }
 
-export function ToolbarGroup({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      role="group"
-      className={className ? `dk-toolbar-group ${className}` : 'dk-toolbar-group'}
-      {...props}
-    />
-  );
+function Button({ className, ...props }: BaseToolbar.Button.Props) {
+  return <BaseToolbar.Button className={mergeClassName('dd-toolbar-btn', className)} {...props} />;
 }
 
-export function ToolbarSeparator({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
-  return (
-    <span
-      role="separator"
-      aria-orientation="vertical"
-      className={className ? `dk-toolbar-separator ${className}` : 'dk-toolbar-separator'}
-      {...props}
-    />
-  );
+function Link({ className, ...props }: BaseToolbar.Link.Props) {
+  return <BaseToolbar.Link className={mergeClassName('dd-toolbar-link', className)} {...props} />;
 }
+
+function Separator({ className, ...props }: BaseToolbar.Separator.Props) {
+  return <BaseToolbar.Separator className={mergeClassName('dd-toolbar-separator', className)} {...props} />;
+}
+
+export const Toolbar = Object.assign(Root, {
+  Root,
+  Group,
+  Button,
+  Link,
+  Input: BaseToolbar.Input,
+  Separator,
+});

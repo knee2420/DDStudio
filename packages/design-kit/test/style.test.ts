@@ -1,72 +1,57 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, test } from 'vitest';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
-const srcDir = fileURLToPath(new URL('../src', import.meta.url));
-const tokenFiles = [join(srcDir, 'tokens', 'base.css'), join(srcDir, 'tokens', 'document.css')];
-const presetDir = join(srcDir, 'presets');
+const ROOT = join(import.meta.dirname, '..');
+const TOKENS_CSS = readFileSync(join(ROOT, 'src', 'tokens', 'tokens.css'), 'utf8');
 
-const allTokenSource = tokenFiles.map((file) => readFileSync(file, 'utf8')).join('\n');
-const definedTokens = new Set([...allTokenSource.matchAll(/(--dd-[\w-]+)\s*:/g)].map((match) => match[1]));
-
-function collectConsumerCss(dir: string): string[] {
-  const results: string[] = [];
+function walkCss(dir: string): string[] {
+  const files: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (full === join(srcDir, 'tokens') || full === presetDir) continue;
-      results.push(...collectConsumerCss(full));
-    } else if (entry.name.endsWith('.css')) {
-      results.push(full);
+      files.push(...walkCss(full));
+    } else if (entry.isFile() && entry.name.endsWith('.css')) {
+      files.push(full);
     }
   }
-  return results.sort();
+  return files;
 }
 
-const consumerCssFiles = collectConsumerCss(srcDir);
+function stripComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
 
-const HARDCODED =
-  /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(|(?<!-)\b(?:white|black)\b(?!-)|monospace|sans-serif/gi;
+const DEFINED_TOKENS = new Set(
+  Array.from(TOKENS_CSS.matchAll(/--dd-[a-z0-9-]+(?=\s*:)/g), (m) => m[0]),
+);
 
-describe('디자인 토큰 단일 원천 검사 (tokens / presets 분리)', () => {
-  test('base.css와 document.css는 모두 라이트(:root)와 다크([data-theme=dark]) 블록이 있다', () => {
-    for (const file of tokenFiles) {
-      const css = readFileSync(file, 'utf8');
-      expect(css).toContain(':root');
-      expect(css).toContain("[data-theme='dark']");
-    }
-    expect(definedTokens.size).toBeGreaterThan(45);
-  });
+const COMPONENT_CSS = [...walkCss(join(ROOT, 'src', 'core')), join(ROOT, 'src', 'tokens', 'base.css'), join(ROOT, 'dev', 'styles.css')];
 
-  test('presets/*.css는 모두 [data-kit=...] 선택자로 토큰만 덮어쓴다', () => {
-    const presets = readdirSync(presetDir).filter((name) => name.endsWith('.css'));
-    expect(presets.sort()).toEqual(['compact.css', 'default.css', 'editorial.css']);
-    for (const name of presets) {
-      const css = readFileSync(join(presetDir, name), 'utf8');
-      const kit = name.replace('.css', '');
-      expect(css).toContain(`[data-kit='${kit}']`);
+describe('design-kit token & style rules', () => {
+  it('excludes prose and editor-domain tokens from design-kit', () => {
+    for (const token of DEFINED_TOKENS) {
+      expect(token).not.toMatch(/callout|marker|cell|hljs|prose/);
     }
   });
 
-  test('토큰 소비 CSS 파일이 12개 이상 있다 (prose + core 11개 조각)', () => {
-    expect(consumerCssFiles.length).toBeGreaterThanOrEqual(12);
-  });
+  for (const file of COMPONENT_CSS) {
+    const rel = file.slice(ROOT.length + 1).replace(/\\/g, '/');
+    const css = stripComments(readFileSync(file, 'utf8'));
 
-  for (const fullPath of consumerCssFiles) {
-    const label = relative(srcDir, fullPath).replaceAll('\\', '/');
-    const css = readFileSync(fullPath, 'utf8');
-
-    test(`${label}에는 색과 글꼴을 직접 적지 않는다`, () => {
-      expect(css.length).toBeGreaterThan(0);
-      expect(css.match(HARDCODED) ?? []).toEqual([]);
+    it(`${rel} has no hardcoded colors or raw font families`, () => {
+      expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(css).not.toMatch(/\brgba?\s*\(/);
+      expect(css).not.toMatch(/\bhsla?\s*\(/);
+      for (const match of css.matchAll(/font-family\s*:([^;]+);/g)) {
+        expect(match[1].trim()).toMatch(/^var\(--dd-/);
+      }
     });
 
-    test(`${label}가 쓰는 --dd-* 토큰은 모두 tokens/*.css에 정의되어 있다`, () => {
-      const localVars = new Set(['--dd-font', '--dd-callout', '--dd-marker']);
-      const used = [...new Set(css.match(/(?<=var\()--dd-[\w-]+/g) ?? [])];
-      const missing = used.filter((name) => !localVars.has(name) && !definedTokens.has(name));
-      expect(missing).toEqual([]);
+    it(`${rel} only references defined --dd-* tokens`, () => {
+      for (const match of css.matchAll(/var\(\s*(--dd-[a-z0-9-]+)/g)) {
+        expect(DEFINED_TOKENS.has(match[1]), `Undefined token ${match[1]} in ${rel}`).toBe(true);
+      }
     });
   }
 });

@@ -1,2 +1,1 @@
-export { Card } from './Card';
-export type { CardPadding, CardProps, CardTone, CardVariant } from './Card';
+export { Card, cardVariants, type CardProps } from './Card';

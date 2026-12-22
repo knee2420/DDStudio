@@ -1,0 +1,29 @@
+import { useEditorState } from '@blocknote/react';
+import { message } from '../../../browser/messages';
+import type { DocumentEditor } from '../../../common/DocumentEditor';
+import { getHeadings } from '../common/TableOfContents';
+import './headingList.css';
+
+/** 제목 목록. 누르면 그 제목으로 간다. 목차 블록과 옆 목차가 함께 쓴다 */
+export function HeadingList({ editor }: { editor: DocumentEditor }) {
+  const headings = useEditorState({ editor, selector: () => getHeadings(editor) });
+  const top = Math.min(...headings.map((heading) => heading.level));
+
+  const go = (id: string, pos: number) => {
+    editor.setTextCursorPosition(id);
+    (editor.view.nodeDOM(pos) as HTMLElement | null)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+
+  if (headings.length === 0) return <p className="dd-toc-empty">{message(editor.services, 'toc.empty')}</p>;
+  return (
+    <ul className="dd-toc-list">
+      {headings.map(({ id, level, text, pos }) => (
+        <li key={id} style={{ paddingInlineStart: `${(level - top) * 16}px` }}>
+          <button type="button" onClick={() => go(id, pos)}>
+            {text}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}

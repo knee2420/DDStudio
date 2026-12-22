@@ -1,0 +1,149 @@
+/* DDStudio Design Kit — Base Tokens (App UI Only, Zero Prose/Editor Tokens) */
+
+:root {
+  color-scheme: light;
+
+  /* 표면 · 글자 (Surface / Foreground pairs) */
+  --dd-bg: #ffffff;
+  --dd-panel: #f7f8fa;
+  --dd-elevated: #ffffff;
+  --dd-subtle: #f1f3f5;
+  --dd-border: #e2e5ea;
+  --dd-border-strong: #c9cfd8;
+  --dd-hover: #eef1f5;
+  --dd-active: #e4e8ef;
+  --dd-text: #16191d;
+  --dd-text-secondary: #434b56;
+  --dd-muted: #66707d;
+
+  /* 강조 (Accent) */
+  --dd-accent: #2563eb;
+  --dd-accent-hover: #1d4ed8;
+  --dd-accent-soft: #eff5ff;
+  --dd-on-accent: #ffffff;
+  --dd-ring: #3b82f6;
+
+  /* 범용 상태 (Semantic Status) */
+  --dd-info: #0284c7;
+  --dd-info-soft: #f0f9ff;
+  --dd-on-info: #ffffff;
+
+  --dd-success: #16a34a;
+  --dd-success-soft: #f0fdf4;
+  --dd-on-success: #ffffff;
+
+  --dd-warning: #d97706;
+  --dd-warning-soft: #fffbeb;
+  --dd-on-warning: #ffffff;
+
+  --dd-danger: #dc2626;
+  --dd-danger-hover: #b91c1c;
+  --dd-danger-soft: #fef2f2;
+  --dd-on-danger: #ffffff;
+
+  /* 백드롭 · 스크림 */
+  --dd-scrim: rgba(15, 23, 42, 0.42);
+
+  /* 형태 · 반경 */
+  --dd-radius-xs: 4px;
+  --dd-radius-sm: 6px;
+  --dd-radius-md: 8px;
+  --dd-radius-lg: 12px;
+  --dd-radius-full: 9999px;
+
+  /* 그림자 */
+  --dd-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --dd-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --dd-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --dd-shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* 층위 (z-index) */
+  --dd-z-floating: 20;
+  --dd-z-popover: 40;
+  --dd-z-modal: 60;
+  --dd-z-toast: 80;
+  --dd-z-tooltip: 100;
+
+  /* 밀도 · 여백 · 컨트롤 높이 */
+  --dd-control-height-xs: 24px;
+  --dd-control-height-sm: 28px;
+  --dd-control-height-md: 34px;
+  --dd-control-height-lg: 40px;
+
+  --dd-space-1: 4px;
+  --dd-space-2: 8px;
+  --dd-space-3: 12px;
+  --dd-space-4: 16px;
+  --dd-space-5: 20px;
+  --dd-space-6: 24px;
+
+  /* 타이포 */
+  --dd-ui-font: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --dd-mono-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --dd-ui-size-xs: 11px;
+  --dd-ui-size-sm: 12px;
+  --dd-ui-size: 13px;
+  --dd-ui-size-lg: 15px;
+
+  /* 모션 */
+  --dd-motion-fast: 120ms;
+  --dd-motion-normal: 180ms;
+  --dd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='dark'],
+.dark {
+  color-scheme: dark;
+
+  --dd-bg: #111317;
+  --dd-panel: #171a20;
+  --dd-elevated: #1e222a;
+  --dd-subtle: #232832;
+  --dd-border: #2c323e;
+  --dd-border-strong: #3e4656;
+  --dd-hover: #282e39;
+  --dd-active: #323947;
+  --dd-text: #eef1f6;
+  --dd-text-secondary: #bcc3cf;
+  --dd-muted: #8b94a4;
+
+  --dd-accent: #4f86f7;
+  --dd-accent-hover: #6797fa;
+  --dd-accent-soft: rgba(79, 134, 247, 0.16);
+  --dd-on-accent: #ffffff;
+  --dd-ring: #6797fa;
+
+  --dd-info: #38bdf8;
+  --dd-info-soft: rgba(56, 189, 248, 0.14);
+  --dd-on-info: #082f49;
+
+  --dd-success: #4ade80;
+  --dd-success-soft: rgba(74, 222, 128, 0.14);
+  --dd-on-success: #052e16;
+
+  --dd-warning: #fbbf24;
+  --dd-warning-soft: rgba(251, 191, 36, 0.15);
+  --dd-on-warning: #451a03;
+
+  --dd-danger: #f87171;
+  --dd-danger-hover: #ef4444;
+  --dd-danger-soft: rgba(248, 113, 113, 0.15);
+  --dd-on-danger: #450a0a;
+
+  --dd-scrim: rgba(0, 0, 0, 0.62);
+
+  --dd-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --dd-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --dd-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --dd-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+[data-density='compact'] {
+  --dd-control-height-xs: 22px;
+  --dd-control-height-sm: 24px;
+  --dd-control-height-md: 28px;
+  --dd-control-height-lg: 34px;
+  --dd-space-2: 6px;
+  --dd-space-3: 10px;
+  --dd-space-4: 12px;
+}

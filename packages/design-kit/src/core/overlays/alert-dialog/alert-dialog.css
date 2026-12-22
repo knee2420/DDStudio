@@ -1,0 +1,60 @@
+.dd-alert-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  background: var(--dd-scrim);
+  transition: opacity var(--dd-motion-normal) var(--dd-ease-out);
+}
+
+.dd-alert-dialog-backdrop[data-starting-style],
+.dd-alert-dialog-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.dd-alert-dialog-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--dd-space-4);
+}
+
+.dd-alert-dialog-popup {
+  width: min(100%, 420px);
+  padding: var(--dd-space-5);
+  border-radius: var(--dd-radius-lg);
+  border: 1px solid var(--dd-border);
+  background: var(--dd-elevated);
+  color: var(--dd-text);
+  box-shadow: var(--dd-shadow-lg);
+  transition:
+    opacity var(--dd-motion-normal) var(--dd-ease-out),
+    transform var(--dd-motion-normal) var(--dd-ease-out);
+}
+
+.dd-alert-dialog-popup[data-starting-style],
+.dd-alert-dialog-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.dd-alert-dialog-title {
+  margin: 0 0 var(--dd-space-2);
+  font-size: var(--dd-ui-size-lg);
+  font-weight: 600;
+  color: var(--dd-text);
+}
+
+.dd-alert-dialog-description {
+  margin: 0 0 var(--dd-space-4);
+  font-size: var(--dd-ui-size);
+  color: var(--dd-muted);
+}
+
+.dd-alert-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dd-space-2);
+}

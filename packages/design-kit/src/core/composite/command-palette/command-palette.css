@@ -1,0 +1,117 @@
+.dd-cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  background: var(--dd-scrim);
+  transition: opacity var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-cmdk-backdrop[data-starting-style],
+.dd-cmdk-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.dd-cmdk-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 110px) var(--dd-space-4) var(--dd-space-4);
+}
+
+.dd-cmdk-popup {
+  width: min(100%, 540px);
+  overflow: hidden;
+  border-radius: var(--dd-radius-lg);
+  border: 1px solid var(--dd-border);
+  background: var(--dd-elevated);
+  color: var(--dd-text);
+  box-shadow: var(--dd-shadow-lg);
+  transition:
+    opacity var(--dd-motion-fast) var(--dd-ease-out),
+    transform var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-cmdk-popup[data-starting-style],
+.dd-cmdk-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97) translateY(-6px);
+}
+
+.dd-cmdk-search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: 0 var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+}
+
+.dd-cmdk-search-icon {
+  color: var(--dd-muted);
+  flex-shrink: 0;
+}
+
+.dd-cmdk-input {
+  width: 100%;
+  height: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+}
+
+.dd-cmdk-input::placeholder {
+  color: var(--dd-muted);
+}
+
+.dd-cmdk-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--dd-space-2);
+}
+
+.dd-cmdk-group-label {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+  color: var(--dd-muted);
+}
+
+.dd-cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  border-radius: var(--dd-radius-sm);
+  font-size: var(--dd-ui-size);
+  color: var(--dd-text);
+  cursor: pointer;
+  outline: none;
+}
+
+.dd-cmdk-item[data-highlighted] {
+  background: var(--dd-hover);
+}
+
+.dd-cmdk-item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dd-cmdk-shortcut {
+  margin-left: auto;
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-muted);
+}
+
+.dd-cmdk-empty {
+  padding: var(--dd-space-6) var(--dd-space-3);
+  text-align: center;
+  font-size: var(--dd-ui-size-sm);
+  color: var(--dd-muted);
+}

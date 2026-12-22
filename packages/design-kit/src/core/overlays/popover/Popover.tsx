@@ -1,52 +1,46 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import type { ReactElement, ReactNode } from 'react';
+import { mergeClassName } from '../../../shared/cn';
 import './popover.css';
 
-export type PopoverSide = 'top' | 'bottom' | 'left' | 'right';
-export type PopoverAlign = 'start' | 'center' | 'end';
-
-export interface PopoverProps {
-  trigger: ReactElement;
-  children: ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  side?: PopoverSide;
-  align?: PopoverAlign;
-  sideOffset?: number;
-  className?: string;
-  onOpenChange?: (open: boolean) => void;
-}
-
-export function Popover({
-  trigger,
-  children,
-  open,
-  defaultOpen,
-  side = 'bottom',
-  align = 'start',
-  sideOffset = 6,
-  className,
-  onOpenChange,
-}: PopoverProps) {
+function Positioner({ sideOffset = 8, collisionPadding = 8, className, ...props }: BasePopover.Positioner.Props) {
   return (
-    <BasePopover.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
-      <BasePopover.Trigger render={trigger} />
-      <BasePopover.Portal>
-        <BasePopover.Positioner
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          className="dk-popover-positioner"
-        >
-          <BasePopover.Popup className={className ? `dk-popover-popup ${className}` : 'dk-popover-popup'}>
-            {children}
-          </BasePopover.Popup>
-        </BasePopover.Positioner>
-      </BasePopover.Portal>
-    </BasePopover.Root>
+    <BasePopover.Positioner
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      className={mergeClassName('dd-popover-positioner', className)}
+      {...props}
+    />
   );
 }
+
+function Popup({ className, ...props }: BasePopover.Popup.Props) {
+  return <BasePopover.Popup className={mergeClassName('dd-popover-popup', className)} {...props} />;
+}
+
+function Title({ className, ...props }: BasePopover.Title.Props) {
+  return <BasePopover.Title className={mergeClassName('dd-popover-title', className)} {...props} />;
+}
+
+function Description({ className, ...props }: BasePopover.Description.Props) {
+  return <BasePopover.Description className={mergeClassName('dd-popover-description', className)} {...props} />;
+}
+
+function Arrow({ className, ...props }: BasePopover.Arrow.Props) {
+  return <BasePopover.Arrow className={mergeClassName('dd-popover-arrow', className)} {...props} />;
+}
+
+export const Popover = Object.assign(BasePopover.Root, {
+  Root: BasePopover.Root,
+  Trigger: BasePopover.Trigger,
+  Portal: BasePopover.Portal,
+  Positioner,
+  Popup,
+  Backdrop: BasePopover.Backdrop,
+  Viewport: BasePopover.Viewport,
+  Title,
+  Description,
+  Close: BasePopover.Close,
+  Arrow,
+  Handle: BasePopover.Handle,
+  createHandle: BasePopover.createHandle,
+});

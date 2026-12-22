@@ -1,0 +1,58 @@
+.dd-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--dd-panel);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.dd-toggle-group[data-orientation='vertical'] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dd-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-1);
+  height: var(--dd-control-height-sm);
+  min-width: var(--dd-control-height-sm);
+  padding: 0 var(--dd-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--dd-radius-sm);
+  background: transparent;
+  color: var(--dd-text-secondary);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dd-motion-fast) var(--dd-ease-out),
+    color var(--dd-motion-fast) var(--dd-ease-out),
+    border-color var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-toggle:hover {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+}
+
+.dd-toggle[data-pressed] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  border-color: var(--dd-accent-soft);
+}
+
+.dd-toggle:focus-visible {
+  outline: 2px solid var(--dd-ring);
+  outline-offset: 1px;
+}
+
+.dd-toggle[data-disabled] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}

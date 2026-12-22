@@ -11,7 +11,7 @@ const layer = (...types) => ({ element: { types: { anyOf: types } } });
 
 export default [
   {
-    ignores: ['node_modules/**', '.vitest/**'],
+    ignores: ['node_modules/**', '.vitest/**', 'dev/dist/**'],
   },
   {
     files: ['src/**/*.{ts,tsx}', 'dev/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}'],
@@ -24,8 +24,7 @@ export default [
       'import/resolver': { node: { extensions: ['.ts', '.tsx', '.css'] } },
       'boundaries/elements': [
         { type: 'tokens', pattern: 'src/tokens', partialMatch: false },
-        { type: 'presets', pattern: 'src/presets', partialMatch: false },
-        { type: 'prose', pattern: 'src/prose', partialMatch: false },
+        { type: 'shared', pattern: 'src/shared', partialMatch: false },
         { type: 'core', pattern: 'src/core/*/*', capture: ['zone', 'piece'], partialMatch: false },
         { type: 'dev', pattern: 'dev', partialMatch: false },
         { type: 'test', pattern: 'test', partialMatch: false },
@@ -39,25 +38,25 @@ export default [
           default: 'disallow',
           checkAllOrigins: true,
           policies: [
-            // 외부 패키지(@base-ui/react, react 등)와 Node 내장 모듈 허용
+            // 외부 패키지(@base-ui/react, lucide-react, react 등)와 Node 내장 모듈 허용
             { allow: { to: { module: { origin: ['external', 'core'] } } } },
 
-            // tokens, presets, prose
+            // tokens, shared
             { from: layer('tokens'), allow: { to: layer('tokens') } },
-            { from: layer('presets'), allow: { to: layer('presets', 'tokens') } },
-            { from: layer('prose'), allow: { to: layer('prose', 'tokens') } },
+            { from: layer('shared'), allow: { to: layer('shared', 'tokens') } },
 
-            // core 조각은 자기 조각 폴더와 tokens만 가져온다. 다른 core 조각은 가져오지 않는다
+            // core 조각은 자기 조각 폴더와 tokens, shared만 가져온다. 다른 core 조각은 가져오지 않는다
             {
               from: layer('core'),
               allow: {
-                to: [layer('tokens'), { element: { type: 'core', captured: sameCorePiece } }],
+                to: [layer('tokens', 'shared'), { element: { type: 'core', captured: sameCorePiece } }],
               },
             },
 
-            // dev Design Book과 test는 모든 구역을 가져올 수 있다
-            { from: layer('dev'), allow: { to: layer('tokens', 'presets', 'prose', 'core', 'dev') } },
-            { from: layer('test'), allow: { to: layer('tokens', 'presets', 'prose', 'core', 'dev', 'test') } },
+            // dev Design Book은 모든 src와 dev를 가져올 수 있다
+            { from: layer('dev'), allow: { to: layer('tokens', 'shared', 'core', 'dev') } },
+            // test는 출구·문서 규약·스타일 검사를 위해 모든 구역을 가져올 수 있다
+            { from: layer('test'), allow: { to: layer('tokens', 'shared', 'core', 'dev', 'test') } },
           ],
         },
       ],

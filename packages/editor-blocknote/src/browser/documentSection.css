@@ -1,0 +1,15 @@
+/* 문서 안에 보여 주는 다른 문서 */
+:is(.dd-document-embed, .dd-synced-block) {
+  padding: 8px 14px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+}
+:is(.dd-document-embed, .dd-synced-block) .bn-editor {
+  padding-inline: 0;
+}
+.dd-document-embed-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}

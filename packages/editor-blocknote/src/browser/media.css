@@ -1,0 +1,23 @@
+/* PDF, YouTube, 임베드처럼 바깥 것을 담는 상자 */
+.dd-media {
+  width: 100%;
+}
+:is(.dd-media iframe, .dd-pdf) {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: var(--dd-panel);
+}
+.dd-media iframe {
+  aspect-ratio: 16 / 9;
+}
+.dd-pdf {
+  height: 480px;
+}
+/* 재생 화면은 클릭을 가져가서, 블록을 고를 자리를 따로 둔다 */
+.dd-media-name {
+  padding: 4px 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}

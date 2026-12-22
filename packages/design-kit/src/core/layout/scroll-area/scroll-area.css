@@ -1,0 +1,30 @@
+.dd-scroll-area {
+  position: relative;
+  overflow: hidden;
+}
+
+.dd-scroll-area-viewport {
+  width: 100%;
+  height: 100%;
+  overscroll-behavior: contain;
+}
+
+.dd-scroll-area-scrollbar {
+  display: flex;
+  justify-content: center;
+  width: 8px;
+  padding: 2px;
+  opacity: 0;
+  transition: opacity var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-scroll-area-scrollbar[data-hovering],
+.dd-scroll-area-scrollbar[data-scrolling] {
+  opacity: 1;
+}
+
+.dd-scroll-area-thumb {
+  width: 100%;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-border-strong);
+}

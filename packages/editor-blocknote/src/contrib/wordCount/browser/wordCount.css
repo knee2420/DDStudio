@@ -1,0 +1,7 @@
+.dd-word-count {
+  padding-inline: 56px 24px;
+  display: flex;
+  gap: 12px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}

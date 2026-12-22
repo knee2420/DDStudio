@@ -1,2 +1,1 @@
-export { Menu } from './Menu';
-export type { MenuEntry, MenuProps } from './Menu';
+export { Menu, type MenuItemProps } from './Menu';

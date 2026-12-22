@@ -1,0 +1,39 @@
+.dd-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+  width: 100%;
+}
+
+.dd-progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-progress-label {
+  font-weight: 500;
+  color: var(--dd-text);
+}
+
+.dd-progress-value {
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-progress-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-subtle);
+}
+
+.dd-progress-indicator {
+  height: 100%;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-accent);
+  transition: width var(--dd-motion-normal) var(--dd-ease-out);
+}

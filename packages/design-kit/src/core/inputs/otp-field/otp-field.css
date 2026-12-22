@@ -1,0 +1,33 @@
+.dd-otp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+
+.dd-otp-input {
+  width: 36px;
+  height: 40px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  text-align: center;
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-lg);
+  font-weight: 600;
+  outline: none;
+}
+
+.dd-otp-input:focus {
+  border-color: var(--dd-ring);
+  box-shadow: 0 0 0 2px var(--dd-accent-soft);
+}
+
+.dd-otp-input[data-disabled] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.dd-otp-separator {
+  color: var(--dd-muted);
+}

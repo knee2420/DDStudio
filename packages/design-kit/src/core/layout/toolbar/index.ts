@@ -1,2 +1,1 @@
-export { Toolbar, ToolbarGroup, ToolbarSeparator } from './Toolbar';
-export type { ToolbarProps, ToolbarSurface } from './Toolbar';
+export { Toolbar } from './Toolbar';

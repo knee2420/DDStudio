@@ -1,0 +1,11 @@
+@keyframes dd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dd-spinner {
+  display: inline-block;
+  color: var(--dd-muted);
+  animation: dd-spin 0.8s linear infinite;
+}

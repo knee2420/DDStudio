@@ -1,58 +1,35 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import type { ReactNode } from 'react';
+import { mergeClassName } from '../../../shared/cn';
 import './tabs.css';
 
-export interface TabItem {
-  value: string;
-  label: ReactNode;
-  content: ReactNode;
-  disabled?: boolean;
+function Root({ className, ...props }: BaseTabs.Root.Props) {
+  return <BaseTabs.Root className={mergeClassName('dd-tabs', className)} {...props} />;
 }
 
-export interface TabsProps {
-  items: TabItem[];
-  value?: string;
-  defaultValue?: string;
-  trailing?: ReactNode;
-  className?: string;
-  onValueChange?: (value: string) => void;
+export type TabsListProps = BaseTabs.List.Props & {
+  variant?: 'line' | 'pill';
+};
+
+function List({ variant = 'line', className, ...props }: TabsListProps) {
+  return <BaseTabs.List data-variant={variant} className={mergeClassName('dd-tabs-list', className)} {...props} />;
 }
 
-export function Tabs({
-  items,
-  value,
-  defaultValue,
-  trailing,
-  className,
-  onValueChange,
-}: TabsProps) {
-  return (
-    <BaseTabs.Root
-      value={value}
-      defaultValue={defaultValue ?? items[0]?.value}
-      className={className ? `dk-tabs ${className}` : 'dk-tabs'}
-      onValueChange={(next) => {
-        if (typeof next === 'string') onValueChange?.(next);
-      }}
-    >
-      <BaseTabs.List className="dk-tabs-list">
-        {items.map((item) => (
-          <BaseTabs.Tab
-            key={item.value}
-            value={item.value}
-            disabled={item.disabled}
-            className="dk-tabs-tab"
-          >
-            {item.label}
-          </BaseTabs.Tab>
-        ))}
-        {trailing && <div className="dk-tabs-trailing">{trailing}</div>}
-      </BaseTabs.List>
-      {items.map((item) => (
-        <BaseTabs.Panel key={item.value} value={item.value} className="dk-tabs-panel">
-          {item.content}
-        </BaseTabs.Panel>
-      ))}
-    </BaseTabs.Root>
-  );
+function Tab({ className, ...props }: BaseTabs.Tab.Props) {
+  return <BaseTabs.Tab className={mergeClassName('dd-tabs-tab', className)} {...props} />;
 }
+
+function Indicator({ className, ...props }: BaseTabs.Indicator.Props) {
+  return <BaseTabs.Indicator className={mergeClassName('dd-tabs-indicator', className)} {...props} />;
+}
+
+function Panel({ className, ...props }: BaseTabs.Panel.Props) {
+  return <BaseTabs.Panel className={mergeClassName('dd-tabs-panel', className)} {...props} />;
+}
+
+export const Tabs = Object.assign(Root, {
+  Root,
+  List,
+  Tab,
+  Indicator,
+  Panel,
+});

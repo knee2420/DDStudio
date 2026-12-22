@@ -1,70 +1,103 @@
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { Check, ChevronRight, Circle } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { mergeClassName } from '../../../shared/cn';
 import './menu.css';
 
-export interface MenuEntry {
-  id: string;
-  label: string;
-  group?: string;
-  icon?: ReactNode;
-  detail?: string;
-  disabled?: boolean;
+function Positioner({ sideOffset = 6, className, ...props }: BaseMenu.Positioner.Props) {
+  return <BaseMenu.Positioner sideOffset={sideOffset} className={mergeClassName('dd-menu-positioner', className)} {...props} />;
 }
 
-export interface MenuProps {
-  entries: MenuEntry[];
-  activeIndex?: number;
-  emptyLabel?: string;
-  ariaLabel?: string;
-  className?: string;
-  onActiveChange?: (index: number) => void;
-  onSelect: (entry: MenuEntry, index: number) => void;
+function Popup({ className, ...props }: BaseMenu.Popup.Props) {
+  return <BaseMenu.Popup className={mergeClassName('dd-menu-popup', className)} {...props} />;
 }
 
-/** 그룹 헤더·아이콘·보조문구·활성 항목 강조를 지원하는 공용 선택 목록 (/, [[, @, #, 블록 메뉴 공용) */
-export function Menu({
-  entries,
-  activeIndex = 0,
-  emptyLabel = '항목이 없습니다',
-  ariaLabel,
-  className,
-  onActiveChange,
-  onSelect,
-}: MenuProps) {
-  let lastGroup: string | undefined;
+function GroupLabel({ className, ...props }: BaseMenu.GroupLabel.Props) {
+  return <BaseMenu.GroupLabel className={mergeClassName('dd-menu-group-label', className)} {...props} />;
+}
 
+export type MenuItemProps = BaseMenu.Item.Props & {
+  variant?: 'default' | 'danger';
+};
+
+function Item({ variant = 'default', className, ...props }: MenuItemProps) {
+  return <BaseMenu.Item data-variant={variant} className={mergeClassName('dd-menu-item', className)} {...props} />;
+}
+
+function LinkItem({ className, ...props }: BaseMenu.LinkItem.Props) {
+  return <BaseMenu.LinkItem className={mergeClassName('dd-menu-item', className)} {...props} />;
+}
+
+function CheckboxItem({ className, children, ...props }: BaseMenu.CheckboxItem.Props) {
   return (
-    <div
-      role="listbox"
-      aria-label={ariaLabel}
-      className={className ? `dk-menu ${className}` : 'dk-menu'}
-    >
-      {entries.length === 0 ? (
-        <div className="dk-menu-empty">{emptyLabel}</div>
-      ) : (
-        entries.map((entry, index) => {
-          const showGroup = entry.group !== undefined && entry.group !== lastGroup;
-          lastGroup = entry.group;
-          return (
-            <div key={entry.id}>
-              {showGroup && <div className="dk-menu-group">{entry.group}</div>}
-              <button
-                type="button"
-                role="option"
-                disabled={entry.disabled}
-                aria-selected={index === activeIndex}
-                className="dk-menu-item"
-                onMouseEnter={() => onActiveChange?.(index)}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onSelect(entry, index)}
-              >
-                {entry.icon !== undefined && <span className="dk-menu-icon">{entry.icon}</span>}
-                <span className="dk-menu-label">{entry.label}</span>
-                {entry.detail && <span className="dk-menu-detail">{entry.detail}</span>}
-              </button>
-            </div>
-          );
-        })
-      )}
-    </div>
+    <BaseMenu.CheckboxItem className={mergeClassName('dd-menu-checkbox-item', className)} {...props}>
+      <BaseMenu.CheckboxItemIndicator className="dd-menu-indicator">
+        <Check size={13} />
+      </BaseMenu.CheckboxItemIndicator>
+      {children}
+    </BaseMenu.CheckboxItem>
   );
 }
+
+function RadioItem({ className, children, ...props }: BaseMenu.RadioItem.Props) {
+  return (
+    <BaseMenu.RadioItem className={mergeClassName('dd-menu-radio-item', className)} {...props}>
+      <BaseMenu.RadioItemIndicator className="dd-menu-indicator">
+        <Circle size={7} fill="currentColor" />
+      </BaseMenu.RadioItemIndicator>
+      {children}
+    </BaseMenu.RadioItem>
+  );
+}
+
+function SubmenuTrigger({ className, children, ...props }: BaseMenu.SubmenuTrigger.Props) {
+  return (
+    <BaseMenu.SubmenuTrigger className={mergeClassName('dd-menu-submenu-trigger', className)} {...props}>
+      {children}
+      <ChevronRight size={14} className="dd-menu-shortcut" />
+    </BaseMenu.SubmenuTrigger>
+  );
+}
+
+function Separator({ className, ...props }: BaseMenu.Separator.Props) {
+  return <BaseMenu.Separator className={mergeClassName('dd-menu-separator', className)} {...props} />;
+}
+
+function Input({ className, ...props }: BaseMenu.Input.Props) {
+  return <BaseMenu.Input className={mergeClassName('dd-menu-input', className)} {...props} />;
+}
+
+function Shortcut({ children }: { children: ReactNode }) {
+  return <span className="dd-menu-shortcut">{children}</span>;
+}
+
+export const Menu = Object.assign(BaseMenu.Root, {
+  Root: BaseMenu.Root,
+  Trigger: BaseMenu.Trigger,
+  Portal: BaseMenu.Portal,
+  Positioner,
+  Popup,
+  Viewport: BaseMenu.Viewport,
+  Backdrop: BaseMenu.Backdrop,
+  Arrow: BaseMenu.Arrow,
+  Group: BaseMenu.Group,
+  GroupLabel,
+  Item,
+  LinkItem,
+  CheckboxItem,
+  CheckboxItemIndicator: BaseMenu.CheckboxItemIndicator,
+  RadioGroup: BaseMenu.RadioGroup,
+  RadioItem,
+  RadioItemIndicator: BaseMenu.RadioItemIndicator,
+  SubmenuRoot: BaseMenu.SubmenuRoot,
+  SubmenuTrigger,
+  Separator,
+  Input,
+  List: BaseMenu.List,
+  Empty: BaseMenu.Empty,
+  FilterProvider: BaseMenu.FilterProvider,
+  Shortcut,
+  Handle: BaseMenu.Handle,
+  createHandle: BaseMenu.createHandle,
+  useFilter: BaseMenu.useFilter,
+});

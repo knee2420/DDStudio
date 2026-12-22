@@ -1,0 +1,26 @@
+.dd-preview-card-positioner {
+  z-index: var(--dd-z-popover);
+  outline: none;
+}
+
+.dd-preview-card-popup {
+  width: 280px;
+  padding: var(--dd-space-3);
+  border-radius: var(--dd-radius-md);
+  border: 1px solid var(--dd-border);
+  background: var(--dd-elevated);
+  color: var(--dd-text);
+  box-shadow: var(--dd-shadow);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-sm);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--dd-motion-fast) var(--dd-ease-out),
+    transform var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-preview-card-popup[data-starting-style],
+.dd-preview-card-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}

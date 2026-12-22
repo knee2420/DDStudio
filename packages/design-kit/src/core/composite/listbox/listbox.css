@@ -1,0 +1,64 @@
+.dd-listbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+}
+
+.dd-listbox-label {
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 500;
+  color: var(--dd-text);
+}
+
+.dd-listbox-list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--dd-space-1);
+  border-radius: var(--dd-radius-md);
+  border: 1px solid var(--dd-border);
+  background: var(--dd-bg);
+  outline: none;
+}
+
+.dd-listbox-group-label {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+  color: var(--dd-muted);
+}
+
+.dd-listbox-item {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: 6px var(--dd-space-2);
+  border-radius: var(--dd-radius-xs);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+  color: var(--dd-text);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+.dd-listbox-item[data-highlighted] {
+  background: var(--dd-hover);
+}
+
+.dd-listbox-item[data-selected] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  font-weight: 500;
+}
+
+.dd-listbox-item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dd-listbox-indicator {
+  display: inline-flex;
+  width: 14px;
+  color: var(--dd-accent);
+  flex-shrink: 0;
+}

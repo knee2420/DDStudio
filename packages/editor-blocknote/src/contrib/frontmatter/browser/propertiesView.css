@@ -1,0 +1,17 @@
+/* 왼쪽은 본문의 글자와 맞춘다 */
+.dd-properties {
+  padding-inline: 48px 24px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size);
+}
+.dd-property {
+  padding-inline-start: 8px;
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding-block: 2px;
+}
+.dd-property input[type='checkbox'] {
+  justify-self: start;
+}

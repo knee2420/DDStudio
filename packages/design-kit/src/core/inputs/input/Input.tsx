@@ -1,31 +1,26 @@
-import type { InputHTMLAttributes, Ref } from 'react';
+import { Input as BaseInput } from '@base-ui/react/input';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { mergeClassName } from '../../../shared/cn';
 import './input.css';
 
-export type InputVariant = 'default' | 'inline';
-export type InputSize = 'sm' | 'md';
+export const inputVariants = cva('dd-input', {
+  variants: {
+    size: {
+      sm: 'dd-input--sm',
+      md: 'dd-input--md',
+      lg: 'dd-input--lg',
+    },
+  },
+  defaultVariants: {
+    size: 'md',
+  },
+});
 
-export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
-  ref?: Ref<HTMLInputElement>;
-  variant?: InputVariant;
-  size?: InputSize;
-  invalid?: boolean;
-}
+export type InputProps = Omit<BaseInput.Props, 'size'> &
+  VariantProps<typeof inputVariants> & {
+    htmlSize?: number;
+  };
 
-export function Input({
-  variant = 'default',
-  size = 'md',
-  invalid,
-  className,
-  ...props
-}: InputProps) {
-  return (
-    <input
-      data-variant={variant}
-      data-size={size}
-      data-invalid={invalid || undefined}
-      aria-invalid={invalid || undefined}
-      className={className ? `dk-input ${className}` : 'dk-input'}
-      {...props}
-    />
-  );
+export function Input({ size, htmlSize, className, ...props }: InputProps) {
+  return <BaseInput size={htmlSize} className={mergeClassName(inputVariants({ size }), className)} {...props} />;
 }

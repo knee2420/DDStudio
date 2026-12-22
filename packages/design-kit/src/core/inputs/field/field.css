@@ -1,0 +1,51 @@
+.dd-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-4);
+}
+
+.dd-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-4);
+  margin: 0;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.dd-fieldset-legend {
+  padding: 0 var(--dd-space-2);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 600;
+  color: var(--dd-text);
+}
+
+.dd-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+}
+
+.dd-field-label {
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 500;
+  color: var(--dd-text);
+}
+
+.dd-field-description {
+  margin: 0;
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-muted);
+}
+
+.dd-field-error {
+  margin: 0;
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-danger);
+}

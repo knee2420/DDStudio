@@ -1,0 +1,4 @@
+/* 우리 항목의 글자 아이콘 */
+.dd-menu-icon {
+  font-size: var(--dd-ui-size);
+}

@@ -1,55 +1,54 @@
-.dk-card {
-  --dk-card-accent: var(--dd-border);
-  box-sizing: border-box;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius);
-  background: var(--dd-background);
+.dd-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--dd-radius-lg);
   color: var(--dd-text);
-  font-family: var(--dd-font, inherit);
+  font-family: var(--dd-ui-font);
 }
 
-.dk-card[data-variant='panel'] {
+.dd-card--outlined {
+  background: var(--dd-bg);
+  border: 1px solid var(--dd-border);
+}
+
+.dd-card--panel {
   background: var(--dd-panel);
+  border: 1px solid var(--dd-border);
 }
 
-.dk-card[data-variant='floating'] {
-  border-color: transparent;
+.dd-card--floating {
+  background: var(--dd-elevated);
+  border: 1px solid var(--dd-border);
   box-shadow: var(--dd-shadow);
 }
 
-.dk-card[data-variant='synced'] {
-  border-color: var(--dd-accent);
+.dd-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+  padding: var(--dd-space-4) var(--dd-space-4) 0;
 }
 
-.dk-card[data-variant='callout'] {
-  --dk-card-accent: var(--dd-callout-note);
-  padding: 10px 14px;
-  border: 0;
-  border-inline-start: 4px solid var(--dk-card-accent);
-  border-radius: var(--dd-radius-sm);
-  background: color-mix(in srgb, var(--dk-card-accent) 7%, transparent);
+.dd-card-title {
+  margin: 0;
+  font-size: var(--dd-ui-size-lg);
+  font-weight: 600;
+  color: var(--dd-text);
 }
 
-.dk-card[data-variant='callout'][data-tone='tip'] {
-  --dk-card-accent: var(--dd-callout-tip);
+.dd-card-description {
+  margin: 0;
+  font-size: var(--dd-ui-size-sm);
+  color: var(--dd-muted);
 }
 
-.dk-card[data-variant='callout'][data-tone='important'] {
-  --dk-card-accent: var(--dd-callout-important);
+.dd-card-content {
+  padding: var(--dd-space-4);
 }
 
-.dk-card[data-variant='callout'][data-tone='warning'] {
-  --dk-card-accent: var(--dd-callout-warning);
-}
-
-.dk-card[data-variant='callout'][data-tone='caution'] {
-  --dk-card-accent: var(--dd-callout-caution);
-}
-
-.dk-card[data-padding='sm'] {
-  padding: var(--dd-space-2) var(--dd-space-3);
-}
-
-.dk-card[data-padding='md'] {
-  padding: var(--dd-space-3) var(--dd-space-4);
+.dd-card-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: 0 var(--dd-space-4) var(--dd-space-4);
 }

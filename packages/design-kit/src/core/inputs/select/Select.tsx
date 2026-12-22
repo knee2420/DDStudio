@@ -1,124 +1,96 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { Check, ChevronDown } from 'lucide-react';
+import { mergeClassName } from '../../../shared/cn';
 import './select.css';
 
-export interface SelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
+const Root = BaseSelect.Root;
+const Value = BaseSelect.Value;
+const ItemText = BaseSelect.ItemText;
+const Portal = BaseSelect.Portal;
+const List = BaseSelect.List;
+const Group = BaseSelect.Group;
+const Label = BaseSelect.Label;
+const Clear = BaseSelect.Clear;
+const FilterProvider = BaseSelect.FilterProvider;
+const useFilter = BaseSelect.useFilter;
 
-export type SelectVariant = 'ghost' | 'subtle';
-export type SelectSize = 'sm' | 'md';
-
-export interface SelectProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  placeholder?: string;
-  ariaLabel?: string;
-  disabled?: boolean;
-  searchable?: boolean;
-  searchPlaceholder?: string;
-  emptyLabel?: string;
-  variant?: SelectVariant;
-  size?: SelectSize;
-  className?: string;
-  onValueChange?: (value: string) => void;
-}
-
-export function Select({
-  options,
-  value,
-  defaultValue,
-  placeholder = '선택',
-  ariaLabel,
-  disabled,
-  searchable = false,
-  searchPlaceholder = '검색...',
-  emptyLabel = '결과가 없습니다',
-  variant = 'ghost',
-  size = 'md',
-  className,
-  onValueChange,
-}: SelectProps) {
-  const items = options.map((option) => ({ value: option.value, label: option.label }));
-
-  const root = (
-    <BaseSelect.Root
-      items={items}
-      value={value}
-      defaultValue={defaultValue}
-      disabled={disabled}
-      modal={false}
-      onValueChange={(next) => {
-        if (typeof next === 'string') onValueChange?.(next);
-      }}
-    >
-      <BaseSelect.Trigger
-        aria-label={ariaLabel}
-        data-variant={variant}
-        data-size={size}
-        className={className ? `dk-select-trigger ${className}` : 'dk-select-trigger'}
-      >
-        <BaseSelect.Value placeholder={placeholder} className="dk-select-value" />
-        <BaseSelect.Icon className="dk-select-icon">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path
-              d="M3 4.5L6 7.5L9 4.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </BaseSelect.Icon>
-      </BaseSelect.Trigger>
-      <BaseSelect.Portal>
-        <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false} className="dk-select-positioner">
-          <BaseSelect.Popup className="dk-select-popup">
-            {searchable && (
-              <BaseSelect.Input
-                placeholder={searchPlaceholder}
-                aria-label={searchPlaceholder}
-                className="dk-select-search"
-              />
-            )}
-            <BaseSelect.List className="dk-select-list">
-              {options.map((option) => (
-                <BaseSelect.Item
-                  key={option.value}
-                  value={option.value}
-                  label={option.label}
-                  disabled={option.disabled}
-                  className="dk-select-item"
-                >
-                  <span className="dk-select-check">
-                    <BaseSelect.ItemIndicator>
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                        <path
-                          d="M2.5 6.2L5 8.7L9.5 3.5"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </BaseSelect.ItemIndicator>
-                  </span>
-                  <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
-            {searchable && <BaseSelect.Empty className="dk-select-empty">{emptyLabel}</BaseSelect.Empty>}
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
+function Trigger({ className, children, ...props }: BaseSelect.Trigger.Props) {
+  return (
+    <BaseSelect.Trigger className={mergeClassName('dd-select-trigger', className)} {...props}>
+      {children}
+      <BaseSelect.Icon className="dd-select-icon">
+        <ChevronDown size={14} />
+      </BaseSelect.Icon>
+    </BaseSelect.Trigger>
   );
-
-  if (searchable) {
-    return <BaseSelect.FilterProvider autoHighlight>{root}</BaseSelect.FilterProvider>;
-  }
-
-  return root;
 }
+
+function Positioner({
+  alignItemWithTrigger = false,
+  sideOffset = 6,
+  className,
+  ...props
+}: BaseSelect.Positioner.Props) {
+  return (
+    <BaseSelect.Positioner
+      alignItemWithTrigger={alignItemWithTrigger}
+      sideOffset={sideOffset}
+      className={mergeClassName('dd-select-positioner', className)}
+      {...props}
+    />
+  );
+}
+
+function Popup({ className, ...props }: BaseSelect.Popup.Props) {
+  return <BaseSelect.Popup className={mergeClassName('dd-select-popup', className)} {...props} />;
+}
+
+function Input({ className, ...props }: BaseSelect.Input.Props) {
+  return <BaseSelect.Input className={mergeClassName('dd-select-input', className)} {...props} />;
+}
+
+function GroupLabel({ className, ...props }: BaseSelect.GroupLabel.Props) {
+  return <BaseSelect.GroupLabel className={mergeClassName('dd-select-group-label', className)} {...props} />;
+}
+
+function Item({ className, children, ...props }: BaseSelect.Item.Props) {
+  return (
+    <BaseSelect.Item className={mergeClassName('dd-select-item', className)} {...props}>
+      <BaseSelect.ItemIndicator className="dd-select-item-indicator">
+        <Check size={13} />
+      </BaseSelect.ItemIndicator>
+      <BaseSelect.ItemText>{children}</BaseSelect.ItemText>
+    </BaseSelect.Item>
+  );
+}
+
+function Separator({ className, ...props }: BaseSelect.Separator.Props) {
+  return <BaseSelect.Separator className={mergeClassName('dd-select-separator', className)} {...props} />;
+}
+
+function Empty({ className, ...props }: BaseSelect.Empty.Props) {
+  return <BaseSelect.Empty className={mergeClassName('dd-select-empty', className)} {...props} />;
+}
+
+export const Select = Object.assign(Root, {
+  Root,
+  Trigger,
+  Value,
+  Icon: BaseSelect.Icon,
+  Portal,
+  Positioner,
+  Popup,
+  List,
+  Input,
+  FilterProvider,
+  Group,
+  GroupLabel,
+  Label,
+  Clear,
+  Item,
+  ItemText,
+  ItemIndicator: BaseSelect.ItemIndicator,
+  Separator,
+  Empty,
+  useFilter,
+});

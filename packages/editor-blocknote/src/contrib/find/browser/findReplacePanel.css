@@ -1,0 +1,24 @@
+.dd-find {
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+  font-size: var(--dd-ui-size);
+}
+.dd-find > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+/* 본문에서 찾은 글자 */
+.find-and-replace-result {
+  background: var(--dd-find);
+}
+.find-and-replace-result-current {
+  background: var(--dd-find-current);
+}

@@ -1,0 +1,23 @@
+.dd-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dd-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--dd-radius-xs);
+  border: 1px solid var(--dd-border);
+  border-bottom-width: 2px;
+  background: var(--dd-panel);
+  color: var(--dd-text-secondary);
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 500;
+  line-height: 1;
+}

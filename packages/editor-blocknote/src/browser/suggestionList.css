@@ -1,0 +1,5 @@
+/* 목록의 짧은 글자 아이콘 */
+.dd-suggestion-icon {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size);
+}

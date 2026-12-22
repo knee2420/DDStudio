@@ -1,0 +1,43 @@
+.dd-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--dd-radius-full);
+  border: 1px solid var(--dd-border-strong);
+  background: var(--dd-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--dd-motion-fast) var(--dd-ease-out),
+    border-color var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-switch[data-checked] {
+  background: var(--dd-accent);
+  border-color: var(--dd-accent);
+}
+
+.dd-switch:focus-visible {
+  outline: 2px solid var(--dd-ring);
+  outline-offset: 2px;
+}
+
+.dd-switch[data-disabled] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.dd-switch-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-bg);
+  box-shadow: var(--dd-shadow-xs);
+  transition: transform var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-switch-thumb[data-checked] {
+  transform: translateX(14px);
+}

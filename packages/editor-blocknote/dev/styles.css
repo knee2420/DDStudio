@@ -1,0 +1,490 @@
+/* dev 페이지 전용 스타일 (밝은 테마). 앱에는 들어가지 않는다. */
+:root {
+  --bg: #ffffff;
+  --panel: #f7f7f8;
+  --border: #e5e5e8;
+  --text: #1d1d1f;
+  --muted: #6b6b73;
+  --accent: #6a00f5;
+  --accent-soft: #efe8ff;
+  --code-bg: #f2f2f4;
+  font-family: system-ui, 'Malgun Gothic', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+/* 틀: 왼쪽 목록 + 본문 */
+.docs {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.docs-sidebar {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: auto;
+  padding: 20px 12px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.docs-brand {
+  display: block;
+  padding: 0 8px 12px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.docs-brand span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.docs-sidebar a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.docs-sidebar a:hover {
+  background: #ececef;
+}
+
+.docs-sidebar a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.docs-main {
+  padding: 24px 48px 64px;
+}
+
+.docs-breadcrumb {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.docs-main article {
+  max-width: 960px;
+}
+
+.docs-main h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+}
+
+.docs-lead {
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* 라이브 데모 상자 */
+.demo {
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.demo-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.demo-editor {
+  position: relative;
+  padding: 8px 24px;
+}
+
+.demo-editor .dd-find {
+  position: sticky;
+  z-index: 30;
+  top: 8px;
+  margin-left: auto;
+}
+
+.demo-body {
+  position: relative;
+  display: flex;
+  gap: 16px;
+}
+
+.demo-body > .dd-editor {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-body > .dd-outline {
+  flex: 0 1 auto;
+  max-width: 180px;
+}
+
+.demo-body > .dd-marker-notes:empty {
+  margin-left: -16px;
+}
+
+.demo-editor .tiptap {
+  min-height: 120px;
+  outline: none;
+}
+
+/* 오른쪽 설명이 글보다 길어도 상자 밖으로 나가지 않게 한다 */
+.demo-body:has(.dd-marker-note) .tiptap {
+  min-height: 220px;
+}
+
+/* 인스펙터 (데모 상자 아래칸) */
+.inspector {
+  background: #fafafb;
+  border-top: 1px solid var(--border);
+}
+
+.inspector-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inspector-tabs button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.inspector-tabs button[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.roundtrip {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.roundtrip.ok {
+  background: #e6f6ec;
+  color: #1a7f3c;
+}
+
+.roundtrip.broken {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.inspector-note {
+  margin: 12px 16px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.inspector pre {
+  max-height: 320px;
+  margin: 0;
+  padding: 12px 16px 16px;
+  overflow: auto;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 목록의 묶음 이름 (누르면 묶음 소개 페이지) */
+.docs-sidebar a.group {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.docs-sidebar a.group.active {
+  color: var(--accent);
+}
+
+.docs-breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.docs-breadcrumb a:hover {
+  color: var(--text);
+}
+
+.docs-breadcrumb span {
+  margin: 0 6px;
+}
+
+.docs-breadcrumb span:last-child {
+  margin: 0;
+  color: var(--text);
+}
+
+/* contrib 표시 */
+.badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* 묶음 소개 페이지의 카드 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 블록의 명세 */
+.spec h2 {
+  margin: 36px 0 8px;
+  font-size: 18px;
+}
+
+.spec h2 code,
+.spec-files code,
+.spec-empty code {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.spec-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.spec-empty {
+  margin-right: 16px;
+  font-size: 14px;
+}
+
+.spec table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.spec :is(th, td) {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  word-break: keep-all;
+}
+
+.spec th {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.spec td:first-child {
+  white-space: nowrap;
+}
+
+.spec td + td:not(:last-child) {
+  min-width: 140px;
+}
+
+.spec .missing {
+  color: var(--muted);
+}
+
+.spec-note {
+  margin: 2px 0 0;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.spec .missing .spec-note {
+  color: #b42318;
+}
+
+.spec-example {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spec-example pre {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* 이전·다음 */
+.docs-pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.docs-pager a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* 편집기 글자 모양은 src/browser/editorView.css에 있다. 위키 본문만 조금 다르게 한다 */
+.docs-body .tiptap h2 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 에디터 체험: 설명 없이 편집기만 화면 가득 */
+.playground {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto 200px;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.playground-bar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 16px;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--bg);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.playground-bar button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.playground-bar .dd-word-count {
+  margin-left: auto;
+  padding: 0;
+}
+
+.playground-page {
+  grid-column: 2;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding-top: 32px;
+}
+
+/* 설명을 오른쪽에 모으면 본문 왼쪽 여백을 줄여 자리를 낸다 */
+.playground:has(> .dd-marker-notes[data-placement='side']) {
+  grid-template-columns: 24px minmax(0, 1fr) auto 200px;
+}
+
+.playground > .dd-marker-notes {
+  grid-column: 3;
+  margin-right: 16px;
+}
+
+/* 글 아래 빈 곳을 눌러도 이어서 쓸 수 있다 */
+.playground-page > .dd-editor > .tiptap {
+  min-height: calc(100vh - 220px);
+  padding-bottom: 30vh;
+}
+
+.playground > .dd-outline {
+  position: sticky;
+  top: 60px;
+  grid-column: 4;
+  align-self: start;
+  max-height: calc(100vh - 80px);
+  margin-right: 12px;
+  overflow: auto;
+}
+
+.playground > .dd-find {
+  position: fixed;
+  z-index: 40;
+  top: 52px;
+  right: 24px;
+}
+
+/* 제목으로 옮길 때 위의 막대에 가리지 않게 한다 */
+.playground :is(h1, h2, h3, h4) {
+  scroll-margin-top: 60px;
+}
+
+@media (max-width: 1200px) {
+  .playground.playground {
+    grid-template-columns: 0 minmax(0, 1fr) 0 0;
+  }
+
+  /* 좁으면 번호만 보인다. 누르면 설명이 나온다 */
+  .playground > .dd-marker-notes {
+    display: none;
+  }
+
+  .playground > .dd-outline {
+    display: none;
+  }
+}

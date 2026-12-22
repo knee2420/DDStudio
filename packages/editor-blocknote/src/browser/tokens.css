@@ -1,0 +1,57 @@
+/*
+ * 색, 글꼴, 크기. 색과 글꼴은 여기에만 적는다. 다른 CSS에 적으면 test/style.test.ts가 실패한다.
+ * 앱은 :root에 같은 이름을 적어 바꾼다. :where여서 읽는 순서와 상관없이 앱의 것이 이긴다.
+ */
+:where(:root) {
+  /* 바탕 */
+  --dd-text: #1d1d1f;
+  --dd-muted: #6b6b73;
+  --dd-placeholder: #a8a8b0; /* 빈 블록의 안내 글자 */
+  --dd-background: #ffffff;
+  --dd-panel: #f7f7f8;
+  --dd-border: #e5e5e8;
+  --dd-hover: #ececef;
+  --dd-accent: #6a00f5;
+  --dd-accent-soft: #efe8ff;
+  --dd-on-color: #ffffff; /* 진한 색 위의 글자 */
+  --dd-dim: rgb(0 0 0 / 50%); /* 이미지에서 잘려 나갈 곳 */
+  --dd-radius: 8px;
+  --dd-shadow: 0 6px 24px rgb(0 0 0 / 14%), 0 0 0 1px rgb(0 0 0 / 6%);
+
+  /* 글꼴과 크기. --dd-font는 적지 않으면 앱의 글꼴을 따른다 */
+  --dd-font-code: ui-monospace, Consolas, monospace;
+  --dd-text-size: 15px;
+  --dd-code-size: 13px;
+  --dd-ui-size: 13px;
+  --dd-ui-size-small: 12px;
+
+  /* 편집 제안 */
+  --dd-insert: #1a7f3c;
+  --dd-insert-soft: #e6f6ec;
+  --dd-delete: #b42318;
+  --dd-delete-soft: #fdecec;
+
+  /* 콜아웃 */
+  --dd-callout-note: #0969da;
+  --dd-callout-tip: #1a7f37;
+  --dd-callout-important: #8250df;
+  --dd-callout-warning: #9a6700;
+  --dd-callout-caution: #cf222e;
+
+  /* 코드 */
+  --dd-code: #f2f2f4;
+
+
+  /* 찾기 */
+  --dd-find: #fff3bf;
+  --dd-find-current: #ffd43b;
+
+  /* Marker */
+  --dd-marker-evidence: #0969da;
+  --dd-marker-search: #b58900;
+  --dd-marker-change: #1a7f37;
+  --dd-marker-warning: #cf222e;
+  --dd-marker-highlight: #8250df;
+  --dd-marker-note: #6a00f5;
+  --dd-marker-notes-width: 240px;
+}

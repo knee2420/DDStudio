@@ -1,13 +1,55 @@
 .agent-demo {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-rows: minmax(0, 1fr);
   height: 520px;
   border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius-md);
   overflow: hidden;
 }
 
-.agent-demo > :last-child {
+.agent-demo[data-columns] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.agent-demo:not([data-columns]) > :last-child {
   border-left: 1px solid var(--dd-border);
   overflow-y: auto;
+}
+
+.ad-table td {
+  vertical-align: top;
+}
+
+.ad-table p {
+  margin: var(--dd-space-1) 0 var(--dd-space-2);
+  color: var(--dd-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ad-table a {
+  color: var(--dd-accent);
+}
+
+.ad-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+
+.ad-section h3,
+.ad-section p {
+  margin: 0;
+}
+
+.ad-pane {
+  padding: var(--dd-space-4);
+  min-width: 0;
+  overflow: auto;
+}
+
+.ad-pane pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

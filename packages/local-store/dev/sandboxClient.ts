@@ -1,4 +1,4 @@
-import type { Session, StoreOverview, StoreTable, Task, TaskClaim } from '../src/index';
+import type { Message, Session, StoreOverview, StoreTable, Task, TaskClaim, WorkspaceSnapshot } from '../src/index';
 import type { LabReport, LabScenario, QueueState } from './sandboxContract';
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
@@ -17,6 +17,13 @@ export const sandbox = {
   overview: () => request<StoreOverview>('/overview'),
   table: (name: StoreTable) => request<{ rows: Record<string, unknown>[] }>(`/table?name=${name}`),
   addSample: () => request<Session>('/sample', {}),
+  sessions: async () => (await request<{ sessions: Session[] }>('/sessions')).sessions,
+  messages: async (sessionId: string) => (await request<{ messages: Message[] }>(`/messages?${new URLSearchParams({ session: sessionId })}`)).messages,
+  addSampleSet: () => request('/sample-set', {}),
+  renameSession: (id: string, title: string) => request('/rename-session', { id, title }),
+  workspace: async () => (await request<{ snapshot: WorkspaceSnapshot | null }>('/workspace')).snapshot,
+  saveWorkspace: (patch: { layoutJson?: string; recentDocuments?: readonly string[] }) => request('/workspace', patch),
+  restart: () => request('/restart', {}),
   deleteSession: (id: string) => request<{ deleted: boolean }>('/delete-session', { id }),
   queue: () => request<QueueState>('/tasks'),
   enqueueTask: (idempotencyKey?: string) => request<{ task: Task; created: boolean }>('/tasks/enqueue', { idempotencyKey }),

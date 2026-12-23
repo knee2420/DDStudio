@@ -1,32 +1,5 @@
-import react from '@vitejs/plugin-react';
-import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vitest/config';
+import { bookTests } from 'dev-book/vitest';
+import { checkpointApi } from './dev/checkpointApi';
 
-export default defineConfig({
-  test: {
-    projects: [
-      {
-        test: {
-          name: 'node',
-          environment: 'node',
-          include: ['test/**/*.test.ts'],
-        },
-      },
-      {
-        plugins: [react()],
-        test: {
-          name: 'browser',
-          testTimeout: 40_000,
-          expect: { poll: { timeout: 4000 } },
-          include: ['test/**/*.browser.test.tsx'],
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: 'chromium' }],
-          },
-        },
-      },
-    ],
-  },
-});
+// 화면 테스트도 실제 디스크 저장소를 쓴다. 실행마다 새 임시 폴더라 .sandbox를 건드리지 않는다
+export default bookTests({ plugins: () => [checkpointApi()] });

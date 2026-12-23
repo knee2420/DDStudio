@@ -41,6 +41,11 @@ export function createConversationRepo(db: Kysely<LocalStoreDatabase>, now: () =
       return rows.map(toSession);
     },
 
+    async renameSession(id, title) {
+      const result = await db.updateTable('sessions').set({ title }).where('id', '=', id).executeTakeFirst();
+      return result.numUpdatedRows > 0n;
+    },
+
     async deleteSession(id) {
       const result = await db.deleteFrom('sessions').where('id', '=', id).executeTakeFirst();
       return result.numDeletedRows > 0n;

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import en from '../locales/en.json';
 import ko from '../locales/ko.json';
+import { findQuote } from '../src/core/quote';
 import { groupByPage, pickProvider, toRegion, type RenderMarker } from '../src/index';
 
 const root = join(import.meta.dirname, '..');
@@ -31,6 +32,13 @@ it('표시를 쪽별로 묶는다', () => {
   const marker = (id: string, page: number): RenderMarker => ({ id, page, kind: 'evidence', region: { x: 0, y: 0, width: 1, height: 1 } });
   const grouped = groupByPage([marker('a', 2), marker('b', 1), marker('c', 2)]);
   expect(grouped.get(2)?.map((m) => m.id)).toEqual(['a', 'c']);
+});
+
+it('비슷한 글은 낱말 단위로 알려 준다', () => {
+  const page = '시장은 커질 것으로 추정된다. 연평균 성장률은 17.5%이며, 추세가 이어질 것으로 보인다.';
+  const { matches, closest } = findQuote([page], '연평균 성장률은 71.5%이며, 추세가 이어질');
+  expect(matches).toEqual([]);
+  expect(closest!.map(({ start, end }) => page.slice(start, end))).toEqual(['연평균 성장률은 17.5%이며, 추세가 이어질']);
 });
 
 it('core는 provider를 모르고 provider끼리도 서로 모른다', async () => {

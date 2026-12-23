@@ -26,6 +26,12 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
 }
 
 const SANDBOX_LEASE_MS = 30_000;
+const SANDBOX_WORKSPACE = 'sandbox';
+const SAMPLE_CONVERSATIONS: [title: string, texts: string[]][] = [
+  ['출시 일정', ['출시가 언제죠?', '2027년 2월 3일입니다.\n그 전에 서명을 확인하세요.']],
+  ['문서 정리', ['회의록을 요약해 주세요', '세 가지 결정이 있었습니다.\n출시 전 점검표를 만들기로 했습니다.']],
+  ['빈 대화', []],
+];
 
 /** 화면이 부르는 /api/store/*. 정해진 동작만 열고 임의 SQL은 받지 않는다. */
 export function sandboxStoreApi(options: SandboxStoreApiOptions = {}): Plugin {
@@ -69,6 +75,41 @@ export function sandboxStoreApi(options: SandboxStoreApiOptions = {}): Plugin {
       await conversations.appendMessage({ id: crypto.randomUUID(), sessionId: id, role: 'user', payload: { text: '안녕하세요' } });
       await conversations.appendMessage({ id: crypto.randomUUID(), sessionId: id, role: 'assistant', payload: { text: '반갑습니다' } });
       return session;
+    },
+    'GET /sessions': async () => ({ sessions: await (await getStore()).conversations.listSessions() }),
+    'GET /messages': async (_req, url) => ({
+      messages: await (await getStore()).conversations.listMessages(url.searchParams.get('session') ?? '', { limit: 1000 }),
+    }),
+    'POST /sample-set': async () => {
+      const { conversations } = await getStore();
+      for (const [title, texts] of SAMPLE_CONVERSATIONS) {
+        const sessionId = crypto.randomUUID();
+        await conversations.createSession({ id: sessionId, title });
+        for (const [i, text] of texts.entries()) {
+          await conversations.appendMessage({ id: `${sessionId}-${i}`, sessionId, role: i % 2 ? 'assistant' : 'user', payload: { text } });
+        }
+      }
+      return { ok: true };
+    },
+    'POST /rename-session': async (req) => {
+      const { id, title } = await readJsonBody(req);
+      if (!(await (await getStore()).conversations.renameSession(String(id), String(title)))) {
+        throw new LocalStoreError('IO_ERROR', '이미 지워진 대화입니다');
+      }
+      return { ok: true };
+    },
+    'GET /workspace': async () => ({ snapshot: await (await getStore()).workspaces.get(SANDBOX_WORKSPACE) }),
+    'POST /workspace': async (req) => {
+      const { layoutJson, recentDocuments } = await readJsonBody(req);
+      const { workspaces } = await getStore();
+      if (typeof layoutJson === 'string') await workspaces.saveLayout(SANDBOX_WORKSPACE, layoutJson);
+      if (Array.isArray(recentDocuments)) await workspaces.saveRecentDocuments(SANDBOX_WORKSPACE, recentDocuments.map(String));
+      return { ok: true };
+    },
+    // DB 파일을 닫는다. 다음 요청이 파일을 다시 연다
+    'POST /restart': async () => {
+      await closeStore();
+      return { ok: true };
     },
     'POST /delete-session': async (req) => {
       const { id } = await readJsonBody(req);

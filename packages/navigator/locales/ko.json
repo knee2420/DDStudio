@@ -1,0 +1,23 @@
+{
+  "tree": "탐색 트리",
+  "treeEmpty": "표시할 항목이 없습니다",
+  "loading": "읽는 중",
+  "loadFailed": "읽지 못했습니다",
+  "retry": "다시 시도",
+  "close": "닫기",
+  "renameLabel": "새 이름",
+  "nameEmpty": "이름을 입력하세요",
+  "nameInvalid": "쓸 수 없는 글자나 이름입니다",
+  "nameTaken": "같은 이름이 이미 있습니다",
+  "palette": "명령 팔레트",
+  "palettePlaceholder": "이름으로 찾기",
+  "paletteEmpty": "일치하는 항목이 없습니다",
+  "recent": "최근",
+  "search": "검색",
+  "searchPlaceholder": "내용에서 찾기",
+  "caseSensitive": "대소문자 구분",
+  "searchEmpty": "찾은 내용이 없습니다",
+  "searchFailed": "검색하지 못했습니다",
+  "searchSummary": "문서 {groups}개에서 {matches}줄",
+  "searchTruncated": "결과가 많아 일부만 보입니다"
+}

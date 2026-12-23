@@ -1,68 +1,74 @@
-import '../dev/styles.css';
-import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { openBook } from 'dev-book/testing';
+import { afterEach, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 import { App } from '../dev/App';
 
-describe('version-control Storybook console', () => {
-  let root: Root | null = null;
+let close = () => {};
+afterEach(() => close());
+const open = (id: string) => void (close = openBook(App, id));
 
-  beforeEach(() => {
-    root?.unmount();
-    root = null;
-    document.body.innerHTML = '';
-    document.documentElement.removeAttribute('data-theme');
-    document.documentElement.classList.remove('dark');
-  });
+const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
+const file = (name: string) => page.getByRole('complementary', { name: '바뀐 파일' }).getByRole('button', { name: new RegExp(name) }).first();
+const tree = (name: string) => page.getByRole('treeitem', { name, exact: true });
+const logged = (text: string) => expect.element(page.getByText(text, { exact: false }).first()).toBeInTheDocument();
 
-  afterEach(() => {
-    root?.unmount();
-    root = null;
-    document.body.innerHTML = '';
-  });
+it('충돌마다 골라 합치고, 깨진 JSON은 저장하지 못하게 한다', async () => {
+  open('conflict');
+  const result = page.getByLabelText('저장할 내용');
+  await expect.element(result).toMatchTextContent('아직 정하지 않은 충돌');
+  await button('에이전트 글 쓰기').click();
+  await expect.element(result).toMatchTextContent('2월 첫 주다');
+  await expect.element(result).toMatchTextContent('지니가 맡는다');
 
-  it('simulates agent checkpoint, dirty restore conflict, multi-diff pages, and theme switch', async () => {
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-    root = createRoot(host);
-    root.render(<App />);
+  await button('합치면 깨지는 JSON').click();
+  await button('둘 다').first().click();
+  await expect.element(page.getByRole('alert')).toMatchTextContent('올바른 JSON이 아닙니다');
+  await expect.element(result).toMatchTextContent('아직 정하지 않은 충돌');
+  await button('직접 쓰기').click();
+  await page.getByRole('textbox', { name: '직접 쓰기' }).fill('  "크기": 15,\n  "줄 간격": 1.7,\n  "맞춤법": true');
+  await expect.element(result).toMatchTextContent('"맞춤법": true');
+});
 
-    await expect.poll(() => host.textContent?.includes('cp-0001')).toBe(true);
+it('앱을 다시 켜도 체크포인트가 남아 비교하고 복원한다', async () => {
+  open('history');
+  await button('모두 비우기').click();
+  await expect.element(page.getByText('아직 체크포인트가 없습니다')).toBeVisible();
+  await button('에이전트 작업 한 번').click();
+  await expect.element(page.getByText('회의 결정 반영', { exact: true })).toBeVisible();
+  await button('파일 하나 지우기').click();
+  await expect.element(tree('옛 계획.md')).not.toBeInTheDocument();
+  await button('앱 다시 켜기').click();
+  await expect.element(page.getByText('회의 결정 반영', { exact: true })).toBeVisible();
 
-    const agentBtn = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('에이전트 수정 1회 시뮬레이션'),
-    )!;
-    await userEvent.click(agentBtn);
-    await expect.poll(() => host.textContent?.includes('cp-0002')).toBe(true);
-    expect(host.textContent).toContain('moved');
-    expect(host.textContent).toContain('archive/notes.md');
+  await button('지금과 비교').last().click();
+  await expect.element(file('옛 계획')).toBeVisible();
+  await file('회의록').click();
+  await logged('회의에서 정한 내용을 옮김');
 
-    const dirtyBtn = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('로컬 미저장 변경 발생시키기'),
-    )!;
-    await userEvent.click(dirtyBtn);
-    await expect.poll(() => host.textContent?.includes('modified_since_checkpoint')).toBe(true);
+  await button('이 시점으로 복원').last().click();
+  await expect.element(tree('옛 계획.md')).toBeInTheDocument();
+  await logged('복원 전 모습은 cp-0003에 있습니다');
+});
 
-    const nav = (label: string) =>
-      Array.from(host.querySelectorAll('.vc-nav-item')).find((b) => b.textContent?.includes(label))!;
+it('직접 고치면 바로 다시 견주고, 거절한 최종 내용을 보여 준다', async () => {
+  open('playground');
+  await button('문단 순서').click();
+  await expect.element(page.getByRole('status').first()).toMatchTextContent('변경 1개');
+  await button('줄바꿈 방식만').click();
+  await expect.element(page.getByText('LF → CRLF')).toBeVisible();
+  await button('공백만 바뀜').click();
+  await expect.element(page.getByRole('status').first()).toMatchTextContent('변경 2개');
+  await button('공백 무시').click();
+  await expect.element(page.getByRole('status').first()).toMatchTextContent('변경 1개');
+  await button('거절').click();
+  await expect.element(page.getByLabelText('최종 내용')).toMatchTextContent('const b = 2;');
+  await page.getByLabelText('후', { exact: true }).fill('if (a) {\nreturn 1;\n}\nconst b = 2;\n');
+  await expect.element(page.getByText('바뀐 것이 없습니다')).toBeVisible();
+});
 
-    await userEvent.click(nav('Text · Word Diff'));
-    await expect.poll(() => host.textContent?.includes('인라인 단어(Word) 하이라이트')).toBe(true);
-
-    await userEvent.click(nav('Outline (.outline) Diff'));
-    await expect.poll(() => host.textContent?.includes('completed_toggled')).toBe(true);
-
-    await userEvent.click(nav('Frontmatter 속성 Diff'));
-    await expect.poll(() => host.textContent?.includes('owner')).toBe(true);
-
-    await userEvent.click(nav('JSON Path Diff'));
-    await expect.poll(() => host.textContent?.includes('sidebar.leftWidth')).toBe(true);
-
-    await userEvent.click(nav('3-Way 충돌 병합'));
-    await expect.poll(() => host.textContent?.includes('충돌 1건 발생')).toBe(true);
-
-    const themeBtn = Array.from(host.querySelectorAll('button')).find((b) => b.textContent?.includes('테마:'))!;
-    await userEvent.click(themeBtn);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-  });
+it('파일 251개와 긴 문서도 보이는 문단만 그린다', async () => {
+  open('large');
+  await expect.element(page.getByRole('status').first()).toMatchTextContent('변경 400개');
+  await expect.poll(() => document.querySelectorAll('.dd-editor').length).toBeGreaterThan(0);
+  expect(document.querySelectorAll('.dd-editor').length).toBeLessThan(60);
 });

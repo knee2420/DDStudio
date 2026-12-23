@@ -20,6 +20,8 @@ export interface ConversationRepo {
   createSession(input: { id: string; title: string; workspacePath?: string | null }): Promise<Session>;
   /** 최근에 바뀐 순서 */
   listSessions(options?: { limit?: number; offset?: number }): Promise<Session[]>;
+  /** 목록 순서(최근에 바뀐 순서)는 그대로 둔다. 없는 세션이면 false */
+  renameSession(id: string, title: string): Promise<boolean>;
   /** 메시지도 함께 지워진다. 없는 세션이면 false */
   deleteSession(id: string): Promise<boolean>;
   appendMessage(input: { id: string; sessionId: string; role: MessageRole; payload: unknown }): Promise<Message>;
@@ -96,6 +98,23 @@ export interface TaskRepo {
   listRuns(taskId: string): Promise<TaskRun[]>;
 }
 
+export interface WorkspaceSnapshot {
+  workspaceId: string;
+  /** 아직 저장한 배치가 없으면 null */
+  layoutJson: string | null;
+  recentDocuments: string[];
+  updatedAt: number;
+}
+
+/** 앱을 다시 켰을 때 되살릴 화면 상태. 내용은 해석하지 않으며, 검증과 복구는 화면 쪽이 한다. */
+export interface WorkspaceRepo {
+  get(workspaceId: string): Promise<WorkspaceSnapshot | null>;
+  /** 최근 문서는 건드리지 않는다 */
+  saveLayout(workspaceId: string, layoutJson: string): Promise<void>;
+  /** 최근 순서대로 통째로 바꾼다. 배치는 건드리지 않는다 */
+  saveRecentDocuments(workspaceId: string, documentIds: readonly string[]): Promise<void>;
+}
+
 export interface StoreOverview {
   dbPath: string;
   sqliteVersion: string;
@@ -126,6 +145,7 @@ export interface OpenLocalStoreOptions {
 export interface LocalStore {
   readonly conversations: ConversationRepo;
   readonly tasks: TaskRepo;
+  readonly workspaces: WorkspaceRepo;
   readonly diagnostics: StoreDiagnostics;
   /** 이번에 열면서 만든 마이그레이션 전 백업 파일. 없으면 null */
   readonly preMigrationBackup: string | null;

@@ -1,10 +1,32 @@
-import type { AgentPort, AgentUiEvent, ChatMessage, ConversationState, MessagePart, PendingApproval, ToolRecord } from './types';
+import type {
+  AgentPort,
+  AgentUiEvent,
+  ChatMessage,
+  ConversationState,
+  Draft,
+  MessagePart,
+  PendingApproval,
+  SavedConversation,
+  ToolRecord,
+} from './types';
 
 export interface Conversation {
   getState(): ConversationState;
   subscribe(listener: () => void): () => void;
   /** 비었거나 실행 중이면 false. 끝날 때까지 기다리려면 돌려준 약속을 쓴다 */
-  send(prompt: string): Promise<boolean>;
+  send(draft: string | Draft): Promise<boolean>;
+  /** 실행 중이면 줄을 세우고, 아니면 바로 보낸다 */
+  submit(draft: Draft): void;
+  /** 같은 질문으로 답을 하나 더 만든다. 이전 답은 다른 갈래로 남는다 */
+  regenerate(userMessageId: string): Promise<boolean>;
+  /** 보낸 메시지를 고쳐 다시 보낸다. 이전 것은 다른 갈래로 남는다 */
+  edit(userMessageId: string, draft: Draft): Promise<boolean>;
+  /** messageId로 끝나는 갈래를 보인다. 실행 중이면 false */
+  showBranch(messageId: string): boolean;
+  /** 하던 일을 멈추고 줄 선 메시지를 먼저 보낸다 */
+  sendQueuedNow(id: string): void;
+  removeQueued(id: string): void;
+  /** 줄 선 메시지는 남는다. 멈춘 뒤에 저절로 보내지 않는다 */
   cancel(): void;
   approve(): void;
   reject(): void;
@@ -12,25 +34,44 @@ export interface Conversation {
   requestApproval(request: PendingApproval): Promise<boolean>;
 }
 
-function appendText(parts: readonly MessagePart[], delta: string): MessagePart[] {
+type Run = ReturnType<AgentPort['run']>;
+
+function appendDelta(parts: readonly MessagePart[], type: 'text' | 'reasoning', delta: string): MessagePart[] {
   const last = parts.at(-1);
-  if (last?.type === 'text') return [...parts.slice(0, -1), { type: 'text', text: last.text + delta }];
-  return [...parts, { type: 'text', text: delta }];
+  if (last?.type === type) return [...parts.slice(0, -1), { type, text: last.text + delta }];
+  return [...parts, { type, text: delta }];
 }
 
-export function createConversation(port: AgentPort): Conversation {
-  let state: ConversationState = { phase: 'idle', messages: [], tools: [], approval: null };
-  let run: ReturnType<AgentPort['run']> | undefined;
+function pathTo(tree: readonly ChatMessage[], headId: string | null): ChatMessage[] {
+  const byId = new Map(tree.map((message) => [message.id, message]));
+  const path: ChatMessage[] = [];
+  for (let at = headId === null ? undefined : byId.get(headId); at; at = at.parentId === null ? undefined : byId.get(at.parentId)) path.push(at);
+  return path.reverse();
+}
+
+const textOf = (message: ChatMessage) => message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
+
+export function createConversation(port: AgentPort, saved: SavedConversation = { tree: [], headId: null, tools: [] }): Conversation {
+  let state: ConversationState = { ...saved, phase: 'idle', messages: pathTo(saved.tree, saved.headId), approval: null, queue: [] };
+  let run: Run | undefined;
   let answer: ((allowed: boolean) => void) | undefined;
-  let nextId = 0;
+  /** 이 실행이 완전히 닫히면 줄 선 메시지를 보낸다 */
+  let sendNextAfter: Run | undefined;
+  /** 에이전트가 마지막으로 답한 자리 */
+  let agentHead = saved.headId;
+  let nextId = saved.tree.length;
   const listeners = new Set<() => void>();
 
   const update = (patch: Partial<ConversationState>) => {
     state = { ...state, ...patch };
     for (const listener of listeners) listener();
   };
-  const updateReply = (change: (reply: ChatMessage) => ChatMessage) =>
-    state.messages.map((message, index) => (index === state.messages.length - 1 ? change(message) : message));
+  const show = (tree: readonly ChatMessage[], headId: string) => ({ tree, headId, messages: pathTo(tree, headId) });
+  // 실행 중에는 갈래를 옮길 수 없으므로 답변은 늘 두 목록의 마지막이다
+  const updateReply = (change: (reply: ChatMessage) => ChatMessage) => {
+    const reply = change(state.messages.at(-1)!);
+    return { messages: [...state.messages.slice(0, -1), reply], tree: [...state.tree.slice(0, -1), reply] };
+  };
   const updateTool = (callId: string, patch: Partial<ToolRecord>) =>
     state.tools.map((tool) => (tool.callId === callId ? { ...tool, ...patch } : tool));
 
@@ -43,11 +84,12 @@ export function createConversation(port: AgentPort): Conversation {
   };
 
   const finish = (end: NonNullable<ChatMessage['end']>, error?: string) => {
+    if (end === 'done') sendNextAfter = run;
     run = undefined;
     settleApproval(false);
     update({
       phase: 'idle',
-      messages: updateReply((reply) => ({ ...reply, end, error })),
+      ...updateReply((reply) => ({ ...reply, end, error })),
       // 결과를 받지 못한 도구가 계속 도는 것처럼 보이지 않게 한다
       tools: state.tools.map((tool) => (tool.status === 'running' ? { ...tool, status: 'failed' } : tool)),
     });
@@ -56,11 +98,12 @@ export function createConversation(port: AgentPort): Conversation {
   const apply = (event: AgentUiEvent) => {
     switch (event.type) {
       case 'text':
-        return update({ messages: updateReply((reply) => ({ ...reply, parts: appendText(reply.parts, event.delta) })) });
+      case 'reasoning':
+        return update(updateReply((reply) => ({ ...reply, parts: appendDelta(reply.parts, event.type, event.delta) })));
       case 'tool_call':
         return update({
           tools: [...state.tools, { callId: event.callId, name: event.name, input: event.input, status: 'running' }],
-          messages: updateReply((reply) => ({ ...reply, parts: [...reply.parts, { type: 'tool', callId: event.callId }] })),
+          ...updateReply((reply) => ({ ...reply, parts: [...reply.parts, { type: 'tool', callId: event.callId }] })),
         });
       case 'tool_result':
         return update({
@@ -76,6 +119,68 @@ export function createConversation(port: AgentPort): Conversation {
     }
   };
 
+  /** 시작조차 못 해도 보낸 글이 사라지지 않도록 실패한 답변으로 남긴다 */
+  const start: AgentPort['run'] = (prompt, context) => {
+    try {
+      return port.run(prompt, context);
+    } catch (error) {
+      return { cancel: () => {}, events: { [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(error) }) } };
+    }
+  };
+
+  /** question에 답을 받는다. 이미 있는 질문이면 답만 새 갈래로 붙는다 */
+  const answerTo = async (question: ChatMessage): Promise<boolean> => {
+    const replyId = `assistant-${(nextId += 1)}`;
+    const reply: ChatMessage = { id: replyId, parentId: question.id, role: 'assistant', parts: [] };
+    const rewound = question.parentId !== agentHead;
+    const current = start(textOf(question), {
+      attachments: question.attachments ?? [],
+      quote: question.quote,
+      history: pathTo(state.tree, question.parentId),
+      rewound,
+    });
+    run = current;
+    agentHead = replyId;
+    const tree = state.tree.includes(question) ? state.tree : [...state.tree, question];
+    update({ phase: 'running', ...show([...tree, reply], replyId) });
+    try {
+      for await (const event of current.events) {
+        // 취소한 뒤 늦게 온 이벤트가 다음 답변에 섞이지 않게 한다
+        if (run !== current) break;
+        apply(event);
+        // done이나 error로 끝났으면 통로가 닫히기를 기다리지 않는다
+        if (run !== current) break;
+      }
+      if (run === current) finish('done');
+    } catch (error) {
+      if (run === current) finish('failed', error instanceof Error ? error.message : String(error));
+    }
+    // 앞 실행이 닫힌 다음에 보내야 agent-runtime이 '이미 실행 중'이라며 거절하지 않는다
+    if (sendNextAfter === current) {
+      sendNextAfter = undefined;
+      const [next, ...queue] = state.queue;
+      if (next && !run) {
+        update({ queue });
+        void ask(state.headId, next);
+      }
+    }
+    return true;
+  };
+
+  const ask = async (parentId: string | null, { text, attachments, quote }: Draft): Promise<boolean> => {
+    const prompt = text.trim();
+    if ((!prompt && !attachments?.length) || run) return false;
+    return answerTo({ id: `user-${(nextId += 1)}`, parentId, role: 'user', parts: prompt ? [{ type: 'text', text: prompt }] : [], attachments, quote });
+  };
+  const findQuestion = (id: string) => state.tree.find((message) => message.id === id && message.role === 'user');
+
+  const cancel = () => {
+    const current = run;
+    if (!current) return;
+    finish('cancelled');
+    current.cancel();
+  };
+
   return {
     getState: () => state,
     subscribe(listener) {
@@ -83,41 +188,41 @@ export function createConversation(port: AgentPort): Conversation {
       return () => void listeners.delete(listener);
     },
 
-    async send(raw) {
-      const prompt = raw.trim();
-      if (!prompt || run) return false;
-      const current = (run = port.run(prompt));
-      const id = (nextId += 1);
-      update({
-        phase: 'running',
-        messages: [
-          ...state.messages,
-          { id: `user-${id}`, role: 'user', parts: [{ type: 'text', text: prompt }] },
-          { id: `assistant-${id}`, role: 'assistant', parts: [] },
-        ],
-      });
-      try {
-        for await (const event of current.events) {
-          // 취소한 뒤 늦게 온 이벤트가 다음 답변에 섞이지 않게 한다
-          if (run !== current) return true;
-          apply(event);
-          // done이나 error로 끝났으면 통로가 닫히기를 기다리지 않는다
-          if (run !== current) return true;
-        }
-        if (run === current) finish('done');
-      } catch (error) {
-        if (run === current) finish('failed', error instanceof Error ? error.message : String(error));
-      }
+    send: (draft) => ask(state.headId, typeof draft === 'string' ? { text: draft } : draft),
+    submit(draft) {
+      if (!run) return void ask(state.headId, draft);
+      if (draft.text.trim() || draft.attachments?.length) update({ queue: [...state.queue, { ...draft, id: `queued-${(nextId += 1)}` }] });
+    },
+    async regenerate(id) {
+      const question = findQuestion(id);
+      return question && !run ? answerTo(question) : false;
+    },
+    async edit(id, draft) {
+      const question = findQuestion(id);
+      return question ? ask(question.parentId, draft) : false;
+    },
+    showBranch(id) {
+      if (run || !state.tree.some((message) => message.id === id)) return false;
+      update(show(state.tree, id));
       return true;
     },
 
-    cancel() {
-      const current = run;
-      if (!current) return;
-      finish('cancelled');
-      current.cancel();
+    sendQueuedNow(id) {
+      const target = state.queue.find((item) => item.id === id);
+      if (!target) return;
+      const rest = state.queue.filter((item) => item !== target);
+      if (run) {
+        update({ queue: [target, ...rest] });
+        sendNextAfter = run;
+        cancel();
+      } else {
+        update({ queue: rest });
+        void ask(state.headId, target);
+      }
     },
+    removeQueued: (id) => update({ queue: state.queue.filter((item) => item.id !== id) }),
 
+    cancel,
     approve: () => settleApproval(true),
     reject: () => settleApproval(false),
 

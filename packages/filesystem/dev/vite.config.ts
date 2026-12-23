@@ -63,7 +63,7 @@ function sandboxFsMiddleware(): Plugin {
           const provider = await getProvider();
 
           if (req.method === 'GET' && url.pathname === '/list') {
-            const entries = await provider.listDir('', { recursive: true });
+            const entries = await provider.listDir(url.searchParams.get('path') ?? '', { recursive: url.searchParams.get('recursive') === 'true' });
             return sendJson(res, 200, { entries });
           }
 
@@ -85,6 +85,12 @@ function sandboxFsMiddleware(): Plugin {
           if (req.method === 'POST' && url.pathname === '/rename') {
             const body = await readJsonBody(req);
             await provider.rename(String(body.oldPath ?? ''), String(body.newPath ?? ''));
+            return sendJson(res, 200, { ok: true });
+          }
+
+          if (req.method === 'POST' && url.pathname === '/mkdir') {
+            const body = await readJsonBody(req);
+            await provider.mkdir(String(body.path ?? ''));
             return sendJson(res, 200, { ok: true });
           }
 

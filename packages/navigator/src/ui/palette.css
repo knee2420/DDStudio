@@ -1,0 +1,103 @@
+@import './shared.css';
+
+.dd-nav-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  background: var(--dd-scrim);
+}
+
+.dd-nav-palette-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 110px) var(--dd-space-4) var(--dd-space-4);
+}
+
+.dd-nav-palette {
+  width: min(100%, 560px);
+  overflow: hidden;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-elevated);
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+  box-shadow: var(--dd-shadow-lg);
+}
+
+.dd-nav-palette-input {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: 0 var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  color: var(--dd-muted);
+}
+
+.dd-nav-palette-input input {
+  width: 100%;
+  height: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--dd-text);
+  font: inherit;
+}
+
+.dd-nav-palette-input input::placeholder {
+  color: var(--dd-muted);
+}
+
+.dd-nav-palette-list {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: var(--dd-space-2);
+}
+
+.dd-nav-palette-list:empty {
+  padding: 0;
+}
+
+.dd-nav-palette-group {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+  color: var(--dd-muted);
+}
+
+.dd-nav-palette-item {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  border-radius: var(--dd-radius-sm);
+  cursor: pointer;
+  outline: none;
+}
+
+.dd-nav-palette-item[data-highlighted] {
+  background: var(--dd-hover);
+}
+
+.dd-nav-palette-item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dd-nav-palette-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-nav-palette-shortcut {
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-muted);
+}

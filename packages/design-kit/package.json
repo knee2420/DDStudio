@@ -46,8 +46,6 @@
     "./core/display/skeleton": "./src/core/display/skeleton/index.ts",
     "./core/display/spinner": "./src/core/display/spinner/index.ts",
     "./core/composite/listbox": "./src/core/composite/listbox/index.ts",
-    "./core/composite/command-palette": "./src/core/composite/command-palette/index.ts",
-    "./core/composite/tree": "./src/core/composite/tree/index.ts",
     "./core/composite/providers": "./src/core/composite/providers/index.ts"
   },
   "scripts": {
@@ -62,8 +60,6 @@
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
-    "@headless-tree/core": "1.8.1",
-    "@headless-tree/react": "1.8.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.95.0",

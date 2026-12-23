@@ -219,3 +219,8 @@ body,
 .db-pre-tall {
   max-height: 420px;
 }
+
+/* 메뉴가 길어도 검색창이 눌리지 않게 한다 */
+.db-sidebar > * {
+  flex-shrink: 0;
+}

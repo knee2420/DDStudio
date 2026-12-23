@@ -20,6 +20,8 @@ export default defineConfig({
         plugins: [react(), sandboxStoreApi()],
         test: {
           name: 'browser',
+          // 모든 화면 테스트가 DB 하나를 비우고 쓰므로 파일을 차례로 돌린다
+          fileParallelism: false,
           testTimeout: 40_000,
           expect: { poll: { timeout: 4000 } },
           include: ['test/**/*.browser.test.tsx'],

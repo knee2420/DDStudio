@@ -8,7 +8,7 @@ import { createFakeConversation } from '../fakeAgent';
 const PROMPTS = ['안녕', '기획서 수정해줘', '길게 써줘', '오류 내기'];
 
 function Playground({ log }: { log: (message: string) => void }) {
-  const [conversation] = useState(createFakeConversation);
+  const [conversation] = useState(() => createFakeConversation());
   const [language, setLanguage] = useState<Language>('ko');
   return (
     <>

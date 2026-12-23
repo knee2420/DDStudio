@@ -208,3 +208,8 @@ body,
   font-family: var(--dd-mono-font);
   font-size: var(--dd-ui-size-xs);
 }
+
+.fs-explorer {
+  height: 360px;
+  min-height: 0;
+}

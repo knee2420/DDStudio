@@ -1,0 +1,8 @@
+.nav-demo {
+  height: 420px;
+  max-width: 480px;
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg);
+}

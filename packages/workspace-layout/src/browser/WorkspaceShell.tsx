@@ -179,7 +179,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
       const def = registry.get(options.panelType);
 
       if (def?.singleton) {
-        const existing = api.panels.find((p) => p.group && p.id.startsWith(`${options.panelType}:`));
+        const existing = api.panels.find((p) => p.params?.__panelType === options.panelType);
         if (existing) {
           existing.focus();
           return;
@@ -196,7 +196,9 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
         }
       }
 
-      const id = options.panelId ?? `${options.panelType}:${seqRef.current++}`;
+      // 저장본을 되살리면 번호가 처음부터 다시 시작하므로 이미 쓰는 id를 건너뛴다
+      let id = options.panelId;
+      while (!id || api.getPanel(id)) id = `${options.panelType}:${seqRef.current++}`;
       const baseParams = def?.defaultParams ? def.defaultParams() : {};
       const mergedParams: Record<string, unknown> & TabParamsMeta = {
         ...baseParams,
@@ -442,10 +444,17 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
         const res = safeParseWorkspaceSnapshot(rawJson, registry);
         setSidebar(res.snapshot.sidebar);
         sidebarRef.current = res.snapshot.sidebar;
+        let recovered = res.recovered;
         if (apiRef.current && res.snapshot.dockview) {
-          apiRef.current.fromJSON(res.snapshot.dockview as Parameters<DockviewApi['fromJSON']>[0]);
+          try {
+            apiRef.current.fromJSON(res.snapshot.dockview as Parameters<DockviewApi['fromJSON']>[0]);
+          } catch {
+            // 배치가 깨졌으면 빈 화면으로 시작한다. 저장본 하나 때문에 앱이 켜지지 않으면 안 된다
+            apiRef.current.clear();
+            recovered = true;
+          }
         }
-        return { recovered: res.recovered, droppedPanels: res.droppedPanels };
+        return { recovered, droppedPanels: res.droppedPanels };
       },
       getCommandContext,
       executeCommand,

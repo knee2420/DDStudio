@@ -4,35 +4,42 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./react": "./src/react.ts"
+    "./react": "./src/react.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "dev:page": "vite --config dev/vite.config.ts",
     "test": "vitest run",
+    "test:node": "vitest run --project node",
+    "test:browser": "vitest run --project browser",
     "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.json",
     "lint": "eslint"
   },
   "dependencies": {
+    "@noble/hashes": "2.5.1",
     "@pierre/diffs": "1.7.3",
+    "design-kit": "workspace:*",
     "diff": "9.0.0",
-    "microdiff": "1.6.0",
-    "node-diff3": "4.0.0"
+    "lucide-react": "1.95.0",
+    "node-diff3": "4.0.0",
+    "yaml": "2.9.1"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/diff": "8.0.0",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
-    "design-kit": "workspace:*",
+    "dev-book": "workspace:*",
+    "editor-blocknote": "workspace:*",
     "eslint": "10.17.0",
     "eslint-plugin-boundaries": "7.4.5",
-    "lucide-react": "1.95.0",
+    "filesystem": "workspace:*",
+    "navigator": "workspace:*",
     "playwright": "1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

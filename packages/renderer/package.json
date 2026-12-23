@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./react": "./src/react.ts"
+    "./react": "./src/react.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "dev:page": "vite --config dev/vite.config.ts",
@@ -24,7 +25,8 @@
     "@embedpdf/engine-core": "3.9.0",
     "@embedpdf/react": "3.9.0",
     "design-kit": "workspace:*",
-    "lucide-react": "1.95.0"
+    "lucide-react": "1.95.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

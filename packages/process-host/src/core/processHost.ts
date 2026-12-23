@@ -1,15 +1,20 @@
 import { ProcessHostError } from './errors';
+import { createOutputTail } from './outputTail';
 import { PING, SHUTDOWN } from './protocol';
 import { DEFAULT_RESTART, nextRestartDelay } from './restartPolicy';
 import type { ExitInfo, ProcessHost, ProcessHostOptions, ProcessLink, ProcessState, ProcessStatus, RequestOptions } from './types';
 
+interface Flight {
+  mayBlockUntil: number;
+  exited: (error: ProcessHostError) => void;
+}
 interface Waiter {
   resolve: () => void;
   reject: (error: Error) => void;
 }
 
 export function createProcessHost(options: ProcessHostOptions): ProcessHost {
-  const { startTimeoutMs = 10_000, requestTimeoutMs = 30_000, stopTimeoutMs = 3_000, health = false } = options;
+  const { startTimeoutMs = 10_000, requestTimeoutMs = 30_000, stopTimeoutMs = 3_000, cancelGraceMs = 2_000, health = false } = options;
   const policy = { ...DEFAULT_RESTART, ...options.restart };
 
   let state: ProcessState = 'idle';
@@ -24,8 +29,11 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
   let healthTimer: ReturnType<typeof setTimeout> | undefined;
   let startWaiters: Waiter[] = [];
   let stopWaiters: (() => void)[] = [];
+  /** 취소를 듣지 않아 우리가 끝낸 프로세스. 사고가 아니므로 재시작 횟수를 세지 않는다 */
+  let killedOnPurpose: ProcessLink | undefined;
   /** 지금 프로세스에 보낸 요청들. 프로세스가 죽으면 모두 실패시킨다 */
-  const pending = new Set<(error: ProcessHostError) => void>();
+  const flights = new Set<Flight>();
+  const tail = createOutputTail(options.onOutput);
   const statusHandlers = new Set<(status: ProcessStatus) => void>();
   const notificationHandlers = new Set<(method: string, params: unknown) => void>();
 
@@ -42,30 +50,51 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
     for (const waiter of waiters) error ? waiter.reject(error) : waiter.resolve();
   }
 
-  function send(target: ProcessLink, method: string, params: unknown, { signal, timeoutMs = requestTimeoutMs }: RequestOptions) {
+  function send(target: ProcessLink, method: string, params: unknown, options: RequestOptions, graceMs: number | false = false) {
+    const { signal, timeoutMs = requestTimeoutMs, mayBlockMs = 0, onProgress } = options;
     return new Promise<unknown>((resolve, reject) => {
+      const cancelled = () => new ProcessHostError('cancelled', `${method} 요청을 취소했습니다`);
+      if (signal?.aborted) return reject(cancelled());
+
       const abort = new AbortController();
+      /** 그만두기로 한 까닭. 일이 실제로 멈춘 뒤에 이것으로 답한다 */
+      let givenUp: ProcessHostError | undefined;
+      let graceTimer: ReturnType<typeof setTimeout> | undefined;
       const finish = (settle: () => void) => {
+        if (!flights.delete(flight)) return;
         clearTimeout(timer);
+        clearTimeout(graceTimer);
         signal?.removeEventListener('abort', onAbort);
-        pending.delete(fail);
         settle();
       };
-      const fail = (error: ProcessHostError) =>
-        finish(() => {
-          // 하위 프로세스에도 그만하라고 알린다
-          abort.abort();
-          reject(error);
-        });
-      const onAbort = () => fail(new ProcessHostError('cancelled', `${method} 요청을 취소했습니다`));
-      const timer = setTimeout(() => fail(new ProcessHostError('timeout', `${method} 응답이 ${timeoutMs}ms 안에 오지 않았습니다`)), timeoutMs);
-      if (signal?.aborted) return onAbort();
+      const flight: Flight = {
+        mayBlockUntil: Date.now() + mayBlockMs,
+        exited: (error) => finish(() => reject(givenUp ?? error)),
+      };
+      const giveUp = (error: ProcessHostError) => {
+        if (givenUp) return;
+        givenUp = error;
+        clearTimeout(timer);
+        abort.abort();
+        if (graceMs === false) return finish(() => reject(error));
+        graceTimer = setTimeout(() => {
+          givenUp = new ProcessHostError(error.code, `${error.message}. 멈추지 않아 프로세스를 강제로 끝냈습니다`, { forced: true });
+          killedOnPurpose = target;
+          killReason = givenUp.message;
+          target.kill();
+        }, graceMs);
+      };
+      const onAbort = () => giveUp(cancelled());
+      const timer =
+        timeoutMs === false
+          ? undefined
+          : setTimeout(() => giveUp(new ProcessHostError('timeout', `${method} 응답이 ${timeoutMs}ms 안에 오지 않았습니다`)), timeoutMs);
       signal?.addEventListener('abort', onAbort);
-      pending.add(fail);
-      target.request(method, params, abort.signal).then(
-        (result) => finish(() => resolve(result)),
+      flights.add(flight);
+      target.request(method, params, abort.signal, (value) => !givenUp && onProgress?.(value)).then(
+        (result) => finish(() => (givenUp ? reject(givenUp) : resolve(result))),
         (cause: unknown) =>
-          finish(() => reject(new ProcessHostError('remote_error', cause instanceof Error ? cause.message : String(cause), { cause }))),
+          finish(() => reject(givenUp ?? new ProcessHostError('remote_error', cause instanceof Error ? cause.message : String(cause), { cause }))),
       );
     });
   }
@@ -77,7 +106,9 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
         () => link === target && state === 'running' && scheduleHealthCheck(target),
         (error: Error) => {
           if (link !== target || state !== 'running') return;
-          killReason = error.message;
+          // 오래 걸린다고 미리 알린 일이 있으면 그 시간까지는 기다린다
+          if ([...flights].some((flight) => flight.mayBlockUntil > Date.now())) return scheduleHealthCheck(target);
+          killReason = `건강 검사에 답하지 않아 끝냈습니다 (${error.message})`;
           target.kill();
         },
       );
@@ -96,6 +127,7 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
     }
     link = target;
     target.onExit((exit) => onExit(target, exit));
+    target.onOutput((source, text) => tail.push(source, text));
     target.onNotification((method, params) => {
       for (const handler of notificationHandlers) handler(method, params);
     });
@@ -119,10 +151,20 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
     link = undefined;
     lastExit = exit;
     clearTimeout(healthTimer);
-    for (const fail of [...pending]) fail(new ProcessHostError('process_exited', '하위 프로세스가 끝나 요청을 처리하지 못했습니다'));
+    tail.flush();
+    for (const flight of [...flights]) flight.exited(new ProcessHostError('process_exited', '하위 프로세스가 끝나 요청을 처리하지 못했습니다', { output: tail.text() }));
     if (state === 'stopping') return finishStop();
     lastError = killReason ?? `하위 프로세스가 갑자기 끝났습니다 (code=${exit.code}, signal=${exit.signal})`;
-    afterCrash();
+    if (killedOnPurpose === target) relaunch(0);
+    else afterCrash();
+  }
+
+  function relaunch(delay: number) {
+    setState('restarting');
+    restartTimer = setTimeout(() => {
+      restarts += 1;
+      launch();
+    }, delay);
   }
 
   function afterCrash() {
@@ -131,14 +173,10 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
     const delay = nextRestartDelay(crashTimes, now, policy);
     if (delay === null) {
       setState('failed');
-      settleStart(new ProcessHostError('start_failed', lastError ?? '하위 프로세스를 시작하지 못했습니다'));
+      settleStart(new ProcessHostError('start_failed', lastError ?? '하위 프로세스를 시작하지 못했습니다', { output: tail.text() }));
       return;
     }
-    setState('restarting');
-    restartTimer = setTimeout(() => {
-      restarts += 1;
-      launch();
-    }, delay);
+    relaunch(delay);
   }
 
   function finishStop() {
@@ -150,6 +188,7 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
 
   return {
     status,
+    output: tail.lines,
 
     start() {
       if (state === 'running') return Promise.resolve();
@@ -187,7 +226,7 @@ export function createProcessHost(options: ProcessHostOptions): ProcessHost {
 
     async request<T>(method: string, params: unknown = null, requestOptions: RequestOptions = {}) {
       if (state !== 'running' || !link) throw new ProcessHostError('not_running', `실행 중이 아닙니다 (${state})`);
-      return (await send(link, method, params, requestOptions)) as T;
+      return (await send(link, method, params, requestOptions, cancelGraceMs)) as T;
     },
 
     notify(method, params = null) {

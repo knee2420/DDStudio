@@ -1,0 +1,45 @@
+@import './shared.css';
+
+.dd-nav-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  height: 100%;
+  min-height: 0;
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+}
+
+.dd-nav-search-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+
+.dd-nav-search-bar > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dd-nav-search-status {
+  min-height: 18px;
+  margin: 0;
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-muted);
+}
+
+.dd-nav-search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dd-nav-search-results[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.dd-nav-line {
+  min-width: 24px;
+  text-align: right;
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+}

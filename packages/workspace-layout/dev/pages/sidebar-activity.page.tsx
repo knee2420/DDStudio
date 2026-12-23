@@ -1,12 +1,15 @@
-import { Tree } from 'design-kit/core/composite/tree';
 import { Bot, FolderTree, ListTree } from 'lucide-react';
+import { createMemoryProvider } from 'filesystem';
+import { createFileTreeProvider } from 'navigator/files';
+import { TreeView } from 'navigator/react';
 import { useState } from 'react';
 import { ActivityBar, SidebarPane } from '../../src/react';
 import type { WorkspacePageMeta } from '../page';
-import { SAMPLE_TREE_NODES } from '../sampleWorkspace';
+import { SAMPLE_FILES } from '../sampleWorkspace';
 
 function SidebarDemo({ log }: { log: (msg: string) => void }) {
   const [open, setOpen] = useState(true);
+  const [tree] = useState(() => createFileTreeProvider(createMemoryProvider({ initialFiles: SAMPLE_FILES })));
   const [activeId, setActiveId] = useState('explorer');
 
   const handleSelect = (id: string) => {
@@ -34,7 +37,7 @@ function SidebarDemo({ log }: { log: (msg: string) => void }) {
       {open && (
         <SidebarPane side="left" title={activeId} width={220} onClose={() => setOpen(false)}>
           {activeId === 'explorer' ? (
-            <Tree rootId="root" nodes={SAMPLE_TREE_NODES} initialExpandedItems={['docs']} />
+            <TreeView provider={tree} initialExpanded={['docs']} onOpen={(item) => log(`Open: ${item.id}`)} />
           ) : (
             <p style={{ margin: 0, color: 'var(--dd-muted)' }}>{activeId} 사이드바 컨텐츠</p>
           )}

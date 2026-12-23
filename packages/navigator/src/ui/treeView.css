@@ -1,0 +1,160 @@
+@import './shared.css';
+
+.dd-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+  color: var(--dd-text);
+}
+
+.dd-nav-menu-area {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dd-nav-tree-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 트리가 상자를 가득 채우므로 문구는 그 위에 겹친다. 끌어 놓기와 우클릭은 트리가 받는다 */
+.dd-nav-tree-scroll > .dd-nav-note {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.dd-nav-tree-scroll > .dd-nav-note > * {
+  pointer-events: auto;
+}
+
+.dd-nav-tree {
+  position: relative;
+  min-height: 100%;
+  user-select: none;
+  outline: none;
+}
+
+.dd-nav-tree-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  height: var(--dd-control-height-sm);
+  padding-right: var(--dd-space-2);
+  border-radius: var(--dd-radius-xs);
+  cursor: pointer;
+  outline: none;
+}
+
+.dd-nav-tree-row:hover {
+  background: var(--dd-hover);
+}
+
+.dd-nav-tree-row[aria-selected='true'] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+
+.dd-nav-tree-row:focus-visible,
+.dd-nav-tree[data-drop],
+.dd-nav-tree-row[data-drop] {
+  outline: 2px solid var(--dd-ring);
+  outline-offset: -2px;
+}
+
+.dd-nav-tree-row[data-pending] {
+  opacity: 0.55;
+}
+
+.dd-nav-tree-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--dd-muted);
+  flex-shrink: 0;
+}
+
+.dd-nav-tree-chevron[data-open] > svg {
+  transform: rotate(90deg);
+}
+
+.dd-nav-tree-icon {
+  display: inline-flex;
+  color: var(--dd-muted);
+  flex-shrink: 0;
+}
+
+.dd-nav-tree-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-nav-tree-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.dd-nav-row-error {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-danger);
+}
+
+.dd-nav-rename {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dd-nav-rename input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 var(--dd-space-1);
+  border: 1px solid var(--dd-ring);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font: inherit;
+  outline: none;
+}
+
+.dd-nav-rename input[aria-invalid='true'] {
+  border-color: var(--dd-danger);
+}
+
+.dd-nav-rename-problem {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--dd-z-floating);
+  padding: var(--dd-space-1);
+  border: 1px solid var(--dd-danger);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-danger-soft);
+  color: var(--dd-danger);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.dd-nav-tree-row:has(.dd-nav-rename) {
+  z-index: 1;
+}

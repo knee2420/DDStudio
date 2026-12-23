@@ -4,24 +4,25 @@ import './parts.css';
 
 const percent = (value: number) => `${value * 100}%`;
 
+interface MarkerLayerProps {
+  markers: readonly RenderMarker[];
+  /** 강조할 표시의 id나 group */
+  active?: string | null;
+  onClick?: (marker: RenderMarker) => void;
+  onContinue?: (page: number) => void;
+}
+
 /** 쪽 위에 겹쳐 놓는다. 부모가 쪽과 같은 크기여야 한다. 원본 파일은 바꾸지 않는다. */
-export function MarkerLayer({ markers, onClick }: { markers: readonly RenderMarker[]; onClick?: (marker: RenderMarker) => void }) {
+export function MarkerLayer({ markers, active, onClick, onContinue }: MarkerLayerProps) {
   const m = useMessages();
-  return markers.map((marker) => (
-    <button
-      key={marker.id}
-      type="button"
-      className="renderer-marker"
-      data-kind={marker.kind}
-      aria-label={marker.label ?? m.marker}
-      title={marker.label}
-      style={{
-        left: percent(marker.region.x),
-        top: percent(marker.region.y),
-        width: percent(marker.region.width),
-        height: percent(marker.region.height),
-      }}
-      onClick={() => onClick?.(marker)}
-    />
-  ));
+  return markers.map((marker) => {
+    const { x, y, width, height } = marker.region;
+    const isActive = active != null && (marker.id === active || marker.group === active);
+    return (
+      <div key={marker.id} className="renderer-marker" data-kind={marker.kind} data-active={isActive || undefined} style={{ left: percent(x), top: percent(y), width: percent(width), height: percent(height) }}>
+        <button type="button" aria-label={marker.label ?? m.marker} title={marker.label} aria-current={isActive || undefined} onClick={() => onClick?.(marker)} />
+        {marker.continuesOn && <button type="button" className="renderer-continue" onClick={() => onContinue?.(marker.continuesOn!)}>{marker.continuesOn}{m.continues}</button>}
+      </div>
+    );
+  });
 }

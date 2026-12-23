@@ -7,6 +7,7 @@ import { LocalStoreError } from '../core/errors';
 import type { StoreMigrations } from '../core/migrations/types';
 import { createConversationRepo } from '../core/repositories/conversationRepo';
 import { createTaskRepo } from '../core/repositories/taskRepo';
+import { createWorkspaceRepo } from '../core/repositories/workspaceRepo';
 import { STORE_TABLES, type LocalStoreDatabase, type StoreTable } from '../core/schemaTypes';
 import { checkIntegrity, createBackup } from './backupAdapter';
 import { assertKnownSchema, migrateToLatest, readAppliedMigrations } from './migrationAdapter';
@@ -96,6 +97,7 @@ export async function openStoreWithMigrations(
     return {
       conversations: withStoreErrors(createConversationRepo(db, now)),
       tasks: withStoreErrors(createTaskRepo(db, now)),
+      workspaces: withStoreErrors(createWorkspaceRepo(db, now)),
       diagnostics: createDiagnostics(conn, dbPath),
       preMigrationBackup,
       async backup() {

@@ -71,3 +71,55 @@ describe('Provider Parity & Observer classification', () => {
     }
   });
 });
+
+describe('rename은 두 provider에서 같게 동작한다', () => {
+  async function runRenameContract(provider: FileSystemProvider) {
+    await provider.writeFile('a.md', 'A');
+    await provider.writeFile('b.md', 'B');
+    await provider.writeFile('dir/c.md', 'C');
+    await expect(provider.rename('a.md', 'b.md')).rejects.toMatchObject({ code: 'ALREADY_EXISTS' });
+    await expect(provider.rename('a.md', 'dir')).rejects.toMatchObject({ code: 'ALREADY_EXISTS' });
+    expect((await provider.readFile('b.md')).content).toBe('B');
+    await expect(provider.rename('missing.md', 'x.md')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    // 대소문자만 바꾸는 것은 덮어쓰기가 아니다
+    await provider.rename('a.md', 'A.md');
+    expect((await provider.listDir()).map((entry) => entry.name)).toContain('A.md');
+    await expect(provider.rename('dir', 'dir/inner')).rejects.toBeInstanceOf(Error);
+    expect((await provider.readFile('dir/c.md')).content).toBe('C');
+  }
+
+  it('있는 파일을 덮어쓰지 않는다', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ddstudio-rename-'));
+    tempDirs.push(dir);
+    const providers = [createMemoryProvider({ caseInsensitive: true }), await createLocalLightProvider({ rootDir: dir })];
+    for (const provider of providers) {
+      try {
+        await runRenameContract(provider).catch((error: unknown) => {
+          throw new Error(`${provider.driverName}: ${(error as Error).message}`);
+        });
+      } finally {
+        await provider.dispose();
+      }
+    }
+  });
+
+  it('저장하는 동안 생기는 임시 파일을 목록과 알림에 보이지 않는다', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ddstudio-temp-'));
+    tempDirs.push(dir);
+    const local = await createLocalLightProvider({ rootDir: dir, debounceMs: 10 });
+    const seen = new Set<string>();
+    const stop = local.watch(null, (events) => events.forEach((event) => seen.add(event.path)));
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      for (let i = 0; i < 40; i += 1) {
+        const [, entries] = await Promise.all([local.writeFile('a.md', 'x'.repeat(200_000) + i), local.listDir()]);
+        for (const entry of entries) seen.add(entry.path);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect([...seen]).toEqual(['a.md']);
+    } finally {
+      stop();
+      await local.dispose();
+    }
+  }, 30_000);
+});

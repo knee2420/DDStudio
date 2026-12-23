@@ -1,0 +1,36 @@
+.dd-nav-mark {
+  background: var(--dd-warning-soft);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--dd-warning);
+}
+
+.dd-nav-detail {
+  margin-left: var(--dd-space-2);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-muted);
+}
+
+.dd-nav-note {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  margin: 0;
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+  color: var(--dd-muted);
+}
+
+.dd-nav-problem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-1) var(--dd-space-2);
+  margin-bottom: var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-danger-soft);
+  color: var(--dd-danger);
+  font-size: var(--dd-ui-size-sm);
+}

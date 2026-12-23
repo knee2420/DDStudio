@@ -20,17 +20,17 @@ const FILES: { label: string; source: RenderSource; marked?: boolean }[] = [
 ];
 
 export default {
-  group: '보기',
-  order: 2,
-  title: 'Other Files',
+  group: '도구',
+  order: 6,
+  title: '이미지와 그 밖의 파일',
   badge: '4 경우',
   exportPath: 'renderer/react',
-  description: '이미지, 깨진 파일, 아직 볼 수 없는 형식을 열었을 때의 화면입니다.',
+  description: '이미지는 끌어서 옮기고 Ctrl+휠이나 단추로 확대합니다. 깨진 파일과 아직 볼 수 없는 형식을 열면 까닭을 알립니다.',
   render: (log) =>
     FILES.map(({ label, source, marked }) => (
       <section key={label} aria-label={label}>
         <strong>{label}</strong>
-        <div className="renderer-demo" style={{ height: 220 }}>
+        <div className="renderer-demo" style={{ height: 260 }}>
           <RendererView
             providers={DEFAULT_PROVIDERS}
             source={source}

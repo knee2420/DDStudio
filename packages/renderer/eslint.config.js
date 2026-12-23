@@ -8,11 +8,12 @@ export default packageBoundaries({
     contract: { path: 'src/contract' },
     core: { path: 'src/core', uses: ['contract'] },
     parts: { path: 'src/parts', uses: ['contract', 'locales'], modules: ['react'] },
-    provider: { path: 'src/providers', uses: ['contract', 'core', 'parts'], modules: ['react', '@embedpdf/*', 'design-kit', 'lucide-react'] },
+    provider: { path: 'src/providers', uses: ['contract', 'core', 'parts'], modules: ['react', '@embedpdf/*', 'design-kit', 'lucide-react', 'zod'] },
     ui: { path: 'src/ui', uses: ['contract', 'core', 'parts'], modules: ['react', 'design-kit'] },
   },
   entries: {
     index: { path: 'src/index.ts', uses: ['contract', 'core'] },
     react: { path: 'src/react.ts', uses: ['provider', 'ui'] },
+    node: { path: 'src/node.ts', uses: ['contract', 'provider'], modules: ['@embedpdf/engine'] },
   },
 });

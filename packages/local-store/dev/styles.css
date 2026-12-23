@@ -192,3 +192,26 @@ body,
 .ls-table-scroll {
   overflow-x: auto;
 }
+
+.ls-conversations {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--dd-space-3);
+}
+
+.ls-conversation-list {
+  height: 360px;
+  min-height: 0;
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.ls-conversations .ls-pre {
+  max-height: 360px;
+  white-space: pre-wrap;
+}
+
+.ls-conversations [aria-current] {
+  background: var(--dd-accent-soft);
+}

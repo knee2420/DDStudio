@@ -201,7 +201,11 @@ export function createMemoryProvider(options: MemoryProviderOptions = {}): FileS
       await queue.enqueue(newPath, async () => {
         const src = nodes.get(keyOf(oldPath));
         if (!src) throw new FileSystemError('NOT_FOUND', `이동할 대상을 찾을 수 없습니다: ${oldPath}`, { path: oldPath });
-        if (nodes.has(keyOf(newPath))) {
+        if (newPath.startsWith(`${oldPath}/`)) {
+          throw new FileSystemError('IO_ERROR', `폴더를 자기 안으로 옮길 수 없습니다: ${oldPath}`, { path: newPath });
+        }
+        // 대소문자만 바꾸는 이름은 같은 항목이므로 덮어쓰기가 아니다
+        if (keyOf(newPath) !== keyOf(oldPath) && nodes.has(keyOf(newPath))) {
           throw new FileSystemError('ALREADY_EXISTS', `대상 경로가 이미 존재합니다: ${newPath}`, { path: newPath });
         }
         ensureParentDirs(newPath);

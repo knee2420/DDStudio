@@ -1,4 +1,3 @@
-import type { TreeNodeData } from 'design-kit/core/composite/tree';
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import type { IDockviewPanelProps } from 'dockview-react';
@@ -38,15 +37,12 @@ export const SAMPLE_REGISTRY = createPanelRegistry([
   },
 ]);
 
-export const SAMPLE_TREE_NODES: Record<string, TreeNodeData> = {
-  root: { id: 'root', label: 'DDStudio Workspace', children: ['docs', 'specs', 'notes'] },
-  docs: { id: 'docs', label: 'docs', children: ['architecture.md', 'api-guide.md'] },
-  'architecture.md': { id: 'architecture.md', label: 'architecture.md' },
-  'api-guide.md': { id: 'api-guide.md', label: 'api-guide.md' },
-  specs: { id: 'specs', label: 'specs', children: ['layout-schema.json', 'shortcuts.md'] },
-  'layout-schema.json': { id: 'layout-schema.json', label: 'layout-schema.json' },
-  'shortcuts.md': { id: 'shortcuts.md', label: 'shortcuts.md' },
-  notes: { id: 'notes', label: 'release-notes.md' },
+export const SAMPLE_FILES: Record<string, string> = {
+  'docs/architecture.md': '2-kernel 아키텍처 핵심 규약 문서입니다.\n패널은 PanelRegistry에 등록합니다.',
+  'docs/api-guide.md': '미저장 변경 상태(dirty)가 탭에 표시됩니다.',
+  'specs/layout-schema.json': '{ "schemaVersion": 1 }',
+  'specs/shortcuts.md': 'Ctrl+W 닫기\nCtrl+B 사이드바',
+  'release-notes.md': '첫 배포 준비',
 };
 
 export function DocumentPanel(props: IDockviewPanelProps<{ resourceId?: string; summary?: string; dirty?: boolean }>) {

@@ -113,6 +113,14 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     // .gitignore 없으면 기본 규칙만 유지
   }
 
+  /** 원자적 저장이 잠깐 만드는 임시 파일. 목록과 변경 알림에서 뺀다. 알림은 저장이 끝난 뒤에도 올 수 있어 조금 더 기억한다 */
+  const tempFiles = new Set<string>();
+  const rememberTempFile = (abs: string) => {
+    const rel = toPosixRel(rootReal, abs);
+    tempFiles.add(rel);
+    setTimeout(() => tempFiles.delete(rel), 10_000).unref();
+  };
+
   let watcher: FSWatcher | null = null;
   let listenerCount = 0;
 
@@ -129,7 +137,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     });
     const emit = (kind: 'create' | 'change' | 'delete', absPath: string) => {
       const rel = toPosixRel(rootReal, absPath);
-      if (!rel || rel.startsWith('..')) return;
+      if (!rel || rel.startsWith('..') || tempFiles.has(rel)) return;
       batcher.pushRaw({ kind, path: rel });
     };
     watcher.on('add', (p) => emit('create', p));
@@ -160,7 +168,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
         checkWritePreconditions(current.exists, current.version, rel, opts);
         await fs.mkdir(path.dirname(abs), { recursive: true });
         batcher.markSelfWrite(rel);
-        await retryOnWindowsLock(() => writeFileAtomic(abs, Buffer.from(data)));
+        await retryOnWindowsLock(() => writeFileAtomic(abs, Buffer.from(data), { tmpfileCreated: rememberTempFile }));
         const st = await fs.stat(abs);
         const version = sha256Hex(data);
         return {
@@ -224,7 +232,13 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
           if (!opts.includeHidden && entry.name.startsWith('.')) continue;
           const entryRel = curRel ? `${curRel}/${entry.name}` : entry.name;
           const entryAbs = path.join(curAbs, entry.name);
-          const st = await fs.stat(entryAbs);
+          if (tempFiles.has(entryRel)) continue;
+          // 읽는 사이에 지워진 항목이나 끊어진 링크 하나 때문에 폴더 전체를 실패로 만들지 않는다
+          const st = await fs.stat(entryAbs).catch((err: NodeJS.ErrnoException) => {
+            if (err.code === 'ENOENT') return null;
+            throw err;
+          });
+          if (!st) continue;
           const kind = entry.isDirectory() ? 'directory' : 'file';
           const igTarget = kind === 'directory' ? `${entryRel}/` : entryRel;
           if (ig.ignores(igTarget)) continue;
@@ -282,6 +296,15 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
       const to = await resolveSafePath(rootReal, newRaw);
       await queue.enqueue(to.rel, async () => {
         try {
+          if (to.rel.startsWith(`${from.rel}/`)) {
+            throw new FileSystemError('IO_ERROR', `폴더를 자기 안으로 옮길 수 없습니다: ${from.rel}`, { path: to.rel });
+          }
+          // fs.rename은 있는 파일을 말없이 덮어쓴다. 대소문자만 바꾸는 이름은 같은 파일이므로 허용한다
+          const source = await fs.stat(from.abs, { bigint: true });
+          const target = await fs.stat(to.abs, { bigint: true }).catch(() => null);
+          if (target && !(target.ino === source.ino && target.dev === source.dev)) {
+            throw new FileSystemError('ALREADY_EXISTS', `대상 경로가 이미 존재합니다: ${to.rel}`, { path: to.rel });
+          }
           await fs.mkdir(path.dirname(to.abs), { recursive: true });
           batcher.markSelfWrite(to.rel);
           batcher.markSelfWrite(from.rel);

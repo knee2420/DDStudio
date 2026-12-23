@@ -1,0 +1,144 @@
+import { sameContent } from './fileReview';
+import { normalizePath } from './paths';
+import { createReviewSession, type ReviewOptions, type ReviewSession } from './reviewSession';
+import type { Annotation, AuthorType, Checkpoint, CheckpointStorage, DiffTools, FileContent, FileMeta, FileOperation, WorkspaceFile } from './types';
+
+export interface CreateCheckpointOptions {
+  label: string;
+  authorType?: AuthorType;
+  authorId?: string;
+  agentRunId?: string;
+  /** 이번에 바뀐 파일 모두에 적을 이유 */
+  reason?: string;
+  /** 파일이나 문단마다 따로 적은 이유. 위의 이유보다 먼저 본다 */
+  annotations?: readonly Annotation[];
+}
+
+export interface Checkpoints {
+  /** 파일 전체의 지금 모습을 남긴다. 이미 있는 내용은 다시 저장하지 않는다 */
+  create(files: readonly WorkspaceFile[], options: CreateCheckpointOptions): Promise<Checkpoint>;
+  /** 오래된 순서 */
+  list(): Promise<Checkpoint[]>;
+  get(id: string): Promise<Checkpoint>;
+  files(id: string): Promise<WorkspaceFile[]>;
+  /** 이 모습을 그대로 남긴 가장 최근 체크포인트 */
+  find(files: readonly WorkspaceFile[]): Promise<Checkpoint | undefined>;
+  /** 뒤가 id면 두 시점의 비교, 파일 목록이면 지금과의 비교 */
+  review(beforeId: string, after: string | readonly WorkspaceFile[], options?: ReviewOptions): Promise<ReviewSession>;
+  /** 그 시점으로 돌아가려면 할 일. paths를 주면 그 파일만 */
+  restoreOperations(id: string, current: readonly WorkspaceFile[], paths?: readonly string[]): Promise<FileOperation[]>;
+  /** 최근 것만 남기고 지운다. 남은 체크포인트가 쓰지 않는 내용도 지운다. 지운 id를 돌려준다 */
+  prune(keepLatest: number): Promise<string[]>;
+}
+
+const bytesOf = (content: FileContent) => (typeof content === 'string' ? new TextEncoder().encode(content) : content);
+
+export function createCheckpoints(storage: CheckpointStorage, tools: DiffTools): Checkpoints {
+  // 저장과 정리가 겹치면 방금 저장한 내용이 지워질 수 있어 차례로 한다
+  let queue: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+    const result = queue.then(work);
+    queue = result.catch(() => undefined);
+    return result;
+  };
+
+  const get = async (id: string) => {
+    const found = (await storage.list()).find((checkpoint) => checkpoint.id === id);
+    if (!found) throw new Error(`체크포인트가 없습니다: ${id}`);
+    return found;
+  };
+  const read = async (meta: FileMeta): Promise<WorkspaceFile> => {
+    const bytes = await storage.readContent(meta.hash);
+    if (!bytes) throw new Error(`체크포인트에 저장된 내용이 없습니다: ${meta.path}`);
+    if (tools.hash(bytes) !== meta.hash) throw new Error(`체크포인트에 저장된 내용이 손상되었습니다: ${meta.path}`);
+    return { path: meta.path, content: meta.kind === 'text' ? new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes) : bytes };
+  };
+  const files = async (id: string) => Promise.all(Object.values((await get(id)).files).map(read));
+
+  return {
+    get,
+    files,
+    list: () => storage.list(),
+
+    async find(given) {
+      const hashes = new Map(given.map((file) => [normalizePath(file.path), tools.hash(file.content)]));
+      return (await storage.list()).findLast((checkpoint) => {
+        const saved = Object.values(checkpoint.files);
+        return saved.length === hashes.size && saved.every((file) => hashes.get(file.path) === file.hash);
+      });
+    },
+
+    create: (given, options) =>
+      inTurn(async () => {
+        const existing = await storage.list();
+        const previous = existing.at(-1);
+        const manifest: Checkpoint['files'] = {};
+        for (const file of given) {
+          const path = normalizePath(file.path);
+          const bytes = bytesOf(file.content);
+          const hash = tools.hash(bytes);
+          if (!(await storage.hasContent(hash))) await storage.writeContent(hash, bytes);
+          manifest[path] = { path, kind: typeof file.content === 'string' ? 'text' : 'binary', hash, size: bytes.length };
+        }
+        const annotations = [...(options.annotations ?? [])];
+        if (options.reason) {
+          const explained = new Set(annotations.filter((note) => note.anchor === undefined).map((note) => note.path));
+          const paths = new Set([...Object.keys(manifest), ...Object.keys(previous?.files ?? {})]);
+          for (const path of paths) if (manifest[path]?.hash !== previous?.files[path]?.hash && !explained.has(path)) annotations.push({ path, reason: options.reason });
+        }
+        const last = Math.max(0, ...existing.map(({ id }) => Number(/^cp-(\d+)$/.exec(id)?.[1] ?? 0)));
+        const { label, authorType = 'human', authorId, agentRunId } = options;
+        const checkpoint: Checkpoint = { id: `cp-${String(last + 1).padStart(4, '0')}`, label, parentId: previous?.id, authorType, authorId, agentRunId, createdAt: Date.now(), files: manifest, annotations };
+        await storage.save(checkpoint);
+        return checkpoint;
+      }),
+
+    async review(beforeId, after, options = {}) {
+      const [old, now] = await Promise.all([files(beforeId), typeof after === 'string' ? files(after) : after]);
+      const all = await storage.list();
+      const from = all.findIndex(({ id }) => id === beforeId);
+      const to = typeof after === 'string' ? all.findIndex(({ id }) => id === after) : all.length - 1;
+      // 사이의 모든 체크포인트에 적힌 이유 중 최근 것을 먼저 본다
+      const annotations = all.slice(from + 1, to + 1).reverse().flatMap((checkpoint) => checkpoint.annotations);
+      return createReviewSession(old, now, { ...options, annotations: [...(options.annotations ?? []), ...annotations] }, tools);
+    },
+
+    async restoreOperations(id, current, paths) {
+      const wanted = new Map((await files(id)).map((file) => [file.path, file.content]));
+      const now = new Map(current.map((file) => [file.path, file.content]));
+      const included = (path: string) => !paths || paths.includes(path);
+      const operations: FileOperation[] = [];
+      for (const [path, content] of now) if (!wanted.has(path) && included(path)) operations.push({ type: 'delete', path, expected: content });
+      for (const [path, content] of wanted) {
+        const expected = now.get(path) ?? null;
+        if (included(path) && !sameContent(expected, content)) operations.push({ type: 'write', path, content, expected });
+      }
+      return operations;
+    },
+
+    prune: (keepLatest) =>
+      inTurn(async () => {
+        const all = await storage.list();
+        const gone = all.slice(0, Math.max(0, all.length - keepLatest));
+        for (const { id } of gone) await storage.remove(id);
+        if (gone.length) await storage.keepContents(new Set(all.slice(gone.length).flatMap((checkpoint) => Object.values(checkpoint.files).map((file) => file.hash))));
+        return gone.map(({ id }) => id);
+      }),
+  };
+}
+
+export function createMemoryStorage(): CheckpointStorage {
+  const checkpoints = new Map<string, Checkpoint>();
+  const contents = new Map<string, Uint8Array>();
+  return {
+    list: async () => [...checkpoints.values()],
+    save: async (checkpoint) => void checkpoints.set(checkpoint.id, checkpoint),
+    remove: async (id) => void checkpoints.delete(id),
+    hasContent: async (hash) => contents.has(hash),
+    readContent: async (hash) => contents.get(hash) ?? null,
+    writeContent: async (hash, bytes) => void contents.set(hash, bytes),
+    async keepContents(hashes) {
+      for (const hash of contents.keys()) if (!hashes.has(hash)) contents.delete(hash);
+    },
+  };
+}

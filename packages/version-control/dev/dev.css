@@ -1,0 +1,23 @@
+.vc-demo {
+  height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+.vc-tree {
+  height: 260px;
+  overflow: auto;
+}
+.vc-history {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--dd-space-3);
+}
+/* 편집기의 색을 디자인 토큰에 맞춘다. 앱도 이렇게 이어 준다 */
+:root {
+  --dd-background: var(--dd-bg);
+  --dd-insert: var(--dd-success);
+  --dd-insert-soft: var(--dd-success-soft);
+  --dd-delete: var(--dd-danger);
+  --dd-delete-soft: var(--dd-danger-soft);
+}

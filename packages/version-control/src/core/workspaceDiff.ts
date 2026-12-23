@@ -1,107 +1,68 @@
-import { dirnamePosix } from './hash';
-import type { FileDiffEntry, FolderRollup, ManifestFileMeta, WorkspaceDiffResult, WorkspaceDiffStats } from './types';
+import { basename, dirname, extension } from './paths';
+import { similarity } from './similarity';
+import type { FileChangeKind, FileContent, FileDiffEntry, WorkspaceDiffStats } from './types';
 
-function addToFolderRollup(map: Map<string, FolderRollup>, path: string, kind: FileDiffEntry['kind']): void {
-  let dir = dirnamePosix(path);
-  while (true) {
-    const key = dir === '' ? '/' : dir;
-    let bucket = map.get(key);
-    if (!bucket) {
-      bucket = { folder: key, added: 0, modified: 0, deleted: 0, renamed: 0, moved: 0, total: 0 };
-      map.set(key, bucket);
-    }
-    bucket[kind]++;
-    bucket.total++;
-    if (dir === '') break;
-    dir = dirnamePosix(dir);
-  }
+interface Side {
+  path: string;
+  hash: string;
+  size: number;
 }
 
+/** 이만큼 비슷해야 같은 파일을 옮긴 것으로 본다 */
+const SAME_FILE = 0.6;
+
 /**
- * 두 체크포인트 매니페스트(before → after) 간 폴더/파일 트리 Diff를 계산한다.
- * 동일 콘텐츠 해시를 가진 삭제+생성 쌍은 renamed(같은 폴더) 또는 moved(다른 폴더)로 통합한다.
+ * 두 시점의 파일 목록을 견준다. 사라진 파일과 생긴 파일의 내용이 같거나 비슷하면 옮긴 것으로 묶는다.
+ * read는 비슷한지 볼 때만 부른다.
  */
-export function diffWorkspaceManifests(
-  before: Record<string, ManifestFileMeta>,
-  after: Record<string, ManifestFileMeta>,
-): WorkspaceDiffResult {
-  const removedByHash = new Map<string, ManifestFileMeta[]>();
-  const addedList: ManifestFileMeta[] = [];
+export function diffWorkspace(before: Record<string, Side>, after: Record<string, Side>, read: (side: Side, from: 'before' | 'after') => FileContent): FileDiffEntry[] {
   const entries: FileDiffEntry[] = [];
+  const removed = new Map(Object.entries(before).filter(([path]) => !after[path]));
+  const added = new Map(Object.entries(after).filter(([path]) => !before[path]));
+  for (const [path, side] of Object.entries(after)) {
+    if (before[path] && before[path].hash !== side.hash) entries.push({ kind: 'modified', path, contentChanged: true });
+  }
 
-  for (const [path, oldMeta] of Object.entries(before)) {
-    const newMeta = after[path];
-    if (!newMeta) {
-      const bucket = removedByHash.get(oldMeta.hash) ?? [];
-      bucket.push(oldMeta);
-      removedByHash.set(oldMeta.hash, bucket);
-    } else if (oldMeta.hash !== newMeta.hash) {
-      entries.push({
-        kind: 'modified',
-        path,
-        fileKind: newMeta.kind,
-        oldHash: oldMeta.hash,
-        newHash: newMeta.hash,
-        oldSize: oldMeta.size,
-        newSize: newMeta.size,
-      });
+  const pair = (from: Side, to: Side) => {
+    removed.delete(from.path);
+    added.delete(to.path);
+    entries.push({ kind: dirname(from.path) === dirname(to.path) ? 'renamed' : 'moved', path: to.path, oldPath: from.path, contentChanged: from.hash !== to.hash });
+  };
+  // 내용이 같은 것이 여럿이면 이름이 같은 것부터. 빈 파일끼리는 같은 파일이라고 볼 수 없다
+  for (const sameName of [true, false]) {
+    for (const to of [...added.values()]) {
+      if (to.size === 0) continue;
+      const from = [...removed.values()].find((side) => side.hash === to.hash && (!sameName || basename(side.path) === basename(to.path)));
+      if (from) pair(from, to);
     }
   }
 
-  for (const [path, newMeta] of Object.entries(after)) {
-    if (!before[path]) addedList.push(newMeta);
-  }
-
-  // 해시 일치 기준 Rename / Move 판별
-  for (const added of addedList) {
-    const candidates = removedByHash.get(added.hash);
-    if (candidates && candidates.length > 0) {
-      const match = candidates.shift()!;
-      const sameDir = dirnamePosix(match.path) === dirnamePosix(added.path);
-      entries.push({
-        kind: sameDir ? 'renamed' : 'moved',
-        path: added.path,
-        oldPath: match.path,
-        fileKind: added.kind,
-        oldHash: match.hash,
-        newHash: added.hash,
-        oldSize: match.size,
-        newSize: added.size,
-      });
-    } else {
-      entries.push({
-        kind: 'added',
-        path: added.path,
-        fileKind: added.kind,
-        newHash: added.hash,
-        newSize: added.size,
-      });
+  const candidates: Array<{ from: Side; to: Side; score: number }> = [];
+  const texts = new Map<Side, FileContent>();
+  const text = (side: Side, from: 'before' | 'after') => texts.get(side) ?? texts.set(side, read(side, from)).get(side)!;
+  if (removed.size * added.size <= 10_000) {
+    for (const from of removed.values()) {
+      for (const to of added.values()) {
+        const [small, large] = [Math.min(from.size, to.size), Math.max(from.size, to.size)];
+        if (small === 0 || extension(from.path) !== extension(to.path) || small < large * 0.4) continue;
+        const [a, b] = [text(from, 'before'), text(to, 'after')];
+        if (typeof a !== 'string' || typeof b !== 'string') continue;
+        const score = similarity(a, b);
+        if (score >= SAME_FILE) candidates.push({ from, to, score: score + (basename(from.path) === basename(to.path) ? 0.2 : 0) });
+      }
     }
   }
-
-  for (const leftovers of removedByHash.values()) {
-    for (const del of leftovers) {
-      entries.push({
-        kind: 'deleted',
-        path: del.path,
-        fileKind: del.kind,
-        oldHash: del.hash,
-        oldSize: del.size,
-      });
-    }
+  for (const { from, to } of candidates.sort((a, b) => b.score - a.score)) {
+    if (removed.has(from.path) && added.has(to.path)) pair(from, to);
   }
 
-  entries.sort((a, b) => a.path.localeCompare(b.path));
+  for (const path of added.keys()) entries.push({ kind: 'added', path, contentChanged: true });
+  for (const path of removed.keys()) entries.push({ kind: 'deleted', path, contentChanged: true });
+  return entries.sort((a, b) => a.path.localeCompare(b.path));
+}
 
-  const folderMap = new Map<string, FolderRollup>();
-  const stats: WorkspaceDiffStats = { added: 0, modified: 0, deleted: 0, renamed: 0, moved: 0 };
-
-  for (const e of entries) {
-    stats[e.kind]++;
-    addToFolderRollup(folderMap, e.path, e.kind);
-  }
-
-  const folders = Array.from(folderMap.values()).sort((a, b) => a.folder.localeCompare(b.folder));
-
-  return { kind: 'workspace', entries, folders, stats };
+export function countKinds(entries: readonly FileDiffEntry[]): WorkspaceDiffStats {
+  const stats: Record<FileChangeKind, number> = { added: 0, modified: 0, deleted: 0, renamed: 0, moved: 0 };
+  for (const entry of entries) stats[entry.kind] += 1;
+  return stats;
 }

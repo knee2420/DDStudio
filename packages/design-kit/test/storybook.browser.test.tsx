@@ -46,11 +46,10 @@ describe('design-kit Storybook page', () => {
     await userEvent.click(densityBtn);
     expect(document.documentElement.getAttribute('data-density')).toBe('compact');
 
-    await userEvent.fill(search, 'Tree');
+    await userEvent.fill(search, 'Spinner');
     await expect.poll(() => host.querySelectorAll('.dk-nav-item').length).toBe(1);
     await userEvent.click(host.querySelector('.dk-nav-item')!);
     await expect.poll(() => host.textContent?.includes('확장 · 추가 구현 가능 기능')).toBe(true);
-    expect(host.textContent).toContain('asyncDataLoaderFeature');
-    expect(host.textContent).toContain('renamingFeature');
+    expect(host.textContent).toContain('3단계 크기 · status ARIA 역할');
   });
 });

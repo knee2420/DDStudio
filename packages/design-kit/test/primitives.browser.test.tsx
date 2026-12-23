@@ -3,8 +3,6 @@ import type { ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { CommandPalette } from '../src/core/composite/command-palette';
-import { Tree, type TreeNodeData } from '../src/core/composite/tree';
 import { Badge } from '../src/core/display/badge';
 import { Button } from '../src/core/inputs/button';
 import { Checkbox } from '../src/core/inputs/checkbox';
@@ -161,15 +159,13 @@ describe('design-kit browser primitives', () => {
     expect(tabs[1]!.getAttribute('aria-selected')).toBe('true');
   });
 
-  it('Toast renders live notification and CommandPalette invokes action', async () => {
-    const onSelect = vi.fn();
+  it('Toast renders live notification', async () => {
     function Demo() {
       const toast = Toast.useToastManager();
       return (
         <div>
           <Badge variant="success">OK</Badge>
           <Button onClick={() => toast.add({ title: '완료됨' })}>알림</Button>
-          <CommandPalette defaultOpen items={[{ id: 'run', label: '실행하기', onSelect }]} />
         </div>
       );
     }
@@ -183,29 +179,13 @@ describe('design-kit browser primitives', () => {
         </Toast.Portal>
       </Toast.Provider>,
     );
-    await expect.poll(() => document.body.textContent?.includes('실행하기')).toBe(true);
-    const cmdItem = Array.from(document.body.querySelectorAll('.dd-cmdk-item'))[0] as HTMLElement;
-    await userEvent.click(cmdItem);
-    expect(onSelect).toHaveBeenCalledTimes(1);
-
+    await expect.poll(() => host.querySelector('button')).not.toBeNull();
     const alertBtn = Array.from(host.querySelectorAll('button')).find((b) => b.textContent === '알림')!;
     await userEvent.click(alertBtn);
     await expect.poll(() => document.body.textContent?.includes('완료됨')).toBe(true);
   });
 
-  it('Tree renders hierarchy and theme helpers update root attributes', async () => {
-    const nodes: Record<string, TreeNodeData> = {
-      root: { id: 'root', label: 'Root', children: ['src'] },
-      src: { id: 'src', label: 'src', children: ['btn'] },
-      btn: { id: 'btn', label: 'Button.tsx' },
-    };
-    const onSelect = vi.fn();
-    const host = mount(<Tree rootId="root" nodes={nodes} initialExpandedItems={['src']} onSelect={onSelect} />);
-    await expect.poll(() => host.textContent?.includes('Button.tsx')).toBe(true);
-    const leaf = Array.from(host.querySelectorAll('[role="treeitem"]')).find((el) => el.textContent?.includes('Button.tsx'))!;
-    await userEvent.click(leaf);
-    expect(onSelect).toHaveBeenCalledWith(['btn']);
-
+  it('theme helpers update root attributes', () => {
     setTheme('dark');
     setDensity('compact');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');

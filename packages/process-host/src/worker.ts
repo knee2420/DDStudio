@@ -2,18 +2,22 @@
 import type { MessagePort } from 'node:worker_threads';
 import {
   createMessageConnection,
+  ErrorCodes,
   IPCMessageReader,
   IPCMessageWriter,
   PortMessageReader,
   PortMessageWriter,
+  ResponseError,
   type MessageConnection,
 } from 'vscode-jsonrpc/node';
 import { toNodePort } from './adapter/portShim.ts';
-import { PING, PORT_HANDSHAKE, SHUTDOWN } from './core/protocol.ts';
+import { PING, PORT_HANDSHAKE, PROGRESS, SHUTDOWN } from './core/protocol.ts';
 
 export interface WorkerContext {
   signal: AbortSignal;
   notify: (method: string, params?: unknown) => void;
+  /** 이 요청이 얼마나 진행됐는지 알린다. 요청한 쪽의 onProgress가 받는다 */
+  progress: (value: unknown) => void;
 }
 export type WorkerHandlers = Record<string, (params: any, context: WorkerContext) => unknown>;
 
@@ -48,10 +52,16 @@ export function serveProcess(handlers: WorkerHandlers, options: { onShutdown?: (
       return null;
     });
     for (const [method, handler] of Object.entries(handlers)) {
-      connection.onRequest(method, async (params, token) => {
+      connection.onRequest(method, async (params, id: number, token) => {
         const abort = new AbortController();
+        const progress = (value: unknown) => void connection.sendNotification(PROGRESS, id, value).catch(() => undefined);
         token.onCancellationRequested(() => abort.abort());
-        return (await handler(params, { signal: abort.signal, notify })) ?? null;
+        try {
+          return (await handler(params, { signal: abort.signal, notify, progress })) ?? null;
+        } catch (error) {
+          // 그냥 던지면 라이브러리가 문구 앞에 영어 설명을 붙인다
+          throw new ResponseError(ErrorCodes.InternalError, error instanceof Error ? error.message : String(error));
+        }
       });
     }
     connection.listen();

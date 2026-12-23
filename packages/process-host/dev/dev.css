@@ -1,0 +1,53 @@
+.ph-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+.ph-section h3 {
+  margin: var(--dd-space-2) 0 0;
+  font-size: var(--dd-ui-size-lg);
+}
+.ph-section p,
+.ph-pane p {
+  margin: 0;
+  color: var(--dd-text-secondary);
+}
+.ph-table td {
+  vertical-align: top;
+}
+.ph-table tr[data-head] td {
+  background: var(--dd-panel);
+  font-weight: 600;
+}
+.ph-table details summary {
+  cursor: pointer;
+}
+.ph-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--dd-space-3);
+}
+.ph-big {
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ph-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ph-table .dd-progress {
+  min-width: 120px;
+}
+.ph-field {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  color: var(--dd-text-secondary);
+}
+.ph-field input {
+  width: 88px;
+}
+.ph-table a {
+  color: var(--dd-accent);
+}

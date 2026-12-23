@@ -24,6 +24,20 @@ module.exports = {
       to: { path: '^(apps|packages)/', pathNot: '^$1/$2/', dependencyTypes: ['local'] },
     },
     {
+      name: 'product-code-stands-alone',
+      comment: '패키지의 제품 코드(src)는 서로를 모른다. 함께 쓰는 것은 design-kit뿐이고, 이어 붙이는 일은 앱이 한다. dev와 test는 자유롭다.',
+      severity: 'error',
+      from: { path: '^packages/([^/]+)/src/', pathNot: '^packages/dev-book/' },
+      to: { path: '^packages/', pathNot: ['^packages/$1/', '^packages/design-kit/'] },
+    },
+    {
+      name: 'engines-have-no-screen',
+      comment: '화면이 없는 엔진 패키지는 design-kit도 쓰지 않는다.',
+      severity: 'error',
+      from: { path: '^packages/(agent-runtime|contracts|filesystem|local-store|process-host|release-kit)/src/' },
+      to: { path: '^packages/design-kit/' },
+    },
+    {
       name: 'not-to-unresolvable',
       comment: '찾을 수 없는 대상을 가져오지 않는다. 패키지의 출구(exports)에 없는 깊은 경로도 여기서 걸린다.',
       severity: 'error',

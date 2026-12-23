@@ -1,0 +1,23 @@
+{
+  "tree": "Explorer",
+  "treeEmpty": "Nothing to show",
+  "loading": "Loading",
+  "loadFailed": "Could not load",
+  "retry": "Try again",
+  "close": "Close",
+  "renameLabel": "New name",
+  "nameEmpty": "Enter a name",
+  "nameInvalid": "This name or character is not allowed",
+  "nameTaken": "This name already exists",
+  "palette": "Command palette",
+  "palettePlaceholder": "Find by name",
+  "paletteEmpty": "No matching items",
+  "recent": "Recent",
+  "search": "Search",
+  "searchPlaceholder": "Find in contents",
+  "caseSensitive": "Match case",
+  "searchEmpty": "No results",
+  "searchFailed": "Search failed",
+  "searchSummary": "{matches} lines in {groups} documents",
+  "searchTruncated": "Too many results. Showing only some."
+}

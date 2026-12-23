@@ -1,46 +1,165 @@
-import { AssistantRuntimeProvider, useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } from '@assistant-ui/react';
-import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  AssistantRuntimeProvider,
+  ExportedMessageRepository,
+  useExternalStoreRuntime,
+  WebSpeechSynthesisAdapter,
+  type ThreadMessage,
+  type ThreadMessageLike,
+} from '@assistant-ui/react';
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Conversation } from '../headless/conversation';
-import type { ChatMessage, ToolRecord } from '../headless/types';
-import { ConversationContext } from './context';
-import { LanguageContext, type Language } from './messages';
+import type { ConversationList } from '../headless/conversationList';
+import type { ChatMessage, ConversationState, ToolRecord } from '../headless/types';
+import { createAttachmentAdapter, fromChatAttachment, toDictationAdapter, toDraft, type Dictation } from './adapters';
+import { ConversationContext, ConversationListContext } from './context';
+import { LanguageContext, MESSAGES, type Language } from './messages';
+
+export interface Suggestion {
+  /** 누르면 보내는 글 */
+  prompt: string;
+  /** 없으면 prompt를 보인다 */
+  title?: string;
+  description?: string;
+}
+
+export interface AgentUiProviderProps {
+  /** 대화 하나, 또는 createConversationList로 만든 여러 대화 */
+  conversation: Conversation | ConversationList;
+  language?: Language;
+  /** 빈 대화에서 보이는 추천 질문 */
+  suggestions?: readonly Suggestion[];
+  /** 주면 좋아요·싫어요 단추가 보인다 */
+  onFeedback?: (messageId: string, value: 'positive' | 'negative') => void;
+  /** 컴퓨터에 있는 목소리로 답변을 읽는 단추를 보인다 */
+  speech?: boolean;
+  /** 주면 받아쓰기 단추가 보인다 */
+  dictation?: Dictation;
+  /** 이보다 큰 파일은 붙지 않는다. 기본 20MB */
+  maxAttachmentBytes?: number;
+  children: ReactNode;
+}
 
 /** 우리 메시지를 assistant-ui 모양으로 바꾼다. 도구 상태는 화면이 callId로 직접 찾는다. */
-function toThreadMessage(message: ChatMessage, tools: ReadonlyMap<string, ToolRecord>): ThreadMessageLike {
+function toThreadMessage(message: ChatMessage, tools: readonly ToolRecord[]): ThreadMessageLike {
   return {
     id: message.id,
     role: message.role,
     content: message.parts.map((part) =>
-      part.type === 'text' ? part : { type: 'tool-call' as const, toolCallId: part.callId, toolName: tools.get(part.callId)?.name ?? '' },
+      part.type === 'tool'
+        ? { type: 'tool-call' as const, toolCallId: part.callId, toolName: tools.find((tool) => tool.callId === part.callId)?.name ?? '' }
+        : part,
     ),
+    metadata: { custom: message.quote ? { quote: message.quote } : {} },
+    ...(message.role === 'user' && { attachments: (message.attachments ?? []).map(fromChatAttachment) }),
     ...(message.role === 'assistant' && {
       status: message.end ? { type: 'complete' as const, reason: 'stop' as const } : { type: 'running' as const },
     }),
   };
 }
 
-const textOf = (message: AppendMessage) => message.content.map((part) => (part.type === 'text' ? part.text : '')).join('');
+// 글자가 들어올 때마다 바뀐 메시지 하나만 다시 만든다
+const converted = new WeakMap<ChatMessage, ThreadMessage>();
+function convert(message: ChatMessage, tools: readonly ToolRecord[]): ThreadMessage {
+  let result = converted.get(message);
+  if (!result) {
+    result = ExportedMessageRepository.fromBranchableArray([{ message: toThreadMessage(message, tools), parentId: null }]).messages[0]!.message;
+    converted.set(message, result);
+  }
+  return result;
+}
+const toRepository = ({ tree, tools, headId }: ConversationState): ExportedMessageRepository => ({
+  headId,
+  messages: tree.map((message) => ({ message: convert(message, tools), parentId: message.parentId })),
+});
 
-export function AgentUiProvider({ conversation, language = 'ko', children }: { conversation: Conversation; language?: Language; children: ReactNode }) {
+const noSubscribe = () => () => {};
+const noList = () => null;
+
+export function AgentUiProvider({
+  conversation: source,
+  language = 'ko',
+  suggestions,
+  onFeedback,
+  speech = false,
+  dictation,
+  maxAttachmentBytes = 20 * 1024 * 1024,
+  children,
+}: AgentUiProviderProps) {
+  const list = 'current' in source ? source : null;
+  const listState = useSyncExternalStore(list?.subscribe ?? noSubscribe, list?.getState ?? noList);
+  const conversation = 'current' in source ? source.current() : source;
   const state = useSyncExternalStore(conversation.subscribe, conversation.getState);
-  const messages = useMemo(() => {
-    const tools = new Map(state.tools.map((tool) => [tool.callId, tool]));
-    return state.messages.map((message) => toThreadMessage(message, tools));
-  }, [state.messages, state.tools]);
 
-  const runtime = useExternalStoreRuntime<ThreadMessageLike>({
-    messages,
-    convertMessage: (message) => message,
+  const [speaker] = useState(() => new WebSpeechSynthesisAdapter());
+  const attachments = useMemo(() => createAttachmentAdapter(maxAttachmentBytes, MESSAGES[language].attachmentTooLarge), [maxAttachmentBytes, language]);
+  const dictationAdapter = useMemo(() => dictation && toDictationAdapter(dictation), [dictation]);
+  const threadList = useMemo(() => {
+    if (!list || !listState) return undefined;
+    const select = <S extends 'regular' | 'archived'>(status: S) =>
+      listState.items
+        .filter((item) => item.archived === (status === 'archived'))
+        .map(({ id, title, phase }) => ({ id, title, status, custom: { phase } }));
+    return {
+      threadId: listState.currentId,
+      threads: select('regular'),
+      archivedThreads: select('archived'),
+      onSwitchToNewThread: list.create,
+      onSwitchToThread: list.open,
+      onRename: list.rename,
+      onArchive: list.archive,
+      onUnarchive: list.unarchive,
+      onDelete: list.remove,
+    };
+  }, [list, listState]);
+  const messageRepository = useMemo(() => toRepository(state), [state.tree, state.headId]);
+  const queue = useMemo(
+    () => ({
+      items: state.queue.map(({ id, text }) => ({ id, prompt: text, parts: [{ type: 'text' as const, text }] })),
+      steerItems: [],
+      enqueue: (message: Parameters<typeof toDraft>[0]) => conversation.submit(toDraft(message)),
+      // 하던 답에 끼어들 수 있는 에이전트가 드물어, 실행 중에 보낸 것은 모두 줄을 세운다
+      steer: (message: Parameters<typeof toDraft>[0]) => conversation.submit(toDraft(message)),
+      move: (id: string) => conversation.sendQueuedNow(id),
+      edit: () => {},
+      remove: conversation.removeQueued,
+    }),
+    [conversation, state.queue],
+  );
+
+  const runtime = useExternalStoreRuntime<ThreadMessage>({
+    messageRepository,
     isRunning: state.phase !== 'idle',
-    onNew: async (message) => void conversation.send(textOf(message)),
+    queue,
+    suggestions: suggestions?.map(({ prompt, title, description }) => ({ prompt, title: title ?? prompt, label: description ?? '' })),
+    onNew: async (message) => conversation.submit(toDraft(message)),
+    onEdit: async (message) => {
+      if (message.sourceId) void conversation.edit(message.sourceId, toDraft(message));
+    },
+    onReload: async (parentId) => {
+      if (parentId) void conversation.regenerate(parentId);
+    },
     onCancel: async () => conversation.cancel(),
+    // 갈래를 옮기는 기능을 켜려면 있어야 한다. 실제로 옮기는 일은 아래에서 한다
+    setMessages: () => {},
+    unstable_onBranchChange: ({ headId }) => {
+      if (headId) conversation.showBranch(headId);
+    },
+    adapters: {
+      attachments,
+      threadList,
+      speech: speech ? speaker : undefined,
+      dictation: dictationAdapter,
+      feedback: onFeedback && { submit: ({ message, type }) => onFeedback(message.id, type) },
+    },
   });
 
   return (
     <LanguageContext value={language}>
-      <ConversationContext value={conversation}>
-        <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
-      </ConversationContext>
+      <ConversationListContext value={list}>
+        <ConversationContext value={conversation}>
+          <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+        </ConversationContext>
+      </ConversationListContext>
     </LanguageContext>
   );
 }

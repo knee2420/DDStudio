@@ -1,0 +1,111 @@
+import { ComposerPrimitive, groupPartByType, MessagePrimitive, useAuiState } from '@assistant-ui/react';
+import { Spinner } from 'design-kit/core/display/spinner';
+import { Button } from 'design-kit/core/inputs/button';
+import { Brain, Wrench } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ComposerAttachments, MessageAttachments } from './Attachments';
+import { useConversationState } from './context';
+import { AssistantActions, UserActions } from './MessageActions';
+import { useMessages } from './messages';
+import { ToolStatus } from './ToolStatus';
+
+function ToolCard({ callId }: { callId: string }) {
+  const tool = useConversationState().tools.find((t) => t.callId === callId);
+  if (!tool) return null;
+  return (
+    <div className="agent-tool-card">
+      <Wrench size={14} aria-hidden />
+      <span className="agent-tool-name">{tool.name}</span>
+      <ToolStatus status={tool.status} />
+      {tool.error && <span className="agent-error">{tool.error}</span>}
+    </div>
+  );
+}
+
+/** 처음에는 접혀 있다. 도구 실행은 사용자가 알아야 하므로 여기에 넣지 않는다 */
+function Thought({ running, children }: { running: boolean; children: ReactNode }) {
+  const m = useMessages();
+  return (
+    <details className="agent-thought">
+      <summary>
+        <Brain size={14} aria-hidden />
+        {running ? m.thinking : m.thought}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+const groupBy = groupPartByType({ reasoning: ['group-thought'] });
+
+const Parts = () => {
+  const m = useMessages();
+  return (
+    <MessagePrimitive.GroupedParts groupBy={groupBy} indicator="empty">
+      {({ part, children }) => {
+        switch (part.type) {
+          case 'group-thought':
+            return <Thought running={part.status.type === 'running'}>{children}</Thought>;
+          case 'text':
+          case 'reasoning':
+            return <p className="agent-text">{part.text}</p>;
+          case 'tool-call':
+            return <ToolCard callId={part.toolCallId} />;
+          case 'indicator':
+            return <Spinner size="sm" label={m.thinking} />;
+          default:
+            return <></>;
+        }
+      }}
+    </MessagePrimitive.GroupedParts>
+  );
+};
+
+const QuotedText = () => <MessagePrimitive.Quote>{({ text }) => <blockquote className="agent-quote">{text}</blockquote>}</MessagePrimitive.Quote>;
+
+export function UserMessage() {
+  const m = useMessages();
+  const editing = useAuiState((s) => s.message.composer.isEditing);
+  if (editing) {
+    return (
+      <MessagePrimitive.Root className="agent-message" data-role="user" data-editing="">
+        <ComposerPrimitive.Root className="agent-edit">
+          <ComposerAttachments />
+          <ComposerPrimitive.Input className="agent-input" aria-label={m.editLabel} autoFocus />
+          <div className="agent-row">
+            <ComposerPrimitive.Cancel asChild><Button size="sm" variant="ghost">{m.cancel}</Button></ComposerPrimitive.Cancel>
+            <ComposerPrimitive.Send asChild><Button size="sm" variant="primary">{m.resend}</Button></ComposerPrimitive.Send>
+          </div>
+        </ComposerPrimitive.Root>
+      </MessagePrimitive.Root>
+    );
+  }
+  return (
+    <MessagePrimitive.Root className="agent-message" data-role="user">
+      <div className="agent-bubble">
+        <QuotedText />
+        <MessageAttachments />
+        <Parts />
+      </div>
+      <UserActions />
+    </MessagePrimitive.Root>
+  );
+}
+
+export function AssistantMessage({ id }: { id: string }) {
+  const m = useMessages();
+  const message = useConversationState().messages.find((item) => item.id === id);
+  return (
+    <MessagePrimitive.Root className="agent-message" data-role="assistant">
+      <Parts />
+      {message?.end === 'cancelled' && <span className="agent-note">{m.cancelled}</span>}
+      {message?.end === 'failed' && (
+        <span className="agent-error" role="alert">
+          {m.failed}
+          {message.error && `: ${message.error}`}
+        </span>
+      )}
+      {message?.end && <AssistantActions />}
+    </MessagePrimitive.Root>
+  );
+}

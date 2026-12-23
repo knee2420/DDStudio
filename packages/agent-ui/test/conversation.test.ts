@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { createConversation, type AgentUiEvent } from '../src/index';
+import { createConversation, createConversationList, type AgentUiEvent, type RunContext } from '../src/index';
 
 /** 이벤트를 하나씩 직접 넣는 포트 */
 function setup() {
-  const runs: { push: (event: AgentUiEvent) => Promise<void>; fail: (e: Error) => void; cancelled: boolean }[] = [];
+  const runs: { prompt: string; context: RunContext; push: (event: AgentUiEvent) => Promise<void>; fail: (e: Error) => void; cancelled: boolean }[] = [];
   const conversation = createConversation({
-    run() {
+    run(prompt, context) {
       const queue: AgentUiEvent[] = [];
       let wake = () => {};
       let failure: Error | undefined;
       const run = {
+        prompt,
+        context,
         cancelled: false,
         async push(event: AgentUiEvent) {
           queue.push(event);
@@ -113,5 +115,139 @@ describe('대화 (화면 없이)', () => {
     expect(conversation.getState().phase).toBe('idle');
     void conversation.send('b');
     expect(runs).toHaveLength(2);
+  });
+});
+
+const text = (delta: string): AgentUiEvent => ({ type: 'text', delta });
+const DONE: AgentUiEvent = { type: 'done' };
+
+describe('갈래', () => {
+  it('다시 만들면 이전 답이 남고, 오가며 볼 수 있다', async () => {
+    const { conversation, runs, reply } = setup();
+    void conversation.send('질문');
+    await runs[0]!.push(text('첫 답'));
+    await runs[0]!.push(DONE);
+    const question = conversation.getState().messages[0]!;
+    const first = reply().id;
+
+    void conversation.regenerate(question.id);
+    await runs[1]!.push(text('둘째 답'));
+    expect(conversation.showBranch(first)).toBe(false);
+    await runs[1]!.push(DONE);
+    expect(runs[1]).toMatchObject({ prompt: '질문', context: { history: [], rewound: true } });
+    expect(conversation.getState().messages).toMatchObject([{ id: question.id }, { parts: [{ text: '둘째 답' }] }]);
+    expect(conversation.getState().tree).toHaveLength(3);
+
+    expect(conversation.showBranch(first)).toBe(true);
+    expect(reply().parts).toEqual([{ type: 'text', text: '첫 답' }]);
+    // 다른 갈래로 옮겨 이어 가면 에이전트의 기억과 어긋난다고 알린다
+    void conversation.send('이어서');
+    expect(runs[2]!.context).toMatchObject({ rewound: true, history: [{ id: question.id }, { id: first }] });
+  });
+
+  it('고쳐 보내면 그 자리부터 새 갈래가 된다', async () => {
+    const { conversation, runs } = setup();
+    for (const [index, prompt] of ['하나', '둘'].entries()) {
+      void conversation.send(prompt);
+      expect(runs[index]!.context.rewound).toBe(false);
+      await runs[index]!.push(DONE);
+    }
+    const second = conversation.getState().messages[2]!;
+    void conversation.edit(second.id, { text: '셋' });
+    expect(conversation.getState().messages.map((m) => m.parts[0])).toMatchObject([{ text: '하나' }, undefined, { text: '셋' }, undefined]);
+    expect(conversation.getState().tree).toHaveLength(6);
+    expect(await conversation.edit('없는 메시지', { text: 'x' })).toBe(false);
+  });
+
+  it('저장한 대화를 다시 열어 이어 간다', async () => {
+    const before = setup();
+    void before.conversation.send('질문');
+    await before.runs[0]!.push(DONE);
+    const { tree, headId, tools } = before.conversation.getState();
+    let context: RunContext | undefined;
+    const reopened = createConversation({ run: (_, c) => ((context = c), { cancel() {}, events: (async function* () { yield DONE; })() }) }, { tree, headId, tools });
+    expect(reopened.getState().messages).toEqual(tree);
+    await reopened.send('이어서');
+    expect(context).toMatchObject({ rewound: false, history: tree });
+    expect(new Set(reopened.getState().tree.map((m) => m.id)).size).toBe(4);
+  });
+});
+
+describe('대기 줄', () => {
+  it('답이 끝나면 차례로 보내고, 멈추면 저절로 보내지 않는다', async () => {
+    const { conversation, runs } = setup();
+    for (const prompt of ['하나', '둘', '셋']) conversation.submit({ text: prompt });
+    expect(conversation.getState().queue.map((q) => q.text)).toEqual(['둘', '셋']);
+    await runs[0]!.push(DONE);
+    expect(runs[1]!.prompt).toBe('둘');
+    conversation.cancel();
+    await runs[1]!.push(DONE);
+    expect(runs).toHaveLength(2);
+    expect(conversation.getState()).toMatchObject({ phase: 'idle', queue: [{ text: '셋' }] });
+    conversation.removeQueued(conversation.getState().queue[0]!.id);
+    expect(conversation.getState().queue).toEqual([]);
+  });
+
+  it('지금 보내기는 하던 일이 닫힌 다음에 시작한다', async () => {
+    const { conversation, runs } = setup();
+    for (const prompt of ['하나', '둘', '셋']) conversation.submit({ text: prompt });
+    conversation.sendQueuedNow(conversation.getState().queue[1]!.id);
+    expect(runs[0]!.cancelled).toBe(true);
+    expect(runs).toHaveLength(1);
+    await runs[0]!.push({ type: 'error', code: 'cancelled', message: '' });
+    expect(runs[1]!.prompt).toBe('셋');
+    expect(conversation.getState().queue.map((q) => q.text)).toEqual(['둘']);
+  });
+
+  it('시작하지 못해도 보낸 글이 남는다', async () => {
+    const conversation = createConversation({ run() { throw new Error('연결 안 됨'); } });
+    await conversation.send('질문');
+    expect(conversation.getState()).toMatchObject({ phase: 'idle', messages: [{ parts: [{ text: '질문' }] }, { end: 'failed', error: '연결 안 됨' }] });
+  });
+});
+
+describe('대화 목록', () => {
+  const setupList = () => {
+    const all = new Map<string, ReturnType<typeof setup>>();
+    let n = 0;
+    const list = createConversationList({
+      createId: () => `c${(n += 1)}`,
+      load(id) {
+        const made = setup();
+        all.set(id, made);
+        return made.conversation;
+      },
+    });
+    const item = (id: string) => list.getState().items.find((other) => other.id === id);
+    return { list, all, item };
+  };
+
+  it('첫 메시지가 이름이 되고, 다른 대화를 보는 동안에도 상태가 바뀐다', async () => {
+    const { list, all, item } = setupList();
+    list.create();
+    expect(list.getState().items).toHaveLength(1);
+    void list.current().send('기획서 검토');
+    list.create();
+    expect(list.getState().currentId).toBe('c2');
+    expect(item('c1')).toMatchObject({ title: '기획서 검토', phase: 'running' });
+    await all.get('c1')!.runs[0]!.push(DONE);
+    expect(item('c1')!.phase).toBe('idle');
+    list.rename('c1', '  검토  ');
+    list.rename('c1', '  ');
+    expect(item('c1')!.title).toBe('검토');
+  });
+
+  it('보던 대화를 보관하거나 지우면 다른 대화를 연다', () => {
+    const { list, all, item } = setupList();
+    void list.current().send('a');
+    list.create();
+    list.archive('c2');
+    expect(list.getState().currentId).toBe('c1');
+    list.remove('c1');
+    expect(all.get('c1')!.runs[0]!.cancelled).toBe(true);
+    expect(list.getState().currentId).toBe('c3');
+    list.unarchive('c2');
+    expect(item('c2')!.archived).toBe(false);
+    expect(item('c1')).toBeUndefined();
   });
 });

@@ -1,30 +1,4 @@
-import type { TreeNodeData } from 'design-kit/core/composite/tree';
 import { createMemoryProvider, type DirEntry, type FileSystemEvent, type FileSystemListener, type FileSystemProvider } from '../src/index';
-
-export function buildTreeFromEntries(entries: DirEntry[]): Record<string, TreeNodeData> {
-  const nodes: Record<string, TreeNodeData> = {
-    root: { id: 'root', label: 'workspace', children: [] },
-  };
-
-  for (const entry of entries) {
-    nodes[entry.path] = {
-      id: entry.path,
-      label: entry.name,
-      children: entry.kind === 'directory' ? [] : undefined,
-    };
-  }
-
-  for (const entry of entries) {
-    const idx = entry.path.lastIndexOf('/');
-    const parentId = idx === -1 ? 'root' : entry.path.slice(0, idx);
-    const parent = nodes[parentId];
-    if (parent && parent.children && !parent.children.includes(entry.path)) {
-      parent.children.push(entry.path);
-    }
-  }
-
-  return nodes;
-}
 
 export function createBrowserMemorySandbox() {
   return createMemoryProvider({
@@ -63,8 +37,8 @@ export function createHttpSandboxClient(): FileSystemProvider {
 
   return {
     driverName: 'local-light',
-    async listDir() {
-      const data = await req<{ entries: DirEntry[] }>('/api/fs/list');
+    async listDir(dir = '', { recursive = false } = {}) {
+      const data = await req<{ entries: DirEntry[] }>(`/api/fs/list?${new URLSearchParams({ path: dir, recursive: String(recursive) })}`);
       return data.entries;
     },
     readFile(p) {
@@ -95,7 +69,13 @@ export function createHttpSandboxClient(): FileSystemProvider {
         return false;
       }
     },
-    async mkdir() {},
+    async mkdir(p) {
+      await req('/api/fs/mkdir', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: p }),
+      });
+    },
     async rename(oldPath, newPath) {
       await req('/api/fs/rename', {
         method: 'POST',
@@ -103,7 +83,9 @@ export function createHttpSandboxClient(): FileSystemProvider {
         body: JSON.stringify({ oldPath, newPath }),
       });
     },
-    async copy() {},
+    async copy() {
+      throw new Error('copy not exposed in HTTP sandbox');
+    },
     async moveToTrash(p) {
       await req('/api/fs/trash', {
         method: 'POST',
@@ -112,7 +94,7 @@ export function createHttpSandboxClient(): FileSystemProvider {
       });
     },
     async glob() {
-      return [];
+      throw new Error('glob not exposed in HTTP sandbox');
     },
     watch(_pattern, listener: FileSystemListener) {
       const source = new EventSource('/api/fs/events');

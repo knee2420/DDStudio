@@ -4,7 +4,7 @@ DDStudio 앱 전반 공용 UI 프리미티브와 베이스 토큰 패키지입�
 
 ## 설계 원칙
 
-- **바탕 부품**: `@base-ui/react` (`1.10.0`), 트리(`@headless-tree/react`), 아이콘(`lucide-react`)
+- **바탕 부품**: `@base-ui/react` (`1.10.0`), 아이콘(`lucide-react`)
 - **스타일 레이어**: `shadcn` 패턴(`cva` + `clsx` + `tailwind-merge`) + `--dd-*` 베이스 토큰 (`Light` / `Dark` / `Compact`)
 - **조각 독립성**: 루트 `"."` Facade 없이 조각별 subpath export만 제공합니다 (`./core/<zone>/<piece>`, `./tokens/base.css`). 조각 간 교차 import를 금지합니다.
 - **상태 비보유(Stateless UI)**: 앱 상태나 비즈니스 로직을 가지지 않습니다.
@@ -29,7 +29,7 @@ src/
    ├ overlays/     menu, context-menu, popover, tooltip, preview-card, dialog, alert-dialog, drawer, toast, menubar, navigation-menu
    ├ layout/       toolbar, tabs, accordion, collapsible, scroll-area, separator, card
    ├ display/      badge, kbd, avatar, progress, meter, skeleton, spinner
-   └ composite/    listbox, command-palette, tree, providers
+   └ composite/    listbox, providers  (트리·팔레트는 navigator 패키지)
 dev/               Storybook 스타일 Design Book (`dev/stories/**/*.story.tsx`)
 test/              규약·토큰·출구·Chromium 브라우저 테스트
 ```

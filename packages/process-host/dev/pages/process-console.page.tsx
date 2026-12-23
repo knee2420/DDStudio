@@ -1,27 +1,19 @@
-import { callApi, type BookPage } from 'dev-book';
+import type { BookPage } from 'dev-book';
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
-import { useEffect, useState } from 'react';
+import { api, usePoll } from '../api';
 import type { SandboxView } from '../sandboxApi';
-
-const api = <T,>(method: string, input?: unknown) => callApi<T>('/api/process', method, input);
 
 const CALLS = [
   { label: '값 주고받기', method: 'echo', params: { 안녕: '하세요' } },
   { label: '에러 받기', method: 'fail' },
+  { label: '버그로 죽이기', method: 'bug' },
   { label: '갑자기 죽이기', method: 'crash' },
   { label: '멈추게 하기', method: 'hang' },
 ];
 
 function ProcessConsole({ log }: { log: (message: string) => void }) {
-  const [view, setView] = useState<SandboxView>();
-
-  useEffect(() => {
-    const refresh = () => api<SandboxView>('view').then(setView, () => undefined);
-    void refresh();
-    const timer = setInterval(refresh, 250);
-    return () => clearInterval(timer);
-  }, []);
+  const [view] = usePoll<SandboxView>('view');
 
   const run = (label: string, action: () => Promise<unknown>) =>
     action().then(
@@ -56,20 +48,25 @@ function ProcessConsole({ log }: { log: (message: string) => void }) {
           <pre className="db-pre db-pre-tall" data-testid="trace">{view?.trace.join('\n') || '아직 없음'}</pre>
         </div>
       </div>
+      <div className="db-pane">
+        <strong>작업자가 남긴 출력</strong>
+        <pre className="db-pre" data-testid="output">{view?.output.map((line) => line.text).join('\n') || '아직 없음'}</pre>
+      </div>
     </>
   );
 }
 
 export default {
   group: 'Sandbox 콘솔',
-  order: 1,
+  order: 60,
   title: 'Process Console',
   badge: 'live',
   exportPath: 'process-host/node',
-  description: '실제 하위 프로세스를 띄우고 죽이고 멈추게 해, 다시 시작하는 과정을 봅니다.',
+  description: '실제 하위 프로세스를 띄우고 죽이고 멈추게 해, 다시 시작하는 과정을 봅니다. 0.5초마다 확인하고 1.5초 동안 답이 없으면 멈춘 것으로 봅니다.',
   spec: [
     { name: 'start / stop', type: '() => Promise<void>', description: '첫 응답까지 기다림 · 정상 종료 뒤 안 끝나면 강제 종료' },
     { name: 'request', type: '(method, params?, { signal, timeoutMs })', description: '취소와 시간 제한. 프로세스가 죽으면 바로 실패' },
+    { name: 'output', type: '() => { source, text }[]', description: '작업자가 남긴 마지막 200줄. 다시 떠도 이어진다' },
     { name: 'onStatusChange', type: '(handler) => unsubscribe', description: '상태가 바뀔 때마다' },
   ],
   render: (log) => <ProcessConsole log={log} />,

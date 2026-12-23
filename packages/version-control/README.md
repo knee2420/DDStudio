@@ -5,7 +5,7 @@
 | 출구 | 내용 |
 |---|---|
 | `.` | `createVersionControl`: 비교, 결정, 병합, 반영, 복원. 화면과 Node를 모름 |
-| `./react` | `ReviewView`, `ConflictView`, `MergeView`, `CheckpointTimeline` |
+| `./react` | `ReviewView`, `ConflictView`, `MergeView`, `CheckpointTimeline`, `changeMarks` |
 | `./node` | `createDiskStorage`: 체크포인트를 폴더에 남기는 저장소 |
 
 ```tsx
@@ -25,6 +25,32 @@ async function apply(operations) {
 
 이어 주는 예는 [dev/workspace.ts](dev/workspace.ts)(filesystem), [dev/bookKit.tsx](dev/bookKit.tsx)(편집기), [dev/ApplyFlow.tsx](dev/ApplyFlow.tsx)(반영과 충돌)에 있습니다.
 
+## 파일 트리에 바뀐 파일 표시하기
+
+`trackChanges`가 작업 폴더를 기준 체크포인트와 계속 견줍니다. 처음 한 번만 모두 읽고, 그 뒤에는 파일 감시가 알려 준 파일만 다시 읽습니다. 내용이 아니라 지문만 기억합니다.
+
+```tsx
+const tracker = vc.trackChanges(host);
+await tracker.setBaseline(checkpoint.id); // 언제를 기준으로 볼지는 앱이 정한다
+await tracker.refresh();
+files.watch(null, (events) => void tracker.refresh(events.flatMap((event) => (event.oldPath ? [event.path, event.oldPath] : [event.path]))));
+
+const { changes } = useSyncExternalStore(tracker.subscribe, tracker.getState);
+<TreeView provider={tree} marks={changeMarks(changes)} />; // navigator. 색과 글자, 위 폴더의 점
+<ActivityBar items={[{ id: 'changes', label: '변경 사항', icon, count: changes.length }]} />; // workspace-layout
+```
+
+| 글자 | 뜻 | 색 |
+|---|---|---|
+| `M` | 고침 | 노랑 |
+| `A` | 새로 생김 | 초록 |
+| `R` | 이름을 바꾸거나 옮김 | 파랑 |
+| `D` | 지움. 트리에는 줄이 없어 위 폴더의 점과 개수로만 보임 | 빨강 |
+
+- 기준을 새 체크포인트로 옮기면 표시가 사라집니다. 에이전트가 체크포인트를 남길 때마다 옮기면 볼 새도 없이 사라지므로, 사용자가 검토를 마쳤을 때 옮기세요.
+- `host.list()`가 주는 파일만 셉니다. `node_modules` 같은 폴더를 빼는 것은 앱의 몫입니다.
+- 읽기에 실패하면 마지막 모습을 남기고 `error`에 이유를 담습니다. 다음 `refresh` 때 다시 읽습니다.
+
 ## 짜임새
 
 **형식은 Registry로 고르고, 바뀐 것은 공통 변경 목록(`ReviewChange`)으로 말하고, 파일에는 할 일(`FileOperation`)로 반영합니다.**
@@ -37,7 +63,7 @@ async function apply(operations) {
 | `src/formats/<형식>` | 형식 하나를 견주고 다시 쓰는 방법. 형식끼리도 서로 모름 | 자기 것만 |
 | `src/review` | 형식 고르기, 바뀐 파일 찾기, 수락·거절 | 모름 |
 | `src/apply` | 할 일을 파일에 반영, 병합, 충돌 | 모름 |
-| `src/checkpoints` | 시점 저장과 복원 | 모름 |
+| `src/checkpoints` | 시점 저장과 복원, 기준 시점에서 달라진 파일 추적 | 모름 |
 | `src/lib` | 여러 곳에서 쓰는 작은 계산 | JSON 읽기만 |
 | `src/adapter` | 비교 라이브러리, 디스크 | 모름 |
 | `src/ui` | 화면. 형식별 화면은 `ui/formats` | `ui/formats`만 |

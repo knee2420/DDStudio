@@ -1,6 +1,7 @@
 {
   "tree": "Explorer",
   "treeEmpty": "Nothing to show",
+  "markedInside": "Marked items inside: {count}",
   "loading": "Loading",
   "loadFailed": "Could not load",
   "retry": "Try again",

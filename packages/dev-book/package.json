@@ -9,6 +9,7 @@
     "./vitest": "./src/vitest.ts",
     "./eslint": "./src/eslint.js",
     "./testing": "./src/testing.tsx",
+    "./checks": "./src/checks/index.ts",
     "./css-rules": "./src/cssRules.ts",
     "./eslint-probe": {
       "types": "./src/eslintProbe.d.ts",

@@ -3,6 +3,7 @@ export { CheckpointTimeline, type CheckpointTimelineProps } from './ui/Checkpoin
 export { ConflictView, type ConflictViewProps } from './ui/ConflictView';
 export { MergeView, type MergeViewProps } from './ui/MergeView';
 export { ReviewView, type ReviewViewProps } from './ui/ReviewView';
+export { changeMarks, type ChangeMark } from './ui/changeMarks';
 export type { Language } from './ui/messages';
 // 앱이 형식을 더할 때 화면을 만드는 부품
 export { ChangeCard, DecisionButtons } from './ui/ChangeCard';

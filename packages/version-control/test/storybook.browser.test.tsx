@@ -1,4 +1,4 @@
-import { openBook } from 'dev-book/testing';
+import { openBook, runChecks } from 'dev-book/testing';
 import { afterEach, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { App } from '../dev/App';
@@ -97,4 +97,10 @@ it('앱이 더한 형식은 화면을 넣지 않아도 정할 수 있고, 넣으
   await expect.element(page.getByLabelText('최종 내용')).toMatchTextContent('포트=3000');
   await button('넣지 않음').click();
   await expect.element(page.getByTestId('handler')).toMatchTextContent('글');
+});
+
+it('트리의 변경 표시: 스토리북 시험이 모두 통과한다', async () => {
+  const { summary, failures } = await runChecks(App, 'feature-tree-marks');
+  expect(failures).toEqual([]);
+  expect(summary).toMatch(/실패 0$/);
 });

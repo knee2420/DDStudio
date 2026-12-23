@@ -40,6 +40,21 @@
   color: var(--dd-accent);
 }
 
+.dd-ws-activity-count {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  min-width: 15px;
+  padding: 0 var(--dd-space-1);
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--dd-accent);
+  color: var(--dd-on-accent);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
 .dd-ws-sidebar {
   display: flex;
   flex-direction: column;

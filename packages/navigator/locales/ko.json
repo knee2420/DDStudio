@@ -1,6 +1,7 @@
 {
   "tree": "탐색 트리",
   "treeEmpty": "표시할 항목이 없습니다",
+  "markedInside": "안에 표시된 항목 {count}개",
   "loading": "읽는 중",
   "loadFailed": "읽지 못했습니다",
   "retry": "다시 시도",

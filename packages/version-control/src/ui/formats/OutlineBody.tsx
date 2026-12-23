@@ -8,6 +8,8 @@ import { useReview } from '../reviewContext';
 
 const SHOWN = new Set(['id', 'text', 'children', 'isCompleted', 'isFolded', 'createdAt', 'updatedAt']);
 
+const CHECKABLE = new Set(['todo', 'choice']);
+
 function Row({ row, body: { rows, inline } }: { row: OutlineRow; body: Body }) {
   const { t } = useReview();
   const { before, after } = row;
@@ -25,7 +27,7 @@ function Row({ row, body: { rows, inline } }: { row: OutlineRow; body: Body }) {
   }
   const content = (
     <div className="dd-vc-node" data-done={node.isCompleted || undefined}>
-      {node.nodeType === 'checklist' || node.isCompleted ? node.isCompleted ? <SquareCheckBig size={14} aria-label={t('outline.done')} /> : <Square size={14} aria-hidden /> : <span className="dd-vc-bullet" aria-hidden />}
+      {CHECKABLE.has(node.nodeType ?? '') || node.isCompleted ? node.isCompleted ? <SquareCheckBig size={14} aria-label={t('outline.done')} /> : <Square size={14} aria-hidden /> : <span className="dd-vc-bullet" aria-hidden />}
       {before && after ? <InlineText before={before.text} after={after.text} inline={inline} /> : <span className="dd-vc-inline">{!row.change ? node.text : after ? <ins>{node.text}</ins> : <del>{node.text}</del>}</span>}
     </div>
   );

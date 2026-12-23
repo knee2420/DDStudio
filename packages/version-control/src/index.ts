@@ -2,6 +2,7 @@
 import { createPatch, diffTools } from './adapter/tools';
 import { mergeTexts } from './apply/merge';
 import { applyOperations, prepareOperations } from './apply/operations';
+import { createChangeTracker, type ChangeTracker } from './checkpoints/changeTracker';
 import { createCheckpoints, createMemoryStorage, type Checkpoints } from './checkpoints/checkpoints';
 import type { FormatHandler } from './contract/format';
 import type { ApplyResult, Checkpoint, CheckpointStorage, FileOperation, MergeResult, PreparedOperations, WorkspaceFile, WorkspaceHost } from './contract/types';
@@ -29,6 +30,8 @@ export interface RestoreResult {
 
 export interface VersionControl {
   readonly checkpoints: Checkpoints;
+  /** 작업 폴더가 기준 체크포인트에서 무엇이 달라졌는지 계속 알려 준다. 파일 트리의 표시와 바뀐 파일 수에 쓴다 */
+  trackChanges(host: WorkspaceHost): ChangeTracker;
   /** 저장하지 않은 두 파일 묶음을 견준다 */
   review(before: readonly WorkspaceFile[], after: readonly WorkspaceFile[], options?: ReviewOptions): ReviewSession;
   prepare(host: WorkspaceHost, operations: readonly FileOperation[]): Promise<PreparedOperations>;
@@ -46,6 +49,7 @@ export function createVersionControl(storage: CheckpointStorage = createMemorySt
   return {
     checkpoints,
     createPatch,
+    trackChanges: (host) => createChangeTracker(host, checkpoints, diffTools),
     apply: applyOperations,
     review: (before, after, options = {}) => createReviewSession(before, after, options, formats, diffTools),
     prepare: (host, operations) => prepareOperations(host, operations, formats, diffTools),
@@ -67,6 +71,7 @@ export async function readWorkspace(host: WorkspaceHost): Promise<WorkspaceFile[
 
 export { resolveConflict, type ConflictAnswer } from './apply/conflicts';
 export { resolveMerge } from './apply/merge';
+export type { ChangeState, ChangeTracker } from './checkpoints/changeTracker';
 export { createMemoryStorage, type Checkpoints, type CreateCheckpointOptions } from './checkpoints/checkpoints';
 export type * from './contract/format';
 export type * from './contract/types';

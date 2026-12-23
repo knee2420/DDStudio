@@ -105,6 +105,49 @@
   white-space: nowrap;
 }
 
+.dd-nav-tree-row[data-tone] {
+  /* 상태 색은 배경용이라 작은 글자에는 흐리다. 글자색을 섞어 또렷하게 한다 */
+  --nav-tone: color-mix(in srgb, var(--nav-tone-base) 72%, var(--dd-text));
+}
+
+.dd-nav-tree-row[data-tone='success'] {
+  --nav-tone-base: var(--dd-success);
+}
+
+.dd-nav-tree-row[data-tone='warning'] {
+  --nav-tone-base: var(--dd-warning);
+}
+
+.dd-nav-tree-row[data-tone='danger'] {
+  --nav-tone-base: var(--dd-danger);
+}
+
+.dd-nav-tree-row[data-tone='info'] {
+  --nav-tone-base: var(--dd-info);
+}
+
+.dd-nav-tree-row[data-tone] > :is(.dd-nav-tree-label, .dd-nav-tree-mark) {
+  color: var(--nav-tone);
+}
+
+.dd-nav-tree-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+}
+
+.dd-nav-tree-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
 .dd-nav-tree-badge {
   display: inline-flex;
   flex-shrink: 0;

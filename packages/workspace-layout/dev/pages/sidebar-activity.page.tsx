@@ -31,7 +31,7 @@ function SidebarDemo({ log }: { log: (msg: string) => void }) {
         items={[
           { id: 'explorer', label: '탐색기', icon: <FolderTree size={16} /> },
           { id: 'outline', label: '목차', icon: <ListTree size={16} /> },
-          { id: 'agent', label: '에이전트', icon: <Bot size={16} /> },
+          { id: 'agent', label: '에이전트', icon: <Bot size={16} />, count: 3 },
         ]}
       />
       {open && (

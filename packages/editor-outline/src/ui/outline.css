@@ -1,0 +1,754 @@
+.dd-outline {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: 14px;
+}
+
+.dd-outline button {
+  font: inherit;
+}
+
+/* 머리 */
+.dd-outline-header {
+  flex: none;
+  padding: var(--dd-space-3) var(--dd-space-4) var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
+}
+
+.dd-outline-header nav {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  margin-bottom: var(--dd-space-1);
+  overflow-x: auto;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-outline-header nav svg {
+  flex: none;
+}
+
+.dd-outline-header nav button {
+  flex: none;
+  max-width: 200px;
+  overflow: hidden;
+  padding: 2px var(--dd-space-1);
+  border: none;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dd-outline-header nav button:hover {
+  background: var(--dd-hover);
+}
+
+.dd-outline-header nav [aria-current] {
+  color: var(--dd-text);
+  font-weight: 600;
+}
+
+.dd-outline-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+
+.dd-outline-heading input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px var(--dd-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--dd-radius-sm);
+  outline: none;
+  background: transparent;
+  color: var(--dd-text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dd-outline-heading input:hover {
+  background: var(--dd-hover);
+}
+
+.dd-outline-heading input:focus {
+  border-color: var(--dd-ring);
+  background: transparent;
+}
+
+/* 불릿 */
+.dd-outline-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-anchor: none;
+}
+
+.dd-outline-tree {
+  position: relative;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: var(--dd-space-2) var(--dd-space-4) var(--dd-space-6) var(--dd-space-2);
+  outline: none;
+}
+
+.dd-outline-empty {
+  padding: var(--dd-space-6) 0;
+  color: var(--dd-muted);
+  text-align: center;
+}
+
+.dd-outline-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.dd-outline-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  border-radius: var(--dd-radius-xs);
+  line-height: 1.7;
+}
+
+.dd-outline-row:hover {
+  background: var(--dd-hover);
+}
+
+.dd-outline-row[data-selected] {
+  background: var(--dd-accent-soft);
+}
+
+.dd-outline-row[data-dragging] {
+  opacity: 0.4;
+}
+
+.dd-outline-row[data-type='h1'] {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.dd-outline-row[data-type='h2'] {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dd-outline-row[data-type='h3'] {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dd-outline-guides {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 46px;
+  background: repeating-linear-gradient(to right, var(--dd-border) 0 1px, transparent 1px 24px);
+  pointer-events: none;
+}
+
+.dd-outline-drop {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  z-index: 1;
+  height: 2px;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-accent);
+  pointer-events: none;
+}
+
+.dd-outline-drop[data-position='before'] {
+  top: -1px;
+  bottom: auto;
+}
+
+/* 글자 첫 줄과 같은 높이(1lh)의 칸 가운데에 놓는다. 제목처럼 큰 글자에서도 줄이 맞는다 */
+.dd-outline-controls {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 1lh;
+  user-select: none;
+}
+
+.dd-outline-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+
+.dd-outline-icon:is(button):hover {
+  background: var(--dd-active);
+  color: var(--dd-text);
+}
+
+.dd-outline-icon[data-reveal] {
+  opacity: 0;
+}
+
+:is(.dd-outline-row, .dd-outline-file, .dd-outline-card-line):hover > .dd-outline-icon[data-reveal],
+.dd-outline-row:hover > .dd-outline-controls > .dd-outline-icon[data-reveal],
+.dd-outline-icon[data-reveal]:focus-visible {
+  opacity: 1;
+}
+
+.dd-outline-fold svg {
+  transition: rotate var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-outline-fold[aria-expanded='true'] svg {
+  rotate: 90deg;
+}
+
+.dd-outline-dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dd-radius-full);
+  background: none;
+  cursor: grab;
+}
+
+.dd-outline-dot:hover {
+  background: var(--dd-active);
+}
+
+.dd-outline-dot > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-muted);
+}
+
+.dd-outline-dot[data-children] > span {
+  width: 9px;
+  height: 9px;
+}
+
+.dd-outline-dot[data-folded] > span {
+  background: var(--dd-accent);
+  box-shadow: 0 0 0 3px var(--dd-accent-soft);
+}
+
+.dd-outline-dot:hover > span {
+  background: var(--dd-accent);
+}
+
+.dd-outline-dot[data-choice] > span {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--dd-muted);
+  background: transparent;
+  color: transparent;
+}
+
+.dd-outline-dot[data-choice][aria-pressed='true'] > span {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent);
+  color: var(--dd-on-accent);
+}
+
+.dd-outline-row[data-type='paragraph']:not(:hover) .dd-outline-dot:not([data-children]) > span {
+  opacity: 0;
+}
+
+.dd-outline-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0 2px;
+  padding: 0;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: transparent;
+  cursor: pointer;
+}
+
+.dd-outline-check[aria-checked='true'] {
+  border-color: var(--dd-success);
+  background: var(--dd-success);
+  color: var(--dd-on-success);
+}
+
+.dd-outline-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.dd-outline-body hr {
+  height: 0;
+  margin: calc(0.5lh - 0.5px) var(--dd-space-1);
+  border: none;
+  border-top: 1px solid var(--dd-border-strong);
+}
+
+.dd-outline-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dd-space-2);
+}
+
+.dd-outline-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 1lh;
+  padding: 0 var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  outline: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+.dd-outline-text:focus {
+  box-shadow: inset 0 0 0 1px var(--dd-ring);
+}
+
+.dd-outline-row[data-type='quote'] .dd-outline-text {
+  padding-left: var(--dd-space-3);
+  border-left: 2px solid var(--dd-border-strong);
+  border-radius: 0;
+  color: var(--dd-text-secondary);
+  font-style: italic;
+}
+
+.dd-outline-row[data-type='code'] .dd-outline-text {
+  background: var(--dd-subtle);
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size);
+}
+
+.dd-outline-row[data-dimmed] .dd-outline-body,
+.dd-outline-row[data-done]:not([data-type='choice']) .dd-outline-body {
+  color: var(--dd-muted);
+}
+
+.dd-outline-row[data-done]:not([data-type='choice']) .dd-outline-text {
+  text-decoration: line-through;
+}
+
+.dd-outline-row[data-done][data-type='choice'] .dd-outline-text {
+  color: var(--dd-accent);
+  font-weight: 600;
+}
+
+.dd-outline-text code {
+  padding: 1px var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-subtle);
+  font-family: var(--dd-mono-font);
+  font-size: 0.9em;
+}
+
+.dd-outline-text mark {
+  background: var(--dd-warning-soft);
+  color: inherit;
+}
+
+.dd-outline-link {
+  color: var(--dd-accent);
+  cursor: pointer;
+}
+
+.dd-outline-link:hover {
+  text-decoration: underline;
+}
+
+.dd-outline-link[data-kind='tag'] {
+  padding: 0 var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-accent-soft);
+}
+
+.dd-outline-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--dd-space-1);
+  align-self: center;
+  padding: 0 var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.dd-outline-note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  padding: 0 var(--dd-space-1) 2px;
+  border-radius: var(--dd-radius-xs);
+  outline: none;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+.dd-outline-note[data-editing] {
+  display: block;
+  color: var(--dd-text-secondary);
+}
+
+.dd-outline-note:empty::before {
+  content: attr(data-placeholder);
+  color: var(--dd-muted);
+}
+
+.dd-outline-file {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dd-space-1);
+  padding: 2px var(--dd-space-1) var(--dd-space-1);
+}
+
+.dd-outline-file > button:first-child {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--dd-text-secondary);
+  cursor: pointer;
+}
+
+.dd-outline-file > [data-missing] {
+  color: var(--dd-muted);
+  text-decoration: line-through;
+}
+
+.dd-outline-file-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1px var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-panel);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-outline-file-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-outline-file img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-xs);
+}
+
+.dd-outline-file img[data-size='small'] {
+  max-width: 160px;
+  max-height: 96px;
+}
+
+.dd-outline-file img[data-size='large'] {
+  max-height: 420px;
+}
+
+.dd-outline-add {
+  width: 24px;
+  height: 24px;
+  margin: var(--dd-space-1) 0 0 36px;
+}
+
+.dd-outline-selection {
+  position: sticky;
+  bottom: var(--dd-space-3);
+  z-index: var(--dd-z-floating);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-1);
+  width: fit-content;
+  margin: var(--dd-space-2) auto 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-outline-selection strong {
+  padding: 0 var(--dd-space-1);
+  color: var(--dd-accent);
+}
+
+/* 편집 화면 밖에 그려지는 것 */
+.dd-outline-menu-count {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  color: var(--dd-accent);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+}
+
+.dd-outline-suggest {
+  position: fixed;
+  z-index: var(--dd-z-popover);
+  width: 280px;
+  max-height: 240px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--dd-space-1);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-elevated);
+  color: var(--dd-text);
+  box-shadow: var(--dd-shadow);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+}
+
+.dd-outline-suggest > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-radius: var(--dd-radius-xs);
+  cursor: pointer;
+}
+
+.dd-outline-suggest > :is(:hover, [aria-selected='true']) {
+  background: var(--dd-hover);
+}
+
+.dd-outline-suggest small {
+  color: var(--dd-muted);
+}
+
+.dd-outline-destinations {
+  max-height: 320px;
+  margin-top: var(--dd-space-2);
+  overflow-y: auto;
+}
+
+.dd-outline-destinations button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: none;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dd-outline-destinations button:hover {
+  background: var(--dd-hover);
+}
+
+.dd-outline-destinations :is(small, p) {
+  display: block;
+  color: var(--dd-muted);
+}
+
+/* 보드 */
+.dd-outline-board {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--dd-space-3);
+  min-height: 0;
+  padding: var(--dd-space-4);
+  overflow: auto;
+}
+
+.dd-outline-board > * {
+  flex: none;
+}
+
+.dd-outline-board-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  color: var(--dd-muted);
+}
+
+.dd-outline-board-empty p {
+  margin: 0;
+}
+
+.dd-outline-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.dd-outline-column[data-drop='inside'] {
+  border-color: var(--dd-accent);
+}
+
+.dd-outline-column[data-drop='before'] {
+  box-shadow: -3px 0 0 var(--dd-accent);
+}
+
+.dd-outline-column[data-drop='after'] {
+  box-shadow: 3px 0 0 var(--dd-accent);
+}
+
+.dd-outline-column-head,
+.dd-outline-card-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dd-space-1);
+}
+
+.dd-outline-column-head {
+  align-items: center;
+}
+
+.dd-outline-column-head small {
+  color: var(--dd-muted);
+}
+
+.dd-outline-column-head input,
+.dd-outline-card textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 1px var(--dd-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--dd-radius-xs);
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--dd-ui-size);
+}
+
+.dd-outline-column-head input {
+  font-weight: 700;
+}
+
+.dd-outline-card textarea {
+  field-sizing: content;
+  resize: none;
+}
+
+.dd-outline-column-head input:focus,
+.dd-outline-card textarea:focus {
+  border-color: var(--dd-ring);
+}
+
+.dd-outline-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  min-height: 48px;
+  overflow-y: auto;
+}
+
+.dd-outline-cards > p {
+  margin: 0;
+  padding: var(--dd-space-4) 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+  text-align: center;
+}
+
+.dd-outline-card {
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow-xs);
+}
+
+.dd-outline-card[data-done] {
+  color: var(--dd-muted);
+}
+
+.dd-outline-card[data-done] > :first-child textarea {
+  text-decoration: line-through;
+}
+
+.dd-outline-card[data-drop='before'] {
+  box-shadow: 0 -3px 0 var(--dd-accent);
+}
+
+.dd-outline-card[data-drop='after'] {
+  box-shadow: 0 3px 0 var(--dd-accent);
+}
+
+:is(.dd-outline-card, .dd-outline-column)[data-dragging] {
+  opacity: 0.4;
+}
+
+.dd-outline-card-line .dd-outline-icon {
+  margin-top: 3px;
+}
+
+.dd-outline-card-line[data-sub] {
+  color: var(--dd-text-secondary);
+}
+
+.dd-outline-resize {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+}

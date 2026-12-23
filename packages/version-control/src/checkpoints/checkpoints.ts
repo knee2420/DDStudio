@@ -21,7 +21,8 @@ export interface Checkpoints {
   /** 오래된 순서 */
   list(): Promise<Checkpoint[]>;
   get(id: string): Promise<Checkpoint>;
-  files(id: string): Promise<WorkspaceFile[]>;
+  /** 그 시점의 내용. paths를 주면 그 파일만 */
+  files(id: string, paths?: readonly string[]): Promise<WorkspaceFile[]>;
   /** 이 모습을 그대로 남긴 가장 최근 체크포인트 */
   find(files: readonly WorkspaceFile[]): Promise<Checkpoint | undefined>;
   /** 뒤가 id면 두 시점의 비교, 파일 목록이면 지금과의 비교 */
@@ -33,6 +34,11 @@ export interface Checkpoints {
 }
 
 const bytesOf = (content: FileContent) => (typeof content === 'string' ? new TextEncoder().encode(content) : content);
+
+export function metaOf(path: string, content: FileContent, tools: DiffTools): FileMeta {
+  const bytes = bytesOf(content);
+  return { path, kind: typeof content === 'string' ? 'text' : 'binary', hash: tools.hash(bytes), size: bytes.length };
+}
 
 export function createCheckpoints(storage: CheckpointStorage, formats: FormatRegistry, tools: DiffTools): Checkpoints {
   // 저장과 정리가 겹치면 방금 저장한 내용이 지워질 수 있어 차례로 한다
@@ -54,7 +60,10 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
     if (tools.hash(bytes) !== meta.hash) throw new Error(`체크포인트에 저장된 내용이 손상되었습니다: ${meta.path}`);
     return { path: meta.path, content: meta.kind === 'text' ? new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes) : bytes };
   };
-  const files = async (id: string) => Promise.all(Object.values((await get(id)).files).map(read));
+  const files = async (id: string, paths?: readonly string[]) => {
+    const saved = (await get(id)).files;
+    return Promise.all((paths ? paths.flatMap((path) => saved[path] ?? []) : Object.values(saved)).map(read));
+  };
 
   return {
     get,
@@ -76,10 +85,9 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
         const manifest: Checkpoint['files'] = {};
         for (const file of given) {
           const path = normalizePath(file.path);
-          const bytes = bytesOf(file.content);
-          const hash = tools.hash(bytes);
-          if (!(await storage.hasContent(hash))) await storage.writeContent(hash, bytes);
-          manifest[path] = { path, kind: typeof file.content === 'string' ? 'text' : 'binary', hash, size: bytes.length };
+          const meta = metaOf(path, file.content, tools);
+          if (!(await storage.hasContent(meta.hash))) await storage.writeContent(meta.hash, bytesOf(file.content));
+          manifest[path] = meta;
         }
         const annotations = [...(options.annotations ?? [])];
         if (options.reason) {

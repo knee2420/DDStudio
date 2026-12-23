@@ -7,6 +7,7 @@ import { Button } from 'design-kit/core/inputs/button';
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import { ChevronRight, FileText, Folder, FolderOpen, X } from 'lucide-react';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { markFolders, type TreeMark } from '../core/marks';
 import { createTreeStore, type TreeNode, type TreeStore } from '../core/treeStore';
 import type { TreeItem, TreeProvider } from '../core/types';
 import { messagesFor, type Language, type Messages } from './messages';
@@ -32,6 +33,8 @@ export interface TreeViewProps {
   menu?: (items: readonly TreeItem[]) => readonly TreeMenuEntry[];
   renderIcon?: (item: TreeItem, expanded: boolean) => ReactNode;
   renderLabel?: (item: TreeItem) => ReactNode;
+  /** 항목 id마다 붙일 색과 글자. 위 폴더에는 점이 저절로 붙는다 (Provider에 getAncestors가 있을 때) */
+  marks?: ReadonlyMap<string, TreeMark>;
   /** 줄 오른쪽 끝 */
   renderBadge?: (item: TreeItem) => ReactNode;
   /** 항목이 하나도 없을 때 */
@@ -50,7 +53,7 @@ export function TreeView(props: TreeViewProps) {
   return <TreeBody key={keys.current.key} {...props} />;
 }
 
-function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onExpandedChange, onSelect, onOpen, menu, renderIcon, renderLabel, renderBadge, empty }: TreeViewProps) {
+function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onExpandedChange, onSelect, onOpen, menu, renderIcon, renderLabel, marks, renderBadge, empty }: TreeViewProps) {
   const text = messagesFor(language);
   const [store] = useState(() => createTreeStore(provider, { expanded: initialExpanded }));
   const state = useSyncExternalStore(store.subscribe, store.getState);
@@ -147,6 +150,8 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
     setMenuEntries(menu?.(ids.flatMap((each) => store.getState().items.get(each) ?? [])) ?? []);
   };
 
+  const folderMarks = useMemo(() => marks && markFolders(marks, (id) => provider.getAncestors?.(id) ?? []), [marks, provider]);
+
   const root = state.folders.get(null)!;
   const body = (
     <div ref={scroller} className="dd-nav-tree-scroll">
@@ -158,6 +163,9 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
           const folder = state.folders.get(id);
           const isOpen = node.isFolder && item.isExpanded();
           const pending = state.pending.get(id);
+          const mark = marks?.get(id);
+          const inside = mark ? undefined : folderMarks?.get(id);
+          const markLabel = mark?.label ?? (inside && text.markedInside.replace('{count}', String(inside.count)));
           const { onClick, ...rowProps } = item.getProps() as { onClick: (event: MouseEvent) => void };
           return (
             <div
@@ -167,6 +175,8 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
               data-tree-id={id}
               className="dd-nav-tree-row"
               data-pending={pending !== undefined || undefined}
+              data-tone={(mark ?? inside)?.tone}
+              aria-description={markLabel}
               data-drop={item.isUnorderedDragTarget() || undefined}
               aria-busy={folder?.status === 'loading' || pending !== undefined || undefined}
               draggable={Boolean(provider.move) && state.renaming === null}
@@ -201,6 +211,11 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
                   <Button size="xs" variant="ghost" onClick={(event) => (event.stopPropagation(), store.refresh([id]))}>
                     {text.retry}
                   </Button>
+                </span>
+              )}
+              {markLabel && (
+                <span className="dd-nav-tree-mark" title={markLabel} aria-hidden>
+                  {mark ? mark.letter : <span className="dd-nav-tree-dot" />}
                 </span>
               )}
               {renderBadge && <span className="dd-nav-tree-badge">{renderBadge(node)}</span>}

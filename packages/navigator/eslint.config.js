@@ -15,7 +15,7 @@ export default packageBoundaries({
   },
   entries: {
     index: { path: 'src/index.ts', uses: ['core'] },
-    react: { path: 'src/react.ts', uses: ['ui'] },
+    react: { path: 'src/react.ts', uses: ['core', 'ui'] },
     files: { path: 'src/files.ts', uses: ['adapters'] },
   },
 });

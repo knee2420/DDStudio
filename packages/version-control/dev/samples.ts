@@ -103,7 +103,7 @@ const REQUIREMENTS_AFTER = edit(REQUIREMENTS, [
 
 const node = (id: string, text: string, children: OutlineNode[] = [], more: Partial<OutlineNode> = {}): OutlineNode => ({ id, text, isFolded: false, nodeType: 'bullet', isCompleted: false, ...more, children });
 const outline = (title: string, rootNodes: OutlineNode[]) => `${JSON.stringify({ version: '1.0.0', title, rootNodes }, null, 2)}\n`;
-const check = { nodeType: 'checklist' };
+const check = { nodeType: 'todo' };
 
 const OUTLINE = outline('첫 화면', [
   node('start', '처음 켰을 때', [node('pick', '작업 폴더를 고른다'), node('recent', '최근 폴더 다섯 개를 보여 준다'), node('sample', '견본 폴더를 권한다')]),

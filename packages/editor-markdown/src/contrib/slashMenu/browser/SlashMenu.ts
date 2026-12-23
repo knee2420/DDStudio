@@ -36,6 +36,9 @@ export function slashMenu(items: MenuItem[]) {
       });
       const names = (item: MenuItem) => [message(services, item.label), message({ language: 'en' }, item.label), ...item.keywords];
       const found = ordered.filter((item) => names(item).some((name) => name.toLowerCase().includes(words)));
+      // `/표`에서 도표보다 표가 먼저 나오게, 이름이 똑같은 것을 앞에 둔다
+      const exact = (item: MenuItem) => names(item).slice(0, 2).some((name) => name.toLowerCase() === words);
+      found.sort((one, other) => Number(exact(other)) - Number(exact(one)));
       return [
         ...(words ? [] : recent.map((item) => entry(item, message(services, 'group.recent')))),
         ...found.map((item) => entry(item, message(services, `group.${item.group}`))),

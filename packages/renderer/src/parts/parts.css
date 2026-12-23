@@ -1,0 +1,90 @@
+.renderer-marker {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 2px solid var(--marker-color);
+  border-radius: var(--dd-radius-xs);
+  background: color-mix(in srgb, var(--marker-color) 18%, transparent);
+  cursor: pointer;
+  --marker-color: var(--dd-accent);
+}
+
+.renderer-marker[data-kind='evidence'] {
+  --marker-color: var(--dd-success);
+}
+
+.renderer-marker[data-kind='search'],
+.renderer-marker[data-kind='highlight'] {
+  --marker-color: var(--dd-warning);
+}
+
+.renderer-marker[data-kind='warning'] {
+  --marker-color: var(--dd-danger);
+}
+
+.renderer-marker:focus-visible {
+  outline: 2px solid var(--dd-ring);
+  outline-offset: 2px;
+}
+
+.renderer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-panel);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.renderer-pdf {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.renderer-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--dd-subtle);
+}
+
+.renderer-image {
+  display: grid;
+  height: 100%;
+  overflow: auto;
+  place-items: center;
+  background: var(--dd-subtle);
+}
+
+.renderer-image-frame {
+  position: relative;
+  display: inline-block;
+}
+
+.renderer-image-frame img {
+  display: block;
+  max-width: 100%;
+}
+
+.renderer-view {
+  height: 100%;
+  min-height: 0;
+  color: var(--dd-text);
+  background: var(--dd-bg);
+  font-family: var(--dd-ui-font);
+}
+
+.renderer-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  height: 100%;
+  color: var(--dd-text-secondary);
+}
+
+.renderer-notice small {
+  color: var(--dd-muted);
+}

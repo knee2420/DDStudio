@@ -1,0 +1,7 @@
+.dd-diagram {
+  min-height: 24px;
+}
+.dd-diagram svg {
+  max-width: 100%;
+  height: auto;
+}

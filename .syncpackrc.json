@@ -2,6 +2,11 @@
   "$schema": "./node_modules/syncpack/schema.json",
   "versionGroups": [
     {
+      "label": "workspace:* 내부 패키지 연결은 버전 검사를 건너뛴다",
+      "specifierTypes": ["workspace-protocol"],
+      "isIgnored": true
+    },
+    {
       "label": "peerDependencies는 '이 범위면 받아 준다'는 표시라 범위로 둔다",
       "dependencyTypes": ["peer"],
       "isIgnored": true
@@ -17,6 +22,11 @@
     }
   ],
   "semverGroups": [
+    {
+      "label": "workspace:* 내부 패키지 연결은 범위 검사에서 제외한다",
+      "specifierTypes": ["workspace-protocol"],
+      "isIgnored": true
+    },
     {
       "label": "peerDependencies는 범위로 둔다",
       "dependencyTypes": ["peer"],

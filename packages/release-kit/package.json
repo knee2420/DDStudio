@@ -1,0 +1,44 @@
+{
+  "name": "release-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./build": "./src/build/index.ts",
+    "./update": "./src/update/index.ts",
+    "./update/electron": "./src/update/electron.ts"
+  },
+  "scripts": {
+    "dev:page": "vite --config dev/vite.config.ts",
+    "test": "vitest run",
+    "test:node": "vitest run --project node",
+    "test:browser": "vitest run --project browser",
+    "typecheck": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.json",
+    "lint": "eslint",
+    "test:pack": "node scripts/pack-smoke.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/browser-playwright": "5.1.2",
+    "better-sqlite3": "13.2.0",
+    "design-kit": "workspace:*",
+    "dev-book": "workspace:*",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-boundaries": "7.4.5",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

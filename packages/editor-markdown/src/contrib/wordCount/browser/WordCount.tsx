@@ -17,7 +17,8 @@ export function WordCount({ editor }: { editor: Editor }) {
       return {
         words: characterCount.words({ node }),
         characters: characterCount.characters({ node }),
-        withoutSpaces: countCharacters(node.textContent.replace(/\s/g, '')),
+        // 수식, 멘션처럼 글자가 아닌 것은 빼고 센다
+        withoutSpaces: countCharacters(node.textBetween(0, node.content.size, undefined, () => '').replace(/\s/g, '')),
       };
     },
   });

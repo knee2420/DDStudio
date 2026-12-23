@@ -5,3 +5,7 @@ packages:
 # 설치 스크립트 실행을 허용할 패키지. electron 39(react-devtools가 씀)는 설치할 때 실행 파일을 받는다.
 onlyBuiltDependencies:
   - electron
+
+# 설치 스크립트를 일부러 실행하지 않는 패키지. better-sqlite3 13은 N-API 바이너리가 들어 있어 직접 빌드할 필요가 없다.
+ignoredBuiltDependencies:
+  - better-sqlite3

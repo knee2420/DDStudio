@@ -1,0 +1,7 @@
+.dd-math .katex-display {
+  margin: 0;
+}
+/* 긴 수식이 문장 안에서 글자 단위로 끊기지 않게 한다 */
+.dd-math {
+  overflow-wrap: normal;
+}

@@ -21,6 +21,8 @@ export function linkForm(attrs: Record<string, unknown> | undefined, text: strin
  */
 export function escapeText(text: string, node: JSONContent, parent?: JSONContent): string {
   const marks = (node.marks ?? []).map((mark) => mark.type);
+  // 글자가 아닌 것을 저장할 글자로 바꿔 둔 것 (DocumentMarkdownManager.ts)
+  if (node.atom) return text;
   if (VERBATIM_BLOCKS.has(parent?.type ?? '') || marks.some((mark) => VERBATIM_MARKS.has(mark))) return text;
   if (marks.includes('escape')) return Array.from(text, (char) => `\\${char}`).join('');
 
@@ -46,8 +48,14 @@ export function escapeText(text: string, node: JSONContent, parent?: JSONContent
     .replace(/\[(?=\^|(?:@|wikilink|date|tag) +\w+=)|\](?=[([])/g, '\\$&')
     .replace(/<(?=[A-Za-z/!?])/g, '\\<')
     .replace(/&(?=(?:#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|lt|gt|quot|amp);)/g, '\\&')
-    .replace(/\{(?=\+\+|--)/g, '\\{');
+    .replace(/\{(?=\+\+|--)/g, '\\{')
+    // 글자로 친 `$a$`가 다시 열 때 수식이 되지 않게 한다
+    .replace(/\$(?=(?!\s)(?:\\[^\n]|[^\\$\n])+(?<!\s)\$(?!\d))/g, '\\$')
+    // 수식 바로 뒤의 숫자는 닫는 `$`를 돈의 표시로 만든다
+    .replace(/^\d/, (digit) => (previous(node, parent)?.type === 'inlineMath' ? `&#${digit.charCodeAt(0)};` : digit));
 }
+
+const previous = (node: JSONContent, parent?: JSONContent) => parent?.content?.[parent.content.indexOf(node) - 1];
 
 /** 줄 맨 앞에 있으면 블록이 되는 표기 */
 const BLOCK_START = new RegExp(

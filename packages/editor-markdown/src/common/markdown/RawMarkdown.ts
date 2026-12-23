@@ -2,7 +2,7 @@ import { Extension, Mark, Node, type MarkdownToken } from '@tiptap/core';
 
 /**
  * 원문 보존. 편집기가 모르는 표기를 버리거나 바꾸지 않고, 적힌 글자 그대로 보여 주고 그대로 저장한다.
- * HTML, 수식, 링크 정의가 여기에 해당한다.
+ * HTML, 링크 정의가 여기에 해당한다. 수식은 contrib(math)를 켜지 않았을 때만 여기로 온다.
  */
 
 const text = (token: MarkdownToken) => (token.raw ?? '').replace(/\n+$/, '');

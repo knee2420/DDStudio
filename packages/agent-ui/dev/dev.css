@@ -1,0 +1,13 @@
+.agent-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  height: 520px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  overflow: hidden;
+}
+
+.agent-demo > :last-child {
+  border-left: 1px solid var(--dd-border);
+  overflow-y: auto;
+}

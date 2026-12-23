@@ -1,0 +1,610 @@
+import './dockviewTheme.css';
+import './workspaceShell.css';
+import { Button } from 'design-kit/core/inputs/button';
+import { Tooltip } from 'design-kit/core/overlays/tooltip';
+import {
+  DockviewReact,
+  type DockviewApi,
+  type DockviewReadyEvent,
+  type DockviewTheme,
+  type IDockviewPanelProps,
+} from 'dockview-react';
+import { FolderTree, X } from 'lucide-react';
+import {
+  forwardRef,
+  type FunctionComponent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { tinykeys } from 'tinykeys';
+import {
+  dispatchWorkspaceCommand,
+  WORKSPACE_COMMANDS,
+  type WorkspaceCommandContext,
+  type WorkspaceCommandId,
+} from '../common/commands';
+import {
+  DEFAULT_SIDEBAR_STATE,
+  LAYOUT_PRESETS,
+  safeParseWorkspaceSnapshot,
+  serializeWorkspaceSnapshot,
+  type SerializedWorkspaceSnapshot,
+  type SidebarLayoutState,
+  type WorkspacePresetId,
+} from '../common/layoutSerializer';
+import type { PanelRegistry } from '../common/panelRegistry';
+import { ClosedTabsHistory, type TabMeta } from '../common/tabModel';
+import type { WorkspaceServices } from '../common/workspaceServices';
+import { ActivityBar, type ActivityBarItem } from './ActivityBar';
+import { createCustomTab, type TabParamsMeta } from './CustomTab';
+import { createGroupHeaderActions } from './GroupHeaderActions';
+import { SidebarPane } from './SidebarPane';
+import { createWorkspaceWatermark } from './WorkspaceWatermark';
+
+export const ddstudioTheme: DockviewTheme = {
+  name: 'ddstudio',
+  className: 'dockview-theme-ddstudio',
+  dndTabIndicator: 'line',
+  tabAnimation: 'smooth',
+};
+
+export interface OpenPanelOptions {
+  panelId?: string;
+  panelType: string;
+  title?: string;
+  resourceId?: string;
+  params?: Record<string, unknown>;
+  direction?: 'right' | 'below' | 'left' | 'above' | 'within';
+  referenceGroupId?: string;
+  preview?: boolean;
+  pinned?: boolean;
+}
+
+export interface WorkspaceShellHandle {
+  readonly dockviewApi: DockviewApi | null;
+  readonly sidebar: SidebarLayoutState;
+  readonly closedHistory: ClosedTabsHistory;
+  openPanel: (options: OpenPanelOptions) => void;
+  closePanel: (panelId: string) => Promise<void>;
+  reopenClosedTab: () => void;
+  splitRight: (sourcePanelId?: string) => void;
+  splitDown: (sourcePanelId?: string) => void;
+  togglePin: (panelId?: string) => void;
+  floatActiveGroup: (groupOrPanelId?: string) => void;
+  popoutActiveGroup: (groupOrPanelId?: string) => void;
+  toggleLeftSidebar: (viewId?: string) => void;
+  toggleRightSidebar: () => void;
+  toggleBottomPanel: () => void;
+  applyPreset: (presetId: WorkspacePresetId, rebuildPanels?: (api: DockviewApi) => void) => void;
+  exportSnapshot: () => SerializedWorkspaceSnapshot;
+  importSnapshot: (rawJson: string) => { recovered: boolean; droppedPanels: string[] };
+  getCommandContext: () => WorkspaceCommandContext;
+  executeCommand: (id: WorkspaceCommandId) => boolean;
+}
+
+export interface WorkspaceShellProps {
+  registry: PanelRegistry;
+  components: Record<string, FunctionComponent<IDockviewPanelProps>>;
+  services?: WorkspaceServices;
+  initialSidebar?: Partial<SidebarLayoutState>;
+  activityItems?: ActivityBarItem[];
+  activityFooter?: ReactNode;
+  leftSidebarTitle?: string;
+  leftSidebarContent?: (activeView: string) => ReactNode;
+  rightSidebarTitle?: string;
+  rightSidebarContent?: ReactNode;
+  bottomPanelTitle?: string;
+  bottomPanelContent?: ReactNode;
+  enableKeybindings?: boolean;
+  onReady?: (handle: WorkspaceShellHandle) => void;
+  onSnapshotChange?: (snapshot: SerializedWorkspaceSnapshot, json: string) => void;
+  onCommand?: (id: WorkspaceCommandId) => void;
+  onCommandPaletteOpen?: () => void;
+  onNewPanel?: () => void;
+  className?: string;
+}
+
+export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellProps>(function WorkspaceShell(
+  {
+    registry,
+    components,
+    services,
+    initialSidebar,
+    activityItems,
+    activityFooter,
+    leftSidebarTitle = '탐색기',
+    leftSidebarContent,
+    rightSidebarTitle = '보조 패널',
+    rightSidebarContent,
+    bottomPanelTitle = '출력 · 상태',
+    bottomPanelContent,
+    enableKeybindings = true,
+    onReady,
+    onSnapshotChange,
+    onCommand,
+    onCommandPaletteOpen,
+    onNewPanel,
+    className,
+  },
+  ref,
+) {
+  const [sidebar, setSidebar] = useState<SidebarLayoutState>(() => ({
+    ...DEFAULT_SIDEBAR_STATE,
+    ...initialSidebar,
+  }));
+  const sidebarRef = useRef(sidebar);
+  sidebarRef.current = sidebar;
+
+  const apiRef = useRef<DockviewApi | null>(null);
+  const historyRef = useRef(new ClosedTabsHistory(20));
+  const seqRef = useRef(1);
+
+  const emitSnapshot = useCallback(
+    (nextSidebar = sidebarRef.current) => {
+      const api = apiRef.current;
+      const snapshot: SerializedWorkspaceSnapshot = {
+        schemaVersion: 1,
+        sidebar: nextSidebar,
+        dockview: api ? (api.toJSON() as unknown as SerializedWorkspaceSnapshot['dockview']) : undefined,
+      };
+      const json = serializeWorkspaceSnapshot(snapshot);
+      onSnapshotChange?.(snapshot, json);
+      services?.onLayoutChange?.(json);
+      return snapshot;
+    },
+    [onSnapshotChange, services],
+  );
+
+  const updateSidebar = useCallback(
+    (updater: (prev: SidebarLayoutState) => SidebarLayoutState) => {
+      setSidebar((prev) => {
+        const next = updater(prev);
+        sidebarRef.current = next;
+        queueMicrotask(() => emitSnapshot(next));
+        return next;
+      });
+    },
+    [emitSnapshot],
+  );
+
+  const openPanel = useCallback(
+    (options: OpenPanelOptions) => {
+      const api = apiRef.current;
+      if (!api) return;
+      const def = registry.get(options.panelType);
+
+      if (def?.singleton) {
+        const existing = api.panels.find((p) => p.group && p.id.startsWith(`${options.panelType}:`));
+        if (existing) {
+          existing.focus();
+          return;
+        }
+      }
+
+      if (options.resourceId) {
+        const duplicate = api.panels.find(
+          (p) => (p.params as Record<string, unknown> | undefined)?.resourceId === options.resourceId,
+        );
+        if (duplicate) {
+          duplicate.focus();
+          return;
+        }
+      }
+
+      const id = options.panelId ?? `${options.panelType}:${seqRef.current++}`;
+      const baseParams = def?.defaultParams ? def.defaultParams() : {};
+      const mergedParams: Record<string, unknown> & TabParamsMeta = {
+        ...baseParams,
+        ...options.params,
+        __panelType: options.panelType,
+        resourceId: options.resourceId,
+        iconKey: def?.iconKey,
+        pinned: options.pinned,
+        preview: options.preview,
+      };
+
+      const targetGroup = options.referenceGroupId ? api.getGroup(options.referenceGroupId) : api.activeGroup;
+
+      api.addPanel({
+        id,
+        component: options.panelType,
+        title: options.title ?? def?.title ?? options.panelType,
+        params: mergedParams,
+        minimumWidth: def?.minWidth,
+        minimumHeight: def?.minHeight,
+        position: targetGroup
+          ? { referenceGroup: targetGroup.id, direction: options.direction ?? 'within' }
+          : undefined,
+      });
+      emitSnapshot();
+    },
+    [registry, emitSnapshot],
+  );
+
+  const closePanel = useCallback(
+    async (panelId: string) => {
+      const api = apiRef.current;
+      const panel = api?.getPanel(panelId);
+      if (!api || !panel) return;
+      const params = (panel.params ?? {}) as Record<string, unknown> & TabParamsMeta;
+      const meta: TabMeta = {
+        panelId: panel.id,
+        panelType: String(params.__panelType ?? panel.id.split(':')[0]),
+        title: panel.title ?? panel.id,
+        resourceId: typeof params.resourceId === 'string' ? params.resourceId : undefined,
+        dirty: Boolean(params.dirty),
+        pinned: Boolean(params.pinned),
+        preview: Boolean(params.preview),
+        params,
+      };
+      if (services?.onBeforeClose) {
+        const ok = await services.onBeforeClose(panelId, meta);
+        if (!ok) return;
+      }
+      historyRef.current.push({
+        panelId: panel.id,
+        panelType: meta.panelType,
+        title: meta.title,
+        resourceId: meta.resourceId,
+        params,
+        groupId: panel.group?.id,
+        closedAt: Date.now(),
+      });
+      panel.api.close();
+      emitSnapshot();
+    },
+    [services, emitSnapshot],
+  );
+
+  const reopenClosedTab = useCallback(() => {
+    const entry = historyRef.current.pop();
+    if (!entry) return;
+    openPanel({
+      panelId: entry.panelId,
+      panelType: entry.panelType,
+      title: entry.title,
+      resourceId: entry.resourceId,
+      params: entry.params,
+      referenceGroupId: entry.groupId,
+    });
+  }, [openPanel]);
+
+  const splitActive = useCallback(
+    (direction: 'right' | 'below', sourcePanelId?: string) => {
+      const api = apiRef.current;
+      if (!api) return;
+      const source = (sourcePanelId ? api.getPanel(sourcePanelId) : api.activePanel) ?? api.panels[0];
+      if (!source) return;
+      const params = (source.params ?? {}) as Record<string, unknown>;
+      const panelType = String(params.__panelType ?? source.id.split(':')[0]);
+      openPanel({
+        panelType,
+        title: `${source.title ?? panelType} (분할)`,
+        params: { ...params, resourceId: undefined },
+        direction,
+        referenceGroupId: source.group?.id,
+      });
+    },
+    [openPanel],
+  );
+
+  const togglePin = useCallback(
+    (panelId?: string) => {
+      const api = apiRef.current;
+      const panel = panelId ? api?.getPanel(panelId) : api?.activePanel;
+      if (!panel) return;
+      const params = (panel.params ?? {}) as TabParamsMeta;
+      panel.api.updateParameters({ pinned: !params.pinned });
+      emitSnapshot();
+    },
+    [emitSnapshot],
+  );
+
+  const resolvePanelTarget = (groupOrPanelId?: string) => {
+    const api = apiRef.current;
+    if (!api) return undefined;
+    if (groupOrPanelId) {
+      return api.getPanel(groupOrPanelId) ?? api.getGroup(groupOrPanelId)?.activePanel;
+    }
+    return api.activePanel ?? api.panels[0];
+  };
+
+  const floatActiveGroup = useCallback(
+    (groupOrPanelId?: string) => {
+      const api = apiRef.current;
+      const target = resolvePanelTarget(groupOrPanelId);
+      if (!api || !target) return;
+      api.addFloatingGroup(target, { width: 460, height: 340, x: 48, y: 48 });
+      emitSnapshot();
+    },
+    [emitSnapshot],
+  );
+
+  const popoutActiveGroup = useCallback(
+    (groupOrPanelId?: string) => {
+      const api = apiRef.current;
+      const target = resolvePanelTarget(groupOrPanelId);
+      if (!api || !target) return;
+      void api.addPopoutGroup(target, { popoutUrl: services?.popoutUrl });
+    },
+    [services],
+  );
+
+  const toggleLeftSidebar = useCallback(
+    (viewId?: string) => {
+      updateSidebar((prev) => {
+        if (viewId && prev.leftActiveView !== viewId) {
+          return { ...prev, leftOpen: true, leftActiveView: viewId };
+        }
+        return { ...prev, leftOpen: !prev.leftOpen };
+      });
+    },
+    [updateSidebar],
+  );
+
+  const toggleRightSidebar = useCallback(() => {
+    updateSidebar((prev) => ({ ...prev, rightOpen: !prev.rightOpen }));
+  }, [updateSidebar]);
+
+  const toggleBottomPanel = useCallback(() => {
+    updateSidebar((prev) => ({ ...prev, bottomOpen: !prev.bottomOpen }));
+  }, [updateSidebar]);
+
+  const applyPreset = useCallback(
+    (presetId: WorkspacePresetId, rebuildPanels?: (api: DockviewApi) => void) => {
+      const preset = LAYOUT_PRESETS[presetId];
+      updateSidebar(() => ({ ...preset.sidebar }));
+      const api = apiRef.current;
+      if (api && rebuildPanels) {
+        api.clear();
+        rebuildPanels(api);
+        emitSnapshot(preset.sidebar);
+      }
+    },
+    [updateSidebar, emitSnapshot],
+  );
+
+  const getCommandContext = useCallback((): WorkspaceCommandContext => {
+    const api = apiRef.current;
+    return {
+      hasActiveTab: Boolean(api?.activePanel),
+      canReopenClosedTab: historyRef.current.size > 0,
+      groupCount: api?.groups.length ?? 0,
+    };
+  }, []);
+
+  const executeCommand = useCallback(
+    (id: WorkspaceCommandId): boolean => {
+      const ok = dispatchWorkspaceCommand(id, getCommandContext(), {
+        closeActiveTab: () => {
+          const idToClose = apiRef.current?.activePanel?.id;
+          if (idToClose) void closePanel(idToClose);
+        },
+        reopenClosedTab,
+        splitRight: () => splitActive('right'),
+        splitDown: () => splitActive('below'),
+        togglePinActiveTab: () => togglePin(),
+        focusNextGroup: () => apiRef.current?.activateNext(),
+        toggleLeftSidebar: () => toggleLeftSidebar(),
+        toggleRightSidebar,
+        toggleBottomPanel,
+        floatActiveGroup: () => floatActiveGroup(),
+        popoutActiveGroup: () => popoutActiveGroup(),
+        resetLayout: () => applyPreset('standard'),
+      });
+      if (ok) onCommand?.(id);
+      return ok;
+    },
+    [
+      getCommandContext,
+      closePanel,
+      reopenClosedTab,
+      splitActive,
+      togglePin,
+      toggleLeftSidebar,
+      toggleRightSidebar,
+      toggleBottomPanel,
+      floatActiveGroup,
+      popoutActiveGroup,
+      applyPreset,
+      onCommand,
+    ],
+  );
+
+  const handle: WorkspaceShellHandle = useMemo(
+    () => ({
+      get dockviewApi() {
+        return apiRef.current;
+      },
+      get sidebar() {
+        return sidebarRef.current;
+      },
+      closedHistory: historyRef.current,
+      openPanel,
+      closePanel,
+      reopenClosedTab,
+      splitRight: (id) => splitActive('right', id),
+      splitDown: (id) => splitActive('below', id),
+      togglePin,
+      floatActiveGroup,
+      popoutActiveGroup,
+      toggleLeftSidebar,
+      toggleRightSidebar,
+      toggleBottomPanel,
+      applyPreset,
+      exportSnapshot: () => emitSnapshot(),
+      importSnapshot: (rawJson: string) => {
+        const res = safeParseWorkspaceSnapshot(rawJson, registry);
+        setSidebar(res.snapshot.sidebar);
+        sidebarRef.current = res.snapshot.sidebar;
+        if (apiRef.current && res.snapshot.dockview) {
+          apiRef.current.fromJSON(res.snapshot.dockview as Parameters<DockviewApi['fromJSON']>[0]);
+        }
+        return { recovered: res.recovered, droppedPanels: res.droppedPanels };
+      },
+      getCommandContext,
+      executeCommand,
+    }),
+    [
+      openPanel,
+      closePanel,
+      reopenClosedTab,
+      splitActive,
+      togglePin,
+      floatActiveGroup,
+      popoutActiveGroup,
+      toggleLeftSidebar,
+      toggleRightSidebar,
+      toggleBottomPanel,
+      applyPreset,
+      emitSnapshot,
+      registry,
+      getCommandContext,
+      executeCommand,
+    ],
+  );
+
+  useImperativeHandle(ref, () => handle, [handle]);
+
+  const handleRef = useRef(handle);
+  handleRef.current = handle;
+
+  useEffect(() => {
+    if (!enableKeybindings) return;
+    const map: Record<string, (e: KeyboardEvent) => void> = {};
+    for (const cmd of WORKSPACE_COMMANDS) {
+      if (!cmd.tinykeys) continue;
+      map[cmd.tinykeys] = (e) => {
+        e.preventDefault();
+        handleRef.current.executeCommand(cmd.id);
+      };
+    }
+    return tinykeys(window, map);
+  }, [enableKeybindings]);
+
+  const customTab = useMemo(
+    () =>
+      createCustomTab({
+        onClosePanel: (id) => void closePanel(id),
+        onCloseOthers: (keepId) => {
+          const panel = apiRef.current?.getPanel(keepId);
+          const group = panel?.group;
+          if (!group) return;
+          for (const p of [...group.panels]) {
+            if (p.id !== keepId) void closePanel(p.id);
+          }
+        },
+        onSplitRight: (id) => splitActive('right', id),
+        onTogglePin: (id) => togglePin(id),
+        onFloatGroup: (id) => floatActiveGroup(id),
+        onPopoutGroup: (id) => popoutActiveGroup(id),
+      }),
+    [closePanel, splitActive, togglePin, floatActiveGroup, popoutActiveGroup],
+  );
+
+  const rightHeaderActions = useMemo(
+    () =>
+      createGroupHeaderActions({
+        onSplitRight: (groupId) => {
+          const active = apiRef.current?.getGroup(groupId)?.activePanel;
+          splitActive('right', active?.id);
+        },
+        onSplitDown: (groupId) => {
+          const active = apiRef.current?.getGroup(groupId)?.activePanel;
+          splitActive('below', active?.id);
+        },
+        onFloatGroup: (groupId) => floatActiveGroup(groupId),
+        onPopoutGroup: (groupId) => popoutActiveGroup(groupId),
+      }),
+    [splitActive, floatActiveGroup, popoutActiveGroup],
+  );
+
+  const watermark = useMemo(
+    () =>
+      createWorkspaceWatermark({
+        onNewPanel,
+        onOpenCommandPalette: onCommandPaletteOpen,
+      }),
+    [onNewPanel, onCommandPaletteOpen],
+  );
+
+  const handleDockviewReady = useCallback(
+    (event: DockviewReadyEvent) => {
+      apiRef.current = event.api;
+      event.api.onDidActivePanelChange((e) => services?.onActivePanelChange?.(e.panel?.id));
+      event.api.onDidLayoutChange(() => emitSnapshot());
+      onReady?.(handleRef.current);
+    },
+    [services, emitSnapshot, onReady],
+  );
+
+  const resolvedActivityItems: ActivityBarItem[] = activityItems ?? [
+    { id: 'explorer', label: leftSidebarTitle, icon: <FolderTree size={16} /> },
+  ];
+
+  return (
+    <Tooltip.Provider delay={250}>
+      <div className={className ? `dd-ws-shell ${className}` : 'dd-ws-shell'} data-dd-kit>
+        <ActivityBar
+          items={resolvedActivityItems}
+          activeId={sidebar.leftActiveView}
+          open={sidebar.leftOpen}
+          onSelect={toggleLeftSidebar}
+          footerItems={activityFooter}
+        />
+
+        {sidebar.leftOpen && leftSidebarContent && (
+          <SidebarPane
+            side="left"
+            title={resolvedActivityItems.find((i) => i.id === sidebar.leftActiveView)?.label ?? leftSidebarTitle}
+            width={sidebar.leftWidth}
+            onClose={() => updateSidebar((prev) => ({ ...prev, leftOpen: false }))}
+          >
+            {leftSidebarContent(sidebar.leftActiveView)}
+          </SidebarPane>
+        )}
+
+        <div className="dd-ws-center">
+          <div className="dd-ws-dock-host">
+            <DockviewReact
+              theme={ddstudioTheme}
+              components={components}
+              defaultTabComponent={customTab}
+              rightHeaderActionsComponent={rightHeaderActions}
+              watermarkComponent={watermark}
+              onReady={handleDockviewReady}
+            />
+          </div>
+
+          {sidebar.bottomOpen && bottomPanelContent && (
+            <section className="dd-ws-bottom" style={{ height: `${sidebar.bottomHeight}px` }} aria-label={bottomPanelTitle}>
+              <div className="dd-ws-sidebar-header">
+                <span>{bottomPanelTitle}</span>
+                <Button size="xs" variant="ghost" aria-label={`${bottomPanelTitle} 닫기`} onClick={toggleBottomPanel}>
+                  <X size={13} />
+                </Button>
+              </div>
+              <div className="dd-ws-bottom-body">{bottomPanelContent}</div>
+            </section>
+          )}
+        </div>
+
+        {sidebar.rightOpen && rightSidebarContent && (
+          <SidebarPane
+            side="right"
+            title={rightSidebarTitle}
+            width={sidebar.rightWidth}
+            onClose={toggleRightSidebar}
+          >
+            {rightSidebarContent}
+          </SidebarPane>
+        )}
+      </div>
+    </Tooltip.Provider>
+  );
+});

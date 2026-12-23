@@ -17,6 +17,8 @@ date: 2026-12-22
 
 이 문장의 글자를 골라 보세요. 위에 메뉴가 뜹니다.
 
+문장 속 수식 $E = mc^2$은 누르면 고칩니다.
+
 한 문단 안에서  
 줄만 바꿀 수도 있습니다.
 
@@ -57,6 +59,17 @@ date: 2026-12-22
 export function greet(name: string): string {
   return `안녕하세요, ${name}님`;
 }
+```
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
+```mermaid
+flowchart LR
+  A[기획] --> B{검토}
+  B -->|통과| C[출시]
+  B -->|보완| A
 ```
 
 :::columns

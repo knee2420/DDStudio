@@ -1,0 +1,165 @@
+.agent-thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  color: var(--dd-text);
+  background: var(--dd-bg);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+}
+
+.agent-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-4);
+  padding: var(--dd-space-4);
+}
+
+.agent-empty {
+  margin: auto;
+  color: var(--dd-muted);
+}
+
+.agent-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dd-space-2);
+}
+
+.agent-message[data-role='user'] {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-accent-soft);
+}
+
+.agent-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.agent-tool-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.agent-tool-name {
+  font-family: var(--dd-mono-font);
+}
+
+.agent-note {
+  margin: 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.agent-error {
+  color: var(--dd-danger);
+  font-size: var(--dd-ui-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.agent-approval {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  margin: 0 var(--dd-space-4);
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-warning);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-warning-soft);
+}
+
+.agent-approval-input {
+  max-height: 120px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.agent-approval-actions {
+  display: flex;
+  gap: var(--dd-space-2);
+}
+
+.agent-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--dd-space-2);
+  margin: var(--dd-space-3) var(--dd-space-4) var(--dd-space-4);
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-elevated);
+}
+
+.agent-composer:focus-within {
+  border-color: var(--dd-accent);
+}
+
+.agent-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 160px;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.agent-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-4);
+  color: var(--dd-text);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.agent-tasks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-tasks summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  border-radius: var(--dd-radius-sm);
+  cursor: pointer;
+}
+
+.agent-tasks summary:hover {
+  background: var(--dd-hover);
+}
+
+.agent-tasks pre {
+  margin: 0;
+  padding: var(--dd-space-2);
+  overflow: auto;
+  max-height: 200px;
+  background: var(--dd-panel);
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+}

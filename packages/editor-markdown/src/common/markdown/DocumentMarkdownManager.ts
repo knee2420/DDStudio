@@ -10,6 +10,8 @@ export class DocumentMarkdownManager extends MarkdownManager {
     this.instance.use({ tokenizer });
     // 변환기의 글자 처리는 <, >, *, _를 모두 바꿔 원본을 흔든다. 바꿀 자리가 없어서(private) 덮어쓴다
     (this as unknown as { encodeTextForMarkdown: typeof escapeText }).encodeTextForMarkdown = escapeText;
+    // 서식을 글자에만 입히는 것도 덮어쓴다
+    (this as unknown as { applyMarkToContent: typeof applyMark }).applyMarkToContent = applyMark;
   }
 
   override parse(markdown: string): JSONContent {
@@ -25,12 +27,33 @@ export class DocumentMarkdownManager extends MarkdownManager {
 
   override serialize(doc: JSONContent): string {
     const frontmatter: string = doc.attrs?.frontmatter ?? '';
-    const body = withFinalNewline(super.serialize({ type: 'doc', content: doc.content ?? [] }));
+    const body = withFinalNewline(super.serialize(this.atomsToText({ type: 'doc', content: doc.content ?? [] })));
     if (!frontmatter) return body;
     // 본문이 없으면 frontmatter 뒤의 빈 줄도 남기지 않는다
     return body ? withSeparator(frontmatter) + body : withFinalNewline(frontmatter);
   }
+
+  /**
+   * 변환기는 멘션, 수식처럼 글자가 아닌 것 앞에서 서식을 닫는다. `**굵은 $x$ 글**`이 흐트러지고 제안 표시도 빠진다.
+   * 서식이 있는 것은 저장할 글자로 미리 바꿔서 둘레의 글자와 함께 감싸게 한다
+   */
+  private atomsToText(node: JSONContent): JSONContent {
+    if (!node.content) return node;
+    const content = node.content.map((child) => {
+      if (child.type === 'text' || child.type === 'hardBreak' || child.content || !child.marks?.length) return this.atomsToText(child);
+      return { type: 'text', text: this.renderNodes({ ...child, marks: undefined }, node), marks: child.marks, atom: child.type };
+    });
+    return { ...node, content };
+  }
 }
+
+/** 멘션, 수식처럼 글자가 아닌 것에도 서식을 입힌다 */
+const applyMark = (type: string, content: JSONContent[], attrs?: Record<string, unknown>): JSONContent[] =>
+  content.map((node) =>
+    node.content || node.type === 'hardBreak'
+      ? { ...node, content: node.content && applyMark(type, node.content, attrs) }
+      : { ...node, marks: [...(node.marks ?? []), { type, ...(attrs && { attrs }) }] },
+  );
 
 // Tiptap 변환기는 HTML을 버리거나 글자로 바꾸므로, 우리 토큰으로 바꿔 원문을 지킨다 (RawMarkdown.ts)
 const tokenizer: Parameters<MarkdownManager['instance']['use']>[0]['tokenizer'] = {
@@ -53,8 +76,8 @@ const tokenizer: Parameters<MarkdownManager['instance']['use']>[0]['tokenizer'] 
     if (!match) return false;
     const [raw, mark, inner] = match;
     const blocked =
-      (/^\p{P}/u.test(inner) && /\p{L}$/u.test(before ?? '')) ||
-      (/\p{P}$/u.test(inner) && /^\p{L}/u.test(src.slice(raw.length)));
+      (/^[\p{P}\p{S}]/u.test(inner) && /\p{L}$/u.test(before ?? '')) ||
+      (/[\p{P}\p{S}]$/u.test(inner) && /^\p{L}/u.test(src.slice(raw.length)));
     if (!blocked) return false;
     const type = mark === '**' ? 'strong' : 'em';
     return token({ type, raw, text: inner, tokens: this.lexer.inlineTokens(inner) });

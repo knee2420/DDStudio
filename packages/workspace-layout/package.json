@@ -1,0 +1,40 @@
+{
+  "name": "workspace-layout",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.ts"
+  },
+  "scripts": {
+    "dev:page": "vite --config dev/vite.config.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.common.json && tsc --noEmit -p tsconfig.browser.json",
+    "lint": "eslint"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "design-kit": "workspace:*",
+    "dockview-react": "8.11.1",
+    "lucide-react": "1.95.0",
+    "tinykeys": "4.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/browser-playwright": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-boundaries": "7.4.5",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

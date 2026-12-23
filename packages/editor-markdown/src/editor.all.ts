@@ -5,6 +5,7 @@ import { blockEditing } from './contrib/blockEditing/common/contribution';
 import { callout } from './contrib/callout/common/contribution';
 import { codeBlock } from './contrib/codeBlock/common/contribution';
 import { columns } from './contrib/columns/common/contribution';
+import { diagram } from './contrib/diagram/common/contribution';
 import { documentEmbed } from './contrib/documentEmbed/common/contribution';
 import { find } from './contrib/find/common/contribution';
 import { footnote } from './contrib/footnote/common/contribution';
@@ -12,6 +13,7 @@ import { frontmatter } from './contrib/frontmatter/common/contribution';
 import { hashtag } from './contrib/hashtag/common/contribution';
 import { image } from './contrib/image/common/contribution';
 import { marker } from './contrib/marker/common/contribution';
+import { math } from './contrib/math/common/contribution';
 import { media } from './contrib/media/common/contribution';
 import { mention } from './contrib/mention/common/contribution';
 import { suggestions } from './contrib/suggestions/common/contribution';
@@ -32,10 +34,12 @@ export const contributions: Contribution[] = [
   frontmatter,
   callout,
   codeBlock,
+  math,
   taskList,
   image,
   media,
   webEmbed,
+  diagram,
   table,
   columns,
   tabs,

@@ -1,0 +1,19 @@
+{
+  "thread": "대화",
+  "empty": "무엇을 도와드릴까요?",
+  "inputLabel": "메시지 입력",
+  "inputPlaceholder": "에이전트에게 요청하기",
+  "send": "보내기",
+  "stop": "멈추기",
+  "thinking": "생각하는 중",
+  "cancelled": "멈췄습니다",
+  "failed": "실행하지 못했습니다",
+  "approvalTitle": "이 작업을 허용할까요?",
+  "allowOnce": "한 번 허용",
+  "reject": "거절",
+  "tasks": "작업 현황",
+  "tasksEmpty": "아직 실행한 도구가 없습니다",
+  "toolRunning": "실행 중",
+  "toolDone": "완료",
+  "toolFailed": "실패"
+}

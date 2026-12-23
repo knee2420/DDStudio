@@ -1,0 +1,82 @@
+.dd-source {
+  anchor-scope: --dd-source;
+}
+.dd-source-result {
+  border-radius: 4px;
+}
+.tiptap[contenteditable='true'] .dd-source-result {
+  cursor: pointer;
+}
+.tiptap[contenteditable='true'] .dd-source-result:hover {
+  background: var(--dd-hover);
+}
+.dd-source.ProseMirror-selectednode > .dd-source-result,
+.ProseMirror-selectednode > .dd-source > .dd-source-result {
+  background: var(--dd-accent-soft);
+}
+.dd-source[data-inline='false'] > .dd-source-result {
+  padding: 10px 12px;
+  overflow: auto;
+  text-align: center;
+}
+.dd-source[data-inline='true'] > .dd-source-result {
+  padding-inline: 2px;
+  anchor-name: --dd-source;
+}
+.dd-source-empty {
+  color: var(--dd-placeholder);
+}
+.dd-source-error {
+  color: var(--dd-delete);
+  font-family: var(--dd-font-code);
+  font-size: var(--dd-code-size);
+  white-space: pre-wrap;
+}
+.dd-source-error small {
+  display: block;
+  font-family: var(--dd-font, inherit);
+}
+.dd-source-text {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--dd-radius);
+  outline: none;
+  background: var(--dd-panel);
+  box-shadow: inset 0 0 0 1px var(--dd-border);
+  color: var(--dd-text);
+  font-family: var(--dd-font-code);
+  font-size: var(--dd-code-size);
+  line-height: 1.6;
+  resize: none;
+  field-sizing: content;
+}
+.dd-source-text:focus {
+  box-shadow: inset 0 0 0 1px var(--dd-accent);
+}
+/* 노드를 고르면 ProseMirror가 안의 커서와 고른 글자 색을 숨긴다 */
+.dd-source > .dd-source-text {
+  caret-color: var(--dd-text);
+}
+.dd-source > .dd-source-text::selection {
+  background: var(--dd-accent-soft);
+}
+/* 문장 안에서는 글을 밀지 않고 아래에 띄운다. 오른쪽이 모자라면 왼쪽으로 편다 */
+.dd-source[data-inline='true'] > .dd-source-text {
+  position: absolute;
+  z-index: 50;
+  width: max-content;
+  min-width: 200px;
+  max-width: 360px;
+  margin-block: 4px;
+  position-anchor: --dd-source;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+}
+.dd-source[data-inline='true'] > .dd-source-text:focus {
+  box-shadow: var(--dd-shadow), inset 0 0 0 1px var(--dd-accent);
+}

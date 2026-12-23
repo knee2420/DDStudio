@@ -87,6 +87,8 @@ dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleSe
 | 블록 | `frontmatter` | `frontmatter`, `propertyKind`, `FrontmatterEditing` | `PropertiesView` |
 | | `callout` | `Callout` | `CalloutView` |
 | | `codeBlock` | `CodeBlock` | `CodeBlockView` |
+| | `math` | `InlineMath`, `BlockMath` | `MathView` |
+| | `diagram` | `Diagram` | `DiagramView`, `drawDiagram` |
 | | `footnote` | `Footnote` | CSS만 |
 | | `columns` | `Columns` | `ColumnDragging` |
 | | `tabs` | `Tabs` | `TabsView` |
@@ -182,6 +184,8 @@ Tiptap에 표기가 없어서 다르게 적는 것은 다음뿐입니다.
 | 속성 | YAML frontmatter |
 | 헤더 열, 병합, 색이 있는 표 | HTML `<table>`. 셀 색은 `data-color="yellow"`처럼 이름 |
 | 각주 | `[^1]` |
+| 수식 | `$글자$`, `$$` 블록 (Tiptap 확장의 표기) |
+| 도표 | 언어가 `mermaid`인 코드 블록 (GitHub, Obsidian과 같다) |
 | 제안 | `{++추가++}`, `{--삭제--}` |
 
 `[[문서]]`, `![[문서]]`, `#태그`, `@이름`, `[!note]`는 입력할 때만 쓰는 줄임말입니다.

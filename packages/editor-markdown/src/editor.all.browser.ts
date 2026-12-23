@@ -7,11 +7,13 @@ import { blockHandleView } from './contrib/blockHandle/browser/contribution';
 import { calloutView } from './contrib/callout/browser/contribution';
 import { codeBlockView } from './contrib/codeBlock/browser/contribution';
 import { columnsView } from './contrib/columns/browser/contribution';
+import { diagramView } from './contrib/diagram/browser/contribution';
 import { documentEmbedView } from './contrib/documentEmbed/browser/contribution';
 import { footnoteView } from './contrib/footnote/browser/contribution';
 import { hashtagView } from './contrib/hashtag/browser/contribution';
 import { imageView } from './contrib/image/browser/contribution';
 import { markerView } from './contrib/marker/browser/contribution';
+import { mathView } from './contrib/math/browser/contribution';
 import { mediaView } from './contrib/media/browser/contribution';
 import { mentionView } from './contrib/mention/browser/contribution';
 import { pasteView } from './contrib/paste/browser/contribution';
@@ -31,11 +33,13 @@ import { contribExtensions, contributions } from './editor.all';
 const viewContributions: ViewContribution[] = [
   calloutView,
   codeBlockView,
+  mathView,
   footnoteView,
   taskListView,
   imageView,
   mediaView,
   webEmbedView,
+  diagramView,
   tabsView,
   tableOfContentsView,
   mentionView,

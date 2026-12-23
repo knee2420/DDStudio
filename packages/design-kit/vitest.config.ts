@@ -11,6 +11,8 @@ export default defineConfig({
           name: 'node',
           css: { include: [/\.css/] },
           environment: 'node',
+          // 여러 패키지를 함께 돌리면 처음 불러오는 데 5초를 넘길 수 있다
+          testTimeout: 15_000,
           include: ['test/**/*.test.ts'],
         },
       },

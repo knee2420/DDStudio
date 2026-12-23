@@ -20,6 +20,7 @@ const CASES: Record<string, [markdown: string, cursor: string, ...args: unknown[
   addTab: [':::tabs\n\n:::tab {title="1"}\n\n하나\n\n:::\n\n:::\n', '하나'],
   removeTab: [':::tabs\n\n:::tab {title="1"}\n\n하나\n\n:::\n\n:::tab {title="2"}\n\n둘\n\n:::\n\n:::\n', '하나'],
   renameTab: [':::tabs\n\n:::tab {title="1"}\n\n하나\n\n:::\n\n:::\n', '하나', { title: '새 이름' }],
+  setInlineMath: ['하나\n', '하나'],
   addFootnote: ['하나\n', '하나'],
   wrapInSyncedSource: ['하나\n', '하나', 'one'],
   alignTableColumn: ['| 하나 |\n| --- |\n| 둘 |\n', '하나', 'center'],

@@ -1,0 +1,12 @@
+{
+  "loading": "Opening file",
+  "unsupported": "This format can't be viewed yet",
+  "broken": "Couldn't open the file",
+  "previous": "Previous page",
+  "next": "Next page",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "fitWidth": "Fit width",
+  "toolbar": "View tools",
+  "marker": "Marker"
+}

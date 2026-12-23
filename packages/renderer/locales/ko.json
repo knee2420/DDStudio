@@ -1,0 +1,12 @@
+{
+  "loading": "파일을 여는 중",
+  "unsupported": "이 형식은 아직 볼 수 없습니다",
+  "broken": "파일을 열지 못했습니다",
+  "previous": "이전 쪽",
+  "next": "다음 쪽",
+  "zoomIn": "확대",
+  "zoomOut": "축소",
+  "fitWidth": "너비에 맞추기",
+  "toolbar": "보기 도구",
+  "marker": "표시"
+}

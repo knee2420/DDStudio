@@ -1,0 +1,19 @@
+{
+  "thread": "Conversation",
+  "empty": "How can I help?",
+  "inputLabel": "Message",
+  "inputPlaceholder": "Ask the agent",
+  "send": "Send",
+  "stop": "Stop",
+  "thinking": "Thinking",
+  "cancelled": "Stopped",
+  "failed": "Could not finish",
+  "approvalTitle": "Allow this action?",
+  "allowOnce": "Allow once",
+  "reject": "Reject",
+  "tasks": "Activity",
+  "tasksEmpty": "No tools have run yet",
+  "toolRunning": "Running",
+  "toolDone": "Done",
+  "toolFailed": "Failed"
+}

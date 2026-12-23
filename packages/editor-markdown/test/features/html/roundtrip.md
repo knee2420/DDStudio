@@ -3,13 +3,9 @@
 내용
 </details>
 
-글 <kbd>Ctrl</kbd> 글 $x^2$ 글
+글 <kbd>Ctrl</kbd> 글
 
 <!-- 주석 -->
-
-$$
-x = 1
-$$
 
 [문서][이름]
 

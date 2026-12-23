@@ -1,0 +1,50 @@
+@import 'dockview-react/dist/styles/dockview.css';
+
+/* DDStudio Design Kit 토큰(--dd-*)을 Dockview CSS 변수(--dv-*)에 1:1 매핑 */
+.dockview-theme-ddstudio {
+  --dv-background-color: var(--dd-bg);
+  --dv-paneview-active-outline-color: var(--dd-ring);
+  --dv-tabs-and-actions-container-background-color: var(--dd-panel);
+  --dv-tabs-and-actions-container-font-size: var(--dd-ui-size-sm);
+  --dv-tabs-and-actions-container-height: 36px;
+
+  --dv-activegroup-visiblepanel-tab-background-color: var(--dd-bg);
+  --dv-activegroup-visiblepanel-tab-color: var(--dd-text);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--dd-panel);
+  --dv-activegroup-hiddenpanel-tab-color: var(--dd-muted);
+
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--dd-subtle);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--dd-text-secondary);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--dd-panel);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--dd-muted);
+
+  --dv-tab-divider-color: var(--dd-border);
+  --dv-separator-border: var(--dd-border);
+  --dv-group-view-background-color: var(--dd-bg);
+  --dv-icon-hover-background-color: var(--dd-hover);
+
+  --dv-active-sash-color: var(--dd-accent);
+  --dv-sash-color: var(--dd-border);
+  --dv-border-radius: var(--dd-radius-sm);
+  --dv-tab-border-radius: var(--dd-radius-xs);
+  --dv-drag-over-background-color: var(--dd-accent-soft);
+  --dv-drag-over-border-color: var(--dd-accent);
+  --dv-dnd-compass-color: var(--dd-accent);
+  --dv-dnd-compass-cell-color: var(--dd-elevated);
+  --dv-dnd-compass-active-cell-color: var(--dd-accent-soft);
+  --dv-dnd-compass-edge-cell-color: var(--dd-accent-soft);
+  --dv-edge-dock-indicator-color: var(--dd-accent);
+
+  --dv-floating-background-color: var(--dd-elevated);
+  --dv-floating-border: 1px solid var(--dd-border-strong);
+  --dv-floating-group-border: 1px solid var(--dd-border-strong);
+  --dv-floating-box-shadow: var(--dd-shadow-lg);
+  --dv-floating-titlebar-background-color: var(--dd-panel);
+  --dv-floating-titlebar-border-bottom: 1px solid var(--dd-border);
+  --dv-overlay-z-index: var(--dd-z-floating);
+  --dv-tabs-container-scrollbar-color: var(--dd-border-strong);
+  --dv-paneview-header-border-color: var(--dd-border);
+  --dv-context-menu-background-color: var(--dd-elevated);
+  --dv-context-menu-color: var(--dd-text);
+  --dv-dropdown-border-radius: var(--dd-radius-md);
+}

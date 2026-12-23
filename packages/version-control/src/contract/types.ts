@@ -93,7 +93,8 @@ export interface ReviewChange {
   /** 파일 안에서 하나뿐이다 */
   id: string;
   kind: 'added' | 'removed' | 'modified' | 'moved' | 'split' | 'merged' | 'format';
-  target: 'file' | 'path' | 'property' | 'block' | 'node' | 'value' | 'format';
+  /** 무엇이 바뀌었는지. file, path, format은 모든 형식이 같이 쓰고 나머지는 형식이 정한다 */
+  target: 'file' | 'path' | 'format' | (string & {});
   /** 목록에 보일 짧은 글 */
   label: string;
   /** 이것을 받으려면 함께 받아야 하는 변경 (새 항목 안에 들어간 새 항목 등) */
@@ -102,61 +103,17 @@ export interface ReviewChange {
   reason?: string;
 }
 
-export interface TextBlock {
-  kind: 'paragraph' | 'heading' | 'listItem' | 'quote' | 'code' | 'table' | 'container' | 'html' | 'rule' | 'line';
-  /** 줄바꿈을 \n으로 맞춘 글. 뒤의 빈 줄은 빠져 있다 */
-  text: string;
-  /** 1부터 센 첫 줄과 마지막 줄 */
-  startLine: number;
-  endLine: number;
+/** 화면에 그릴 자료. 모양은 형식마다 다르고, 화면은 type이 같은 FormatView가 그린다 */
+export interface ReviewBody {
+  readonly type: string;
 }
 
-/** 앞뒤를 나란히 놓은 한 줄. change가 null이면 그대로인 곳 */
-export interface TextRow {
-  change: string | null;
-  before: TextBlock | null;
-  after: TextBlock | null;
-}
-
-export interface PropertyRow {
-  change: string | null;
-  key: string;
-  before?: unknown;
-  after?: unknown;
-}
-
-export interface OutlineNode {
-  id: string;
-  text: string;
-  children?: OutlineNode[];
-  nodeType?: string;
-  isCompleted?: boolean;
-  [field: string]: unknown;
-}
-
-export interface OutlineRow {
-  change: string | null;
-  id: string;
-  depth: number;
-  before: OutlineNode | null;
-  after: OutlineNode | null;
-  /** 자리가 바뀌었으면 원래 부모의 글. 맨 위였으면 '' */
-  movedFrom?: string;
-}
-
-export interface JsonRow {
+/** 원문 화면에서 변경의 단추를 붙일 줄. 1부터 센다 */
+export interface SourceLine {
   change: string;
-  path: Array<string | number>;
-  /** 없던 값이면 빠져 있다 */
-  before?: { value: unknown };
-  after?: { value: unknown };
+  side: 'before' | 'after';
+  line: number;
 }
-
-export type ReviewBody =
-  | { type: 'document' | 'text'; before: string; after: string; rows: TextRow[]; properties: PropertyRow[]; inline: DiffTools['inline'] }
-  | { type: 'outline'; rows: OutlineRow[]; inline: DiffTools['inline'] }
-  | { type: 'json'; rows: JsonRow[] }
-  | { type: 'binary'; before: Uint8Array | null; after: Uint8Array | null };
 
 export interface FileReview {
   entry: FileDiffEntry;
@@ -164,6 +121,12 @@ export interface FileReview {
   after: FileContent | null;
   changes: ReviewChange[];
   body: ReviewBody;
+  /** 형식의 화면이 스스로 보여 주는 변경을 화면 순서대로 */
+  shown: readonly string[];
+  /** 원문 화면에서 단추를 붙일 줄 */
+  lines: readonly SourceLine[];
+  /** 형식이 견준 내용은 같은데 파일은 다르다 (보기 상태, 숨긴 공백) */
+  onlyHidden: boolean;
   /** 파일 전체에 적힌 이유 */
   reason?: string;
   /** 이번 변경으로 새로 끊어진 링크 */
@@ -176,6 +139,8 @@ export interface FileReview {
 
 export type MergeRegion = { type: 'merged'; lines: string[] } | { type: 'conflict'; id: string; base: string[]; local: string[]; external: string[] };
 export interface MergeResult {
+  /** 고른 결과가 그 파일 형식으로 읽히는지 */
+  isValid(text: string): boolean;
   path: string;
   regions: MergeRegion[];
   /** 충돌이 없으면 합친 글, 있으면 null */

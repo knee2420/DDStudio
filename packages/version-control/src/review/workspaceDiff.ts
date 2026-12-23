@@ -1,6 +1,6 @@
-import { basename, dirname, extension } from './paths';
-import { similarity } from './similarity';
-import type { FileChangeKind, FileContent, FileDiffEntry, WorkspaceDiffStats } from './types';
+import { basename, dirname, extension } from '../lib/paths';
+import { similarity } from '../lib/similarity';
+import type { FileChangeKind, FileContent, FileDiffEntry, WorkspaceDiffStats } from '../contract/types';
 
 interface Side {
   path: string;

@@ -1,7 +1,8 @@
-import { sameContent } from './fileReview';
-import { normalizePath } from './paths';
-import { createReviewSession, type ReviewOptions, type ReviewSession } from './reviewSession';
-import type { Annotation, AuthorType, Checkpoint, CheckpointStorage, DiffTools, FileContent, FileMeta, FileOperation, WorkspaceFile } from './types';
+import type { FormatRegistry } from '../contract/format';
+import type { Annotation, AuthorType, Checkpoint, CheckpointStorage, DiffTools, FileContent, FileMeta, FileOperation, WorkspaceFile } from '../contract/types';
+import { sameContent } from '../lib/content';
+import { normalizePath } from '../lib/paths';
+import { createReviewSession, type ReviewOptions, type ReviewSession } from '../review/reviewSession';
 
 export interface CreateCheckpointOptions {
   label: string;
@@ -33,7 +34,7 @@ export interface Checkpoints {
 
 const bytesOf = (content: FileContent) => (typeof content === 'string' ? new TextEncoder().encode(content) : content);
 
-export function createCheckpoints(storage: CheckpointStorage, tools: DiffTools): Checkpoints {
+export function createCheckpoints(storage: CheckpointStorage, formats: FormatRegistry, tools: DiffTools): Checkpoints {
   // 저장과 정리가 겹치면 방금 저장한 내용이 지워질 수 있어 차례로 한다
   let queue: Promise<unknown> = Promise.resolve();
   const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
@@ -100,7 +101,7 @@ export function createCheckpoints(storage: CheckpointStorage, tools: DiffTools):
       const to = typeof after === 'string' ? all.findIndex(({ id }) => id === after) : all.length - 1;
       // 사이의 모든 체크포인트에 적힌 이유 중 최근 것을 먼저 본다
       const annotations = all.slice(from + 1, to + 1).reverse().flatMap((checkpoint) => checkpoint.annotations);
-      return createReviewSession(old, now, { ...options, annotations: [...(options.annotations ?? []), ...annotations] }, tools);
+      return createReviewSession(old, now, { ...options, annotations: [...(options.annotations ?? []), ...annotations] }, formats, tools);
     },
 
     async restoreOperations(id, current, paths) {

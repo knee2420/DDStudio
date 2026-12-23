@@ -1,3 +1,8 @@
+import type { FileContent } from '../contract/types';
+import { extension } from './paths';
+
+export const isJsonPath = (path: string): boolean => ['json', 'outline'].includes(extension(path));
+
 export interface JsonText {
   value: unknown;
   write(value: unknown): string;
@@ -6,7 +11,8 @@ export interface JsonText {
 }
 
 /** 들여쓰기와 끝 줄바꿈을 기억해 같은 모양으로 다시 쓴다 */
-export function readJson(text: string): JsonText | null {
+export function readJson(text: FileContent): JsonText | null {
+  if (typeof text !== 'string') return null;
   let value: unknown;
   try {
     value = JSON.parse(text);

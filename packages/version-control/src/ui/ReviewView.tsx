@@ -2,14 +2,13 @@ import { Button } from 'design-kit/core/inputs/button';
 import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { ArrowDown, ArrowUp, TriangleAlert, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
-import type { Decision, ReviewSession } from '../core/reviewSession';
-import type { FileOperation, FileReview } from '../core/types';
+import type { Decision, ReviewSession } from '../review/reviewSession';
+import type { FileOperation, FileReview } from '../contract/types';
 import { ChangeCard } from './ChangeCard';
-import { BinaryBody, JsonBody, PropertiesBody } from './DataBody';
-import { DocumentBody } from './DocumentBody';
 import { FileList } from './FileList';
+import { viewFor } from './formats/index';
+import type { FormatView } from './formatView';
 import { messagesFor, type Language } from './messages';
-import { OutlineBody } from './OutlineBody';
 import { ReviewContext, useReview } from './reviewContext';
 import { SourceBody } from './SourceBody';
 import './review.css';
@@ -18,6 +17,8 @@ export interface ReviewViewProps {
   session: ReviewSession;
   /** Markdown을 읽는 모양으로 그린다. 앱이 편집기를 읽기 전용으로 넣어 준다. 없으면 글자 그대로 보인다 */
   renderMarkdown?: (markdown: string) => ReactNode;
+  /** 앱이 더한 형식의 화면. createVersionControl의 formats와 id로 짝을 짓는다 */
+  views?: readonly FormatView[];
   /** 거절한 것을 파일에 반영할 때. 없으면 아래 막대가 보이지 않는다 */
   onApply?: (operations: FileOperation[]) => void;
   /** 보기만 하고 정하지 않는다 */
@@ -26,8 +27,10 @@ export interface ReviewViewProps {
   language?: Language;
 }
 
+const NO_VIEWS: readonly FormatView[] = [];
+
 /** 바뀐 파일을 훑으며 변경마다 받을지 되돌릴지 정하는 화면 */
-export function ReviewView({ session, renderMarkdown, onApply, readOnly = false, theme = 'light', language = 'ko' }: ReviewViewProps) {
+export function ReviewView({ session, renderMarkdown, views = NO_VIEWS, onApply, readOnly = false, theme = 'light', language = 'ko' }: ReviewViewProps) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
   const t = useMemo(() => messagesFor(language), [language]);
   const [selected, setSelected] = useState<{ path?: string; change: string | null }>({ change: null });
@@ -39,7 +42,7 @@ export function ReviewView({ session, renderMarkdown, onApply, readOnly = false,
 
   const review = state.files.find((file) => file.entry.path === selected.path) ?? state.files[0];
   const path = review?.entry.path;
-  const all = useMemo(() => state.files.flatMap((file) => orderedChanges(file).map((change) => ({ path: file.entry.path, change }))), [state.files]);
+  const all = useMemo(() => state.files.flatMap((file) => orderedChanges(file, views).map((change) => ({ path: file.entry.path, change }))), [state.files, views]);
   const decided = [...state.decisions.values()].reduce((sum, file) => sum + file.size, 0);
   const rejected = [...state.decisions.values()].reduce((sum, file) => sum + [...file.values()].filter((decision) => decision === 'rejected').length, 0);
 
@@ -70,7 +73,9 @@ export function ReviewView({ session, renderMarkdown, onApply, readOnly = false,
   };
 
   if (!review || !path) return <p className="dd-vc-empty">{t('noChanges')}</p>;
-  const hasDocument = review.body.type !== 'text';
+  const { view: format } = viewOf(review, views);
+  const canSwitch = format.Body !== undefined && !format.noSource;
+  const source = !format.Body || (canSwitch && view === 'source');
   const context = { session, state, review, current: selected.change, setCurrent: (change: string) => setSelected({ path, change }), t, theme, layout, readOnly, renderMarkdown };
   return (
     <ReviewContext value={context}>
@@ -96,13 +101,13 @@ export function ReviewView({ session, renderMarkdown, onApply, readOnly = false,
           <header className="dd-vc-toolbar">
             <strong className="dd-vc-path">{path}</strong>
             <span className="dd-vc-space" />
-            {hasDocument && review.body.type !== 'binary' && (
+            {canSwitch && (
               <ToggleGroup value={[view]} onValueChange={([next]) => next && setView(next as typeof view)} aria-label={t('view')}>
                 <Toggle value="document">{t('view.document')}</Toggle>
                 <Toggle value="source">{t('view.source')}</Toggle>
               </ToggleGroup>
             )}
-            {(!hasDocument || view === 'source') && (
+            {source && (
               <ToggleGroup value={[layout]} onValueChange={([next]) => next && setLayout(next as typeof layout)} aria-label={t('layout')}>
                 <Toggle value="unified">{t('layout.unified')}</Toggle>
                 <Toggle value="split">{t('layout.split')}</Toggle>
@@ -120,7 +125,7 @@ export function ReviewView({ session, renderMarkdown, onApply, readOnly = false,
             {review.brokenLinks.length > 0 && (
               <p className="dd-vc-warning" role="alert"><TriangleAlert size={14} aria-hidden /> {t('file.brokenLinks')}: {review.brokenLinks.join(', ')}</p>
             )}
-            <FileChanges key={path} review={review} source={hasDocument && view === 'source'} />
+            <FileChanges key={path} review={review} views={views} source={source} />
           </div>
         </main>
         {onApply && !readOnly && (
@@ -135,38 +140,31 @@ export function ReviewView({ session, renderMarkdown, onApply, readOnly = false,
   );
 }
 
-const isWhole = (change: FileReview['changes'][number]) => change.target === 'file' || change.target === 'path' || change.target === 'format' || change.id === 'title';
+const viewOf = (review: FileReview, views: readonly FormatView[]) => viewFor(review.body, [review.before, review.after], views);
+
+/** 형식의 화면이 보여 주는 변경. 화면이 없는 형식은 원문의 줄에 붙은 것만 보인다 */
+function shownInside(review: FileReview, views: readonly FormatView[]): string[] {
+  if (viewOf(review, views).registered) return [...review.shown];
+  return typeof (review.after ?? review.before) === 'string' ? [...new Set(review.lines.map((line) => line.change))] : [];
+}
+const outside = (review: FileReview, views: readonly FormatView[]) => {
+  const inside = new Set(shownInside(review, views));
+  return review.changes.filter((change) => !inside.has(change.id));
+};
 
 /** 화면에 놓인 순서. 파일 전체에 관한 것이 맨 위에 있다 */
-function orderedChanges({ changes, body }: FileReview): string[] {
-  const rows = body.type === 'binary' ? [] : [...('properties' in body ? body.properties : []), ...body.rows];
-  return [...new Set([...changes.filter(isWhole).map((change) => change.id), ...rows.flatMap((row) => row.change ?? [])])];
-}
+const orderedChanges = (review: FileReview, views: readonly FormatView[]) => [...outside(review, views).map((change) => change.id), ...shownInside(review, views)];
 
-function FileChanges({ review, source }: { review: FileReview; source: boolean }) {
+function FileChanges({ review, views, source }: { review: FileReview; views: readonly FormatView[]; source: boolean }) {
   const { t } = useReview();
-  const { body } = review;
+  const { view } = viewOf(review, views);
+  const Shown = source ? (view.Source ?? SourceBody) : view.Body!;
   return (
     <>
-      {review.changes.filter(isWhole).map((change) => (
-        <ChangeCard key={change.id} id={change.id} note={change.target === 'format' ? change.label || t(review.changes.length === 1 && body.type !== 'binary' && !('properties' in body) ? 'format.hidden' : 'format.detail') : change.label} />
+      {outside(review, views).map((change) => (
+        <ChangeCard key={change.id} id={change.id} note={change.label || (change.target === 'format' ? t(review.onlyHidden ? 'format.hidden' : 'format.detail') : undefined)} />
       ))}
-      {/* 속성은 원문에서도 여기서 정한다 */}
-      {'properties' in body && body.properties.length > 0 && <PropertiesBody rows={body.properties} />}
-      {body.type === 'binary' ? <BinaryBody body={body} /> : source ? <SourceBody body={body} /> : <Body body={body} />}
+      <Shown body={review.body} />
     </>
   );
-}
-
-function Body({ body }: { body: Exclude<FileReview['body'], { type: 'binary' }> }) {
-  switch (body.type) {
-    case 'text':
-      return <SourceBody body={body} />;
-    case 'document':
-      return <DocumentBody body={body} />;
-    case 'outline':
-      return <OutlineBody body={body} />;
-    case 'json':
-      return <JsonBody rows={body.rows} />;
-  }
 }

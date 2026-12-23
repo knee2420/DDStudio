@@ -4,7 +4,7 @@ import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react
 import { createVersionControl } from '../../src/index';
 import { ReviewView } from '../../src/react';
 import { renderMarkdown, useBookTheme } from '../bookKit';
-import { workspaceAfter, workspaceBefore } from '../samples';
+import { csvAfter, csvBefore, workspaceAfter, workspaceBefore } from '../samples';
 
 const vc = createVersionControl();
 const LETTER = '첫 문단은 배경을 설명한다. 이어지는 문장도 같은 문단에 있다.\n\n둘째 문단은 목표를 적는다.\n\n셋째 문단은 일정을 다룬다.\n';
@@ -16,6 +16,7 @@ const CASES: Record<string, readonly [path: string, before: string, after: strin
   '줄바꿈 방식만': ['글.md', LETTER, LETTER.replaceAll('\n', '\r\n')],
   아웃라인: pair('기획/첫 화면.outline'),
   JSON: pair('개발/설정.json'),
+  CSV: ['담당표.csv', csvBefore, csvAfter],
   코드: pair('개발/release.ts'),
   '공백만 바뀜': ['코드.ts', 'if (a) {\nreturn 1;\n}\nconst b = 2;\n', 'if (a) {\n    return 1;\n}\nconst b = 3;\n'],
 };

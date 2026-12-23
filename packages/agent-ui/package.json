@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@assistant-ui/react": "0.15.45",
+    "@assistant-ui/react-streamdown": "0.3.26",
+    "@streamdown/cjk": "1.0.8",
     "design-kit": "workspace:*",
     "lucide-react": "1.95.0"
   },

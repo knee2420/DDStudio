@@ -1,5 +1,20 @@
-import { insertByNeighbor } from './order';
-import type { DiffTools, JsonRow, ReviewBody, ReviewChange } from './types';
+import type { FormatHandler } from '../../contract/format';
+import type { DiffTools, ReviewChange } from '../../contract/types';
+import { isJsonPath, readJson } from '../../lib/jsonText';
+import { insertByNeighbor } from '../../lib/order';
+
+export interface JsonRow {
+  change: string;
+  path: Array<string | number>;
+  /** 없던 값이면 빠져 있다 */
+  before?: { value: unknown };
+  after?: { value: unknown };
+}
+
+export interface JsonBody {
+  type: 'json';
+  rows: JsonRow[];
+}
 
 type Json = { [key: string]: unknown };
 type Diff =
@@ -20,7 +35,7 @@ function namesOf(before: unknown[], after: unknown[]): (item: unknown) => string
   return stable;
 }
 
-export function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
+function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
   const rows: JsonRow[] = [];
   const changes: ReviewChange[] = [];
   const change = (path: JsonRow['path'], from?: { value: unknown }, to?: { value: unknown }): Diff => {
@@ -73,5 +88,19 @@ export function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
       return built ? [[key, built.value]] : [];
     })) };
   };
-  return { body: { type: 'json', rows } satisfies ReviewBody, changes, compose: (rejected: ReadonlySet<string>) => build(root, rejected)!.value };
+  const body: JsonBody = { type: 'json', rows };
+  return { body, changes, shown: rows.map((row) => row.change), compose: (rejected: ReadonlySet<string>) => build(root, rejected)!.value };
 }
+
+/** 설정 같은 JSON. 값마다 정한다. 손으로 줄을 맞춘 것은 모양을 지키려고 글에 맡긴다 */
+export const jsonFormat: FormatHandler<JsonBody> = {
+  id: 'json',
+  accepts: isJsonPath,
+  compare({ before, after }, tools) {
+    const [old, now] = [readJson(before), readJson(after)];
+    if (!old?.exact || !now?.exact) return null;
+    const result = reviewJson(old.value, now.value, tools);
+    return { ...result, compose: (rejected) => now.write(result.compose(rejected)) };
+  },
+  isValid: (text) => readJson(text) !== null,
+};

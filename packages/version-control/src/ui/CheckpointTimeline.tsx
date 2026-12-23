@@ -1,7 +1,7 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { useMemo } from 'react';
-import type { Checkpoint } from '../core/types';
+import type { Checkpoint } from '../contract/types';
 import { messagesFor, type Language } from './messages';
 import './review.css';
 

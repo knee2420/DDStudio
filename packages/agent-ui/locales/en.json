@@ -58,5 +58,6 @@
   "deleteWarning": "This cannot be undone. Any running work will stop.",
   "cancel": "Cancel",
   "openAssistant": "Open agent",
-  "closeAssistant": "Close agent"
+  "closeAssistant": "Close agent",
+  "copyCode": "Copy code"
 }

@@ -1,7 +1,7 @@
 import { Button } from 'design-kit/core/inputs/button';
 import { useMemo, useState } from 'react';
-import { resolveConflict, type ConflictAnswer } from '../core/conflicts';
-import type { FileOperation, OperationConflict } from '../core/types';
+import { resolveConflict, type ConflictAnswer } from '../apply/conflicts';
+import type { FileOperation, OperationConflict } from '../contract/types';
 import { MergeView } from './MergeView';
 import { messagesFor, type Language } from './messages';
 import './review.css';

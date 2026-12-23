@@ -1,21 +1,21 @@
 import { Square, SquareCheckBig } from 'lucide-react';
 import { useMemo } from 'react';
-import type { OutlineRow, ReviewBody } from '../core/types';
-import { ChangeCard } from './ChangeCard';
-import { Fold, foldRows } from './Fold';
-import { InlineText } from './InlineText';
-import { useReview } from './reviewContext';
+import type { OutlineBody as Body, OutlineRow } from '../../formats/outline/index';
+import { ChangeCard } from '../ChangeCard';
+import { Fold, foldRows } from '../Fold';
+import { InlineText } from '../InlineText';
+import { useReview } from '../reviewContext';
 
 const SHOWN = new Set(['id', 'text', 'children', 'isCompleted', 'isFolded', 'createdAt', 'updatedAt']);
 
-function Row({ row, inline }: { row: OutlineRow; inline: Extract<ReviewBody, { type: 'outline' }>['inline'] }) {
-  const { review, t } = useReview();
+function Row({ row, body: { rows, inline } }: { row: OutlineRow; body: Body }) {
+  const { t } = useReview();
   const { before, after } = row;
   const node = (after ?? before)!;
   const notes: string[] = [];
   if (before && after && row.change) {
     if (row.movedFrom !== undefined) {
-      const reordered = review.body.type === 'outline' && parentText(review.body.rows, row) === row.movedFrom;
+      const reordered = parentText(rows, row) === row.movedFrom;
       notes.push(reordered ? t('movedWithin') : row.movedFrom ? t('movedFromNode', { name: row.movedFrom }) : t('movedFromRoot'));
     }
     if (!!before.isCompleted !== !!after.isCompleted) notes.push(t(after.isCompleted ? 'outline.completed' : 'outline.uncompleted'));
@@ -43,12 +43,12 @@ function parentText(rows: readonly OutlineRow[], row: OutlineRow): string {
 }
 
 /** 아웃라인을 트리로 두고 항목마다 표시한다 */
-export function OutlineBody({ body }: { body: Extract<ReviewBody, { type: 'outline' }> }) {
+export function OutlineBody({ body }: { body: Body }) {
   const groups = useMemo(() => foldRows(body.rows), [body.rows]);
   return (
     <ul className="dd-vc-outline">
       {groups.map((group, at) => {
-        const show = () => group.rows.map((row) => <Row key={row.id} row={row} inline={body.inline} />);
+        const show = () => group.rows.map((row) => <Row key={row.id} row={row} body={body} />);
         return group.fold ? <Fold key={at} count={group.rows.length}>{show}</Fold> : show();
       })}
     </ul>

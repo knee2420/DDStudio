@@ -25,7 +25,7 @@ export default featurePage({
         await t.click('새 대화');
         await t.expect('빈 대화가 열린다', () => t.text('.agent-empty p'), Boolean);
         await t.expect('목록에 승인 대기가 뜬다', () => t.text('.agent-list-item'), (s) => /기획서 수정해줘.*승인 대기/.test(s));
-        (await t.all('.agent-list-trigger').find((el) => el.textContent.includes('기획서'))!).click();
+        await t.act('목록에서 「기획서 수정해줘」 열기', () => t.all('.agent-list-trigger').find((el) => el.textContent.includes('기획서')), (el) => el.click());
         await t.click('한 번 허용');
         await t.expect('이어서 끝낸다', () => t.text('.agent-text'), (s) => s.includes('제목을 바꿨습니다'));
       },

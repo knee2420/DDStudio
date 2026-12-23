@@ -1,8 +1,8 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { useMemo, useState } from 'react';
-import { isReadable, resolveMerge } from '../core/merge';
-import type { MergeChoice, MergeRegion, MergeResult } from '../core/types';
+import { resolveMerge } from '../apply/merge';
+import type { MergeChoice, MergeRegion, MergeResult } from '../contract/types';
 import { messagesFor, type Language, type Translate } from './messages';
 import './review.css';
 
@@ -24,14 +24,14 @@ export function MergeView({ merge, labels, onChange, language = 'ko' }: MergeVie
   const names = labels ?? { local: t('merge.local'), external: t('merge.external') };
   const conflicts = merge.regions.filter((region) => region.type === 'conflict');
   const text = resolveMerge(merge, choices);
-  const readable = text === null || isReadable(merge.path, text);
+  const readable = text === null || merge.isValid(text);
   const left = conflicts.filter((region) => !choices.has(region.id)).length;
 
   const choose = (id: string, choice: MergeChoice) => {
     const next = new Map(choices).set(id, choice);
     setChoices(next);
     const result = resolveMerge(merge, next);
-    onChange(result !== null && isReadable(merge.path, result) ? result : null);
+    onChange(result !== null && merge.isValid(result) ? result : null);
   };
   return (
     <section className="dd-vc-merge" data-dd-kit aria-label={merge.path}>

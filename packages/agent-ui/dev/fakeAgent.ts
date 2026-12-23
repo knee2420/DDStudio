@@ -3,15 +3,46 @@ import { createConversation } from '../src/index';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export const MARKDOWN_ANSWER = `## 1분기 일정
+
+**"기획"**은 3~5일, **"개발"**은 7~9일 걸립니다. ~~외주~~ 대신 직접 합니다.
+
+| 할 일 | 담당 | 비고 |
+|---|---|---|
+| 기획서 | 기획팀 | \`기획.md\` |
+| 화면 | 개발팀 | [안내](https://example.com/guide) |
+
+1. 초안 쓰기
+2. 검토하기
+   - 분량 줄이기
+
+- [x] 자료 모으기
+- [ ] 발표하기
+
+> 일정은 바뀔 수 있습니다.
+
+\`\`\`ts
+const days = [3, 5];
+if (days[0] < days[1]) {
+  console.log('<b>그대로</b>');
+}
+\`\`\`
+
+![일정 그림](https://example.com/plan.png)
+`;
+
 export interface FakeOptions {
   /** 낱말 하나를 내보내는 간격 */
-  delayMs?: number;
+  delayMs?: number | (() => number);
+  /** 참인 동안 아무것도 내보내지 않는다 */
+  held?: () => boolean;
   /** 화면이 에이전트에게 넘긴 것을 그대로 알려 준다 */
   onRun?: (prompt: string, context: RunContext) => void;
 }
 
-/** 요청에 든 낱말로 흐름을 고르는 가짜 에이전트. "수정"은 승인, "오류"는 실패, "길게"는 오래 답하고, "생각"은 생각한 과정을 먼저 보낸다. */
-export function createFakeConversation({ delayMs = 40, onRun }: FakeOptions = {}): Conversation {
+/** 요청에 든 낱말로 흐름을 고르는 가짜 에이전트. "수정"은 승인, "오류"는 실패, "길게"는 오래 답하고, "표"는 표와 코드로 답하고, "생각"은 생각한 과정을 먼저 보낸다. */
+export function createFakeConversation({ delayMs = 40, held, onRun }: FakeOptions = {}): Conversation {
+  const delay = () => (typeof delayMs === 'number' ? delayMs : delayMs());
   let call = 0;
   const asked = new Map<string, number>();
   const port: AgentPort = {
@@ -23,10 +54,14 @@ export function createFakeConversation({ delayMs = 40, onRun }: FakeOptions = {}
       let cancelled = false;
       async function* events(): AsyncGenerator<AgentUiEvent, void> {
         const say = async function* (text: string, type: 'text' | 'reasoning' = 'text'): AsyncGenerator<AgentUiEvent> {
-          for (const word of text.split(/(?<= )/)) {
-            await wait(delayMs);
+          const words = text.split(/(?<= )/);
+          // 빨리 돌릴 때는 긴 글을 여러 낱말씩 보낸다
+          const step = delay() < 20 && words.length > 100 ? 5 : 1;
+          for (let i = 0; i < words.length; i += step) {
+            do await wait(delay());
+            while (held?.() && !cancelled);
             if (cancelled) return;
-            yield { type, delta: word };
+            yield { type, delta: words.slice(i, i + step).join('') };
           }
         };
         if (prompt.includes('오류')) {
@@ -36,8 +71,9 @@ export function createFakeConversation({ delayMs = 40, onRun }: FakeOptions = {}
         if (prompt.includes('생각')) yield* say('질문을 나눠 봅니다. 먼저 목적을 확인하고, 그다음 순서를 정합니다.', 'reasoning');
         if (attachments.length > 0) yield* say(`파일 ${attachments.length}개를 받았습니다: ${attachments.map((a) => a.name).join(', ')}. `);
         if (quote) yield* say(`인용한 글: “${quote.text}”. `);
-        if (prompt.includes('길게')) yield* say('아주 긴 답변입니다. '.repeat(100));
-        if (prompt.includes('수정')) {
+        if (prompt.includes('길게')) yield* say(`${'아주 긴 답변입니다. '.repeat(5)}\n\n`.repeat(20));
+        if (prompt.includes('표')) yield* say(MARKDOWN_ANSWER);
+        else if (prompt.includes('수정')) {
           yield* say('기획서를 고치겠습니다. ');
           const callId = `call-${(call += 1)}`;
           const input = { path: '기획.md', content: '# 새 제목' };

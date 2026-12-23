@@ -58,5 +58,6 @@
   "deleteWarning": "지우면 되돌릴 수 없습니다. 실행 중인 일도 멈춥니다.",
   "cancel": "취소",
   "openAssistant": "에이전트 열기",
-  "closeAssistant": "에이전트 닫기"
+  "closeAssistant": "에이전트 닫기",
+  "copyCode": "코드 복사"
 }

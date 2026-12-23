@@ -21,6 +21,8 @@ const Overview = () => (
         head={['패키지', '맡는 일', '라이선스']}
         rows={[
           ['@assistant-ui/react 0.15.45', '대화 화면의 뼈대와 동작. 디자인은 없음. 0.x라 자주 바뀌므로 src/ui 안에서만 씀', 'MIT'],
+          ['@assistant-ui/react-streamdown 0.3.26', '답변의 Markdown(표·코드·목록)을 들어오는 중에도 모양을 맞춰 보이기. 안에서 streamdown을 씀', 'MIT (streamdown은 Apache-2.0)'],
+          ['@streamdown/cjk 1.0.8', '한글 조사가 붙은 굵은 글씨와 물결표를 바르게 읽기', 'Apache-2.0'],
           ['design-kit', '단추, 배지, 확인창과 색·글꼴·간격', '우리 패키지'],
           ['lucide-react 1.95.0', '아이콘', 'ISC'],
         ]}
@@ -33,6 +35,7 @@ const Overview = () => (
         rows={[
           [link('thread', 'Thread'), '메시지 목록과 자동 스크롤', 'AgentThread'],
           [link('message', 'Message'), '글, 도구, 파일, 인용, 실패', 'AgentThread에 포함'],
+          [link('markdown', 'Markdown'), '답변의 표, 코드, 목록, 링크', 'AgentThread에 포함'],
           [link('composer', 'Composer'), '쓰기, 보내기, / 명령, @ 언급, 받아쓰기', 'commands · mentions · dictation'],
           [link('action-bar', 'ActionBar'), '복사, 고치기, 다시 만들기, 평가, 읽기, 내보내기', 'onFeedback · speech'],
           [link('branch-picker', 'BranchPicker'), '다시 만든 답 사이를 오가기', 'regenerate · edit · showBranch'],

@@ -1,9 +1,10 @@
-import { sameContent } from './fileReview';
+import type { FormatRegistry } from '../contract/format';
+import type { ApplyResult, DiffTools, FileContent, FileOperation, OperationConflict, PreparedOperations, WorkspaceHost } from '../contract/types';
+import { sameContent } from '../lib/content';
 import { mergeTexts } from './merge';
-import type { ApplyResult, DiffTools, FileContent, FileOperation, OperationConflict, PreparedOperations, WorkspaceHost } from './types';
 
 /** 지금 파일과 견줘 바로 할 수 있는 일과 사람이 정해야 할 일로 나눈다. 파일은 고치지 않는다 */
-export async function prepareOperations(host: WorkspaceHost, operations: readonly FileOperation[], tools: DiffTools): Promise<PreparedOperations> {
+export async function prepareOperations(host: WorkspaceHost, operations: readonly FileOperation[], formats: FormatRegistry, tools: DiffTools): Promise<PreparedOperations> {
   const ready: FileOperation[] = [];
   const conflicts: OperationConflict[] = [];
   const mergedPaths: string[] = [];
@@ -32,7 +33,7 @@ export async function prepareOperations(host: WorkspaceHost, operations: readonl
     else if (operation.type === 'delete') conflict('changed');
     else if (operation.expected === null) conflict('occupied');
     else if (typeof current === 'string' && typeof operation.expected === 'string' && typeof operation.content === 'string') {
-      const merge = mergeTexts(path, operation.expected, current, operation.content, tools);
+      const merge = mergeTexts(path, operation.expected, current, operation.content, formats, tools);
       if (merge.text === null) conflict('changed', { merge });
       else {
         mergedPaths.push(path);

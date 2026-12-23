@@ -1,11 +1,4 @@
-import { basename, dirname, normalizePath } from './paths';
-
-function linksIn(markdown: string): string[] {
-  const text = markdown.replace(/^(`{3,}|~{3,})[\s\S]*?^\1\s*$/gm, '').replace(/`[^`\n]*`/g, '');
-  const wiki = Array.from(text.matchAll(/\[\[([^\]|#\n]+)[^\]\n]*\]\]/g), (match) => `[[${match[1]!.trim()}]]`);
-  const inline = Array.from(text.matchAll(/\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g), (match) => match[1]!).filter((href) => !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href));
-  return [...new Set([...wiki, ...inline])];
-}
+import { basename, dirname, normalizePath } from '../lib/paths';
 
 function resolve(path: string): string {
   const parts: string[] = [];
@@ -35,8 +28,10 @@ function isBroken(link: string, from: string, paths: ReadonlySet<string>, names:
 export function createLinkCheck(beforePaths: readonly string[], afterPaths: readonly string[]) {
   const side = (paths: readonly string[]) => ({ paths: new Set(paths.map((path) => path.normalize('NFC'))), names: new Set(paths.map((path) => basename(path).normalize('NFC'))) });
   const [old, now] = [side(beforePaths), side(afterPaths)];
-  return (path: string, oldPath: string, before: string, after: string): string[] => {
-    const known = new Set(linksIn(before));
-    return linksIn(after).filter((link) => isBroken(link, path, now.paths, now.names) && !(known.has(link) && isBroken(link, oldPath, old.paths, old.names)));
+  return (path: string, oldPath: string, before: readonly string[], after: readonly string[]): string[] => {
+    const known = new Set(before);
+    return after.filter((link) => isBroken(link, path, now.paths, now.names) && !(known.has(link) && isBroken(link, oldPath, old.paths, old.names)));
   };
 }
+
+export type LinkCheck = ReturnType<typeof createLinkCheck>;

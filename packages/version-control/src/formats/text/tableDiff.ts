@@ -1,5 +1,5 @@
-import { insertByNeighbor } from './order';
-import { similarity } from './similarity';
+import { insertByNeighbor } from '../../lib/order';
+import { similarity } from '../../lib/similarity';
 
 export interface TableDiff {
   columns: Array<{ name: string; kind: 'same' | 'added' | 'removed' }>;

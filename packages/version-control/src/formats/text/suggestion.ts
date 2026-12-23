@@ -1,4 +1,4 @@
-import type { InlineSpan } from './types';
+import type { InlineSpan } from '../../contract/types';
 
 /** 이 안의 글자가 바뀌면 표시를 끼워 넣을 수 없는 곳: 코드, 링크, 수식, 태그, 주소 */
 const WHOLE = /`[^`]*`|!?\[\[[^\]]*\]\]|!?\[[^\]]*\]\([^)]*\)|\$[^$\n]+\$|<[^>\n]+>|https?:\/\/\S+|:[a-z_]+:|\\./g;

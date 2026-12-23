@@ -19,7 +19,7 @@ export default featurePage({
       steps: '「문서 요약」을 누른다.',
       async run(t) {
         await t.expect('두 개가 보인다', () => t.text('.agent-suggestion strong'), (s) => s === '문서 요약 | 이번 주 할 일을 정리해줘');
-        t.all('.agent-suggestion')[0]!.click();
+        await t.act('「문서 요약」 누르기', () => t.all('.agent-suggestion')[0], (el) => el.click());
         await t.expect('적어 둔 글을 보낸다', () => t.demo.runs[0]?.prompt ?? '', (s) => s === '열린 문서를 세 줄로 요약해줘');
         await t.expect('대화가 시작되면 사라진다', () => t.all('.agent-suggestion').length, (n) => n === 0);
       },

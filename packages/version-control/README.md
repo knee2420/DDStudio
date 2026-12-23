@@ -25,14 +25,49 @@ async function apply(operations) {
 
 이어 주는 예는 [dev/workspace.ts](dev/workspace.ts)(filesystem), [dev/bookKit.tsx](dev/bookKit.tsx)(편집기), [dev/ApplyFlow.tsx](dev/ApplyFlow.tsx)(반영과 충돌)에 있습니다.
 
+## 짜임새
+
+**형식은 Registry로 고르고, 바뀐 것은 공통 변경 목록(`ReviewChange`)으로 말하고, 파일에는 할 일(`FileOperation`)로 반영합니다.**
+
+파일 → 형식 고르기 → 비교 → 변경 목록 → 수락·거절 → 할 일 → 반영
+
+| 폴더 | 맡은 일 | 형식을 아는가 |
+|---|---|---|
+| `src/contract` | 서로 주고받는 자료의 모양 (`FormatHandler`, `ReviewChange`, `FileOperation`) | 모름 |
+| `src/formats/<형식>` | 형식 하나를 견주고 다시 쓰는 방법. 형식끼리도 서로 모름 | 자기 것만 |
+| `src/review` | 형식 고르기, 바뀐 파일 찾기, 수락·거절 | 모름 |
+| `src/apply` | 할 일을 파일에 반영, 병합, 충돌 | 모름 |
+| `src/checkpoints` | 시점 저장과 복원 | 모름 |
+| `src/lib` | 여러 곳에서 쓰는 작은 계산 | JSON 읽기만 |
+| `src/adapter` | 비교 라이브러리, 디스크 | 모름 |
+| `src/ui` | 화면. 형식별 화면은 `ui/formats` | `ui/formats`만 |
+
+이 방향은 `pnpm lint`가 지킵니다.
+
+### 형식을 더할 때
+
+앞에 등록된 형식부터 물어보고, 맡지 못하면 다음으로 넘어갑니다. 들어 있는 순서는 그림(통째) → 아웃라인 → JSON → CSV → 문서 → 글입니다.
+
+- **앱에서**: `createVersionControl(storage, { formats: [handler] })`와 `<ReviewView views={[view]} />`. 둘은 `id`로 짝을 짓습니다. 앱의 형식이 먼저 맡습니다. 예: [dev/envFormat.tsx](dev/envFormat.tsx)
+- **패키지에서**: `src/formats/<형식>/index.ts`와 `src/ui/formats/`에 하나씩 만들고, `src/index.ts`의 `FORMATS`와 `src/ui/formats/index.tsx`의 `VIEWS`에 한 줄씩 넣습니다. 예: [CSV](src/formats/csv/index.ts)
+- 화면을 넣지 않으면 원문이나 통째 비교로 보이고, 변경은 카드로 정할 수 있습니다.
+
+| 하려는 일 | 고칠 곳 |
+|---|---|
+| 새 파일 형식을 알아본다 | `formats`에 추가 |
+| 파일에 새로운 일을 한다 (폴더 만들기 등) | `FileOperation`과 `apply`에 추가 |
+| 형식을 더하는데 `review`나 `checkpoints`를 고쳐야 한다 | 설계가 새는 신호. `FormatHandler`부터 다시 본다 |
+
 ## 알아 둘 것
 
 - 파일은 이미 고쳐진 상태라고 봅니다. 그래서 수락은 그대로 두기, 거절은 되돌리기입니다. 정하지 않은 변경도 그대로 둡니다.
 - 얽힌 변경은 함께 정해집니다. 새 항목을 거절하면 그 안의 새 항목도 거절됩니다.
 - 새 파일과 지운 파일은 통째로 정합니다.
 - 아웃라인은 노드 id로, JSON 배열은 `id`·`key`·`name`으로(없으면 내용으로) 잇습니다. 손으로 줄을 맞춘 JSON은 모양을 지키려고 줄 단위로 견줍니다.
-- 표는 칸마다 보여 주지만 결정은 표 전체로 합니다. 서식 기호가 바뀐 문단은 전과 후를 따로 보여 줍니다.
+- CSV와 TSV는 행과 열마다 정합니다. 첫 줄을 제목으로 보고, 첫 칸이 같은 행을 먼저 잇습니다. 행의 순서를 바꾸면 삭제와 추가로 보입니다. 칸 수가 어긋난 파일은 줄 단위로 견줍니다.
+- 문서 안의 표는 칸마다 보여 주지만 결정은 표 전체로 합니다. 서식 기호가 바뀐 문단은 전과 후를 따로 보여 줍니다.
 - `apply`는 도중에 실패하면 앞서 고친 파일을 돌려놓습니다. 돌려놓지 못한 파일은 `notRolledBack`에 담깁니다.
+- 합친 글이 그 형식으로 읽히는지는 `MergeResult`의 `isValid(text)`로 봅니다.
 - `restore`는 지금 모습을 먼저 남긴 뒤 되돌립니다.
 
 ## 명령

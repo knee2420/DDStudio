@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import type { JsonRow, PropertyRow, ReviewBody } from '../core/types';
-import { DecisionButtons } from './ChangeCard';
-import { useReview } from './reviewContext';
+import type { ReactNode } from 'react';
+import type { JsonRow } from '../../formats/json/index';
+import type { PropertyRow } from '../../formats/text/index';
+import { DecisionButtons } from '../ChangeCard';
+import { useReview } from '../reviewContext';
 
 function show(value: unknown): string {
   if (typeof value === 'string') return value;
@@ -33,7 +34,7 @@ function ValueRow({ change: id, name, before, after }: { change: string | null; 
   );
 }
 
-function ValueTable({ name, children }: { name: string; children: React.ReactNode }) {
+function ValueTable({ name, children }: { name: string; children: ReactNode }) {
   const { t } = useReview();
   return (
     <div className="dd-vc-scroll">
@@ -54,6 +55,7 @@ function ValueTable({ name, children }: { name: string; children: React.ReactNod
 
 export function PropertiesBody({ rows }: { rows: readonly PropertyRow[] }) {
   const { t } = useReview();
+  if (rows.length === 0) return null;
   return (
     <section aria-label={t('properties')}>
       <ValueTable name={t('properties')}>
@@ -63,42 +65,11 @@ export function PropertiesBody({ rows }: { rows: readonly PropertyRow[] }) {
   );
 }
 
-export function JsonBody({ rows }: { rows: readonly JsonRow[] }) {
+export function ValuesBody({ rows }: { rows: readonly JsonRow[] }) {
   const { review, t } = useReview();
   return (
     <ValueTable name={t('path')}>
       {rows.map((row) => <ValueRow key={row.change} change={row.change} name={review.changes.find((change) => change.id === row.change)!.label || '/'} before={row.before} after={row.after} />)}
     </ValueTable>
-  );
-}
-
-const IMAGE: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp' };
-
-function Picture({ bytes, side }: { bytes: Uint8Array | null; side: 'before' | 'after' }) {
-  const { review, t } = useReview();
-  const type = IMAGE[/\.(\w+)$/.exec(review.entry.path)?.[1]?.toLowerCase() ?? ''];
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (!bytes || !type) return;
-    const made = URL.createObjectURL(new Blob([bytes.slice()], { type }));
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
-  }, [bytes, type]);
-  return (
-    <figure data-tone={side === 'before' ? 'removed' : 'added'}>
-      <figcaption>
-        {t(side)} · {bytes ? t('binary.size', { size: bytes.length.toLocaleString() }) : t('none')}
-      </figcaption>
-      {bytes && url && <img src={url} alt={t('binary.preview', { side: t(side) })} />}
-    </figure>
-  );
-}
-
-export function BinaryBody({ body }: { body: Extract<ReviewBody, { type: 'binary' }> }) {
-  return (
-    <div className="dd-vc-pictures">
-      <Picture bytes={body.before} side="before" />
-      <Picture bytes={body.after} side="after" />
-    </div>
   );
 }

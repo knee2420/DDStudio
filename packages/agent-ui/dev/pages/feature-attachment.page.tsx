@@ -30,12 +30,16 @@ export default featurePage({
     },
     {
       title: '너무 큰 파일은 이유를 알리고 보내지 않는다',
-      steps: `${LIMIT}바이트보다 큰 파일을 놓고 글과 함께 보낸다.`,
+      steps: `${LIMIT}바이트보다 큰 파일을 놓고 글을 보낸다. 파일을 뺀 뒤 다시 보낸다.`,
       async run(t) {
         await t.drop(new File([new Uint8Array(LIMIT + 1)], '큰파일.bin'));
         await t.expect('이유가 보인다', () => t.text('.agent-attachment [role=alert]'), (s) => s.includes('너무 커서'));
         await t.ask('이것 봐줘');
-        await t.expect('글만 간다', () => t.demo.runs[0]?.context.attachments.length, (n) => n === 0);
+        await t.expect('쓴 글이 입력창에 남는다', () => (t.all('[aria-label="메시지 입력"]')[0] as HTMLTextAreaElement).value, (s) => s === '이것 봐줘');
+        await t.expect('에이전트에게 가지 않았다', () => t.demo.runs.length, (n) => n === 0);
+        await t.click('붙인 파일 빼기');
+        await t.press('Enter');
+        await t.expect('파일을 빼면 간다', () => t.demo.runs[0]?.prompt ?? '', (s) => s === '이것 봐줘');
       },
     },
     {

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { DiffTools } from '../core/types';
+import type { DiffTools } from '../contract/types';
 
 /** 글 안에서 바뀐 낱말만 칠한다 */
 export function InlineText({ before, after, inline }: { before: string; after: string; inline: DiffTools['inline'] }) {

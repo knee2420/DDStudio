@@ -3,7 +3,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { createTwoFilesPatch, diffArrays, diffWordsWithSpace } from 'diff';
 import { diff3Merge } from 'node-diff3';
 import { parse } from 'yaml';
-import type { AlignedPairs, DiffTools, InlineSpan } from '../core/types';
+import type { AlignedPairs, DiffTools, InlineSpan } from '../contract/types';
 
 /** 이보다 많이 다르면 견주는 뜻이 없고 오래 걸린다 */
 const MAX_EDITS = 6000;

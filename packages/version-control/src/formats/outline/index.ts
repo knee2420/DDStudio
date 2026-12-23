@@ -1,7 +1,34 @@
-import { insertByNeighbor, keptInOrder } from './order';
-import type { DiffTools, OutlineNode, OutlineRow, ReviewBody, ReviewChange } from './types';
+import type { FormatHandler } from '../../contract/format';
+import type { DiffTools, ReviewChange } from '../../contract/types';
+import { isJsonPath, readJson } from '../../lib/jsonText';
+import { insertByNeighbor, keptInOrder } from '../../lib/order';
 
-export interface OutlineDoc {
+export interface OutlineNode {
+  id: string;
+  text: string;
+  children?: OutlineNode[];
+  nodeType?: string;
+  isCompleted?: boolean;
+  [field: string]: unknown;
+}
+
+export interface OutlineRow {
+  change: string | null;
+  id: string;
+  depth: number;
+  before: OutlineNode | null;
+  after: OutlineNode | null;
+  /** 자리가 바뀌었으면 원래 부모의 글. 맨 위였으면 '' */
+  movedFrom?: string;
+}
+
+export interface OutlineBody {
+  type: 'outline';
+  rows: OutlineRow[];
+  inline: DiffTools['inline'];
+}
+
+interface OutlineDoc {
   title?: string;
   rootNodes: OutlineNode[];
   [field: string]: unknown;
@@ -34,7 +61,7 @@ function index(doc: OutlineDoc): Side | null {
   return visit(doc.rootNodes, null) ? side : null;
 }
 
-export const isOutline = (value: unknown): value is OutlineDoc => typeof value === 'object' && value !== null && Array.isArray((value as OutlineDoc).rootNodes);
+const isOutline = (value: unknown): value is OutlineDoc => typeof value === 'object' && value !== null && Array.isArray((value as OutlineDoc).rootNodes);
 
 const contentOf = (node: OutlineNode) => {
   const fields = Object.entries({ nodeType: 'bullet', isCompleted: false, ...node }).filter(([key]) => !NOT_CONTENT.has(key));
@@ -42,7 +69,7 @@ const contentOf = (node: OutlineNode) => {
 };
 
 /** 번호가 겹치거나 모양이 다르면 null */
-export function reviewOutline(before: OutlineDoc, after: OutlineDoc, tools: DiffTools) {
+function reviewOutline(before: OutlineDoc, after: OutlineDoc, tools: DiffTools) {
   const [old, now] = [index(before), index(after)];
   if (!old || !now) return null;
 
@@ -127,7 +154,8 @@ export function reviewOutline(before: OutlineDoc, after: OutlineDoc, tools: Diff
     };
     return { ...after, ...(rejected.has(TITLE) && { title: before.title }), rootNodes: build(null) };
   };
-  return { body: { type: 'outline', rows, inline: tools.inline } satisfies ReviewBody, changes, compose };
+  const body: OutlineBody = { type: 'outline', rows, inline: tools.inline };
+  return { body, changes, compose, shown: rows.flatMap((row) => row.change ?? []) };
 }
 
 /**
@@ -149,3 +177,16 @@ function groupsThatCouldLoop(old: Side, now: Side): Map<string, string[]> {
   }));
   return new Map(moved.map((id) => [id, moved.filter((other) => other !== id && reach.get(id)!.has(other) && reach.get(other)!.has(id))]));
 }
+
+/** 아웃라인. 노드마다 정한다. 확장자가 .json이어도 모양이 아웃라인이면 맡는다 */
+export const outlineFormat: FormatHandler<OutlineBody> = {
+  id: 'outline',
+  accepts: isJsonPath,
+  compare({ before, after }, tools) {
+    const [old, now] = [readJson(before), readJson(after)];
+    if (!old || !now || !isOutline(old.value) || !isOutline(now.value)) return null;
+    const result = reviewOutline(old.value, now.value, tools);
+    return result && { ...result, compose: (rejected) => now.write(result.compose(rejected)), isAt: (anchor, change) => change.id === `node:${anchor}` };
+  },
+  oneSided: (body, added) => ({ ...body, rows: body.rows.map((row) => ({ ...row, ...(added ? { before: null } : { after: null }) })) }),
+};

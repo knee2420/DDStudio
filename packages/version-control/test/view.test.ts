@@ -5,8 +5,8 @@ import { expect, it } from 'vitest';
 import en from '../locales/en.json';
 import ko from '../locales/ko.json';
 import { diffTools } from '../src/adapter/tools';
-import { toSuggestion } from '../src/core/suggestion';
-import { diffTables } from '../src/core/tableDiff';
+import { toSuggestion } from '../src/formats/text/suggestion';
+import { diffTables } from '../src/formats/text/tableDiff';
 import { createVersionControl, resolveConflict } from '../src/index';
 import { files, memoryHost } from './helpers';
 
@@ -54,11 +54,15 @@ it('충돌에서 덮어쓰기로 하면 지금 내용을 확인하고 덮는다'
   expect(contents()).toEqual({});
 });
 
-it('core는 라이브러리, 파일, 화면을 모르고 화면은 비교 라이브러리를 모른다', async () => {
-  for (const source of ['diff', 'yaml', 'node:fs', 'react', '../adapter/tools', '../ui/messages']) {
-    expect(await probeBoundaries(root, 'src/core/probe.ts', `import '${source}';`), source).toHaveLength(1);
-  }
-  for (const source of ['diff', 'node:fs', '../adapter/tools']) expect(await probeBoundaries(root, 'src/ui/probe.ts', `import '${source}';`), source).toHaveLength(1);
+it('흐름은 형식을 모르고, 형식끼리도 서로 모르고, 라이브러리는 adapter만 안다', async () => {
+  const blocked = async (from: string, sources: string[]) => {
+    for (const source of sources) expect(await probeBoundaries(root, `src/${from}/probe.ts`, `import '${source}';`), `${from} → ${source}`).toHaveLength(1);
+  };
+  await blocked('review', ['../formats/json/index', 'diff', 'yaml', 'react', '../adapter/tools', '../ui/messages']);
+  await blocked('apply', ['../formats/json/index', 'node:fs']);
+  await blocked('checkpoints', ['../formats/json/index', '../apply/merge']);
+  await blocked('formats/json', ['../text/compare', '../../review/registry', 'yaml', 'react']);
+  await blocked('ui', ['diff', 'node:fs', '../adapter/tools']);
 });
 
 it('디자인 토큰만 쓰고 두 언어의 문구가 빠짐없다', () => {

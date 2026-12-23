@@ -224,3 +224,7 @@ export const reasons: Annotation[] = [
   { path: '개발/설정.json', anchor: 'editor.fontSize', reason: '긴 문서를 읽기 편하게 키웠습니다.' },
   { path: '그림/흐름.png', reason: '검토 단계를 그림에 넣었습니다.' },
 ];
+
+/** 칸 안의 쉼표, 새 열, 고친 칸, 지운 행, 새 행이 모두 있는 표 */
+export const csvBefore = '이름,역할,시간\n하늘,기획,10\n지니,"디자인, 검수",8\n바다,개발,20\n구름,개발,16\n';
+export const csvAfter = '이름,역할,시간,비고\n하늘,기획,12,\n지니,"디자인, 검수",8,1월 휴가\n구름,개발,16,\n노을,운영,5,새로 옴\n';

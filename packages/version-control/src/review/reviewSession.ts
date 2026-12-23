@@ -1,7 +1,7 @@
+import type { FormatRegistry } from '../contract/format';
+import type { Annotation, DiffTools, FileContent, FileOperation, FileReview, ReviewChange, WorkspaceFile } from '../contract/types';
 import { reviewFile } from './fileReview';
 import { createLinkCheck } from './links';
-import { extension } from './paths';
-import type { Annotation, DiffTools, FileContent, FileOperation, FileReview, ReviewChange, WorkspaceFile } from './types';
 import { diffWorkspace } from './workspaceDiff';
 
 export type Decision = 'accepted' | 'rejected';
@@ -53,7 +53,7 @@ function inherit(files: readonly FileReview[], previous: ReviewState | undefined
   return { decisions, viewed: new Set(files.map((file) => file.entry.path).filter((path) => previous?.viewed.has(path))) };
 }
 
-export function createReviewSession(before: readonly WorkspaceFile[], after: readonly WorkspaceFile[], options: ReviewOptions, tools: DiffTools): ReviewSession {
+export function createReviewSession(before: readonly WorkspaceFile[], after: readonly WorkspaceFile[], options: ReviewOptions, formats: FormatRegistry, tools: DiffTools): ReviewSession {
   const side = (files: readonly WorkspaceFile[]) => new Map(files.map((file) => [file.path, file.content]));
   const [old, now] = [side(before), side(after)];
   const metas = (files: Map<string, FileContent>) => Object.fromEntries([...files].map(([path, content]) => [path, { path, hash: tools.hash(content), size: content.length }]));
@@ -62,8 +62,7 @@ export function createReviewSession(before: readonly WorkspaceFile[], after: rea
 
   const files = entries.map((entry) => {
     const [from, to] = [old.get(entry.oldPath ?? entry.path) ?? null, now.get(entry.path) ?? null];
-    const brokenLinks = extension(entry.path) === 'md' && typeof to === 'string' ? checkLinks(entry.path, entry.oldPath ?? entry.path, typeof from === 'string' ? from : '', to) : [];
-    return reviewFile({ entry, before: from, after: to, annotations: options.annotations ?? [], brokenLinks, ignoreWhitespace: options.ignoreWhitespace ?? false }, tools);
+    return reviewFile({ entry, before: from, after: to, annotations: options.annotations ?? [], checkLinks, ignoreWhitespace: options.ignoreWhitespace ?? false }, formats);
   });
 
   let state: ReviewState = { files, ...inherit(files, options.previous), canUndo: false, ignoreWhitespace: options.ignoreWhitespace ?? false };

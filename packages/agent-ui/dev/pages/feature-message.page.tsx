@@ -4,7 +4,7 @@ export default featurePage({
   order: 2,
   title: 'Message',
   does: '글, 도구 실행, 붙인 파일, 인용, 멈춤과 실패를 메시지 하나 안에 순서대로 보입니다.',
-  cannot: '표나 코드 같은 Markdown은 아직 꾸미지 못하고 글자 그대로 보입니다.',
+  cannot: '글과 표의 모양은 Markdown 쪽에서 다룹니다. 바뀐 내용을 나란히 비교해 보이지는 못합니다.',
   ours: 'AgentThread 안에 포함',
   original: 'MessagePrimitive (Root · GroupedParts · Attachments · Quote)',
   prompts: ['안녕', '기획서 수정해줘', '오류 내기'],

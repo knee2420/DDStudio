@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/core/**/*", "src/adapter/**/*", "src/index.ts", "src/node.ts"]
+  "include": ["src/contract/**/*", "src/lib/**/*", "src/formats/**/*", "src/review/**/*", "src/apply/**/*", "src/checkpoints/**/*", "src/adapter/**/*", "src/index.ts", "src/node.ts"]
 }

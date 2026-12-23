@@ -72,3 +72,29 @@ it('파일 251개와 긴 문서도 보이는 문단만 그린다', async () => {
   await expect.poll(() => document.querySelectorAll('.dd-editor').length).toBeGreaterThan(0);
   expect(document.querySelectorAll('.dd-editor').length).toBeLessThan(60);
 });
+
+it('형식 Registry의 시험이 모두 통과하고, CSV에서 행과 열을 따로 거절한다', async () => {
+  open('formats');
+  await button('시험 모두 실행').click();
+  await expect.element(page.getByTestId('summary')).toMatchTextContent('11개 중 통과 11 · 실패 0');
+
+  const result = page.getByLabelText('최종 내용');
+  await page.getByRole('row', { name: /^노을/ }).getByRole('button', { name: '거절' }).click();
+  await expect.element(result).not.toMatchTextContent('노을');
+  await page.getByRole('columnheader', { name: /^비고/ }).getByRole('button', { name: '거절' }).click();
+  await expect.element(result).not.toMatchTextContent('휴가');
+  await expect.element(result).toMatchTextContent('하늘,기획,12');
+});
+
+it('앱이 더한 형식은 화면을 넣지 않아도 정할 수 있고, 넣으면 그 화면으로 보인다', async () => {
+  open('formats');
+  await button('.env (앱이 더함)').click();
+  await expect.element(page.getByTestId('handler')).toMatchTextContent('.env');
+  await page.getByRole('region', { name: '추가: 언어' }).getByRole('button', { name: '거절' }).click();
+  await expect.element(page.getByLabelText('최종 내용')).not.toMatchTextContent('언어');
+  await button('비교만 넣음').click();
+  await page.getByRole('region', { name: '수정: 포트' }).getByRole('button', { name: '거절' }).click();
+  await expect.element(page.getByLabelText('최종 내용')).toMatchTextContent('포트=3000');
+  await button('넣지 않음').click();
+  await expect.element(page.getByTestId('handler')).toMatchTextContent('글');
+});

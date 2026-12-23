@@ -3,7 +3,7 @@ import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import type { ReviewSession, ReviewState } from '../core/reviewSession';
+import type { ReviewSession, ReviewState } from '../review/reviewSession';
 import { KIND_COLOR } from './ChangeCard';
 import type { Translate } from './messages';
 

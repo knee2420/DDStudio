@@ -2,7 +2,7 @@ import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Check, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { FileChangeKind, ReviewChange } from '../core/types';
+import type { FileChangeKind, ReviewChange } from '../contract/types';
 import { useReview } from './reviewContext';
 
 export const KIND_COLOR: Record<ReviewChange['kind'] | FileChangeKind, 'success' | 'danger' | 'warning' | 'info' | 'neutral'> = {

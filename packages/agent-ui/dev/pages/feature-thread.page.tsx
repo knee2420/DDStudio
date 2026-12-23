@@ -27,7 +27,7 @@ export default featurePage({
         await t.ask('길게 써줘');
         await t.idle();
         const box = t.all('.agent-viewport')[0]!;
-        box.scrollTop = 0;
+        await t.act('맨 위로 올리기', () => box, () => void (box.scrollTop = 0));
         await t.expect('「맨 아래로」 단추가 나온다', () => !!t.button('맨 아래로'));
         await t.expect('저절로 내려가지 않는다', () => box.scrollTop, (n) => n === 0);
         await t.click('맨 아래로');

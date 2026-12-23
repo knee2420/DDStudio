@@ -53,3 +53,74 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.ad-steps {
+  margin: 0;
+  padding-left: var(--dd-space-5);
+}
+
+.ad-steps li {
+  margin-bottom: var(--dd-space-1);
+  overflow-wrap: anywhere;
+}
+
+.ad-steps [data-kind='do'] {
+  color: var(--dd-text-secondary);
+}
+
+.ad-paces {
+  display: flex;
+  gap: var(--dd-space-1);
+}
+
+.ad-now {
+  position: fixed;
+  bottom: var(--dd-space-4);
+  left: 50%;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  box-sizing: border-box;
+  width: min(860px, calc(100vw - 32px));
+  padding: var(--dd-space-3) var(--dd-space-4);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+  color: var(--dd-text);
+  box-shadow: var(--dd-shadow);
+  font-size: var(--dd-ui-size-sm);
+  transform: translateX(-50%);
+  /* 확인창이 떠서 화면을 막아도 누를 수 있게 한다 */
+  pointer-events: auto;
+}
+
+.ad-now-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-now-text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-now small {
+  color: var(--dd-text-secondary);
+}
+
+/* 시험이 지금 누르거나 보고 있는 곳 */
+[data-now] {
+  outline: 3px solid var(--dd-accent) !important;
+  outline-offset: 1px;
+}
+
+[data-now='check'] {
+  outline-color: var(--dd-success) !important;
+}
+
+[data-now='fail'] {
+  outline-color: var(--dd-danger) !important;
+}

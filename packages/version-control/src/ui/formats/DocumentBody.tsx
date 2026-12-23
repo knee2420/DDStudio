@@ -1,13 +1,12 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
-import { toSuggestion } from '../core/suggestion';
-import { diffTables } from '../core/tableDiff';
-import type { ReviewBody, TextRow } from '../core/types';
-import { ChangeCard } from './ChangeCard';
-import { Fold, foldRows } from './Fold';
-import { InlineText } from './InlineText';
-import { useReview } from './reviewContext';
+import type { TextBody as Body, TextRow } from '../../formats/text/index';
+import { toSuggestion } from '../../formats/text/suggestion';
+import { diffTables } from '../../formats/text/tableDiff';
+import { ChangeCard } from '../ChangeCard';
+import { Fold, foldRows } from '../Fold';
+import { InlineText } from '../InlineText';
+import { useReview } from '../reviewContext';
 
-type Body = Extract<ReviewBody, { rows: TextRow[] }>;
 const indentOf = (text: string) => /^[ \t]*/.exec(text)![0].length;
 
 /** 화면에 가까워지면 문서 모양으로 그린다. 긴 문서를 한꺼번에 그리면 느리다 */

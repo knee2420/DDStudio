@@ -5,6 +5,7 @@ import { Brain, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ComposerAttachments, MessageAttachments } from './Attachments';
 import { useConversationState } from './context';
+import { Markdown } from './Markdown';
 import { AssistantActions, UserActions } from './MessageActions';
 import { useMessages } from './messages';
 import { ToolStatus } from './ToolStatus';
@@ -38,7 +39,8 @@ function Thought({ running, children }: { running: boolean; children: ReactNode 
 
 const groupBy = groupPartByType({ reasoning: ['group-thought'] });
 
-const Parts = () => {
+/** 사용자가 쓴 글은 쓴 그대로 보인다 */
+const Parts = ({ markdown }: { markdown?: boolean }) => {
   const m = useMessages();
   return (
     <MessagePrimitive.GroupedParts groupBy={groupBy} indicator="empty">
@@ -48,7 +50,7 @@ const Parts = () => {
             return <Thought running={part.status.type === 'running'}>{children}</Thought>;
           case 'text':
           case 'reasoning':
-            return <p className="agent-text">{part.text}</p>;
+            return markdown ? <Markdown /> : <p className="agent-text">{part.text}</p>;
           case 'tool-call':
             return <ToolCard callId={part.toolCallId} />;
           case 'indicator':
@@ -97,7 +99,7 @@ export function AssistantMessage({ id }: { id: string }) {
   const message = useConversationState().messages.find((item) => item.id === id);
   return (
     <MessagePrimitive.Root className="agent-message" data-role="assistant">
-      <Parts />
+      <Parts markdown />
       {message?.end === 'cancelled' && <span className="agent-note">{m.cancelled}</span>}
       {message?.end === 'failed' && (
         <span className="agent-error" role="alert">

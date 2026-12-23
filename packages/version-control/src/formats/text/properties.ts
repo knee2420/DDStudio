@@ -1,6 +1,7 @@
-import { insertByNeighbor } from './order';
 import { splitLines, type RawLine } from './markdownBlocks';
-import type { DiffTools, PropertyRow, ReviewChange } from './types';
+import type { DiffTools, ReviewChange } from '../../contract/types';
+import { insertByNeighbor } from '../../lib/order';
+import type { PropertyRow } from './types';
 
 interface Frontmatter {
   /** 이름 → 원문 줄과 값. 여러 줄 값과 주석도 원문 그대로 둔다 */

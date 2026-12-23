@@ -1,8 +1,11 @@
 import { expect, it } from 'vitest';
+import type { ReviewBody, TextBody } from '../src/index';
 import { reviewOne, seeded } from './helpers';
 
 const kinds = (path: string, before: string, after: string) => reviewOne(path, before, after).changes.map((change) => change.kind);
 const [p1, p2, p3] = ['첫 문단은 배경을 설명한다.', '둘째 문단은 목표를 적는다.', '셋째 문단은 일정을 다룬다.'];
+
+const isText = (body: ReviewBody): body is TextBody => body.type === 'document' || body.type === 'text';
 
 it('문단 순서만 바꾸면 이동 하나다', () => {
   const { changes, undo } = reviewOne('a.md', `${p1}\n\n${p2}\n\n${p3}`, `${p3}\n\n${p1}\n\n${p2}`);
@@ -49,7 +52,7 @@ it('지운 끝 문단을 되살려도 앞 문단에 붙지 않는다', () => {
 
 it('조사와 어미만 바뀐 곳을 짚고, 거의 다 바뀌면 잘게 나누지 않는다', () => {
   const { body } = reviewOne('a.md', p1, p2).review;
-  if (body.type !== 'document') throw new Error();
+  if (!isText(body)) throw new Error();
   expect(body.inline('프로젝트의 목표를 정리했다', '프로젝트가 목표를 정리한다')).toEqual([
     { kind: 'same', text: '프로젝트' },
     { kind: 'removed', text: '의' },
@@ -66,7 +69,7 @@ it('공백 무시를 켜면 공백만 바뀐 줄이 사라진다', () => {
   const [before, after] = ['가 나\n다 라\n', '가   나\n다 마\n'];
   expect(reviewOne('a.txt', before, after).changes).toHaveLength(1);
   const { review, undo, changes } = reviewOne('a.txt', before, after, { ignoreWhitespace: true });
-  expect(review.body.type === 'text' && review.body.rows.filter((row) => row.change)).toEqual([expect.objectContaining({ before: expect.objectContaining({ text: '다 라' }) })]);
+  expect(isText(review.body) && review.body.rows.filter((row) => row.change)).toEqual([expect.objectContaining({ before: expect.objectContaining({ text: '다 라' }) })]);
   expect(undo(changes[0]!.id)).toBe(before);
 });
 
@@ -75,7 +78,7 @@ it('속성은 여러 줄 값, 중첩, 따옴표 속 쉼표를 그대로 읽는�
   const after = before.replace('지니', '하늘').replace('url: http://x\n', 'status: done\n');
   const { review, changes, undo } = reviewOne('a.md', before, after);
   expect(changes.map(({ id, kind }) => [id, kind])).toEqual([['property:author', 'modified'], ['property:status', 'added'], ['property:url', 'removed']].sort((a, b) => ['property:author', 'property:url', 'property:status'].indexOf(a[0]!) - ['property:author', 'property:url', 'property:status'].indexOf(b[0]!)));
-  expect(review.body.type === 'document' && review.body.properties[0]).toEqual({ change: null, key: 'summary', before: '첫 줄\n둘째 줄\n', after: '첫 줄\n둘째 줄\n' });
+  expect(isText(review.body) && review.body.properties[0]).toEqual({ change: null, key: 'summary', before: '첫 줄\n둘째 줄\n', after: '첫 줄\n둘째 줄\n' });
   expect(undo('property:url')).toBe(before.replace('지니', '하늘').replace('url: http://x\n', 'url: http://x\nstatus: done\n'));
   expect(undo('property:author')).toBe(after.replace('하늘', '지니'));
 });
@@ -102,10 +105,10 @@ it('일부만 되돌려도 문단이 사라지거나 겹치지 않는다', () =>
     expect(undo(...changes.map((change) => change.id)), `씨앗 ${seed}`).toBe(old);
 
     const rejected = new Set(changes.filter(() => random.chance(0.5)).map((change) => change.id));
-    if (review.body.type !== 'document') throw new Error();
+    if (!isText(review.body)) throw new Error();
     const expected = review.body.rows.flatMap((row) => (row.change !== null && rejected.has(row.change) ? row.before : row.after)?.text ?? []);
     const again = reviewOne('a.md', undo(...rejected), `${undo(...rejected)}\n\n덧붙임 하나`).review.body;
-    if (again.type !== 'document') throw new Error();
+    if (!isText(again)) throw new Error();
     expect(again.rows.flatMap((row) => row.before?.text ?? []), `씨앗 ${seed}`).toEqual(expected);
   }
 });

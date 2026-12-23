@@ -5,7 +5,7 @@ export default packageBoundaries({
   root: import.meta.dirname,
   layers: {
     headless: { path: 'src/headless' },
-    ui: { path: 'src/ui', uses: ['headless', 'locales'], modules: ['react', '@assistant-ui/react', 'design-kit', 'lucide-react'] },
+    ui: { path: 'src/ui', uses: ['headless', 'locales'], modules: ['react', '@assistant-ui/react', '@assistant-ui/react-streamdown', '@streamdown/cjk', 'design-kit', 'lucide-react'] },
   },
   entries: {
     index: { path: 'src/index.ts', uses: ['headless'] },

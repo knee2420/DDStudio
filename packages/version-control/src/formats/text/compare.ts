@@ -1,7 +1,9 @@
+import type { Comparison } from '../../contract/format';
+import type { DiffTools, ReviewChange, SourceLine } from '../../contract/types';
+import { similarity } from '../../lib/similarity';
 import { makeBlock, markdownBlocks, splitLines, type RawBlock, type RawLine } from './markdownBlocks';
 import { reviewProperties, splitFrontmatter } from './properties';
-import { similarity } from './similarity';
-import type { DiffTools, ReviewBody, ReviewChange, TextRow } from './types';
+import type { TextBody, TextRow } from './types';
 
 interface Row extends TextRow {
   before: RawBlock | null;
@@ -21,7 +23,7 @@ export interface TextReviewOptions {
   ignoreWhitespace?: boolean;
 }
 
-export function reviewText(before: string, after: string, options: TextReviewOptions, tools: DiffTools) {
+export function reviewText(before: string, after: string, options: TextReviewOptions, tools: DiffTools): Comparison<TextBody> {
   const plain = (text: string) => ({ frontmatter: null, body: text, bodyLine: 1 });
   let [old, now] = [before, after].map((text) => (options.document ? splitFrontmatter(text, tools) : plain(text))) as [ReturnType<typeof splitFrontmatter>, ReturnType<typeof splitFrontmatter>];
   // 한쪽이라도 읽을 수 없는 속성이면 글로 견준다
@@ -93,7 +95,7 @@ export function reviewText(before: string, after: string, options: TextReviewOpt
   };
 
   const view = ({ kind, text, startLine, endLine }: RawBlock) => ({ kind, text, startLine, endLine });
-  const body: ReviewBody = {
+  const body: TextBody = {
     type: options.document ? 'document' : 'text',
     before,
     after,
@@ -101,7 +103,19 @@ export function reviewText(before: string, after: string, options: TextReviewOpt
     rows: rows.map((row) => ({ change: row.change, before: row.before && view(row.before), after: row.after && view(row.after) })),
     inline: tools.inline,
   };
-  return { body, changes: [...properties.changes, ...changes], compose };
+  const kinds = new Map(changes.map((change) => [change.id, change.kind]));
+  return {
+    body,
+    changes: [...properties.changes, ...changes],
+    compose,
+    shown: [...new Set([...properties.rows, ...rows].flatMap((row) => row.change ?? []))],
+    // 옮긴 것은 옮겨 간 자리에서만 정한다
+    lines: rows.flatMap((row): SourceLine[] => {
+      if (row.change === null || (!row.after && kinds.get(row.change) === 'moved')) return [];
+      return [{ change: row.change, side: row.after ? 'after' : 'before', line: (row.after ?? row.before)!.endLine }];
+    }),
+    isAt: (anchor, change) => change.id === `property:${anchor}` || rows.some((row) => row.change === change.id && [row.before, row.after].some((block) => block?.text.includes(anchor))),
+  };
 }
 
 /** 사라진 문단과 생긴 문단을 짝짓는다. 나누거나 합친 문단은 하나로 묶는다 */

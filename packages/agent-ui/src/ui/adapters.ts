@@ -53,7 +53,7 @@ function readDataUrl(file: File, signal?: AbortSignal): Promise<string> {
 
 const kindOf = (mimeType: string) => (mimeType.startsWith('image/') ? 'image' : 'file');
 
-/** 어떤 파일이든 받는다. 너무 크면 이유를 붙여 두고 보내지 않는다 */
+/** 어떤 파일이든 받는다. 너무 크면 이유를 붙여 두고, 뺄 때까지 보내지 않는다 */
 export function createAttachmentAdapter(maxBytes: number, tooLarge: string): AttachmentAdapter {
   return {
     accept: '*',
@@ -69,6 +69,8 @@ export function createAttachmentAdapter(maxBytes: number, tooLarge: string): Att
       };
     },
     async send(attachment, options) {
+      // 여기서 막으면 쓴 글과 파일이 입력창에 그대로 남는다
+      if (attachment.file.size > maxBytes) throw new Error(tooLarge);
       return fromChatAttachment({
         id: attachment.id,
         name: attachment.name,

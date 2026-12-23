@@ -21,7 +21,7 @@ export default featurePage({
         await t.expect('끝나면 이름이 바뀐다', () => t.text(`${box} summary`), (s) => s === '생각한 과정');
         const visible = () => !!t.all(`${box} .agent-text`)[0]?.checkVisibility();
         await t.expect('접혀 있다', visible, (v) => !v);
-        t.all(`${box} summary`)[0]!.click();
+        await t.act('「생각한 과정」 누르기', () => t.all(`${box} summary`)[0], (el) => el.click());
         await t.expect('펼쳐진다', visible);
         await t.expect('답과 섞이지 않는다', () => t.all('[data-role=assistant] > .agent-text').map((el) => el.textContent).join(), (s) => s.startsWith('"생각해보고'));
       },

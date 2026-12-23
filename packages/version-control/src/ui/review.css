@@ -309,6 +309,25 @@ tr[data-current] {
   white-space: nowrap;
 }
 
+.dd-vc-csv .dd-vc-decide {
+  display: flex;
+  margin-top: var(--dd-space-1);
+}
+.dd-vc-csv .dd-vc-actions .dd-vc-decide {
+  margin-top: 0;
+}
+.dd-vc-csv .dd-vc-actions {
+  width: 1px;
+  white-space: nowrap;
+}
+.dd-vc-csv tr[data-current] > td,
+.dd-vc-csv th[data-current] {
+  border-block-color: var(--dd-accent);
+}
+.dd-vc-csv tr[data-decision='rejected'] td:not(.dd-vc-actions) {
+  opacity: 0.55;
+}
+
 /* 그림 */
 .dd-vc-pictures {
   display: grid;

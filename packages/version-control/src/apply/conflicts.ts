@@ -1,4 +1,4 @@
-import type { FileOperation, OperationConflict } from './types';
+import type { FileOperation, OperationConflict } from '../contract/types';
 
 /** keep: 지금 파일을 그대로 둔다. overwrite: 지금 내용을 버리고 하려던 대로 한다. text: 합쳐서 정한 글 */
 export type ConflictAnswer = 'keep' | 'overwrite' | { text: string };

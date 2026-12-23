@@ -1,6 +1,6 @@
 import { createContext, use, type ReactNode } from 'react';
-import type { ReviewSession, ReviewState } from '../core/reviewSession';
-import type { FileReview } from '../core/types';
+import type { ReviewSession, ReviewState } from '../review/reviewSession';
+import type { FileReview } from '../contract/types';
 import type { Translate } from './messages';
 
 export interface ReviewContextValue {

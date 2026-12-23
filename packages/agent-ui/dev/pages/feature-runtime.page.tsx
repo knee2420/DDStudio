@@ -61,7 +61,7 @@ export default featurePage({
       title: '코드로 보내도 화면에 나온다',
       steps: '입력창을 쓰지 않고 conversation.send()를 부른다.',
       async run(t) {
-        await t.demo.conversation().send('코드에서 보냄');
+        await t.send('코드에서 보냄');
         await t.expect('답까지 보인다', () => t.text('.agent-text'), (s) => s.includes('"코드에서 보냄"에 대한 답변'));
       },
     },

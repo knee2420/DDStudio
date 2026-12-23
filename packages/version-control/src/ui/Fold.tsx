@@ -18,14 +18,15 @@ export function foldRows<T extends { change: string | null }>(rows: readonly T[]
   return groups.map((group) => ({ ...group, fold: group.fold && group.rows.length > 3 }));
 }
 
-export function Fold({ count, children }: { count: number; children: () => ReactNode }) {
+export function Fold({ count, columns, children }: { count: number; /** 표 안에 놓을 때 이을 칸 수 */ columns?: number; children: () => ReactNode }) {
   const { t } = useReview();
   const [open, setOpen] = useState(false);
   if (open) return children();
-  return (
+  const button = (
     <Button className="dd-vc-fold" size="xs" variant="ghost" onClick={() => setOpen(true)}>
       <UnfoldVertical size={12} aria-hidden />
       {t('unfold', { count })}
     </Button>
   );
+  return columns === undefined ? button : <tr><td colSpan={columns}>{button}</td></tr>;
 }

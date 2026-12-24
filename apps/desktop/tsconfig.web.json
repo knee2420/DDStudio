@@ -1,10 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": [],
+    "types": ["vite/client"],
     "jsx": "react-jsx",
     "strict": true,
     "resolveJsonModule": true,
@@ -12,5 +16,16 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/renderer/**/*"]
+  "include": [
+    "src/**/common/**/*",
+    "src/**/browser/**/*",
+    "src/**/electron-browser/**/*",
+    "src/**/*.common.main.ts",
+    "src/**/*.desktop.main.ts",
+    "src/editor/editor.all.ts",
+    "test/browser/**/*"
+  ],
+  "exclude": [
+    "src/base/parts/**/preload.ts"
+  ]
 }

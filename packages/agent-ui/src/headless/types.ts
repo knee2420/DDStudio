@@ -26,11 +26,17 @@ export interface Draft {
   text: string;
   attachments?: readonly ChatAttachment[];
   quote?: Quote;
+  /** 앱이 붙인 것. 이 패키지는 보지 않고 메시지와 함께 들고 다닌다 */
+  extra?: unknown;
 }
 
 export interface RunContext {
+  /** 답할 메시지와 만들고 있는 답변의 번호 */
+  questionId: string;
+  replyId: string;
   attachments: readonly ChatAttachment[];
   quote?: Quote;
+  extra?: unknown;
   /** 이 요청 앞에 보이는 메시지들 */
   history: readonly ChatMessage[];
   /**
@@ -42,6 +48,11 @@ export interface RunContext {
 
 export interface AgentPort {
   run(prompt: string, context: RunContext): { events: AsyncIterable<AgentUiEvent>; cancel(): void };
+  /**
+   * 하고 있는 일을 멈추지 않고 말을 전한다. 있으면 「지금 보내기」가 멈추는 대신 이것을 쓴다.
+   * 실패하면 그 말은 줄로 돌아간다
+   */
+  steer?(draft: Draft): Promise<void>;
 }
 
 export interface ToolRecord {
@@ -53,7 +64,9 @@ export interface ToolRecord {
   error?: string;
 }
 
-export type MessagePart = { type: 'text'; text: string } | { type: 'reasoning'; text: string } | { type: 'tool'; callId: string };
+export type MessagePart = { type: 'text'; text: string } | { type: 'reasoning'; text: string } | { type: 'tool'; callId: string }
+  /** 일하는 중에 전한 말 */
+  | { type: 'addition'; id: string; text: string };
 
 export interface ChatMessage {
   id: string;
@@ -63,6 +76,7 @@ export interface ChatMessage {
   parts: readonly MessagePart[];
   attachments?: readonly ChatAttachment[];
   quote?: Quote;
+  extra?: unknown;
   /** 문구가 아니라 코드. 화면이 문구를 고른다 */
   end?: 'done' | 'cancelled' | 'failed';
   error?: string;
@@ -90,6 +104,8 @@ export interface SavedConversation {
 
 export interface ConversationState extends SavedConversation {
   phase: Phase;
+  /** 저장해 둔 대화를 불러오는 중. 아직 보낼 수 없다 */
+  loading: boolean;
   /** 지금 보이는 갈래 */
   messages: readonly ChatMessage[];
   approval: PendingApproval | null;

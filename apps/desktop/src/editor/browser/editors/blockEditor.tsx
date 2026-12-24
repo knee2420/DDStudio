@@ -1,0 +1,53 @@
+import type { DocumentEditor } from 'editor-blocknote';
+import { contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, PropertiesView, WordCount } from 'editor-blocknote/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { EditorPaneProps } from '../editorPane';
+
+/** Markdown 문서 */
+export default function BlockEditor({ model, editable, host, onReady, onLayout }: EditorPaneProps) {
+  const [editor, setEditor] = useState<DocumentEditor | null>(null);
+  const extensions = useMemo(() => contribViewExtensions(host.services(model.uri)), [host, model]);
+  const [initial] = useState(() => model.text);
+  // 이 화면이 고친 것을 스스로에게 다시 돌려주지 않으려고 쓰는 이름표
+  const view = useRef({}).current;
+
+  useEffect(() => {
+    if (!editor) return;
+    // 편집기가 준비되는 사이에 바뀌었을 수 있다
+    if (model.text !== initial) editor.commands.updateMarkdown(model.text);
+    const subscription = model.onDidChange((change) => {
+      if (change.view !== view) editor.commands.updateMarkdown(change.text);
+      requestAnimationFrame(onLayout);
+    });
+    onReady({ focus: () => editor.focus(), find: () => openFind(editor) });
+    requestAnimationFrame(onLayout);
+    return () => {
+      subscription.dispose();
+      onReady(null);
+    };
+  }, [editor, model, initial, view, onReady, onLayout]);
+
+  return (
+    <div className="app-block-editor" data-editable={editable || undefined}>
+      {editor && <FindReplacePanel editor={editor} />}
+      <div className="app-block-page">
+        {editor && <PropertiesView editor={editor} />}
+        <EditorView markdown={initial} extensions={extensions} editable={editable} onReady={setEditor} onChange={(markdown) => model.setText(keepEnding(model.text, markdown), { origin: 'person', view })} />
+      </div>
+      {editor && <DocumentOutline editor={editor} />}
+      {editor && <WordCount editor={editor} />}
+    </div>
+  );
+}
+
+/** 찾기 칸은 편집기의 단축키로 열린다 */
+function openFind(editor: DocumentEditor): void {
+  editor.focus();
+  editor.view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyF', ctrlKey: true, bubbles: true, cancelable: true }));
+}
+
+/** 편집기는 줄바꿈과 끝의 빈 줄을 자기 방식으로 쓴다. 파일의 방식을 지킨다 */
+function keepEnding(before: string, after: string): string {
+  const text = after.replace(/\n*$/, /\r?\n$/.test(before) || before === '' ? '\n' : '');
+  return before.includes('\r\n') ? text.replace(/\r?\n/g, '\r\n') : text;
+}

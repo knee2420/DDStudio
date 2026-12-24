@@ -23,7 +23,7 @@ export interface Conversation {
   edit(userMessageId: string, draft: Draft): Promise<boolean>;
   /** messageId로 끝나는 갈래를 보인다. 실행 중이면 false */
   showBranch(messageId: string): boolean;
-  /** 하던 일을 멈추고 줄 선 메시지를 먼저 보낸다 */
+  /** 줄 선 메시지를 먼저 보낸다. 포트가 하던 일에 전할 수 있으면 멈추지 않고 전한다 */
   sendQueuedNow(id: string): void;
   removeQueued(id: string): void;
   /** 줄 선 메시지는 남는다. 멈춘 뒤에 저절로 보내지 않는다 */
@@ -51,15 +51,22 @@ function pathTo(tree: readonly ChatMessage[], headId: string | null): ChatMessag
 
 const textOf = (message: ChatMessage) => message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
 
-export function createConversation(port: AgentPort, saved: SavedConversation = { tree: [], headId: null, tools: [] }): Conversation {
-  let state: ConversationState = { ...saved, phase: 'idle', messages: pathTo(saved.tree, saved.headId), approval: null, queue: [] };
+const EMPTY: SavedConversation = { tree: [], headId: null, tools: [] };
+/** 번호는 이어서 센다. 줄 선 메시지도 번호를 쓰므로 개수로는 알 수 없다 */
+const lastNumber = (tree: readonly ChatMessage[]) => Math.max(0, ...tree.map((message) => Number(/-(\d+)$/.exec(message.id)?.[1] ?? 0)));
+
+/** saved로 약속을 주면 그동안은 빈 대화이고, 오면 채운다 */
+export function createConversation(port: AgentPort, given: SavedConversation | Promise<SavedConversation> = EMPTY): Conversation {
+  const later = given instanceof Promise ? given : null;
+  const saved = given instanceof Promise ? EMPTY : given;
+  let state: ConversationState = { ...saved, phase: 'idle', loading: later !== null, messages: pathTo(saved.tree, saved.headId), approval: null, queue: [] };
   let run: Run | undefined;
   let answer: ((allowed: boolean) => void) | undefined;
   /** 이 실행이 완전히 닫히면 줄 선 메시지를 보낸다 */
   let sendNextAfter: Run | undefined;
   /** 에이전트가 마지막으로 답한 자리 */
   let agentHead = saved.headId;
-  let nextId = saved.tree.length;
+  let nextId = lastNumber(saved.tree);
   const listeners = new Set<() => void>();
 
   const update = (patch: Partial<ConversationState>) => {
@@ -74,6 +81,16 @@ export function createConversation(port: AgentPort, saved: SavedConversation = {
   };
   const updateTool = (callId: string, patch: Partial<ToolRecord>) =>
     state.tools.map((tool) => (tool.callId === callId ? { ...tool, ...patch } : tool));
+
+  // 불러오지 못하면 loading이 풀리지 않는다. 빈 대화로 알고 이어 쓰면 옛 대화와 섞인다
+  void later?.then(
+    (loaded) => {
+      nextId = lastNumber(loaded.tree);
+      agentHead = loaded.headId;
+      update({ ...loaded, loading: false, messages: pathTo(loaded.tree, loaded.headId) });
+    },
+    () => {},
+  );
 
   const settleApproval = (allowed: boolean) => {
     const settle = answer;
@@ -136,6 +153,9 @@ export function createConversation(port: AgentPort, saved: SavedConversation = {
     const current = start(textOf(question), {
       attachments: question.attachments ?? [],
       quote: question.quote,
+      extra: question.extra,
+      questionId: question.id,
+      replyId,
       history: pathTo(state.tree, question.parentId),
       rewound,
     });
@@ -167,10 +187,10 @@ export function createConversation(port: AgentPort, saved: SavedConversation = {
     return true;
   };
 
-  const ask = async (parentId: string | null, { text, attachments, quote }: Draft): Promise<boolean> => {
+  const ask = async (parentId: string | null, { text, attachments, quote, extra }: Draft): Promise<boolean> => {
     const prompt = text.trim();
-    if ((!prompt && !attachments?.length) || run) return false;
-    return answerTo({ id: `user-${(nextId += 1)}`, parentId, role: 'user', parts: prompt ? [{ type: 'text', text: prompt }] : [], attachments, quote });
+    if ((!prompt && !attachments?.length) || run || state.loading) return false;
+    return answerTo({ id: `user-${(nextId += 1)}`, parentId, role: 'user', parts: prompt ? [{ type: 'text', text: prompt }] : [], attachments, quote, ...(extra !== undefined && { extra }) });
   };
   const findQuestion = (id: string) => state.tree.find((message) => message.id === id && message.role === 'user');
 
@@ -199,7 +219,7 @@ export function createConversation(port: AgentPort, saved: SavedConversation = {
     },
     async edit(id, draft) {
       const question = findQuestion(id);
-      return question ? ask(question.parentId, draft) : false;
+      return question ? ask(question.parentId, { extra: question.extra, ...draft }) : false;
     },
     showBranch(id) {
       if (run || !state.tree.some((message) => message.id === id)) return false;
@@ -211,7 +231,16 @@ export function createConversation(port: AgentPort, saved: SavedConversation = {
       const target = state.queue.find((item) => item.id === id);
       if (!target) return;
       const rest = state.queue.filter((item) => item !== target);
-      if (run) {
+      if (run && port.steer) {
+        const current = run;
+        const part: MessagePart = { type: 'addition', id, text: target.text };
+        update({ queue: rest, ...updateReply((reply) => ({ ...reply, parts: [...reply.parts, part] })) });
+        void Promise.resolve(port.steer(target)).catch(() => {
+          // 그사이 일이 끝났으면 다음 메시지로 보내게 줄에 남긴다
+          if (run === current) update(updateReply((reply) => ({ ...reply, parts: reply.parts.filter((each) => each !== part) })));
+          update({ queue: [target, ...state.queue] });
+        });
+      } else if (run) {
         update({ queue: [target, ...rest] });
         sendNextAfter = run;
         cancel();

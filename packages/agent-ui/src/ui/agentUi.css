@@ -655,3 +655,15 @@
   background: var(--dd-bg);
   box-shadow: var(--dd-shadow-lg);
 }
+
+/* 일하는 중에 전한 말 */
+.agent-addition {
+  display: flex;
+  align-self: flex-end;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px dashed var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}

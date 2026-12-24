@@ -87,12 +87,21 @@ export type EvidenceCheck =
   /** moved: 글은 있지만 적힌 자리와 다르다. missing: 그런 글이 없다. suggestion은 가장 비슷한 원문 */
   | { ok: false; reason: 'moved' | 'missing'; evidence: Evidence | null; suggestion: { page: number; text: string } | null };
 
+/** 쪽의 글을 나눈 것 하나. 마킹과 인용의 바탕이 된다 */
+export interface PdfPiece {
+  kind: 'sentence' | 'heading' | 'cell';
+  text: string;
+  /** 줄마다의 자리 */
+  regions: Region[];
+}
+
 type Changed = { changed: number };
 
 /** 사용자와 에이전트가 함께 쓰는 명령. 이름마다 넣는 것과 돌려받는 것 */
 export interface PdfCommands {
   info: { input: object; output: PdfInfo };
   readText: { input: { pages?: number[]; maxChars?: number }; output: { pages: { page: number; text: string }[]; nextPage: number | null } };
+  readPieces: { input: { pages: number[] }; output: { pages: { page: number; pieces: PdfPiece[] }[] } };
   outline: { input: object; output: { items: PdfOutlineItem[] } };
   pageImage: { input: { page: number; width?: number }; output: { page: number; width: number; height: number; mimeType: string; bytes: Uint8Array } };
   search: { input: { text: string; regex?: boolean; matchCase?: boolean; wholeWord?: boolean; limit?: number }; output: { matches: PdfSearchMatch[]; more: boolean } };

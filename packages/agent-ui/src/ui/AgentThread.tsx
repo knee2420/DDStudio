@@ -1,6 +1,8 @@
 import { SelectionToolbarPrimitive, SuggestionPrimitive, ThreadPrimitive } from '@assistant-ui/react';
+import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
 import { ArrowDown, TextQuote } from 'lucide-react';
+import type { ReactNode } from 'react';
 import './agentUi.css';
 import { ApprovalBar } from './ApprovalBar';
 import { Composer, type ComposerProps } from './Composer';
@@ -28,17 +30,25 @@ function Welcome() {
   );
 }
 
+export interface AgentThreadProps extends ComposerProps {
+  /** 대화가 비었을 때. 없으면 추천 질문을 보인다 */
+  empty?: ReactNode;
+  /** 입력창 바로 위. 물음, 할 일 목록처럼 늘 보여야 하는 것 */
+  aboveComposer?: ReactNode;
+}
+
 /** 대화 목록 + 승인 바 + 입력창 */
-export function AgentThread(props: ComposerProps) {
+export function AgentThread({ empty, aboveComposer, ...props }: AgentThreadProps) {
   const m = useMessages();
-  const { messages } = useConversationState();
+  const { messages, loading } = useConversationState();
   return (
     <ThreadPrimitive.Root className="agent-thread" aria-label={m.thread} role="region">
       <div className="agent-scroll">
         <ThreadPrimitive.Viewport className="agent-viewport">
-          {messages.length === 0 && <Welcome />}
+          {loading && <Spinner label={m.loading} />}
+          {messages.length === 0 && !loading && (empty ?? <Welcome />)}
           <ThreadPrimitive.Messages>
-            {({ message }) => (message.role === 'user' ? <UserMessage /> : <AssistantMessage id={message.id} />)}
+            {({ message }) => (message.role === 'user' ? <UserMessage id={message.id} /> : <AssistantMessage id={message.id} />)}
           </ThreadPrimitive.Messages>
         </ThreadPrimitive.Viewport>
         <ThreadPrimitive.ScrollToBottom asChild>
@@ -50,6 +60,7 @@ export function AgentThread(props: ComposerProps) {
           <Button size="sm" variant="ghost"><TextQuote size={14} aria-hidden />{m.quote}</Button>
         </SelectionToolbarPrimitive.Quote>
       </SelectionToolbarPrimitive.Root>
+      {aboveComposer}
       <ApprovalBar />
       <Composer {...props} />
     </ThreadPrimitive.Root>

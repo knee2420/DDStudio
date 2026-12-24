@@ -1,0 +1,22 @@
+.app-todos summary {
+  cursor: pointer;
+}
+.app-todos ul {
+  max-height: 200px;
+  overflow: auto;
+  margin: var(--dd-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app-todos li {
+  display: flex;
+  gap: var(--dd-space-2);
+}
+.app-todos li[data-status='done'],
+.app-todos li[data-status='dropped'],
+.app-todos small {
+  color: var(--dd-muted);
+}
+.app-todos li[data-status='dropped'] span {
+  text-decoration: line-through;
+}

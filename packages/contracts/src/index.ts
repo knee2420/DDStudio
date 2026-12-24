@@ -1,25 +1,25 @@
-import { ApprovalDecision, ApprovalRequest, CommandInfo, Progress, TaskRequest } from './schema/agent';
-import { Anchor } from './schema/anchor';
-import { ErrorShape } from './schema/errors';
-import { Annotation, Marker } from './schema/marks';
+import * as activity from './schema/activity';
+import * as document from './schema/document';
+import * as errors from './schema/errors';
+import * as evaluation from './schema/evaluation';
+import * as places from './schema/places';
+import * as registry from './schema/registry';
+import * as source from './schema/source';
+import * as task from './schema/task';
+import * as workspace from './schema/workspace';
 
-export * from './schema/agent';
-export * from './schema/anchor';
+export * from './schema/activity';
+export * from './schema/document';
 export * from './schema/errors';
-export * from './schema/marks';
+export * from './schema/evaluation';
+export * from './schema/ids';
 export * from './schema/parse';
-export * from './schema/ports';
+export * from './schema/places';
+export * from './schema/registry';
+export * from './schema/source';
+export * from './schema/task';
+export * from './schema/workspace';
 
-/** 이름으로 찾는 계약 목록. 문서·도구가 쓴다. */
-export const CONTRACTS = {
-  ErrorShape,
-  Anchor,
-  Marker,
-  Annotation,
-  TaskRequest,
-  Progress,
-  ApprovalRequest,
-  ApprovalDecision,
-  CommandInfo,
-} as const;
+/** 이름으로 찾는 dto 목록. 문서·도구가 쓴다. 파일에 더하면 저절로 들어온다. */
+export const CONTRACTS = { ...places, ...task, ...activity, ...document, ...source, ...evaluation, ...errors, ...workspace, ...registry } as const;
 export type ContractName = keyof typeof CONTRACTS;

@@ -33,6 +33,19 @@ it('문서 정보, 쪽별 글, 목차, 쪽 그림을 읽는다', async () => {
   expect([...image.bytes.slice(1, 4)]).toEqual([...Buffer.from('PNG')]);
 });
 
+it('쪽을 문장과 제목과 표의 칸으로 나누고 줄마다 자리를 준다', async () => {
+  const pdf = await open('report');
+  const [first, second] = (await pdf.run('readPieces', { pages: [1, 2] })).pages;
+  const summary = first!.pieces.map((piece) => `${piece.kind}: ${piece.text}`);
+  expect(summary).toContain('heading: 1. 요약');
+  expect(summary).toContain('sentence: 2년 전 같은 조사의 21%보다 크게 늘었다.');
+  const wrapped = first!.pieces.find((piece) => piece.text.startsWith('직원 5~30명'))!;
+  expect(wrapped.text).toBe('직원 5~30명 규모의 사무실 420곳을 조사한 결과, 커피 구독을 이용하는 곳은 전체의 38%였다.');
+  expect(wrapped.regions).toHaveLength(2);
+  expect(second!.pieces.filter((piece) => piece.kind === 'cell').length).toBeGreaterThan(3);
+  expect(await failure(pdf.run('readPieces', { pages: [9] }))).toBe('invalidInput');
+});
+
 it('문서 전체를 끝까지 찾고 앞뒤 글과 자리를 준다', async () => {
   const pdf = await open(makeSamplePdf(120));
   expect((await pdf.run('search', { text: 'page 90' })).matches.map((match) => match.page)).toEqual([90]);

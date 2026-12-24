@@ -1,0 +1,68 @@
+import { defineConfig } from 'electron-vite';
+import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import type { Plugin } from 'vite';
+
+/**
+ * 개발 서버에서만 화면 맨 앞에 디버깅 도구를 넣는다. 빌드 결과에는 들어가지 않는다.
+ * 순서가 중요하다: React DevTools → react-scan → 앱(workbench.ts).
+ */
+function devOnlyScripts(): Plugin {
+  return {
+    name: 'dev-only-scripts',
+    apply: 'serve',
+    transformIndexHtml: () => [
+      { tag: 'script', attrs: { type: 'module', src: './dev/react-devtools.ts' }, injectTo: 'head-prepend' },
+      { tag: 'script', attrs: { type: 'module', src: './dev/react-scan.ts' }, injectTo: 'head' },
+    ],
+  };
+}
+
+/**
+ * PDF 엔진은 묶인 자기 파일의 옆에서 embedpdf.wasm을 찾는다. 묶는 도구는 이 파일을 모르므로 직접 옆에 둔다.
+ * 없으면 PDF를 열지 못한다.
+ */
+function pdfEngineFile(): Plugin {
+  return {
+    name: 'pdf-engine-file',
+    generateBundle() {
+      // 묶을 때 읽은 엔진 파일의 옆에 원래 것이 있다
+      const engine = [...this.getModuleIds()].find((id) => /engine-runtime-wasm32[\\/]lib[\\/]/.test(id));
+      if (engine) this.emitFile({ type: 'asset', fileName: 'chunks/embedpdf.wasm', source: readFileSync(join(dirname(engine), 'embedpdf.wasm')) });
+    },
+  };
+}
+
+const src = resolve(import.meta.dirname, 'src');
+
+// 저장소 안의 패키지는 devDependencies에 두어 함께 묶고, dependencies에 둔 것(better-sqlite3)은 그대로 불러온다
+export default defineConfig({
+  main: {
+    plugins: [pdfEngineFile()],
+    build: {
+      // 본체와, 따로 띄우는 일꾼들. 이름은 platform/utilityProcess의 WorkerName과 같다
+      rolldownOptions: {
+        input: {
+          main: resolve(src, 'code/electron-main/main.ts'),
+          documentReader: resolve(src, 'platform/documentReader/node/documentReaderWorkerMain.ts'),
+          agentHost: resolve(src, 'sessions/sessions.agent.main.ts'),
+          webContent: resolve(src, 'platform/webContentExtractor/node/webContentWorkerMain.ts'),
+        },
+      },
+    },
+  },
+  preload: {
+    build: {
+      rolldownOptions: { input: { preload: resolve(src, 'base/parts/sandbox/electron-browser/preload.ts') } },
+    },
+  },
+  renderer: {
+    root: resolve(src, 'code/electron-browser'),
+    build: {
+      outDir: resolve(import.meta.dirname, 'out/renderer'),
+      rolldownOptions: { input: { workbench: resolve(src, 'code/electron-browser/workbench/workbench.html'), capture: resolve(src, 'code/electron-browser/capture/capture.html') } },
+    },
+    plugins: [react(), devOnlyScripts()],
+  },
+});

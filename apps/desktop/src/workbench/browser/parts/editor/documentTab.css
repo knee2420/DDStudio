@@ -1,0 +1,46 @@
+.app-tab-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--dd-space-3);
+  min-height: 36px;
+  padding: 0 var(--dd-space-2) 0 var(--dd-space-4);
+  border-bottom: 1px solid var(--dd-border);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-tab-header nav {
+  display: flex;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--dd-muted);
+}
+.app-tab-header nav strong {
+  color: var(--dd-text);
+  font-weight: 500;
+}
+.app-tab-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.app-save-status {
+  flex-shrink: 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-save-status:is([data-status='failed'], [data-status='conflict'], [data-status='deleted']) {
+  color: var(--dd-danger);
+}
+.app-tab-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  height: 100%;
+  color: var(--dd-text-secondary);
+}

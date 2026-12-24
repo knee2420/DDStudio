@@ -20,6 +20,64 @@
   --marker-color: var(--dd-danger);
 }
 
+.renderer-marker[data-tone='info'] {
+  --marker-color: var(--dd-info);
+}
+
+.renderer-marker[data-tone='success'] {
+  --marker-color: var(--dd-success);
+}
+
+.renderer-marker[data-tone='warning'] {
+  --marker-color: var(--dd-warning);
+}
+
+.renderer-marker[data-tone='danger'] {
+  --marker-color: var(--dd-danger);
+}
+
+.renderer-marker[data-tone='muted'] {
+  --marker-color: var(--dd-muted);
+}
+
+.renderer-marker[data-shape='highlight'] {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--marker-color) 28%, transparent);
+}
+
+.renderer-marker[data-shape='underline'] {
+  border-radius: 0;
+  box-shadow: 0 2px 0 var(--marker-color);
+  background: transparent;
+}
+
+.renderer-marker[data-shape='box'],
+.renderer-marker[data-shape='blank'] {
+  background: transparent;
+}
+
+.renderer-marker[data-shape='blank'] {
+  outline: 2px dashed var(--marker-color);
+  box-shadow: none;
+}
+
+.renderer-marker[data-shape='strike'] {
+  box-shadow: none;
+  background: linear-gradient(transparent 46%, var(--marker-color) 46%, var(--marker-color) 54%, transparent 54%);
+}
+
+.renderer-marker[data-shape='bar'],
+.renderer-marker[data-shape='badge'] {
+  border-radius: 0;
+  box-shadow: -4px 0 0 var(--marker-color);
+  background: transparent;
+}
+
+.renderer-marker[data-shape='dim'] {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--dd-bg) 60%, transparent);
+}
+
 .renderer-marker > button:first-child {
   position: absolute;
   inset: 0;

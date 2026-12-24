@@ -1,0 +1,208 @@
+import { ErrorShape } from 'contracts';
+import { z } from 'zod';
+import { Emitter, onUnexpectedError, type Event } from '../../../base/common/event';
+import { Deferred } from '../../../base/common/async';
+import { Disposable, toDisposable, type IDisposable } from '../../../base/common/lifecycle';
+import { AppError } from './appError';
+
+/** 부탁하고 답을 받는 contract */
+export interface RequestContract<I extends z.ZodType = z.ZodType, O extends z.ZodType = z.ZodType> {
+  readonly kind: 'request';
+  /** 스펙 문서의 이름에서 `contract.`을 뺀 것 */
+  readonly name: string;
+  readonly input: I;
+  readonly output: O;
+}
+/** 답이 없는 알림 */
+export interface NoticeContract<I extends z.ZodType = z.ZodType> {
+  readonly kind: 'notice';
+  readonly name: string;
+  readonly input: I;
+}
+export type InputOf<C> = C extends { input: infer I extends z.ZodType } ? z.input<I> : never;
+export type ParsedInputOf<C> = C extends { input: infer I extends z.ZodType } ? z.output<I> : never;
+export type OutputOf<C> = C extends { output: infer O extends z.ZodType } ? z.output<O> : never;
+/** 돌려주는 쪽이 만드는 값. 비울 수 있는 칸은 적지 않아도 된다 */
+export type ReplyOf<C> = C extends { output: infer O extends z.ZodType } ? z.input<O> : never;
+
+type Shape = z.ZodRawShape;
+/** 돌려줄 것이 없는 contract의 답 */
+const nothing = z.object({});
+
+export function defineRequest<I extends Shape, O extends Shape = {}>(name: string, input: I, output?: O): RequestContract<z.ZodObject<I>, z.ZodObject<O>> {
+  return { kind: 'request', name, input: z.object(input), output: (output ? z.object(output) : nothing) as z.ZodObject<O> };
+}
+export function defineNotice<I extends Shape>(name: string, input: I): NoticeContract<z.ZodObject<I>> {
+  return { kind: 'notice', name, input: z.object(input) };
+}
+
+/** 그림과 파일의 내용 */
+export const Bytes = z.custom<Uint8Array>((value) => value instanceof Uint8Array, '바이트가 아닙니다');
+
+/** 통로를 지나가는 모양. contract가 늘어도 이 네 가지는 그대로다 */
+export type IpcMessage =
+  | { type: 'request'; id: number; name: string; input: unknown }
+  | { type: 'response'; id: number; output?: unknown; error?: ErrorShape }
+  | { type: 'cancel'; id: number }
+  | { type: 'notice'; name: string; input: unknown };
+
+export interface IpcTransport {
+  send(message: IpcMessage): void;
+  readonly onMessage: Event<IpcMessage>;
+}
+
+export interface HandlerContext {
+  /** 부탁한 쪽이 그만두면 켜진다 */
+  signal: AbortSignal;
+}
+export interface CallOptions {
+  signal?: AbortSignal;
+  /** 비우면 끝날 때까지 기다린다 */
+  timeoutMs?: number;
+}
+
+/** 부르는 쪽이 아는 모양. 화면의 서비스는 이것만 받는다 */
+export interface IContractChannel {
+  call<C extends RequestContract>(contract: C, input: InputOf<C>, options?: CallOptions): Promise<OutputOf<C>>;
+  notify<C extends NoticeContract>(contract: C, input: InputOf<C>): void;
+  handle<C extends RequestContract>(contract: C, handler: (input: ParsedInputOf<C>, context: HandlerContext) => ReplyOf<C> | void | Promise<ReplyOf<C> | void>): IDisposable;
+  on<C extends NoticeContract>(contract: C, listener: (input: ParsedInputOf<C>) => void): IDisposable;
+}
+
+function check(schema: z.ZodType, name: string, what: string, value: unknown): unknown {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  const where = result.error.issues.map((issue) => `${issue.path.map(String).join('.') || '(전체)'} ${issue.message}`).join(', ');
+  throw new AppError('invalid', `contract.${name}의 ${what}이 맞지 않습니다: ${where}`);
+}
+
+/**
+ * 통로 하나의 한쪽 끝. 양쪽이 똑같이 부르고 답할 수 있다.
+ * 보내기 전과 받은 뒤에 모두 검사하므로, 어느 쪽이 틀렸는지 그 자리에서 드러난다.
+ */
+export class ContractPeer extends Disposable implements IContractChannel {
+  private nextId = 1;
+  private readonly waiting = new Map<number, Deferred<unknown>>();
+  private readonly working = new Map<number, AbortController>();
+  private readonly handlers = new Map<string, { contract: RequestContract; handler: (input: any, context: HandlerContext) => unknown }>();
+  private readonly listeners = new Map<string, { contract: NoticeContract; emitter: Emitter<any> }>();
+
+  constructor(private readonly transport: IpcTransport) {
+    super();
+    this.register(transport.onMessage((message) => void this.receive(message)));
+  }
+
+  async call<C extends RequestContract>(contract: C, input: InputOf<C>, { signal, timeoutMs }: CallOptions = {}): Promise<OutputOf<C>> {
+    const checked = check(contract.input, contract.name, '받는 값', input);
+    if (signal?.aborted) throw new AppError('cancelled', '취소했습니다');
+    const id = this.nextId++;
+    const answer = new Deferred<unknown>();
+    this.waiting.set(id, answer);
+    const giveUp = (error: AppError) => {
+      if (!this.waiting.delete(id)) return;
+      this.transport.send({ type: 'cancel', id });
+      answer.reject(error);
+    };
+    const onAbort = () => giveUp(new AppError('cancelled', '취소했습니다'));
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = timeoutMs === undefined ? undefined : setTimeout(() => giveUp(new AppError('timeout', `답이 없습니다: contract.${contract.name}`, { retryable: true })), timeoutMs);
+    try {
+      this.transport.send({ type: 'request', id, name: contract.name, input: checked });
+      return check(contract.output, contract.name, '돌려주는 값', await answer.promise) as OutputOf<C>;
+    } finally {
+      this.waiting.delete(id);
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+
+  notify<C extends NoticeContract>(contract: C, input: InputOf<C>): void {
+    this.transport.send({ type: 'notice', name: contract.name, input: check(contract.input, contract.name, '값', input) });
+  }
+
+  handle<C extends RequestContract>(contract: C, handler: (input: ParsedInputOf<C>, context: HandlerContext) => ReplyOf<C> | void | Promise<ReplyOf<C> | void>): IDisposable {
+    if (this.handlers.has(contract.name)) throw new Error(`이미 맡은 contract입니다: ${contract.name}`);
+    this.handlers.set(contract.name, { contract, handler });
+    return toDisposable(() => this.handlers.delete(contract.name));
+  }
+
+  on<C extends NoticeContract>(contract: C, listener: (input: ParsedInputOf<C>) => void): IDisposable {
+    let entry = this.listeners.get(contract.name);
+    if (!entry) this.listeners.set(contract.name, (entry = { contract, emitter: new Emitter() }));
+    return entry.emitter.event(listener);
+  }
+
+  /** 저쪽이 사라졌다. 기다리던 부탁은 실패로 끝낸다 */
+  disconnected(reason: string): void {
+    for (const answer of this.waiting.values()) answer.reject(new AppError('io_error', reason, { retryable: true }));
+    this.waiting.clear();
+    for (const abort of this.working.values()) abort.abort();
+    this.working.clear();
+  }
+
+  override dispose(): void {
+    this.disconnected('통로가 닫혔습니다');
+    super.dispose();
+  }
+
+  private async receive(message: IpcMessage): Promise<void> {
+    switch (message.type) {
+      case 'response': {
+        const answer = this.waiting.get(message.id);
+        if (!answer) return;
+        if (message.error) answer.reject(AppError.from(message.error));
+        else answer.resolve(message.output);
+        return;
+      }
+      case 'cancel':
+        this.working.get(message.id)?.abort();
+        return;
+      case 'notice': {
+        const entry = this.listeners.get(message.name);
+        if (!entry) return;
+        try {
+          entry.emitter.fire(check(entry.contract.input, message.name, '값', message.input));
+        } catch (error) {
+          onUnexpectedError(error);
+        }
+        return;
+      }
+      case 'request': {
+        const { id, name } = message;
+        const abort = new AbortController();
+        this.working.set(id, abort);
+        try {
+          const entry = this.handlers.get(name);
+          if (!entry) throw new AppError('not_found', `맡은 곳이 없는 contract입니다: ${name}`);
+          const input = check(entry.contract.input, name, '받는 값', message.input);
+          const output = (await entry.handler(input, { signal: abort.signal })) ?? {};
+          this.transport.send({ type: 'response', id, output: check(entry.contract.output, name, '돌려주는 값', output) });
+        } catch (error) {
+          this.transport.send({ type: 'response', id, error: AppError.from(error).toShape() });
+        } finally {
+          this.working.delete(id);
+        }
+      }
+    }
+  }
+}
+
+/** 창과 본체 사이의 봉투. to와 from은 화면이 아닌 쪽의 이름이다 */
+export interface WindowEnvelope {
+  peer: 'workbench' | 'agent';
+  message: IpcMessage;
+}
+export const IPC_CHANNEL = 'ddstudio:contract';
+
+/** 한 프로그램 안에서 두 끝을 바로 잇는다. 시험에서도 실제처럼 값을 복사해 넘긴다 */
+export function createTransportPair(): [IpcTransport, IpcTransport] {
+  const [a, b] = [new Emitter<IpcMessage>(), new Emitter<IpcMessage>()];
+  const post = (to: Emitter<IpcMessage>) => (message: IpcMessage) => {
+    const copy = structuredClone(message);
+    queueMicrotask(() => to.fire(copy));
+  };
+  return [
+    { send: post(b), onMessage: a.event },
+    { send: post(a), onMessage: b.event },
+  ];
+}

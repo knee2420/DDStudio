@@ -91,7 +91,7 @@ it('명령 실험실의 모든 명령이 예시 값으로 돈다', async () => {
     if (expected === '성공') await expect.element(page.getByText(new RegExp(`${name}: \\d+ms`)).first()).toBeVisible();
     await expect.element(page.getByText(expected, { exact: true })).toBeVisible();
   };
-  for (const name of ['info', 'readText', 'outline', 'pageImage', 'search', 'locate', 'checkEvidence']) await ran(name);
+  for (const name of ['info', 'readText', 'readPieces', 'outline', 'pageImage', 'search', 'locate', 'checkEvidence']) await ran(name);
   for (const name of ['addMarks', 'listMarks', 'updateMark', 'replyMark', 'reviewMark', 'exportMarks', 'removeMarks', 'importMarks']) await ran(name);
   for (const name of ['rotatePages', 'movePages', 'insertBlankPage', 'insertPdf', 'deletePages', 'extractPages', 'undo', 'redo', 'save']) await ran(name);
   await ran('applyRedactions', '실패');

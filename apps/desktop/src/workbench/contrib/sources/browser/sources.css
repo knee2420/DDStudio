@@ -1,0 +1,123 @@
+.app-outside {
+  flex-shrink: 0;
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--dd-border);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-outside[data-over] {
+  outline: 2px dashed var(--dd-accent);
+  outline-offset: -4px;
+}
+.app-outside > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  padding: var(--dd-space-1) var(--dd-space-2);
+  cursor: pointer;
+}
+.app-outside ul,
+.app-piece-list,
+.app-source-card ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-outside li {
+  display: flex;
+  align-items: center;
+  padding-right: var(--dd-space-2);
+}
+.app-outside li > button:first-child,
+.app-source-card li > button {
+  flex: 1;
+  min-width: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.app-outside li > button:first-child:hover,
+.app-source-card li > button:hover:enabled {
+  background: var(--dd-hover);
+}
+.app-outside li > button:first-child > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-outside small,
+.app-source-card small {
+  color: var(--dd-muted);
+}
+.app-source-card {
+  height: 100%;
+  overflow: auto;
+  padding: var(--dd-space-3);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-source-card h3,
+.app-source-card h4 {
+  margin: var(--dd-space-2) 0 var(--dd-space-1);
+  font-size: var(--dd-ui-size);
+  overflow-wrap: anywhere;
+}
+.app-source-card p {
+  margin: 0 0 var(--dd-space-2);
+  color: var(--dd-text-secondary);
+}
+.app-source-card ol > li > button {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  width: 100%;
+}
+.app-source-card input {
+  width: 48px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-bg);
+  color: inherit;
+  font: inherit;
+}
+.app-source-card textarea {
+  width: 100%;
+  min-height: 60px;
+  box-sizing: border-box;
+  border: 1px solid var(--dd-accent);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-bg);
+  color: inherit;
+  font: inherit;
+}
+.app-source-card blockquote {
+  margin: 0 0 var(--dd-space-2);
+  padding-left: var(--dd-space-2);
+  border-left: 2px solid var(--dd-success);
+}
+.app-piece-list > li[data-kind='heading'] > button {
+  font-weight: 600;
+}
+.app-pieces {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--dd-space-6) max(var(--dd-space-6), calc(50% - 360px));
+  outline: none;
+  line-height: 1.7;
+  user-select: text;
+}
+.app-pieces > p {
+  margin: 0 0 var(--dd-space-2);
+  white-space: pre-wrap;
+}
+.app-pieces > p[data-kind='heading'] {
+  margin-top: var(--dd-space-5);
+  font-size: 1.2em;
+  font-weight: 700;
+}

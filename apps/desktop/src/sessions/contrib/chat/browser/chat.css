@@ -1,0 +1,88 @@
+.app-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.app-chat > header {
+  display: flex;
+  flex-shrink: 0;
+  padding: var(--dd-space-1);
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-chat-history {
+  flex-shrink: 0;
+  max-height: 40%;
+  padding: var(--dd-space-2);
+  overflow: auto;
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-chat > .agent-thread {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+/* 긴 한 줄이 칸을 밀어 넓히지 않게 한다 */
+.app-chat > .agent-thread > * {
+  min-width: 0;
+}
+.app-chat-trays {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--dd-space-1);
+}
+.app-chat-trays > * {
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-chat-button {
+  position: fixed;
+  right: var(--dd-space-4);
+  bottom: var(--dd-space-4);
+  z-index: var(--dd-z-floating);
+  border-radius: var(--dd-radius-full);
+}
+.app-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--dd-ui-size-xs);
+}
+.app-chips > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  max-width: 100%;
+  padding: 0 var(--dd-space-1);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+}
+.app-chips .app-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-chips small,
+.app-choice small {
+  color: var(--dd-muted);
+}
+.app-chip-role {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dd-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.app-choice small {
+  display: block;
+}

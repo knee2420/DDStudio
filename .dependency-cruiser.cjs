@@ -37,6 +37,62 @@ module.exports = {
       from: { path: '^packages/(agent-runtime|contracts|filesystem|local-store|process-host|release-kit)/src/' },
       to: { path: '^packages/design-kit/' },
     },
+    ...[
+      // 앱의 층. 아래로만 가져온다
+      ['base', []],
+      ['platform', ['base']],
+      ['editor', ['base', 'platform']],
+      ['workbench', ['base', 'platform', 'editor']],
+      ['sessions', ['base', 'platform', 'editor', 'workbench']],
+    ].map(([layer, below]) => ({
+      name: `app-layer-${layer}`,
+      comment: '앱의 층은 base ← platform ← editor ← workbench ← sessions ← code 로만 쌓인다. 위의 것을 아래에서 가져오지 않는다.',
+      severity: 'error',
+      from: { path: `^apps/desktop/src/${layer}/` },
+      to: { path: '^apps/desktop/src/', pathNot: `^apps/desktop/src/(${[layer, ...below].join('|')})/` },
+    })),
+    ...[
+      // 도는 곳. common은 어디서나 돌고, 화면과 본체는 서로의 파일을 가져오지 않는다
+      ['common', ['common']],
+      ['browser', ['common', 'browser']],
+      ['electron-browser', ['common', 'browser', 'electron-browser']],
+      ['node', ['common', 'node']],
+      ['electron-main', ['common', 'node', 'electron-main']],
+    ].map(([place, allowed]) => ({
+      name: `app-runs-in-${place}`,
+      comment: '도는 곳이 다른 파일은 가져오지 않는다. 화면과 본체는 common의 contract로만 말한다.',
+      severity: 'error',
+      from: { path: `^apps/desktop/src/.*/${place}/` },
+      to: { path: '^apps/desktop/src/.*/(common|browser|electron-browser|node|electron-main)/', pathNot: `/(${allowed.join('|')})/` },
+    })),
+    {
+      name: 'app-common-is-pure',
+      comment: 'common은 Node도 Electron도 React도 쓰지 않는다. 그래야 화면과 본체가 함께 쓴다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/.*/common/' },
+      to: { path: ['^node:', '^(react|react-dom|electron)$', 'node_modules/(react|react-dom|electron)/'], dependencyTypesNot: ['type-only'] },
+    },
+    {
+      name: 'app-electron-stays-put',
+      comment: 'Electron은 electron-main과 preload에서만 안다. 나머지는 INativeHost 같은 인터페이스로 쓴다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/', pathNot: ['/electron-main/', '/sandbox/electron-browser/preload\\.ts$'] },
+      to: { path: ['^electron$', 'node_modules/electron/'] },
+    },
+    {
+      name: 'app-contrib-is-optional',
+      comment: '기능(contrib)은 빼도 앱이 켜져야 한다. 모아 부르는 *.main.ts와 *.all.ts만 안다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/', pathNot: ['/contrib/', '\\.(main|all)\\.ts$'] },
+      to: { path: '^apps/desktop/src/(editor|workbench|sessions)/contrib/' },
+    },
+    {
+      name: 'app-contrib-talks-through-common',
+      comment: '다른 기능의 것은 그 기능의 common/에 있는 것만 쓴다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/(editor|workbench|sessions)/contrib/([^/]+)/' },
+      to: { path: '^apps/desktop/src/(editor|workbench|sessions)/contrib/', pathNot: ['^apps/desktop/src/$1/contrib/$2/', '^apps/desktop/src/(editor|workbench|sessions)/contrib/[^/]+/common/'] },
+    },
     {
       name: 'not-to-unresolvable',
       comment: '찾을 수 없는 대상을 가져오지 않는다. 패키지의 출구(exports)에 없는 깊은 경로도 여기서 걸린다.',

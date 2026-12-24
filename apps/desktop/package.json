@@ -1,27 +1,60 @@
 {
   "name": "desktop",
   "private": true,
-  "main": "./out/main/index.js",
+  "main": "./out/main/main.js",
   "scripts": {
     "postinstall": "install-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "devtools": "react-devtools",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json"
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run --project node --project browser",
+    "test:node": "vitest run --project node",
+    "test:browser": "vitest run --project browser",
+    "test:e2e": "electron-vite build && vitest run --project e2e",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0"
   },
   "devDependencies": {
+    "@mozilla/readability": "0.6.0",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/turndown": "5.0.6",
     "@vitejs/plugin-react": "6.3.1",
+    "@vitest/browser-playwright": "5.1.2",
+    "agent-runtime": "workspace:*",
+    "agent-ui": "workspace:*",
+    "contracts": "workspace:*",
+    "design-kit": "workspace:*",
+    "dev-book": "workspace:*",
+    "editor-blocknote": "workspace:*",
+    "editor-outline": "workspace:*",
     "electron": "45.8.2",
     "electron-vite": "6.0.0",
+    "eslint": "10.17.0",
+    "filesystem": "workspace:*",
+    "linkedom": "0.18.15",
+    "local-store": "workspace:*",
+    "lucide-react": "1.95.0",
+    "navigator": "workspace:*",
+    "playwright": "1.66.1",
+    "process-host": "workspace:*",
     "react": "19.3.1",
     "react-devtools": "8.0.1",
     "react-devtools-core": "8.0.1",
     "react-dom": "19.3.1",
     "react-scan": "0.5.7",
+    "renderer": "workspace:*",
+    "turndown": "7.2.5",
     "typescript": "6.0.3",
-    "vite": "8.4.5"
+    "typescript-eslint": "8.77.0",
+    "version-control": "workspace:*",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "workspace-layout": "workspace:*",
+    "zod": "4.6.7"
   }
 }

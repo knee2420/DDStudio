@@ -63,6 +63,8 @@ export interface OpenPanelOptions {
   referenceGroupId?: string;
   preview?: boolean;
   pinned?: boolean;
+  /** 보던 탭을 그대로 두고 뒤에서 연다 */
+  inactive?: boolean;
 }
 
 export interface WorkspaceShellHandle {
@@ -93,6 +95,8 @@ export interface WorkspaceShellProps {
   services?: WorkspaceServices;
   initialSidebar?: Partial<SidebarLayoutState>;
   activityItems?: ActivityBarItem[];
+  /** 세로 줄의 맨 위. 앱 메뉴를 놓는다 */
+  activityHeader?: ReactNode;
   activityFooter?: ReactNode;
   leftSidebarTitle?: string;
   leftSidebarContent?: (activeView: string) => ReactNode;
@@ -116,6 +120,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     services,
     initialSidebar,
     activityItems,
+    activityHeader,
     activityFooter,
     leftSidebarTitle = '탐색기',
     leftSidebarContent,
@@ -219,6 +224,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
         params: mergedParams,
         minimumWidth: def?.minWidth,
         minimumHeight: def?.minHeight,
+        inactive: options.inactive && Boolean(api.activePanel),
         position: targetGroup
           ? { referenceGroup: targetGroup.id, direction: options.direction ?? 'within' }
           : undefined,
@@ -564,6 +570,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
           activeId={sidebar.leftActiveView}
           open={sidebar.leftOpen}
           onSelect={toggleLeftSidebar}
+          headerItems={activityHeader}
           footerItems={activityFooter}
         />
 
@@ -573,6 +580,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
             title={resolvedActivityItems.find((i) => i.id === sidebar.leftActiveView)?.label ?? leftSidebarTitle}
             width={sidebar.leftWidth}
             onClose={() => updateSidebar((prev) => ({ ...prev, leftOpen: false }))}
+            onResize={(leftWidth) => updateSidebar((prev) => ({ ...prev, leftWidth }))}
           >
             {leftSidebarContent(sidebar.leftActiveView)}
           </SidebarPane>
@@ -609,6 +617,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
             title={rightSidebarTitle}
             width={sidebar.rightWidth}
             onClose={toggleRightSidebar}
+            onResize={(rightWidth) => updateSidebar((prev) => ({ ...prev, rightWidth }))}
           >
             {rightSidebarContent}
           </SidebarPane>

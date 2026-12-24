@@ -2,13 +2,15 @@ import Database from 'better-sqlite3';
 import { Kysely } from 'kysely';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { LocalStore, OpenLocalStoreOptions, StoreDiagnostics } from '../core/contracts';
+import type { LocalStore, OpenLocalStoreOptions, RecordRepos, StoreDiagnostics } from '../core/contracts';
 import { LocalStoreError } from '../core/errors';
 import type { StoreMigrations } from '../core/migrations/types';
 import { createConversationRepo } from '../core/repositories/conversationRepo';
+import { createPieceRepo } from '../core/repositories/pieceRepo';
+import { createRecordRepo } from '../core/repositories/recordRepo';
 import { createTaskRepo } from '../core/repositories/taskRepo';
 import { createWorkspaceRepo } from '../core/repositories/workspaceRepo';
-import { STORE_TABLES, type LocalStoreDatabase, type StoreTable } from '../core/schemaTypes';
+import { RECORD_TABLES, STORE_TABLES, type LocalStoreDatabase, type RecordTable, type StoreTable } from '../core/schemaTypes';
 import { checkIntegrity, createBackup } from './backupAdapter';
 import { assertKnownSchema, migrateToLatest, readAppliedMigrations } from './migrationAdapter';
 import { toStoreError, TransactionalSqliteDialect } from './sqliteDialect';
@@ -39,6 +41,7 @@ function createDiagnostics(raw: Database.Database, dbPath: string): StoreDiagnos
   return {
     overview() {
       const pageCount = raw.pragma('page_count', { simple: true }) as number;
+      const tables = new Set(raw.prepare("select name from sqlite_master where type = 'table'").pluck().all());
       const pageSize = raw.pragma('page_size', { simple: true }) as number;
       return {
         dbPath,
@@ -48,7 +51,8 @@ function createDiagnostics(raw: Database.Database, dbPath: string): StoreDiagnos
         sizeBytes: pageCount * pageSize,
         appliedMigrations: readAppliedMigrations(raw),
         rowCounts: Object.fromEntries(
-          STORE_TABLES.map((t) => [t, raw.prepare(`select count(*) from ${t}`).pluck().get() as number]),
+          // 다른 버전이 만든 DB에는 아직 없는 표가 있을 수 있다
+          STORE_TABLES.map((t) => [t, tables.has(t) ? (raw.prepare(`select count(*) from ${t}`).pluck().get() as number) : 0]),
         ) as Record<StoreTable, number>,
       };
     },
@@ -98,6 +102,10 @@ export async function openStoreWithMigrations(
       conversations: withStoreErrors(createConversationRepo(db, now)),
       tasks: withStoreErrors(createTaskRepo(db, now)),
       workspaces: withStoreErrors(createWorkspaceRepo(db, now)),
+      records: Object.fromEntries(
+        (Object.keys(RECORD_TABLES) as RecordTable[]).map((table) => [table, withStoreErrors(createRecordRepo(db, table, now))]),
+      ) as unknown as RecordRepos,
+      pieces: withStoreErrors(createPieceRepo(db)),
       diagnostics: createDiagnostics(conn, dbPath),
       preMigrationBackup,
       async backup() {

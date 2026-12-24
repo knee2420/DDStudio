@@ -9,7 +9,7 @@ import '../dev.css';
 import { useSample } from '../samples';
 
 const EXAMPLES: [group: string, commands: Partial<Record<PdfCommandName, unknown>>][] = [
-  ['읽기', { info: {}, readText: { pages: [2] }, outline: {}, pageImage: { page: 2, width: 600 }, search: { text: '\\d+(\\.\\d+)?%', regex: true, limit: 5 } }],
+  ['읽기', { info: {}, readText: { pages: [2] }, readPieces: { pages: [2] }, outline: {}, pageImage: { page: 2, width: 600 }, search: { text: '\\d+(\\.\\d+)?%', regex: true, limit: 5 } }],
   ['근거', { locate: { quote: '연평균 성장률은 17.5%이며' }, checkEvidence: { evidence: { quote: '연평균 성장률은 17.5%이며', parts: [{ page: 1, region: { x: 0.1, y: 0.1, width: 0.3, height: 0.02 } }] } } }],
   ['표시', { listMarks: {}, addMarks: { marks: [{ kind: 'highlight', quote: '1,240억 원', text: '핵심' }, { kind: 'box', parts: [{ page: 2, region: { x: 0.09, y: 0.21, width: 0.82, height: 0.18 } }], text: '표' }] }, updateMark: { id: '(표시 id)', text: '바꾼 메모' }, replyMark: { id: '(표시 id)', text: '확인했습니다' }, reviewMark: { id: '(표시 id)', status: 'accepted' }, removeMarks: { ids: ['(표시 id)'] }, exportMarks: {}, importMarks: { json: '(뽑은 표시)' } }],
   ['양식', { listFields: {}, fillFields: { values: { company: '가상 상사' } } }],

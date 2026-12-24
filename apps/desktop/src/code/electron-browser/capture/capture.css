@@ -1,0 +1,16 @@
+body {
+  margin: 0;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+}
+/* 스크롤 상자 대신 창 전체가 길어진다 */
+.app-document,
+.app-document-body,
+.app-document-scroll {
+  height: auto;
+  overflow: visible;
+}
+/* 글자 수는 문서의 모습이 아니다 */
+.dd-word-count {
+  display: none;
+}

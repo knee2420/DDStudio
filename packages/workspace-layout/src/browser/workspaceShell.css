@@ -55,7 +55,37 @@
   line-height: 15px;
 }
 
+.dd-ws-sidebar-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.dd-ws-sidebar--left .dd-ws-sidebar-resize {
+  right: 0;
+}
+
+.dd-ws-sidebar--right .dd-ws-sidebar-resize {
+  left: 0;
+}
+
+.dd-ws-sidebar-resize:hover,
+.dd-ws-sidebar-resize:focus-visible {
+  background: var(--dd-accent);
+  outline: none;
+}
+
+/* 트리처럼 높이가 정해져야 하는 내용이 칸을 가득 채운다. 더 긴 내용은 그대로 스크롤된다 */
+.dd-ws-sidebar-content {
+  height: 100%;
+}
+
 .dd-ws-sidebar {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -194,6 +224,7 @@
 
 /* Watermark */
 .dd-ws-watermark {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;

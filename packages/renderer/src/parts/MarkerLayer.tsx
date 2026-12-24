@@ -19,7 +19,7 @@ export function MarkerLayer({ markers, active, onClick, onContinue }: MarkerLaye
     const { x, y, width, height } = marker.region;
     const isActive = active != null && (marker.id === active || marker.group === active);
     return (
-      <div key={marker.id} className="renderer-marker" data-kind={marker.kind} data-active={isActive || undefined} style={{ left: percent(x), top: percent(y), width: percent(width), height: percent(height) }}>
+      <div key={marker.id} className="renderer-marker" data-kind={marker.kind} data-tone={marker.tone} data-shape={marker.shape} data-active={isActive || undefined} style={{ left: percent(x), top: percent(y), width: percent(width), height: percent(height) }}>
         <button type="button" aria-label={marker.label ?? m.marker} title={marker.label} aria-current={isActive || undefined} onClick={() => onClick?.(marker)} />
         {marker.continuesOn && <button type="button" className="renderer-continue" onClick={() => onContinue?.(marker.continuesOn!)}>{marker.continuesOn}{m.continues}</button>}
       </div>

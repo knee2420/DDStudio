@@ -1,0 +1,78 @@
+.app-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.app-status {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 1.5em;
+}
+.app-status[data-tone='success'] { color: var(--dd-success); }
+.app-status[data-tone='warning'] { color: var(--dd-warning); }
+.app-status[data-tone='danger'] { color: var(--dd-danger); }
+.app-status[data-tone='info'] { color: var(--dd-info); }
+.app-status[data-tone='muted'] { color: var(--dd-muted); }
+.app-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.app-link:hover {
+  text-decoration: underline;
+}
+.app-activity {
+  font-size: var(--dd-ui-size-sm);
+}
+.app-activity-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dd-space-2);
+  padding: 2px 0;
+  list-style: none;
+}
+summary.app-activity-line {
+  cursor: pointer;
+}
+.app-activity[open] > summary > svg:last-child {
+  transform: rotate(90deg);
+}
+.app-activity-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-activity small {
+  color: var(--dd-muted);
+}
+.app-activity > ul {
+  max-height: 240px;
+  margin: 0;
+  padding: 0 0 0 var(--dd-space-5);
+  overflow: auto;
+  list-style: none;
+}
+.app-activity > ul > li {
+  display: flex;
+  gap: var(--dd-space-2);
+  padding: 1px 0;
+}
+.app-activity-children {
+  margin-left: 6px;
+  padding-left: var(--dd-space-3);
+  border-left: 1px solid var(--dd-border);
+}
+.app-activity-reason {
+  margin: 0 0 var(--dd-space-1) var(--dd-space-5);
+  color: var(--dd-text-secondary);
+  overflow-wrap: anywhere;
+}

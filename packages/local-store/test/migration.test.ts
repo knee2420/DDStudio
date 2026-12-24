@@ -13,7 +13,7 @@ describe('마이그레이션', () => {
   it('빈 DB를 최신 스키마로 만든다', async () => {
     const store = await temp.open(await temp.createDir());
     const overview = store.diagnostics.overview();
-    expect(overview.appliedMigrations).toEqual(['v001_initial']);
+    expect(overview.appliedMigrations).toEqual(['v001_initial', 'v002_workbench']);
     expect(Object.keys(overview.rowCounts)).toEqual([...STORE_TABLES]);
     expect(overview.journalMode).toBe('wal');
     expect(overview.foreignKeys).toBe(true);

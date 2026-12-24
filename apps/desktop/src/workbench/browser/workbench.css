@@ -1,0 +1,121 @@
+/* 앱의 틀. 색과 간격은 design-kit의 토큰만 쓴다 */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+}
+
+/* 창을 가득 채우므로 패키지가 그리는 테두리를 없앤다 */
+.dd-ws-shell.app-shell {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.app-fill {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-floating);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-3);
+  background: var(--dd-bg);
+}
+.app-welcome h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.app-welcome p {
+  margin: 0;
+  color: var(--dd-text-secondary);
+}
+.app-welcome ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.app-right {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-right-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-right-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  padding: var(--dd-space-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--dd-text-secondary);
+  font: inherit;
+  font-size: var(--dd-ui-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app-right-tabs button:hover {
+  color: var(--dd-text);
+}
+.app-right-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--dd-accent);
+  color: var(--dd-text);
+}
+.app-right-body > * {
+  box-sizing: border-box;
+}
+.app-right-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.app-count {
+  min-width: 16px;
+  padding: 0 var(--dd-space-1);
+  box-sizing: border-box;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  font-size: var(--dd-ui-size-xs);
+  text-align: center;
+}
+
+.app-empty {
+  padding: var(--dd-space-4);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+  text-align: center;
+}
+
+.app-toast-action {
+  margin-top: var(--dd-space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dd-accent);
+  font: inherit;
+  cursor: pointer;
+}

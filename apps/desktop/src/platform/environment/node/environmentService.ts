@@ -1,0 +1,30 @@
+import { join, resolve } from 'node:path';
+import type { IEnvironmentService } from '../common/environment';
+
+export class EnvironmentService implements IEnvironmentService {
+  readonly databasePath: string;
+  readonly backupsPath: string;
+  readonly logPath: string;
+  readonly snapshotsPath: string;
+  readonly sourcesPath: string;
+  readonly imagesPath: string;
+  readonly versionsPath: string;
+  readonly folderToOpen: string | null;
+  readonly headless: boolean;
+  readonly agentProvider: string | null;
+
+  constructor(userDataPath: string, args: readonly string[], env: Readonly<Record<string, string | undefined>>) {
+    const option = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+    this.databasePath = join(userDataPath, 'store.db');
+    this.backupsPath = join(userDataPath, 'backups');
+    this.logPath = join(userDataPath, 'logs', 'main.log');
+    this.snapshotsPath = join(userDataPath, 'snapshots');
+    this.sourcesPath = join(userDataPath, 'sources');
+    this.imagesPath = join(userDataPath, 'images');
+    this.versionsPath = join(userDataPath, 'versions');
+    const folder = option('folder');
+    this.folderToOpen = folder ? resolve(folder) : null;
+    this.headless = args.includes('--headless-window');
+    this.agentProvider = option('agent-provider') ?? env['DDSTUDIO_AGENT_PROVIDER'] ?? null;
+  }
+}

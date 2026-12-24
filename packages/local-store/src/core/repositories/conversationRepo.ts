@@ -29,10 +29,11 @@ export function createConversationRepo(db: Kysely<LocalStoreDatabase>, now: () =
       return toSession(row);
     },
 
-    async listSessions({ limit = DEFAULT_LIMIT, offset = 0 } = {}) {
+    async listSessions({ limit = DEFAULT_LIMIT, offset = 0, workspacePath } = {}) {
       const rows = await db
         .selectFrom('sessions')
         .selectAll()
+        .$if(workspacePath !== undefined, (query) => query.where('workspace_path', '=', workspacePath!))
         .orderBy('updated_at', 'desc')
         .orderBy('id')
         .limit(limit)

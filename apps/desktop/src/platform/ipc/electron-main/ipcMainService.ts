@@ -1,0 +1,62 @@
+import { ipcMain, type WebContents } from 'electron';
+import { Emitter } from '../../../base/common/event';
+import { Disposable, toDisposable, type IDisposable } from '../../../base/common/lifecycle';
+import type { IAgentRelay, IWindowChannel } from '../common/channels';
+import { ContractPeer, IPC_CHANNEL, type HandlerContext, type InputOf, type IpcMessage, type NoticeContract, type ParsedInputOf, type ReplyOf, type RequestContract, type WindowEnvelope } from '../common/ipc';
+
+type Handler = (input: any, context: HandlerContext) => unknown;
+
+/** workbench 본체 쪽 끝. 창마다 끝을 하나씩 두고, 맡은 일은 모든 창이 함께 쓴다 */
+export class IpcMainService extends Disposable implements IWindowChannel {
+  private readonly handlers = new Map<RequestContract, Handler>();
+  private readonly windows = new Map<number, { contents: WebContents; peer: ContractPeer; received: Emitter<IpcMessage> }>();
+  private readonly agentMessage = this.register(new Emitter<IpcMessage>());
+  readonly agentRelay: IAgentRelay = {
+    onMessage: this.agentMessage.event,
+    send: (message) => {
+      for (const { contents } of this.windows.values()) this.post(contents, 'agent', message);
+    },
+  };
+
+  constructor() {
+    super();
+    const receive = (event: Electron.IpcMainEvent, envelope: WindowEnvelope) => {
+      const window = this.windows.get(event.sender.id);
+      // 우리가 연 창의 맨 위 화면에서 온 것만 받는다. 문서에 끼워 넣은 웹 페이지는 부를 수 없다
+      if (!window || event.senderFrame !== event.sender.mainFrame) return;
+      if (envelope?.peer === 'agent') this.agentMessage.fire(envelope.message);
+      else if (envelope?.peer === 'workbench') window.received.fire(envelope.message);
+    };
+    ipcMain.on(IPC_CHANNEL, receive);
+    this.register(toDisposable(() => ipcMain.off(IPC_CHANNEL, receive)));
+  }
+
+  addWindow(contents: WebContents): IDisposable {
+    const received = new Emitter<IpcMessage>();
+    const peer = new ContractPeer({ send: (message) => this.post(contents, 'workbench', message), onMessage: received.event });
+    for (const [contract, handler] of this.handlers) peer.handle(contract, handler as never);
+    const { id } = contents;
+    this.windows.set(id, { contents, peer, received });
+    return toDisposable(() => {
+      this.windows.delete(id);
+      peer.dispose();
+    });
+  }
+
+  handle<C extends RequestContract>(contract: C, handler: (input: ParsedInputOf<C>, context: HandlerContext) => ReplyOf<C> | void | Promise<ReplyOf<C> | void>): IDisposable {
+    this.handlers.set(contract, handler);
+    const added = [...this.windows.values()].map(({ peer }) => peer.handle(contract, handler));
+    return toDisposable(() => {
+      this.handlers.delete(contract);
+      for (const item of added) item.dispose();
+    });
+  }
+
+  notify<C extends NoticeContract>(contract: C, input: InputOf<C>): void {
+    for (const { peer } of this.windows.values()) peer.notify(contract, input);
+  }
+
+  private post(contents: WebContents, peer: WindowEnvelope['peer'], message: IpcMessage): void {
+    if (!contents.isDestroyed()) contents.send(IPC_CHANNEL, { peer, message } satisfies WindowEnvelope);
+  }
+}

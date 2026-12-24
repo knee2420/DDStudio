@@ -1,7 +1,9 @@
 import type { StoreMigrations } from './types';
 import { v001Initial } from './v001_initial';
+import { v002Workbench } from './v002_workbench';
 
 // 앱이 번들되면 폴더를 읽어 찾을 수 없으므로 여기에 직접 적는다.
 export const MIGRATIONS: StoreMigrations = {
   v001_initial: v001Initial,
+  v002_workbench: v002Workbench,
 };

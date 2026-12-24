@@ -3,13 +3,13 @@ import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
 import { z } from 'zod';
-import { CONTRACTS, ContractError, parseContract, type ContractName } from '../../src/index';
-import { EXAMPLES } from '../examples';
+import { CONTRACTS, ContractError, parseContract } from '../../src/index';
+import { EXAMPLES, type ExampleName } from '../examples';
 
-const NAMES = Object.keys(CONTRACTS) as ContractName[];
+const NAMES = Object.keys(EXAMPLES) as ExampleName[];
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
-function check(name: ContractName, text: string): { ok: boolean; detail: string } {
+function check(name: ExampleName, text: string): { ok: boolean; detail: string } {
   try {
     return { ok: true, detail: pretty(parseContract(name, CONTRACTS[name], JSON.parse(text))) };
   } catch (error) {
@@ -19,10 +19,10 @@ function check(name: ContractName, text: string): { ok: boolean; detail: string 
 }
 
 function Explorer({ log }: { log: (message: string) => void }) {
-  const [name, setName] = useState<ContractName>('Anchor');
+  const [name, setName] = useState<ExampleName>('Anchor');
   const [text, setText] = useState(pretty(EXAMPLES.Anchor.valid));
   const result = check(name, text);
-  const open = (next: ContractName, kind: 'valid' | 'invalid') => {
+  const open = (next: ExampleName, kind: 'valid' | 'invalid') => {
     setName(next);
     setText(pretty(EXAMPLES[next][kind]));
     log(`${next} ${kind === 'valid' ? '올바른' : '틀린'} 예시`);

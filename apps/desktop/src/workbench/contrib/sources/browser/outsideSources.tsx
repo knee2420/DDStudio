@@ -1,0 +1,63 @@
+import { Button } from 'design-kit/core/inputs/button';
+import { useState } from 'react';
+import { useObservable } from '../../../../base/browser/useObservable';
+import { ICommandService } from '../../../../platform/commands/common/commands';
+import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { INotificationService } from '../../../../platform/notification/common/notification';
+import { Icon } from '../../../browser/icons';
+import { OpenDocument } from '../../../services/editor/common/editorService';
+import { AddOutsideSource, ISourcesService, KeepAsScrap, RemoveOutsideSource } from '../common/sources';
+import { statusOf } from './sourceStatus';
+
+/** 작업 폴더 밖의 자료. 끌어다 놓아도 들어온다. 원래 파일은 건드리지 않고 사본을 둔다 */
+export function OutsideSources() {
+  const sources = useService(ISourcesService);
+  const commands = useService(ICommandService);
+  const notifications = useService(INotificationService);
+  const outside = useObservable(sources.outside);
+  const [over, setOver] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  return (
+    <details
+      className="app-outside"
+      open
+      data-over={over || undefined}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setOver(false);
+        void sources.add([...event.dataTransfer.files]).catch((error: unknown) => notifications.error(error, '자료를 넣지 못했습니다'));
+      }}
+    >
+      <summary>
+        폴더 밖 자료 {outside.length > 0 && <span className="app-count">{outside.length}</span>}
+        <span className="app-spacer" />
+        <Button variant="ghost" size="icon" aria-label="자료 들이기" title="자료 들이기" onClick={(event) => { event.preventDefault(); commands.run(AddOutsideSource); }}><Icon name="file-plus" /></Button>
+      </summary>
+      {outside.length === 0 && <p className="app-empty">PDF, 그림, 글 파일을 여기에 놓으세요</p>}
+      <ul>
+        {outside.map((source) => (
+          <li key={source.sourceId}>
+            <button type="button" title={source.title} onClick={() => commands.run(OpenDocument, { target: { uri: null, sourceId: source.sourceId, anchor: null } })}>
+              <span>{source.title}</span>
+              <small>{statusOf(source)}{source.markSets > 0 && ` · 마킹 ${source.markSets}벌`}</small>
+            </button>
+            {removing === source.sourceId ? (
+              <Button size="xs" variant="danger" onBlur={() => setRemoving(null)} onClick={() => { setRemoving(null); commands.run(RemoveOutsideSource, { sourceId: source.sourceId }); }}>정말 빼기</Button>
+            ) : (
+              <>
+                {source.fetchedAt !== null && <Button variant="ghost" size="icon" aria-label="스크랩으로 남기기" title="스크랩으로 남기기" onClick={() => commands.run(KeepAsScrap, { sourceId: source.sourceId })}><Icon name="save" /></Button>}
+                <Button variant="ghost" size="icon" aria-label={`${source.title} 빼기`} title="목록에서 빼기" onClick={() => setRemoving(source.sourceId)}><Icon name="trash" /></Button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

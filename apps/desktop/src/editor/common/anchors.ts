@@ -1,0 +1,131 @@
+import type { Anchor, Uri } from 'contracts';
+import { splitText } from './documentText';
+
+export interface TextSpan {
+  start: number;
+  end: number;
+}
+
+/** 표기와 빈칸을 뺀 글. 화면에 보이는 글과 파일의 글을 맞대어 볼 때 쓴다 */
+export interface PlainText {
+  text: string;
+  /** 뺀 글의 몇 번째 글자가 원래 어디였는지 */
+  at: number[];
+}
+
+const DROPPED = /[\s\u200b\ufeff*_`~#>|\\[\]()!:=^@-]/;
+
+/** 파일의 글에서. 링크 주소처럼 화면에 보이지 않는 것도 뺀다 */
+export function plainOfMarkdown(text: string): PlainText {
+  const hidden = /\]\([^()\s]*(?:\([^()]*\)[^()\s]*)*(?:\s+"[^"]*")?\)|\[\^[^\]]+\]|<[^>\n]+>|^\s*\d+[.)]\s/gm;
+  const skip: TextSpan[] = [];
+  for (const match of text.matchAll(hidden)) skip.push({ start: match.index, end: match.index + match[0].length });
+  // `[wikilink target="문서" heading="제목" label="보일 글"]`은 화면에 보이는 값만 남긴다
+  for (const match of text.matchAll(/\[(?:wikilink|mention|tag|date)\s[^\]\n]*\]/g)) {
+    const values = new Map([...match[0].matchAll(/(\w+)="([^"]*)"/g)].map((found) => [found[1]!, { start: match.index + found.index + found[1]!.length + 2, end: match.index + found.index + found[0].length - 1 }]));
+    const shown = values.has('label') ? ['label'] : ['target', 'heading', 'name', 'date', 'time', 'id'];
+    let from = match.index;
+    for (const name of shown) {
+      const value = values.get(name);
+      if (!value) continue;
+      skip.push({ start: from, end: value.start });
+      from = value.end;
+    }
+    skip.push({ start: from, end: match.index + match[0].length });
+  }
+  skip.sort((a, b) => a.start - b.start);
+  let next = 0;
+  return keep(text, (index) => {
+    while (skip[next] && skip[next]!.end <= index) next += 1;
+    return !(skip[next] && skip[next]!.start <= index);
+  });
+}
+/** 화면의 글에서 */
+export const plainOf = (text: string): PlainText => keep(text, () => true);
+
+function keep(text: string, shown: (index: number) => boolean): PlainText {
+  let kept = '';
+  const at: number[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index]!;
+    if (DROPPED.test(char) || !shown(index)) continue;
+    kept += char;
+    at.push(index);
+  }
+  return { text: kept, at };
+}
+
+/** 뺀 글에서 몇 번째로 나오는 것인지까지 맞춰 찾는다. 없으면 처음 것 */
+export function findPlain(plain: PlainText, wanted: string, nth = 1): TextSpan | null {
+  if (!wanted) return null;
+  let found = -1;
+  let first = -1;
+  for (let count = 0; count < nth; count += 1) {
+    const next = plain.text.indexOf(wanted, found + 1);
+    if (next < 0) {
+      found = first;
+      break;
+    }
+    if (first < 0) first = next;
+    found = next;
+  }
+  return found < 0 ? null : { start: plain.at[found]!, end: plain.at[found + wanted.length - 1]! + 1 };
+}
+
+export const countBefore = (text: string, wanted: string, before: number): number => {
+  let count = 0;
+  for (let at = text.indexOf(wanted); at >= 0 && at < before; at = text.indexOf(wanted, at + 1)) count += 1;
+  return count;
+};
+
+/** 앞뒤 글까지 견주어 인용한 자리를 찾는다. 글자 그대로 없으면 표기를 빼고 찾는다 */
+export function findQuote(text: string, { exact, prefix = '', suffix = '' }: { exact: string; prefix?: string; suffix?: string }): TextSpan | null {
+  let best: { start: number; score: number } | null = null;
+  for (let at = text.indexOf(exact); at >= 0; at = text.indexOf(exact, at + 1)) {
+    const score = common(text.slice(0, at), prefix, true) + common(text.slice(at + exact.length), suffix, false);
+    if (!best || score > best.score) best = { start: at, score };
+  }
+  if (best) return { start: best.start, end: best.start + exact.length };
+  return findPlain(plainOfMarkdown(text), plainOf(exact).text);
+}
+function common(text: string, wanted: string, fromEnd: boolean): number {
+  let count = 0;
+  while (count < wanted.length && count < text.length && (fromEnd ? text.at(-1 - count) === wanted.at(-1 - count) : text[count] === wanted[count])) count += 1;
+  return count;
+}
+
+/** 글 문서에서 자리를 찾는다. 아웃라인의 불릿과 원문의 쪽은 여기서 찾지 않는다 */
+export function locate(uri: Uri, text: string, anchor: Anchor): TextSpan | null {
+  switch (anchor.kind) {
+    case 'text':
+      return anchor.end <= text.length ? { start: anchor.start, end: anchor.end } : null;
+    case 'quote':
+      return findQuote(text, anchor);
+    case 'node': {
+      const block = splitText(uri, text).find(({ nodeId }) => nodeId === anchor.nodeId);
+      if (!block) return null;
+      const { range } = anchor;
+      return range && block.start + range.end <= block.end ? { start: block.start + range.start, end: block.start + range.end } : { start: block.start, end: block.end };
+    }
+    default:
+      return null;
+  }
+}
+
+const CONTEXT = 24;
+/** 글이 바뀌어도 다시 찾을 수 있게 앞뒤 글과 함께 적는다 */
+export const quoteAt = (text: string, { start, end }: TextSpan): Extract<Anchor, { kind: 'quote' }> => ({
+  kind: 'quote',
+  exact: text.slice(start, end),
+  prefix: text.slice(Math.max(0, start - CONTEXT), start),
+  suffix: text.slice(end, end + CONTEXT),
+});
+
+/** 고른 자리를 블록과 그 안의 범위로 */
+export function nodeAt(uri: Uri, text: string, { start, end }: TextSpan): Extract<Anchor, { kind: 'node' }> | null {
+  const block = splitText(uri, text).find((candidate) => candidate.start <= start && start < candidate.end);
+  if (!block) return null;
+  const last = Math.min(end, block.end);
+  const whole = start === block.start && last === block.end;
+  return { kind: 'node', nodeId: block.nodeId, range: whole ? null : { start: start - block.start, end: last - block.start } };
+}

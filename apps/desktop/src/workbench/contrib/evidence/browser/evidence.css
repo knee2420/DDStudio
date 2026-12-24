@@ -1,0 +1,89 @@
+::highlight(app-claim) {
+  background: var(--dd-info-soft);
+  text-decoration: underline 2px var(--dd-info);
+}
+.app-evidence {
+  position: absolute;
+  z-index: 1;
+  left: var(--dd-space-1);
+  display: flex;
+  gap: 2px;
+  font-size: var(--dd-ui-size-xs);
+}
+.app-evidence > button {
+  padding: 0 var(--dd-space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-bg);
+  font: inherit;
+  cursor: pointer;
+}
+.app-evidence > button[data-active] {
+  outline: 2px solid var(--dd-ring);
+}
+.app-evidence > [data-tone='success'], .app-claims b[data-tone='success'] { color: var(--dd-success); }
+.app-evidence > [data-tone='warning'], .app-claims b[data-tone='warning'] { color: var(--dd-warning); }
+.app-evidence > [data-tone='danger'], .app-claims b[data-tone='danger'] { color: var(--dd-danger); }
+.app-evidence > [data-tone='muted'], .app-claims b[data-tone='muted'] { color: var(--dd-muted); }
+.app-claims {
+  height: 100%;
+  overflow: auto;
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-claims > article {
+  margin-bottom: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+}
+.app-claims > article[data-active] {
+  border-color: var(--dd-accent);
+}
+.app-claims > article > button:first-child,
+.app-quote {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.app-claims p {
+  margin: var(--dd-space-1) 0;
+  color: var(--dd-text-secondary);
+}
+.app-claims small {
+  color: var(--dd-muted);
+}
+.app-claims table {
+  width: 100%;
+  margin: var(--dd-space-1) 0;
+  border-collapse: collapse;
+}
+.app-claims th,
+.app-claims td {
+  padding: 2px var(--dd-space-1);
+  border-top: 1px solid var(--dd-border);
+  font-weight: normal;
+  text-align: left;
+  vertical-align: top;
+}
+.app-claims tr[data-same='false'] {
+  background: var(--dd-warning-soft);
+}
+.app-claims .app-quote {
+  margin: var(--dd-space-1) 0;
+  padding-left: var(--dd-space-2);
+  border-left: 2px solid var(--dd-success);
+}
+.app-quote img {
+  max-width: 100%;
+}
+.app-quote small {
+  display: block;
+}

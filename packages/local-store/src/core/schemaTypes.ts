@@ -1,4 +1,6 @@
-// v1 테이블의 Kysely 타입. 시각은 모두 epoch ms, *_json은 JSON 문자열이다.
+import type { Generated } from 'kysely';
+
+// 테이블의 Kysely 타입. 시각은 모두 epoch ms, *_json은 JSON 문자열이다.
 
 export interface SessionsTable {
   id: string;
@@ -68,7 +70,48 @@ export interface WorkspaceSnapshotsTable {
   updated_at: number;
 }
 
-export interface LocalStoreDatabase {
+/** 표 이름 → 찾을 때 쓰는 칸. 나머지 내용은 body_json에 통째로 담고, 모양은 앱이 검사한다 */
+export const RECORD_TABLES = {
+  runs: ['conversation_id', 'status'],
+  asks: ['task_id', 'kind'],
+  activities: ['task_id'],
+  snapshots: ['task_id', 'uri'],
+  reviews: ['uri'],
+  evaluations: ['task_id'],
+  sources: ['uri', 'content_hash'],
+  searches: ['task_id', 'claim_id'],
+  viewings: ['task_id', 'source_id'],
+  mark_sets: ['task_id'],
+  marks: ['mark_set_id', 'source_id'],
+  links: ['from_id', 'to_id'],
+  cards: ['source_id'],
+  claims: ['task_id', 'uri'],
+  verdicts: ['claim_id'],
+  settings: [],
+} as const satisfies Record<string, readonly string[]>;
+export type RecordTable = keyof typeof RECORD_TABLES;
+export type RecordKey<T extends RecordTable> = (typeof RECORD_TABLES)[T][number];
+
+export type RecordRow = {
+  id: string;
+  /** 어느 작업 폴더의 것인지. 폴더와 상관없으면 빈 글 */
+  workspace_id: string;
+  body_json: string;
+  created_at: number;
+  updated_at: number;
+} & Partial<Record<string, string | number | null>>;
+
+export interface PiecesTable {
+  row: Generated<number>;
+  id: string;
+  source_id: string;
+  page: number | null;
+  text: string;
+  body_json: string;
+}
+
+export interface LocalStoreDatabase extends Record<RecordTable, RecordRow> {
+  pieces: PiecesTable;
   sessions: SessionsTable;
   messages: MessagesTable;
   approvals: ApprovalsTable;
@@ -84,6 +127,8 @@ export const STORE_TABLES = [
   'tasks',
   'task_runs',
   'workspace_snapshots',
+  'pieces',
+  ...(Object.keys(RECORD_TABLES) as RecordTable[]),
 ] as const satisfies readonly (keyof LocalStoreDatabase)[];
 
 export type StoreTable = (typeof STORE_TABLES)[number];

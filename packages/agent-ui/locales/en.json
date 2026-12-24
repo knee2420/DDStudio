@@ -59,5 +59,7 @@
   "cancel": "Cancel",
   "openAssistant": "Open agent",
   "closeAssistant": "Close agent",
-  "copyCode": "Copy code"
+  "copyCode": "Copy code",
+  "addition": "Added while working",
+  "loading": "Loading conversation"
 }

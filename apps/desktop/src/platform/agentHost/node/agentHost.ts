@@ -1,0 +1,148 @@
+import type { Addition, AgentId, JobInfo, MarkAnswer, TaskId, TaskRequest } from 'contracts';
+import { Deferred } from '../../../base/common/async';
+import { createId } from '../../../base/common/ids';
+import { Disposable } from '../../../base/common/lifecycle';
+import { AppError } from '../../ipc/common/appError';
+import type { IContractChannel } from '../../ipc/common/ipc';
+import { AddMessage, AgentProgressed, AnswerMark, CancelAgent, InvokeAgent, RequestApproval, type HistoryMessage } from '../common/agentHost';
+import type { AgentProvider, AgentSaying, AgentTask } from '../common/agentProvider';
+import { ExecuteCommand, GetCommands, NotifyAgent } from '../common/hostProtocol';
+
+export const MAIN_AGENT: AgentId = 'main';
+
+/** 맡은 일 하나 */
+class RunningTask implements AgentTask {
+  private readonly abort = new AbortController();
+  private seq = 0;
+  private additions: Addition[] = [];
+  private markAnswers: MarkAnswer[] = [];
+  private readonly wakes = new Map<AgentId, JobInfo[]>();
+  private waiting: Deferred<void> | null = null;
+
+  constructor(
+    readonly request: TaskRequest,
+    readonly history: readonly HistoryMessage[],
+    private readonly window: IContractChannel,
+    private readonly host: IContractChannel,
+  ) {}
+  get signal(): AbortSignal {
+    return this.abort.signal;
+  }
+
+  async commands() {
+    return (await this.host.call(GetCommands, { taskId: this.request.taskId }, { signal: this.signal })).commands;
+  }
+  async execute(command: string, input: Record<string, unknown>, { agentId = MAIN_AGENT, signal }: { agentId?: AgentId; signal?: AbortSignal } = {}) {
+    return (await this.host.call(ExecuteCommand, { taskId: this.request.taskId, agentId, command, input }, { signal: signal ? AbortSignal.any([this.signal, signal]) : this.signal })).output;
+  }
+  say({ agentId = MAIN_AGENT, targets = [], ...saying }: AgentSaying): void {
+    if (this.signal.aborted && saying.kind !== 'stopped') return;
+    this.window.notify(AgentProgressed, { progress: { ...saying, taskId: this.request.taskId, agentId, targets, seq: ++this.seq } });
+  }
+  fail(error: AppError): void {
+    this.window.notify(AgentProgressed, { progress: { taskId: this.request.taskId, agentId: MAIN_AGENT, seq: ++this.seq, kind: 'failed', targets: [], error: error.toShape() } });
+  }
+  async requestApproval(ask: Parameters<AgentTask['requestApproval']>[0]) {
+    return (await this.window.call(RequestApproval, { ask: { ...ask, askId: createId('ask'), taskId: this.request.taskId } }, { signal: this.signal })).answer;
+  }
+
+  takeAdditions(): Addition[] {
+    return this.additions.splice(0);
+  }
+  takeMarkAnswers(): MarkAnswer[] {
+    return this.markAnswers.splice(0);
+  }
+  async nextWake({ agentId = MAIN_AGENT, signal }: { agentId?: AgentId; signal?: AbortSignal } = {}): Promise<{ job: JobInfo | null }> {
+    const stop = signal ? AbortSignal.any([this.signal, signal]) : this.signal;
+    for (;;) {
+      if (stop.aborted) throw new AppError('cancelled', '멈췄습니다');
+      const job = this.wakes.get(agentId)?.shift();
+      if (job) return { job };
+      if (agentId === MAIN_AGENT && this.additions.length > 0) return { job: null };
+      const next = (this.waiting ??= new Deferred<void>());
+      const onAbort = () => next.resolve();
+      stop.addEventListener('abort', onAbort, { once: true });
+      await next.promise;
+      stop.removeEventListener('abort', onAbort);
+      if (this.waiting === next) this.waiting = null;
+    }
+  }
+
+  add(addition: Addition): void {
+    this.additions.push(addition);
+    this.wake();
+  }
+  answer(answer: MarkAnswer): void {
+    this.markAnswers.push(answer);
+  }
+  notify(agentId: AgentId, job: JobInfo): void {
+    // 같은 일의 소식은 마지막 것만 남긴다
+    this.wakes.set(agentId, [...(this.wakes.get(agentId) ?? []).filter((old) => old.jobId !== job.jobId), job]);
+    this.wake();
+  }
+  cancel(): void {
+    this.abort.abort();
+    this.wake();
+  }
+  private wake(): void {
+    this.waiting?.resolve();
+    this.waiting = null;
+  }
+}
+
+/** agent 본체. 맡은 일을 provider에게 돌리게 하고, 끝을 꼭 한 번 알린다 */
+export class AgentHost extends Disposable {
+  private readonly tasks = new Map<TaskId, RunningTask>();
+
+  constructor(
+    private readonly window: IContractChannel,
+    private readonly host: IContractChannel,
+    private readonly provider: AgentProvider,
+  ) {
+    super();
+    this.register(
+      window.handle(InvokeAgent, ({ request, history }) => {
+        if (this.tasks.has(request.taskId)) throw new AppError('conflict', '이미 하고 있는 일입니다');
+        const task = new RunningTask(request, history, window, host);
+        this.tasks.set(request.taskId, task);
+        void this.run(task);
+        return { accepted: true };
+      }),
+    );
+    this.register(window.handle(CancelAgent, ({ taskId }) => this.require(taskId).cancel()));
+    this.register(window.handle(AddMessage, ({ taskId, addition }) => this.require(taskId).add(addition)));
+    this.register(window.handle(AnswerMark, ({ taskId, answer }) => this.require(taskId).answer(answer)));
+    this.register(host.on(NotifyAgent, ({ taskId, agentId, job }) => this.tasks.get(taskId)?.notify(agentId, job)));
+  }
+
+  private require(taskId: TaskId): RunningTask {
+    const task = this.tasks.get(taskId);
+    if (!task) throw new AppError('not_found', '맡지 않았거나 끝난 일입니다');
+    return task;
+  }
+  private async run(task: RunningTask): Promise<void> {
+    let failure: AppError | null = null;
+    try {
+      await this.provider.run(task);
+    } catch (error) {
+      failure = AppError.from(error);
+    }
+    this.tasks.delete(task.request.taskId);
+    if (task.signal.aborted) task.say({ kind: 'stopped' });
+    else if (failure) task.fail(failure);
+    else task.say({ kind: 'done' });
+  }
+
+  override dispose(): void {
+    for (const task of this.tasks.values()) task.cancel();
+    super.dispose();
+  }
+}
+
+/** 아직 에이전트를 잇지 않았을 때. 까닭을 알린다 */
+export const notConnected: AgentProvider = {
+  id: 'none',
+  run: async () => {
+    throw new AppError('not_found', '에이전트가 아직 연결되지 않았습니다', { hint: '문서를 쓰고, 찾고, 버전을 저장하는 일은 그대로 할 수 있습니다' });
+  },
+};

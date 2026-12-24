@@ -1,0 +1,127 @@
+import type { Activity, AgentId, Ask, CommandInfo, TaskId } from 'contracts';
+import { z } from 'zod';
+import { onUnexpectedError } from '../../../base/common/event';
+import { createId } from '../../../base/common/ids';
+import { registerSingleton } from '../../instantiation/common/extensions';
+import { createServiceIdentifier, IInstantiationService } from '../../instantiation/common/instantiation';
+import { AppError } from '../../ipc/common/appError';
+import { agentOf, GRANT, IActivityHostService, IApprovalHostService, ITaskHostService, type TaskState } from '../common/agentTasks';
+import { getAgentTool, getAgentTools, toCommandInfo, type AgentTool, type ToolCall, type ToolProgress } from '../common/agentTool';
+import { ToolScope } from '../common/toolScope';
+
+export const ICommandGate = createServiceIdentifier<ICommandGate>('commandGate');
+export interface ICommandGate {
+  /** 그 일의 권한에 맞는 것만 */
+  list(taskId: TaskId): CommandInfo[];
+  execute(request: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>>;
+}
+
+function refusal(tool: AgentTool, { run: { request } }: TaskState): string | null {
+  if (tool.access === 'edit' && request.permission === 'read_only') return '읽기만 허락받았습니다';
+  if (tool.access === 'web' && request.scope.web === 'off') return '이 일에서는 웹을 볼 수 없습니다';
+  return null;
+}
+const describeIssues = (error: z.ZodError) => error.issues.map((issue) => `${issue.path.map(String).join('.') || '(전체)'} ${issue.message}`).join(', ');
+
+/** 에이전트가 부른 command를 검사하고, 실행하고, 기록하는 한 곳 */
+class CommandGate implements ICommandGate {
+  constructor(
+    private readonly services: IInstantiationService,
+    private readonly tasks: ITaskHostService,
+    private readonly activities: IActivityHostService,
+    private readonly approvals: IApprovalHostService,
+  ) {}
+
+  list(taskId: TaskId): CommandInfo[] {
+    const state = this.tasks.requireRunning(taskId);
+    return getAgentTools().filter((tool) => refusal(tool, state) === null).map(toCommandInfo);
+  }
+
+  async execute({ taskId, agentId, command, input }: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
+    const state = this.tasks.requireRunning(taskId);
+    const agent = agentOf(state, agentId);
+    if (!agent) throw new AppError('denied', '이 일에 없는 에이전트입니다');
+    const tool = getAgentTool(command);
+    if (!tool) throw new AppError('not_found', `없는 command입니다: ${command}`);
+    const parsed = z.object(tool.input).safeParse(input);
+    if (!parsed.success) throw new AppError('invalid', `받는 값이 맞지 않습니다: ${describeIssues(parsed.error)}`);
+
+    const stop = AbortSignal.any([this.tasks.signalOf(taskId), ...(signal ? [signal] : [])]);
+    let row: Omit<Activity, 'seq' | 'at'> = {
+      callId: createId('call'),
+      parentCallId: null,
+      taskId,
+      agentId,
+      command,
+      stage: null,
+      target: tool.target?.(parsed.data) ?? null,
+      status: 'running',
+      done: null,
+      total: null,
+      text: typeof tool.say.doing === 'string' ? tool.say.doing : tool.say.doing(parsed.data),
+      items: [],
+      ask: null,
+      reason: null,
+    };
+    const publish = (change: Partial<typeof row>) => {
+      row = { ...row, ...change };
+      return tool.quiet ? Promise.resolve() : this.activities.publish(row);
+    };
+    let finish: Parameters<ToolCall['finishAs']> | null = null;
+    const call: ToolCall = {
+      taskId,
+      agentId,
+      callId: row.callId,
+      signal: stop,
+      get state() {
+        return state;
+      },
+      scope: new ToolScope(state.run.request, state.excluded, agent.parentId !== null),
+      report: (progress: ToolProgress) => void publish(progress).catch(onUnexpectedError),
+      finishAs: (...given) => void (finish = given),
+      ask: async (given, subject) => {
+        const ask: Ask = { ...given, askId: createId('ask'), taskId };
+        const answered = this.approvals.waitFor(ask, subject ?? null, stop);
+        await publish({ status: 'asking', ask });
+        const answer = await answered;
+        await publish({ status: 'running', ask: null });
+        return answer;
+      },
+      requireGrant: async (subject, { text, why }) => {
+        if (state.run.request.allowed.includes(subject) || (await this.approvals.isGranted(taskId, subject))) return;
+        const { choiceIds, skipped } = await call.ask(
+          {
+            kind: 'permission',
+            text,
+            why,
+            allowText: false,
+            choices: [
+              { id: GRANT.once, label: '이번만', detail: '', recommended: true },
+              { id: GRANT.task, label: '이 일이 끝날 때까지', detail: '', recommended: false },
+              { id: GRANT.always, label: '늘 허락', detail: '다음부터 묻지 않습니다', recommended: false },
+              { id: GRANT.deny, label: '안 됨', detail: '', recommended: false },
+            ],
+          },
+          subject,
+        );
+        if (skipped || choiceIds.length === 0 || choiceIds.includes(GRANT.deny)) throw new AppError('denied', '사람이 허락하지 않았습니다', { hint: '다른 방법으로 하거나, 못 했다고 알리세요' });
+      },
+    };
+
+    await publish({});
+    try {
+      const refused = refusal(tool, state);
+      if (refused) throw new AppError('denied', refused);
+      const output = z.object(tool.output).parse(await this.services.invoke((accessor) => tool.run(accessor, parsed.data, call)));
+      const [status = 'done', reason = null] = finish ?? [];
+      await publish({ status, reason, stage: null, ask: null, text: typeof tool.say.done === 'string' ? tool.say.done : tool.say.done(output, parsed.data) });
+      return output;
+    } catch (error) {
+      const failure = stop.aborted ? new AppError('cancelled', '멈췄습니다') : error instanceof z.ZodError ? new AppError('invalid', `돌려주는 값이 맞지 않습니다: ${describeIssues(error)}`) : AppError.from(error);
+      // 실패는 늦더라도 꼭 알린다
+      await publish({ status: failure.code === 'cancelled' ? 'cancelled' : 'blocked', reason: failure.message, ask: null }).catch(onUnexpectedError);
+      throw failure;
+    }
+  }
+}
+registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService]);

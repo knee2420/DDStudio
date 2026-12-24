@@ -1,18 +1,35 @@
 import { ComposerPrimitive, groupPartByType, MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
-import { Brain, Wrench } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Brain, CornerDownRight, Wrench } from 'lucide-react';
+import { useContext, type ReactNode } from 'react';
 import { ComposerAttachments, MessageAttachments } from './Attachments';
-import { useConversationState } from './context';
+import { SlotsContext, useConversationState } from './context';
 import { Markdown } from './Markdown';
 import { AssistantActions, UserActions } from './MessageActions';
 import { useMessages } from './messages';
 import { ToolStatus } from './ToolStatus';
 
+/** 일하는 중에 사람이 전한 말 */
+function Addition({ text }: { text: string }) {
+  const m = useMessages();
+  return (
+    <div className="agent-addition">
+      <CornerDownRight size={14} aria-label={m.addition} />
+      <span className="agent-text">{text}</span>
+    </div>
+  );
+}
+
 function ToolCard({ callId }: { callId: string }) {
-  const tool = useConversationState().tools.find((t) => t.callId === callId);
-  if (!tool) return null;
+  const { renderTool } = useContext(SlotsContext);
+  const { tools, messages } = useConversationState();
+  const tool = tools.find((t) => t.callId === callId);
+  if (!tool) {
+    const addition = messages.flatMap((message) => message.parts).find((part) => part.type === 'addition' && part.id === callId);
+    return addition?.type === 'addition' ? <Addition text={addition.text} /> : null;
+  }
+  if (renderTool) return renderTool(tool);
   return (
     <div className="agent-tool-card">
       <Wrench size={14} aria-hidden />
@@ -65,8 +82,10 @@ const Parts = ({ markdown }: { markdown?: boolean }) => {
 
 const QuotedText = () => <MessagePrimitive.Quote>{({ text }) => <blockquote className="agent-quote">{text}</blockquote>}</MessagePrimitive.Quote>;
 
-export function UserMessage() {
+export function UserMessage({ id }: { id: string }) {
   const m = useMessages();
+  const { renderExtra } = useContext(SlotsContext);
+  const extra = useConversationState().messages.find((item) => item.id === id)?.extra;
   const editing = useAuiState((s) => s.message.composer.isEditing);
   if (editing) {
     return (
@@ -87,6 +106,7 @@ export function UserMessage() {
       <div className="agent-bubble">
         <QuotedText />
         <MessageAttachments />
+        {extra !== undefined && renderExtra?.(extra)}
         <Parts />
       </div>
       <UserActions />
@@ -96,6 +116,7 @@ export function UserMessage() {
 
 export function AssistantMessage({ id }: { id: string }) {
   const m = useMessages();
+  const { renderReplyFooter } = useContext(SlotsContext);
   const message = useConversationState().messages.find((item) => item.id === id);
   return (
     <MessagePrimitive.Root className="agent-message" data-role="assistant">
@@ -107,6 +128,7 @@ export function AssistantMessage({ id }: { id: string }) {
           {message.error && `: ${message.error}`}
         </span>
       )}
+      {message?.end && renderReplyFooter?.(message)}
       {message?.end && <AssistantActions />}
     </MessagePrimitive.Root>
   );

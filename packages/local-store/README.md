@@ -35,6 +35,10 @@ if (task) {
 - 같은 `idempotencyKey`는 작업이 끝난 뒤에도 다시 들어가지 않는다. 반복 작업은 키에 날짜 등을 넣는다.
 - 실행 중에는 `recover('expired')`를 주기적으로 불러 멈춘 작업을 거둔다.
 
+## 기록 표
+
+번호 하나에 내용 하나를 담는 표(`runs`, `claims`, `marks` …)는 모두 `store.records.<표>`로 다룹니다. 찾을 때 쓰는 칸만 `RECORD_TABLES`에 적고, 내용의 모양은 앱이 검사합니다. 자료의 글 조각은 `store.pieces`가 찾기 색인과 함께 맡습니다.
+
 ## 마이그레이션 더하기
 
 1. `src/core/migrations/`에 다음 번호의 파일을 만들고 `index.ts`에 적는다. 출시한 파일은 고치지 않는다.

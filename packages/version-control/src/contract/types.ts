@@ -137,7 +137,7 @@ export interface FileReview {
 
 /* ── 병합 ── */
 
-export type MergeRegion = { type: 'merged'; lines: string[] } | { type: 'conflict'; id: string; base: string[]; local: string[]; external: string[] };
+export type MergeRegion = { type: 'merged'; lines: string[] } | { type: 'conflict'; id: string; /** 무엇이 겹쳤는지. 형식이 알 때만 */ label?: string; base: string[]; local: string[]; external: string[] };
 export interface MergeResult {
   /** 고른 결과가 그 파일 형식으로 읽히는지 */
   isValid(text: string): boolean;
@@ -146,6 +146,8 @@ export interface MergeResult {
   /** 충돌이 없으면 합친 글, 있으면 null */
   text: string | null;
   eol: string;
+  /** 한쪽은 지웠지만 다른 쪽이 고쳐서 남긴 것 */
+  kept?: readonly string[];
 }
 export type MergeChoice = 'local' | 'external' | 'both' | 'base' | { text: string };
 

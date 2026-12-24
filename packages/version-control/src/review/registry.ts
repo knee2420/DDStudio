@@ -16,6 +16,13 @@ export function createFormatRegistry(handlers: readonly FormatHandler[], tools: 
       }
       throw new Error(`견줄 수 있는 형식이 없습니다: ${input.path}`);
     },
+    merge(path, texts) {
+      for (const handler of handlers) {
+        const result = handler.merge && handler.accepts(path, Object.values(texts)) ? handler.merge(texts) : null;
+        if (result) return result;
+      }
+      return null;
+    },
     isValid: (path, text) => handlers.every((handler) => !handler.isValid || !handler.accepts(path, [text]) || handler.isValid(text, path)),
   };
 }

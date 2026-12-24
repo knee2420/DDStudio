@@ -1,0 +1,145 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.tb {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  height: 100%;
+  background: var(--dd-bg);
+}
+
+.tb-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--dd-border);
+  background: var(--dd-panel);
+}
+
+.tb-side > header {
+  display: flex;
+  align-items: center;
+  padding: var(--dd-space-2) var(--dd-space-3);
+}
+
+.tb-side > header strong {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-side > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+
+.tb-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tb-head {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+}
+
+.tb-head h1 {
+  margin: 0;
+  font-size: var(--dd-ui-size-lg);
+}
+
+.tb-head span {
+  flex: 1;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.tb-editor {
+  flex: 1;
+  min-height: 0;
+}
+
+.tb-empty {
+  margin: auto;
+  color: var(--dd-muted);
+}
+
+.tb-problem {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  margin: 0;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  background: var(--dd-warning-soft);
+}
+
+.tb-problem[data-kind='notice'] {
+  background: var(--dd-info-soft);
+  color: var(--dd-text);
+}
+
+.tb-clashes {
+  display: grid;
+  flex: none;
+  gap: var(--dd-space-2);
+  justify-items: start;
+  max-height: 50%;
+  overflow: auto;
+  padding: var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-warning-soft);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.tb-clashes p {
+  margin: 0;
+  color: var(--dd-text-secondary);
+}
+
+.tb-clashes > header {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+
+.tb-clashes > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--dd-space-1) var(--dd-space-2);
+  width: 100%;
+}
+
+.tb-clashes > div > span {
+  grid-column: 1 / -1;
+  color: var(--dd-text-secondary);
+}
+
+.tb-clashes > div > button {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-panel);
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.tb-clashes > div > button[aria-pressed='true'] {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent-soft);
+}

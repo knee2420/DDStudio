@@ -1,0 +1,429 @@
+{
+  "version": "1.0.0",
+  "id": "k9M2pQ7xR4vL",
+  "title": "블록 고르고 고치고 승인하기",
+  "rootNodes": [
+    {
+      "id": "a3F8cN1wZ6tB",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "h7J4mP9qV2sK",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        },
+        {
+          "id": "d5R2xW8nY1gC",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        },
+        {
+          "id": "b8T6zL3kF9pM",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        },
+        {
+          "id": "e4Q1vH7rN5jD",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        }
+      ],
+      "createdAt": 1798088766000,
+      "updatedAt": 1798088766000
+    },
+    {
+      "id": "p2K9wX5cM8rT",
+      "text": "순서",
+      "children": [
+        {
+          "id": "5rySAR44eD4H",
+          "text": "사람 → 화면 : 고른 블록을 붙이기 `command.composer.addContext`",
+          "children": [],
+          "createdAt": 1798089147142,
+          "updatedAt": 1798089147142,
+          "note": "아직 에이전트에게 가지 않는다"
+        },
+        {
+          "id": "m6N3bV7qJ4fZ",
+          "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142,
+          "note": "맡기고 바로 끝난다. 뒤의 일은 작업 번호(taskId)로 이어진다"
+        },
+        {
+          "id": "c1L8gR4yW9hS",
+          "text": "send는 여기서 끝",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        },
+        {
+          "id": "Bnlp8oBokajh",
+          "text": "[의문1]",
+          "children": [
+            {
+              "id": "f9D5tP2kB7vN",
+              "text": "화면 → agent 본체 : 일 맡기기 `contract.agent.invoke`",
+              "children": [],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798091010223,
+              "note": "맡기지 못하면 : 쓴 말과 붙인 자리를 composer에 그대로 돌려놓고 까닭을 보인다"
+            },
+            {
+              "id": "r4Y7jC1mX6qG",
+              "text": "workbench 본체 → agent 본체 : 블록 안내서 받기22 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798091010223,
+              "note": "command.document.describe"
+            },
+            {
+              "id": "TdsZutocuuhz",
+              "text": "workbench 본체 → 화면 : 에이전트가 한 일 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798089147142,
+              "updatedAt": 1798091010223,
+              "note": "시작, 끝, 막힘을 모두 알린다. 자동 승인이어도 건너뛰지 않는다\n화면은 event.agent.acted로 채팅에 보인다"
+            }
+          ],
+          "createdAt": 1798091010222,
+          "updatedAt": 1798091067493,
+          "note": "여기 좀 이상한 것 같은데???? workbench 로 가는게 없는데 화면에서든 agent 쪽에서든?\n"
+        },
+        {
+          "id": "t8W2nF6pL3zK",
+          "text": "agent 본체 → 화면 : 고른 곳 읽기 `contract.agent.edit.read`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142,
+          "note": "command.document.read. 저장하지 않은 글까지 읽는다"
+        },
+        {
+          "id": "g5B1kM9dQ4sV",
+          "text": "화면 → agent 본체 : 지금 글 돌려주기 `contract.agent.edit.answer`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142
+        },
+        {
+          "id": "x3P7vL2nH8cR",
+          "text": "[실험]",
+          "note": "빼도 이어진다",
+          "children": [
+            {
+              "id": "j2H6fT9wD1mQ",
+              "text": "agent 본체 → 화면 : 주목할 곳과 까닭 보이기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798089147142,
+              "note": "command.document.focus"
+            },
+            {
+              "id": "n7S4zK8rG5pW",
+              "text": "agent 본체 → 화면 : 고칠 곳 미리 보이기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798089147142,
+              "note": "command.document.plan. 고칠 곳마다 할 일도 함께 보인다. 새 내용을 쓰는 동안 사람이 끼어들 수 있다"
+            },
+            {
+              "id": "q8M5cJ3bY2tL",
+              "text": "사람 → 화면 : 빼기, 한마디",
+              "children": [],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798088766000
+            },
+            {
+              "id": "w1V9dN6hK4xF",
+              "text": "화면 → agent 본체 : 사람의 답 전하기 `contract.agent.view.answerMark`",
+              "children": [],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798089147142,
+              "note": "빼기 : 앱이 반드시 지킨다\n한마디 : 다음 단계에서 전해진다"
+            }
+          ],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        },
+        {
+          "id": "z6G3pR8tM1kB",
+          "text": "agent 본체 → 화면 : 임시로 고치기 `contract.agent.edit.apply`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142,
+          "note": "command.document.applyBlocks\n그 사이 사람이 고쳤으면 : conflict. 에이전트가 다시 읽고 한다"
+        },
+        {
+          "id": "y9C4mW7qV2jH",
+          "text": "화면 → workbench 본체 : 승인 대기인 글 보관하기 `contract.workbench.review.save`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142,
+          "note": "화면에 바꿔 넣기 전에 한다. 앱이 꺼져도 남는다. 문서 파일은 그대로다"
+        },
+        {
+          "id": "s5F2xN9kP6dM",
+          "text": "화면 → agent 본체 : 고쳤다고 답하기 `contract.agent.edit.answer`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142
+        },
+        {
+          "id": "v3Q8bH1rT7gZ",
+          "text": "agent 본체 → 화면 : 일이 끝났다고 알리기 `contract.agent.handleProgress`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142
+        },
+        {
+          "id": "u4K7tG2wL9nC",
+          "text": "사람 → 화면 : 승인하기 `command.edit.keep`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142,
+          "note": "거절이면 : command.edit.revert. 화면을 고치기 전 글로 되돌리고 보관한 글을 버린다. 문서 파일은 처음부터 그대로다"
+        },
+        {
+          "id": "l1R6jD5pX8yB",
+          "text": "화면 → workbench 본체 : 문서에 저장하기 `contract.workbench.files.write`",
+          "children": [],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798089147142,
+          "note": "이때 처음으로 문서 파일이 바뀐다"
+        },
+        {
+          "id": "jrwU76eK8yp8",
+          "text": "화면 → workbench 본체 : 보관한 글 버리기 `contract.workbench.review.save`",
+          "children": [],
+          "createdAt": 1798089147142,
+          "updatedAt": 1798089147142,
+          "note": "문서에 다 쓴 뒤에만 버린다"
+        }
+      ],
+      "createdAt": 1798088766000,
+      "updatedAt": 1798089147142
+    },
+    {
+      "id": "oWuxi70wPUXb",
+      "text": "history",
+      "children": [
+        {
+          "id": "xL36yMfbYA93",
+          "text": "v2 : 스펙에 있는데 빠진 단계 셋을 넣고, 이름을 풀고, 실패와 거절을 메모에 적음",
+          "children": [],
+          "createdAt": 1798089574584,
+          "updatedAt": 1798089574584
+        },
+        {
+          "id": "yBP45H4N3Ozx",
+          "text": "v1 : 처음 작성",
+          "children": [
+            {
+              "id": "cO7F2vhlMAoS",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "xX0wz5VsdYEv",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "h7J4mP9qV2sK"
+                },
+                {
+                  "id": "Qr5V9pZpfQTW",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "d5R2xW8nY1gC"
+                },
+                {
+                  "id": "RaGLdswU1EW1",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "b8T6zL3kF9pM"
+                },
+                {
+                  "id": "7wgpPVKSaL6K",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "e4Q1vH7rN5jD"
+                }
+              ],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798088766000,
+              "versionOf": "a3F8cN1wZ6tB"
+            },
+            {
+              "id": "WfokjgHLV3l3",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "dJm64In2Ncgm",
+                  "text": "사람 → 화면 : 블록 고르고 보내기 `command.agent.send`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "m6N3bV7qJ4fZ"
+                },
+                {
+                  "id": "TVqpJxQnd2GY",
+                  "text": "send는 여기서 끝",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "c1L8gR4yW9hS"
+                },
+                {
+                  "id": "qH2GBhQ2XG1n",
+                  "text": "화면 → agent 본체 : 맡기기 `contract.agent.invoke`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "f9D5tP2kB7vN"
+                },
+                {
+                  "id": "e1QaUPBxwzVQ",
+                  "text": "agent 본체 → workbench 본체 : 안내서 `contract.host.executeCommand`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "r4Y7jC1mX6qG"
+                },
+                {
+                  "id": "YuJ3ysayRYG6",
+                  "text": "agent 본체 → 화면 : 읽기 `contract.agent.edit.read`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "t8W2nF6pL3zK"
+                },
+                {
+                  "id": "bCcZqoaccA7i",
+                  "text": "화면 → agent 본체 : 지금 글 `contract.agent.edit.answer`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "g5B1kM9dQ4sV"
+                },
+                {
+                  "id": "wlTBTKkEwc7Y",
+                  "text": "[실험]",
+                  "note": "빼도 이어진다",
+                  "children": [
+                    {
+                      "id": "NDXaT9SqgWhj",
+                      "text": "agent 본체 → 화면 : 주목 `contract.agent.view.mark`",
+                      "children": [],
+                      "createdAt": 1798088766000,
+                      "updatedAt": 1798088766000,
+                      "versionOf": "j2H6fT9wD1mQ"
+                    },
+                    {
+                      "id": "0jt48fgYiutP",
+                      "text": "agent 본체 → 화면 : 예정 `contract.agent.view.mark`",
+                      "children": [],
+                      "createdAt": 1798088766000,
+                      "updatedAt": 1798088766000,
+                      "versionOf": "n7S4zK8rG5pW"
+                    },
+                    {
+                      "id": "yqRaAOm6T2F0",
+                      "text": "사람 → 화면 : 빼기, 한마디",
+                      "children": [],
+                      "createdAt": 1798088766000,
+                      "updatedAt": 1798088766000,
+                      "versionOf": "q8M5cJ3bY2tL"
+                    },
+                    {
+                      "id": "MMOq9mNISMKB",
+                      "text": "화면 → agent 본체 : 답 `contract.agent.view.answerMark`",
+                      "children": [],
+                      "createdAt": 1798088766000,
+                      "updatedAt": 1798088766000,
+                      "versionOf": "w1V9dN6hK4xF"
+                    }
+                  ],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "x3P7vL2nH8cR"
+                },
+                {
+                  "id": "CVDFu4uVif9v",
+                  "text": "agent 본체 → 화면 : 임시로 고침 `contract.agent.edit.apply`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "z6G3pR8tM1kB"
+                },
+                {
+                  "id": "6M0cTirn1lH5",
+                  "text": "화면 → workbench 본체 : 대기 보관 `contract.workbench.review.save`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "y9C4mW7qV2jH"
+                },
+                {
+                  "id": "mceFzORNnPDc",
+                  "text": "화면 → agent 본체 : 됐음 `contract.agent.edit.answer`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "s5F2xN9kP6dM"
+                },
+                {
+                  "id": "KPL5wPIR9izk",
+                  "text": "agent 본체 → 화면 : 끝남 `contract.agent.handleProgress`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "v3Q8bH1rT7gZ"
+                },
+                {
+                  "id": "y8OvS9MM5Qc3",
+                  "text": "사람 → 화면 : 승인 `command.edit.keep`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "u4K7tG2wL9nC"
+                },
+                {
+                  "id": "Ois638uhqzmf",
+                  "text": "화면 → workbench 본체 : 저장 `contract.workbench.files.write`",
+                  "children": [],
+                  "createdAt": 1798088766000,
+                  "updatedAt": 1798088766000,
+                  "versionOf": "l1R6jD5pX8yB"
+                }
+              ],
+              "createdAt": 1798088766000,
+              "updatedAt": 1798088766000,
+              "versionOf": "p2K9wX5cM8rT"
+            }
+          ],
+          "createdAt": 1798088766000,
+          "updatedAt": 1798088766000
+        }
+      ],
+      "createdAt": 1798089574584,
+      "updatedAt": 1798089574584
+    }
+  ],
+  "createdAt": 1798088766000,
+  "updatedAt": 1798091067493
+}

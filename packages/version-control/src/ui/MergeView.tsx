@@ -75,6 +75,7 @@ function ConflictRegion({ region, choice, onChoose, names, t }: { region: Confli
   const written = typeof choice === 'object';
   return (
     <div className="dd-vc-conflict" role="group" aria-label={t('conflicts')}>
+      {region.label && <strong>{region.label}</strong>}
       <div className="dd-vc-sides">
         {side('local', names.local)}
         {side('external', names.external)}

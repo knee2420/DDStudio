@@ -1,0 +1,742 @@
+.dd-seq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+}
+
+.dd-seq-toolbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+}
+
+.dd-seq-actions {
+  display: flex;
+  gap: var(--dd-space-2);
+  margin-left: auto;
+}
+
+.dd-seq-problem {
+  margin: 0;
+  padding: var(--dd-space-6);
+  color: var(--dd-muted);
+}
+
+/* 그림 */
+.dd-seq-scroll {
+  overflow: auto;
+}
+
+.dd-seq-lanes {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 48px;
+  background: var(--dd-bg);
+}
+
+.dd-seq-lane {
+  position: absolute;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-1);
+  box-sizing: border-box;
+  width: 160px;
+  height: 34px;
+  padding: 0 var(--dd-space-2);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-elevated);
+  font-weight: 600;
+  cursor: grab;
+  user-select: none;
+}
+
+.dd-seq-lane[data-active] {
+  border-color: var(--dd-accent);
+}
+
+.dd-seq-lane[data-unlisted] {
+  border-style: dashed;
+  border-color: var(--dd-warning);
+}
+
+.dd-seq-lane span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-seq-lane button {
+  display: flex;
+  padding: 2px;
+  border: none;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+
+.dd-seq-lane button:hover {
+  background: var(--dd-hover);
+}
+
+.dd-seq-lane-drop {
+  position: absolute;
+  top: 6px;
+  width: 2px;
+  height: 46px;
+  background: var(--dd-accent);
+}
+
+/* 창이 그림보다 넓어도 빈 곳 어디서나 상자를 그릴 수 있게 한다 */
+.dd-seq-lanes,
+.dd-seq-surface {
+  min-width: 100%;
+}
+
+.dd-seq-surface {
+  position: relative;
+  min-height: calc(100% - 48px);
+  outline: none;
+}
+
+.dd-seq-surface[data-dragging] {
+  cursor: grabbing;
+}
+
+/* 끄는 동안 나머지가 부드럽게 비켜 선다. 놓은 뒤에는 바로 제자리다 */
+.dd-seq-surface[data-dragging] :is(.dd-seq-row, .dd-seq-box):not([data-lifted]) {
+  transition:
+    transform 120ms ease-out,
+    height 120ms ease-out;
+}
+
+.dd-seq-surface[data-dragging] .dd-seq-row {
+  pointer-events: none;
+}
+
+.dd-seq-row[data-lifted] {
+  z-index: 2;
+}
+
+.dd-seq-box[data-lifted] {
+  z-index: 3;
+}
+
+.dd-seq-lane[data-lifted] {
+  z-index: 1;
+  box-shadow: var(--dd-shadow);
+  cursor: grabbing;
+}
+
+.dd-seq-slot {
+  position: absolute;
+  right: 4px;
+  box-sizing: border-box;
+  border: 1px dashed var(--dd-accent);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-accent-soft);
+  pointer-events: none;
+}
+
+.dd-seq-life {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--dd-border-strong);
+  pointer-events: none;
+}
+
+.dd-seq-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-radius: var(--dd-radius-sm);
+  user-select: none;
+}
+
+.dd-seq-row:hover {
+  background: color-mix(in srgb, var(--dd-hover) 50%, transparent);
+}
+
+.dd-seq-row[aria-selected='true'] {
+  background: color-mix(in srgb, var(--dd-accent-soft) 60%, transparent);
+}
+
+/* 들린 줄은 비치지 않아야 아래 글과 겹쳐 보이지 않는다 */
+.dd-seq-row[data-lifted],
+.dd-seq-row[data-lifted][aria-selected='true'] {
+  background: color-mix(in srgb, var(--dd-accent) 14%, var(--dd-elevated));
+}
+
+.dd-seq-surface:focus-visible .dd-seq-row[aria-selected='true'] {
+  outline: 1px solid var(--dd-ring);
+  outline-offset: -1px;
+}
+
+.dd-seq-row svg:not(.lucide),
+.dd-seq-ghost {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dd-seq-row path,
+.dd-seq-ghost path {
+  fill: none;
+  stroke: var(--dd-text-secondary);
+  stroke-width: 1.5;
+}
+
+.dd-seq-row[aria-selected='true'] > svg path,
+.dd-seq-row[data-bending] > svg path,
+.dd-seq-ghost path {
+  stroke: var(--dd-accent);
+}
+
+.dd-seq-hint path,
+.dd-seq-ghost[data-step='from'] path {
+  stroke-dasharray: 5 4;
+}
+
+/* 끼울 화살표의 양 끝 고르기 */
+.dd-seq-placer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dd-seq-place-row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--dd-accent-soft);
+  pointer-events: none;
+}
+
+.dd-seq-place-dot,
+.dd-seq-place-handle {
+  position: absolute;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-accent);
+}
+
+.dd-seq-place-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.dd-seq-place-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--dd-on-accent);
+  transition: left 100ms ease-out;
+}
+
+.dd-seq-place-hint {
+  pointer-events: none;
+  position: absolute;
+  top: -9px;
+  z-index: 4;
+  margin: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  transform: translateX(-50%);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-elevated);
+  font-size: var(--dd-ui-size-sm);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-seq-place-handle,
+  .dd-seq-surface[data-dragging] :is(.dd-seq-row, .dd-seq-box):not([data-lifted]) {
+    transition: none;
+  }
+}
+
+.dd-seq-text {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+.dd-seq-text[data-self] {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+
+.dd-seq-label {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-seq-label svg {
+  margin-left: var(--dd-space-1);
+  color: var(--dd-muted);
+  vertical-align: -1px;
+}
+
+.dd-seq-changed,
+.dd-seq-change,
+.dd-seq-row[data-changed] {
+  --mark: var(--dd-info);
+  --mark-soft: var(--dd-info-soft);
+}
+
+:is(.dd-seq-changed, .dd-seq-change)[data-kind='new'],
+.dd-seq-row[data-changed='new'] {
+  --mark: var(--dd-success);
+  --mark-soft: var(--dd-success-soft);
+}
+
+.dd-seq-change[data-kind='removed'] {
+  --mark: var(--dd-danger);
+}
+
+.dd-seq-changed {
+  margin-right: var(--dd-space-1);
+  padding: 1px 5px;
+  border-radius: var(--dd-radius-full);
+  background: var(--mark-soft);
+  color: var(--mark);
+  font-size: var(--dd-ui-size-xs);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.dd-seq-row[data-changed]::before {
+  position: absolute;
+  inset: 4px auto 4px 0;
+  width: 3px;
+  background: var(--mark);
+  content: '';
+}
+
+.dd-seq-change > button,
+.dd-seq-version {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: none;
+  background: none;
+  color: var(--dd-text-secondary);
+  font: inherit;
+  font-size: var(--dd-ui-size-sm);
+  text-align: left;
+}
+
+.dd-seq-change {
+  display: flex;
+  align-items: center;
+  border-left: 3px solid var(--mark);
+}
+
+.dd-seq-change > button {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dd-seq-change > div {
+  display: flex;
+  flex: none;
+}
+
+.dd-seq-settled summary {
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-sm);
+  cursor: pointer;
+}
+
+.dd-seq-settled .dd-seq-change {
+  margin-top: var(--dd-space-2);
+  opacity: 0.7;
+}
+
+.dd-seq-version {
+  border-radius: var(--dd-radius-sm);
+}
+
+:is(.dd-seq-change > button:enabled, .dd-seq-version) {
+  cursor: pointer;
+}
+
+:is(.dd-seq-change > button:enabled, .dd-seq-version):hover {
+  background: var(--dd-hover);
+}
+
+.dd-seq-version[aria-pressed='true'] {
+  background: var(--dd-accent-soft);
+}
+
+:is(.dd-seq-change, .dd-seq-version) strong {
+  color: var(--dd-text);
+}
+
+.dd-seq-compare {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+
+.dd-seq-one {
+  display: contents;
+}
+
+.dd-seq-before {
+  padding: var(--dd-space-2);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-hover);
+  white-space: pre-wrap;
+}
+
+.dd-seq-past {
+  margin-right: var(--dd-space-2);
+}
+
+.dd-seq-surface[data-locked] .dd-seq-end {
+  display: none;
+}
+
+.dd-seq-surface[data-locked] :is(.dd-seq-grab, .dd-seq-text > *) {
+  cursor: default;
+}
+
+.dd-seq-row code {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--dd-muted);
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+  white-space: nowrap;
+}
+
+.dd-seq-row code[data-unknown] {
+  color: var(--dd-warning);
+}
+
+.dd-seq-end {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--dd-accent);
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-bg);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* 보이는 것보다 넓게 잡힌다 */
+.dd-seq-end::before {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.dd-seq-row:is(:hover, [aria-selected='true'], [data-bending]) .dd-seq-end {
+  opacity: 1;
+}
+
+.dd-seq-end:hover,
+.dd-seq-row[data-bending] .dd-seq-end {
+  background: var(--dd-accent);
+}
+
+.dd-seq-comment {
+  display: flex;
+  align-items: center;
+  color: var(--dd-text-secondary);
+  font-style: italic;
+}
+
+.dd-seq-grab {
+  cursor: grab;
+}
+
+/* 화살표는 선과 글이 있는 만큼만 잡힌다. 글은 이 위에 그려지되 누르는 것은 이쪽이 받는다 */
+i.dd-seq-grab {
+  position: absolute;
+}
+
+.dd-seq-text {
+  pointer-events: none;
+}
+
+.dd-seq-text > * {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+:is(.dd-seq-group, .dd-seq-comment) > .dd-seq-grab {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  padding: var(--dd-space-1) 0;
+}
+
+.dd-seq-surface[data-boxing] {
+  cursor: default;
+}
+
+.dd-seq-marquee {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  border: 1px solid var(--dd-accent);
+  background: color-mix(in srgb, var(--dd-accent) 12%, transparent);
+  pointer-events: none;
+}
+
+/* 묶음 */
+.dd-seq-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--dd-warning);
+  border-radius: var(--dd-radius-md);
+  pointer-events: none;
+}
+
+.dd-seq-group {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  font-weight: 600;
+}
+
+.dd-seq-group svg:first-child {
+  flex: none;
+  color: var(--dd-muted);
+}
+
+.dd-seq-group button {
+  display: flex;
+  padding: var(--dd-space-1);
+  border: none;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-text-secondary);
+  cursor: pointer;
+}
+
+.dd-seq-group button:hover {
+  background: var(--dd-hover);
+}
+
+.dd-seq-group[data-off] .dd-seq-label {
+  color: var(--dd-muted);
+  text-decoration: line-through;
+}
+
+/* 끼우는 자리 */
+.dd-seq-gap {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  height: 14px;
+}
+
+.dd-seq-gap > * {
+  opacity: 0;
+}
+
+/* 빈 그림에서는 어디를 끌지 바로 보이게 한다 */
+.dd-seq-surface[data-empty] .dd-seq-gap > *,
+.dd-seq-gap:hover > *,
+.dd-seq-gap > button:focus-visible {
+  opacity: 1;
+}
+
+.dd-seq-gap > button {
+  position: absolute;
+  top: -2px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--dd-accent);
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-bg);
+  color: var(--dd-accent);
+  cursor: pointer;
+}
+
+.dd-seq-gap > i {
+  position: absolute;
+  top: -1px;
+  width: 16px;
+  height: 16px;
+  border: 4px solid transparent;
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-accent) content-box;
+  box-sizing: border-box;
+  background-clip: padding-box;
+  cursor: crosshair;
+}
+
+.dd-seq-empty {
+  position: absolute;
+  top: 32px;
+  left: 44px;
+  z-index: 2;
+  margin: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  background: var(--dd-bg);
+  color: var(--dd-muted);
+  pointer-events: none;
+}
+
+.dd-seq-inline {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 var(--dd-space-1);
+  border: 1px solid var(--dd-accent);
+  border-radius: var(--dd-radius-xs);
+  outline: none;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font: inherit;
+  text-align: center;
+}
+
+.dd-seq-group .dd-seq-inline,
+.dd-seq-comment .dd-seq-inline {
+  max-width: 320px;
+  text-align: left;
+}
+
+/* 자세히 */
+.dd-seq-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  overflow: auto;
+  padding: var(--dd-space-3);
+  border-left: 1px solid var(--dd-border);
+  background: var(--dd-panel);
+}
+
+/* 내용이 길면 줄어들지 않고 스크롤한다 */
+.dd-seq-inspector > * {
+  flex-shrink: 0;
+}
+
+.dd-seq-inspector h3,
+.dd-seq-inspector p {
+  margin: 0;
+}
+
+.dd-seq-inspector h3 {
+  font-size: var(--dd-ui-size);
+}
+
+.dd-seq-inspector p,
+.dd-seq-inspector ul {
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-seq-inspector ul {
+  display: grid;
+  gap: var(--dd-space-1);
+  margin: 0;
+  padding-left: var(--dd-space-4);
+}
+
+.dd-seq-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dd-space-1);
+}
+
+.dd-seq-field > span {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-seq-field input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.dd-seq-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.dd-seq-field textarea:focus-visible {
+  outline: 2px solid var(--dd-ring);
+}
+
+.dd-seq-inspector .dd-seq-warning,
+.dd-seq-wrong {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  color: var(--dd-warning);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-seq-wrong {
+  padding: var(--dd-space-1);
+  border: none;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  font-family: var(--dd-mono-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dd-seq-wrong:hover {
+  background: var(--dd-hover);
+}
+
+.dd-seq-buttons {
+  display: flex;
+  gap: var(--dd-space-2);
+}

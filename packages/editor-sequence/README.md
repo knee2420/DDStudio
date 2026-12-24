@@ -14,8 +14,10 @@
 ```
 
 - 노드의 메모(note)는 단계의 메모가 된다.
+- 묶음 이름이 `반복 : …`이면 되풀이하는 곳, `고르기 : …`이면 차례 없이 골라 쓰는 목록으로 그린다. 파일의 모양은 보통 묶음과 같다.
+- ``[부르기 : 원문 이름] `원문 문서의 id` ``는 다른 파일에 적은 흐름을 부른다. 아래에는 `주는 것 : `, `받는 것 : `, `여기서만 : `을 단다. 맨 위에 `부르는 법`이 있는 그림만 부를 수 있고, 앞의 둘은 거기서 베낀 것이라 다르면 표시한다.
 - 묶음을 완료로 표시하면 「빼고 보기」다. 내용은 파일에 남는다.
-- 「버전 남기기」는 그때의 모습을 맨 위 `history`에 통째로 베껴 둔다. 앞 버전과 달라진 곳은 `id`로 견주어 저절로 보이고, 하나씩 수락하거나 거절한다.
+- 버전을 올리면 끝난 버전에서 바뀐 것만 맨 위 `history`에 패치 노트로 적는다. 되돌리는 데 드는 것은 그 줄의 `undo` 칸에, 지금 버전을 시작할 때의 모습은 `base` 칸에 있다. 파일을 열 때 `tidyHistory`를 거치면 에이전트가 직접 올린 버전도 같은 모양이 된다. 앞 버전과 달라진 곳은 `id`로 견주어 저절로 보이고, 하나씩 수락하거나 거절한다.
 
 ## 쓰기
 
@@ -25,4 +27,4 @@ import { SequenceEditor } from 'editor-sequence/react';
 <SequenceEditor port={port} names={['command.agent.send']} />;
 ```
 
-`port`(`SequencePort`)는 앱이 아웃라인 문서에 이어 준다. `review`(`ReviewPort`)는 버전 견주기와 수락·거절을 `version-control`에 이어 준다. 없으면 지난 버전을 보기만 한다. 이 패키지는 둘 다 직접 부르지 않는다. 잇는 예는 `test/support.ts`와 `apps/toolbox/src/review.ts`에 있다.
+`port`(`SequencePort`)는 앱이 아웃라인 문서에 이어 준다. `review`(`ReviewPort`)는 버전 견주기와 수락·거절을 `version-control`에 이어 준다. 없으면 지난 버전을 보기만 한다. 이 패키지는 둘 다 직접 부르지 않는다. `library`(`LibraryPort`)는 서로 불러 쓸 다른 그림들이다. 없으면 부르기를 글로만 보인다. 에이전트가 이름만 적은 부르기는 파일을 열 때 `linkCalls`로 잇는다. 잇는 예는 `test/support.ts`와 `apps/toolbox/src/review.ts`에 있다.

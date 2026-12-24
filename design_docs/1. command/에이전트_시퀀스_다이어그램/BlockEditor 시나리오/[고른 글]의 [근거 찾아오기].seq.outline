@@ -1,0 +1,955 @@
+{
+  "version": "1.0.0",
+  "id": "CmvNRFK8Vp9d",
+  "title": "[고른 글]의 [근거 찾아오기]",
+  "rootNodes": [
+    {
+      "id": "Gs4oKBVys542",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "sIJH5B8DCKgk",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "enBmn4pPRaSj",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "ClsaLgpbavBo",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "tUuGZUPW7Tol",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        }
+      ],
+      "createdAt": 1798100307147,
+      "updatedAt": 1798100307147
+    },
+    {
+      "id": "1qntqS1oiXKq",
+      "text": "순서",
+      "children": [
+        {
+          "id": "HagHjwAlr0Tu",
+          "text": "[글을 골라 시키기]",
+          "note": "한 번만 한다",
+          "children": [
+            {
+              "id": "fSPsFdi1Ar61",
+              "text": "사람 → 화면 : 확인할 글 붙이기 `command.composer.addContext`",
+              "note": "문장, 블록, 문서 전체. 쓰임은 「확인할 글」이다. 글을 바꾸지 않으므로 잠그지 않는다. 각주를 넣는 순간만 잠깐 잠근다\n새로 더할 것 : 쓰임의 종류",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "zqglwoVI0boA",
+              "text": "[볼 자료를 정해 주려면]",
+              "note": "정하지 않으면 볼 수 있는 Vault 전체를 보고, 모자라면 웹을 본다",
+              "children": [
+                {
+                  "id": "XtEuwIQQfzkK",
+                  "text": "사람 → 화면 : 자료나 폴더 붙이기 `command.composer.addContext`",
+                  "note": "쓰임은 「재료」다. 폴더를 붙이면 안의 자료 수와 쪽 수가 보인다. 「PDF 20개 · 2,000쪽」\n이것만 볼지, 이것부터 볼지 고른다",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "96bKm0EkzfHn",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "note": "「근거 찾아와」",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            }
+          ],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "n1GePdBX56g7",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "bLgagL2ByucU",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798106477243
+            },
+            {
+              "id": "mhdl6Og2zZn7",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "3f4ouwVdMOZ9",
+              "text": "여기서만 : 고른 곳은 확인할 글이다. 글은 바꾸지 않고 각주와 제안만 더한다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "9Dy5FNDhrfpi",
+              "text": "여기서만 : 먼저 「근거 맞대어 보기」로 주장을 나눈다. 그 주장들이 찾을 거리다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "bXbHEpoIKkMy",
+              "text": "여기서만 : 붙인 자료, Vault, 웹의 차례로 찾는다. 자료가 많으면 「자료 심층 분석」을 쓴다. 웹에서 받은 긴 보고서도 마찬가지다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "lW3ueYjtsrqM",
+              "text": "여기서만 : 맞는 자료만 고르지 않는다. 주장마다 반대되는 자료도 한 번은 찾는다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "ucLxsyrfrqyc",
+              "text": "여기서만 : 자료가 모인 주장부터 「근거 맞대어 보기」로 판정한다. 모두 끝날 때까지 기다리지 않는다. 카드만 보고 정하지 않고 원문을 다시 연다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798101748358
+            },
+            {
+              "id": "njONAPQTUNR2",
+              "text": "여기서만 : 판정이 끝나면 본문은 그대로 두고 출처만 각주로 넣어 승인을 기다린다. 「일부만 맞음」과 「반대됨」은 고칠 글을 제안으로만 붙인다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "vgdTrZDXL1qI",
+              "text": "여기서만 : 못 찾았으면 못 찾았다고 한다. 비슷한 자료로 메우지 않는다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "kzMFeVA4rwUQ",
+              "text": "여기서만 : 이 요청의 평가는 아래 「근거로 무엇을 하려 하나」에서 고른다. 모자란 근거는 찾을 거리가 되고, 찾아 오면 그 주장만 다시 판정한다",
+              "children": [],
+              "createdAt": 1798106477243,
+              "updatedAt": 1798106477243
+            }
+          ],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798106477243
+        },
+        {
+          "id": "NHfQ3sOxp03s",
+          "text": "[이 요청의 평가 : 근거가 충분한지]",
+          "note": "위아래는 차례가 아니다. 「에이전트에게 일 시키기」의 평가 자리에 끼운다\n기준은 만들기 전에 세우고, 견주기는 결과가 나올 때마다 한다. 덜 된 점은 할 일로 돌아간다\n여기 적은 것은 자주 나오는 요청이다. 시킨 말이 다르면 에이전트가 그 말에 맞게 새로 짠다. 뜻이 섞였으면 여럿을 함께 쓴다\n판정을 좋게 하려고 주장이나 기준을 바꾸지 않는다. 더 찾아도 없으면 「못 찾음」이 맞는 결과다",
+          "children": [
+            {
+              "id": "nxsWqawagU56",
+              "text": "[고르기 : 근거로 무엇을 하려 하나]",
+              "note": "시킨 말에 없으면 출처 달기로 본다",
+              "children": [
+                {
+                  "id": "OU4x1vfPlvlf",
+                  "text": "[출처를 달아 달라면]",
+                  "note": "「이 글의 근거를 찾아 줘」",
+                  "children": [
+                    {
+                      "id": "SAuawOeiwzRC",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "note": "주장마다 출처가 있는지, 처음 말한 곳인지, 뿌리가 다른 자료 둘인지, 오래되지 않았는지, 각주가 맞는 문장에 붙었는지",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "pOFZJDZyGFnX",
+                      "text": "agent 본체 → 화면 : 근거가 있어야 할 문장 짚기 `contract.agent.view.mark`",
+                      "note": "내 글의 문장마다 번호. 처음에는 모두 비어 있고, 채워지면 색이 찬다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "D9QouDYAljwm",
+                      "text": "agent 본체 → workbench 본체 : 주장마다 모인 근거를 묶어 달라고 하기 `contract.host.executeCommand`",
+                      "note": "새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "TXn6IFl3FRkS",
+                      "text": "workbench 본체 → workbench 본체 : 근거의 수, 뿌리, 날짜 세기",
+                      "note": "옮긴 말뿐인 것, 한 자료에만 기댄 것, 눌러도 열리지 않는 각주",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "JJwwYSgDP0i5",
+                      "text": "workbench 본체 → 화면 : 모자란 주장 알리기 `contract.workbench.agent.activity`",
+                      "note": "「주장 5 · 충분 3, 한 자료뿐 1, 없음 1」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "t2V3XFQ0aOpZ",
+                      "text": "화면 → 화면 : 내 글 옆에 주장마다의 줄 보이기 `event.agent.acted`",
+                      "note": "줄마다 근거가 몇이고 얼마나 센지. 누르면 원문의 마킹이 열린다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "GOWMgVIyV3Lh",
+                      "text": "workbench 본체 → agent 본체 : 주장마다의 근거와 모자란 점 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "yqjYk7qStxt0",
+                      "text": "agent 본체 → agent 본체 : 글을 다시 읽어 빠뜨린 주장 찾기",
+                      "note": "처음 나눈 주장만 보지 않는다. 이만하면 믿을 만한지, 더 나은 자료가 있을지",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "fQE87rQu4IZ6",
+                      "text": "agent 본체 → 화면 : 모자란 문장 짚기 `contract.agent.view.mark`",
+                      "note": "「3 · 2025년 자료 없음 · 통계청에서 찾기」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "AS8lVxV2kVtK",
+                  "text": "[맞는 말인지 확인해 달라면]",
+                  "note": "「이거 사실이야?」. 받치는 자료보다 뒤집을 자료를 더 본다",
+                  "children": [
+                    {
+                      "id": "i3X9U1dMLXE9",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "note": "주장마다 반대쪽을 제대로 찾아봤는지, 조건(해, 범위, 단위)까지 맞는지, 두 판정이 같은지",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "ThquNSiZTNvm",
+                      "text": "agent 본체 → 화면 : 무엇이 나오면 틀린 말인지 보이기 `contract.agent.handleProgress`",
+                      "note": "「2025년 값이 15%보다 낮으면 틀림」. 찾기 전에 적는다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "21JmYIr0z634",
+                      "text": "agent 본체 → workbench 본체 : 받치는 자료와 뒤집는 자료를 갈라 달라고 하기 `contract.host.executeCommand`",
+                      "note": "어떤 말로 반대쪽을 찾았는지도 함께. 새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "1E0dW2wLDWnx",
+                      "text": "workbench 본체 → workbench 본체 : 양쪽을 세고 조건 맞추기",
+                      "note": "반대쪽을 찾은 횟수와 찾은 말, 해와 범위가 다른 것, 두 판정이 갈린 것",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "x7Gv0BppQfY7",
+                      "text": "workbench 본체 → 화면 : 기운 정도 알리기 `contract.workbench.agent.activity`",
+                      "note": "「받침 4 · 뒤집음 0 · 반대쪽은 한 번만 찾음」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "5Wug02cANrxI",
+                      "text": "화면 → 화면 : 양쪽 원문을 마주 보이기 `event.agent.acted`",
+                      "note": "왼쪽은 받치는 마킹, 오른쪽은 뒤집는 마킹. 한쪽이 비었으면 빈 채로 보인다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "9T1p4j0XNXzz",
+                      "text": "workbench 본체 → agent 본체 : 갈라 놓은 자료와 찾은 말 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "my8oMd70pVL3",
+                      "text": "agent 본체 → agent 본체 : 못 찾은 것과 없는 것 가리기",
+                      "note": "반대쪽을 제대로 찾지 않았으면 「맞음」이라고 하지 않는다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "Ttw32WW9OwId",
+                      "text": "agent 본체 → 화면 : 아직 믿기 어려운 말 짚기 `contract.agent.view.mark`",
+                      "note": "글에서 그 낱말만. 「\"처음으로\" · 앞선 사례를 안 찾아봄」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "cgIsBR8l0neJ",
+                  "text": "[더 나은 출처로 바꿔 달라면]",
+                  "note": "「블로그 말고 제대로 된 걸로」",
+                  "children": [
+                    {
+                      "id": "m53zlEbjyQse",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "note": "있던 출처보다 정말 나은지. 처음 말한 곳, 최신, 누가 냈는지. 같은 말을 받치는지",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "zSt3EU3vJpoF",
+                      "text": "agent 본체 → 화면 : 바꿀 각주 짚기 `contract.agent.view.mark`",
+                      "note": "있던 각주마다 까닭이 붙는다. 「블로그 · 옮긴 말」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "OJLsyjBpJzif",
+                      "text": "agent 본체 → workbench 본체 : 옛 출처와 새 출처를 짝지어 달라고 하기 `contract.host.executeCommand`",
+                      "note": "새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "OzDrHE19nssu",
+                      "text": "workbench 본체 → workbench 본체 : 누가, 언제, 처음 말한 곳인지 견주기",
+                      "note": "새 출처가 옛것을 다시 옮긴 것은 아닌지",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "jlBokzI7brPT",
+                      "text": "workbench 본체 → 화면 : 바뀐 것 알리기 `contract.workbench.agent.activity`",
+                      "note": "「6개 가운데 5개 바꿈 · 1개는 더 나은 것 없음」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "SPS3HwkoOtuW",
+                      "text": "화면 → 화면 : 각주마다 옛것과 새것 보이기 `event.agent.acted`",
+                      "note": "한 줄에 둘. 받치는 문장이 함께 밝아진다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "ve3kh5kXHUit",
+                      "text": "workbench 본체 → agent 본체 : 짝지은 출처 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "yHNKA3CvhMxH",
+                      "text": "agent 본체 → agent 본체 : 새 출처가 같은 말을 하는지 보기",
+                      "note": "출처는 좋아졌는데 숫자나 조건이 달라졌으면 덜 된 것이다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "RPUcto4WKXyV",
+                      "text": "agent 본체 → 화면 : 다시 찾을 각주 짚기 `contract.agent.view.mark`",
+                      "note": "「4 · 새 출처는 20%가 아니라 19.6%」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                }
+              ],
+              "createdAt": 1798106477243,
+              "updatedAt": 1798106477243
+            }
+          ],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243
+        },
+        {
+          "id": "ibidvirAaBmf",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "note": "에이전트가 일하는 동안에도, 다 끝난 뒤에도 된다",
+          "children": [
+            {
+              "id": "k7LA3QTukVIN",
+              "text": "사람 → 화면 : 출처를 눌러 원문 보기 `command.document.open`",
+              "note": "PDF면 그 쪽의 그 자리가 밝아진다. 내 글과 나란히 보인다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "cXwcll3Mb0UD",
+              "text": "[사람이 확인한 문장을 고치면]",
+              "note": "잠그지 않았으므로 일어날 수 있다",
+              "children": [
+                {
+                  "id": "ZICxBh9ls3bC",
+                  "text": "화면 → 화면 : 「다시 확인 필요」 붙이기",
+                  "note": "옛 문장에 대한 판정이기 때문이다. 판정을 지우지는 않는다",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "ysFsy67k7uFL",
+              "text": "[판정이 틀렸다고 보면]",
+              "children": [
+                {
+                  "id": "FxqE5jEeCG7M",
+                  "text": "사람 → 화면 : 까닭을 적어 다시 보게 하기 `command.agent.send`",
+                  "note": "그 주장만 다시 본다. 자료를 다시 찾지는 않지만 원문은 다시 연다. 앞의 판정에 맞추지 않게 다른 보조 에이전트가 본다",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798101748358
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798101748358
+            }
+          ],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "xBzp1hK12uXV",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "note": "저장하는 글 : renderer의 근거 표기 <<resource: 파일 #p12 #bbox(…) | 원문의 글>>\n웹이면 쪽 대신 주소와 가져온 시각을 적는다. 이 표기는 정할 것",
+          "children": [
+            {
+              "id": "kkeXzw84qQlC",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "XZoU2i8Ulssk",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "shKEjL6fA6cv",
+              "text": "여기서만 : 주장마다 따로 승인하거나 거절한다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "2vSPYXJvuen0",
+              "text": "여기서만 : 승인하면 출처가 각주로 남는다. 자료 이름, 쪽, 쪽 안의 자리, 원문의 글이 함께 저장되어 다시 열어도 그 자리로 간다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "shX9jCPmNRdk",
+              "text": "여기서만 : 거절하면 각주와 표시를 함께 지운다. 모은 카드는 남는다",
+              "children": [],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            }
+          ],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        }
+      ],
+      "createdAt": 1798100307147,
+      "updatedAt": 1798106477243
+    },
+    {
+      "id": "WK6xUJN118e8",
+      "text": "history",
+      "children": [
+        {
+          "id": "qG9LFnO3n624",
+          "text": "v5 : 근거를 찾는 까닭마다 다르게 평가하게 함",
+          "children": [],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243,
+          "base": [
+            {
+              "id": "Gs4oKBVys542",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "sIJH5B8DCKgk",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "enBmn4pPRaSj",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "ClsaLgpbavBo",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "tUuGZUPW7Tol",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "1qntqS1oiXKq",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "HagHjwAlr0Tu",
+                  "text": "[글을 골라 시키기]",
+                  "note": "한 번만 한다",
+                  "children": [
+                    {
+                      "id": "fSPsFdi1Ar61",
+                      "text": "사람 → 화면 : 확인할 글 붙이기 `command.composer.addContext`",
+                      "note": "문장, 블록, 문서 전체. 쓰임은 「확인할 글」이다. 글을 바꾸지 않으므로 잠그지 않는다. 각주를 넣는 순간만 잠깐 잠근다\n새로 더할 것 : 쓰임의 종류",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "zqglwoVI0boA",
+                      "text": "[볼 자료를 정해 주려면]",
+                      "note": "정하지 않으면 볼 수 있는 Vault 전체를 보고, 모자라면 웹을 본다",
+                      "children": [
+                        {
+                          "id": "XtEuwIQQfzkK",
+                          "text": "사람 → 화면 : 자료나 폴더 붙이기 `command.composer.addContext`",
+                          "note": "쓰임은 「재료」다. 폴더를 붙이면 안의 자료 수와 쪽 수가 보인다. 「PDF 20개 · 2,000쪽」\n이것만 볼지, 이것부터 볼지 고른다",
+                          "children": [],
+                          "createdAt": 1798100307147,
+                          "updatedAt": 1798100307147
+                        }
+                      ],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "96bKm0EkzfHn",
+                      "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+                      "note": "「근거 찾아와」",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    }
+                  ],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "n1GePdBX56g7",
+                  "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+                  "children": [
+                    {
+                      "id": "bLgagL2ByucU",
+                      "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "mhdl6Og2zZn7",
+                      "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "3f4ouwVdMOZ9",
+                      "text": "여기서만 : 고른 곳은 확인할 글이다. 글은 바꾸지 않고 각주와 제안만 더한다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "9Dy5FNDhrfpi",
+                      "text": "여기서만 : 먼저 「근거 맞대어 보기」로 주장을 나눈다. 그 주장들이 찾을 거리다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "bXbHEpoIKkMy",
+                      "text": "여기서만 : 붙인 자료, Vault, 웹의 차례로 찾는다. 자료가 많으면 「자료 심층 분석」을 쓴다. 웹에서 받은 긴 보고서도 마찬가지다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "lW3ueYjtsrqM",
+                      "text": "여기서만 : 맞는 자료만 고르지 않는다. 주장마다 반대되는 자료도 한 번은 찾는다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "ucLxsyrfrqyc",
+                      "text": "여기서만 : 자료가 모인 주장부터 「근거 맞대어 보기」로 판정한다. 모두 끝날 때까지 기다리지 않는다. 카드만 보고 정하지 않고 원문을 다시 연다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "njONAPQTUNR2",
+                      "text": "여기서만 : 판정이 끝나면 본문은 그대로 두고 출처만 각주로 넣어 승인을 기다린다. 「일부만 맞음」과 「반대됨」은 고칠 글을 제안으로만 붙인다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "vgdTrZDXL1qI",
+                      "text": "여기서만 : 못 찾았으면 못 찾았다고 한다. 비슷한 자료로 메우지 않는다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "FXhcHOwG7llh",
+                      "text": "여기서만 : 판정이 한 번 끝났다고 그치지 않는다. 평가에서 나온 모자란 근거를 찾을 거리로 삼아 다시 찾고, 그 주장만 다시 판정한다",
+                      "children": [],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    },
+                    {
+                      "id": "1OGumH8cBaif",
+                      "text": "여기서만 : 넣은 각주도 평가한다. 맞는 문장에 붙었는지, 눌렀을 때 그 자리로 가는지, 빠진 주장이 없는지",
+                      "children": [],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    }
+                  ],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798105995548
+                },
+                {
+                  "id": "ibidvirAaBmf",
+                  "text": "[언제든 : 결과를 보는 동안]",
+                  "note": "에이전트가 일하는 동안에도, 다 끝난 뒤에도 된다",
+                  "children": [
+                    {
+                      "id": "k7LA3QTukVIN",
+                      "text": "사람 → 화면 : 출처를 눌러 원문 보기 `command.document.open`",
+                      "note": "PDF면 그 쪽의 그 자리가 밝아진다. 내 글과 나란히 보인다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "cXwcll3Mb0UD",
+                      "text": "[사람이 확인한 문장을 고치면]",
+                      "note": "잠그지 않았으므로 일어날 수 있다",
+                      "children": [
+                        {
+                          "id": "ZICxBh9ls3bC",
+                          "text": "화면 → 화면 : 「다시 확인 필요」 붙이기",
+                          "note": "옛 문장에 대한 판정이기 때문이다. 판정을 지우지는 않는다",
+                          "children": [],
+                          "createdAt": 1798100307147,
+                          "updatedAt": 1798100307147
+                        }
+                      ],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "ysFsy67k7uFL",
+                      "text": "[판정이 틀렸다고 보면]",
+                      "children": [
+                        {
+                          "id": "FxqE5jEeCG7M",
+                          "text": "사람 → 화면 : 까닭을 적어 다시 보게 하기 `command.agent.send`",
+                          "note": "그 주장만 다시 본다. 자료를 다시 찾지는 않지만 원문은 다시 연다. 앞의 판정에 맞추지 않게 다른 보조 에이전트가 본다",
+                          "children": [],
+                          "createdAt": 1798100307147,
+                          "updatedAt": 1798101748358
+                        }
+                      ],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798101748358
+                    }
+                  ],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "xBzp1hK12uXV",
+                  "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+                  "note": "저장하는 글 : renderer의 근거 표기 <<resource: 파일 #p12 #bbox(…) | 원문의 글>>\n웹이면 쪽 대신 주소와 가져온 시각을 적는다. 이 표기는 정할 것",
+                  "children": [
+                    {
+                      "id": "kkeXzw84qQlC",
+                      "text": "주는 것 : 승인 대기인 고친 곳",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "XZoU2i8Ulssk",
+                      "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "shKEjL6fA6cv",
+                      "text": "여기서만 : 주장마다 따로 승인하거나 거절한다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "2vSPYXJvuen0",
+                      "text": "여기서만 : 승인하면 출처가 각주로 남는다. 자료 이름, 쪽, 쪽 안의 자리, 원문의 글이 함께 저장되어 다시 열어도 그 자리로 간다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "shX9jCPmNRdk",
+                      "text": "여기서만 : 거절하면 각주와 표시를 함께 지운다. 모은 카드는 남는다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    }
+                  ],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798105995548
+            }
+          ]
+        },
+        {
+          "id": "giSrM7PqqYKC",
+          "text": "v4 : 모자란 근거를 평가로 찾아 다시 찾게 함",
+          "children": [
+            {
+              "id": "6WK8bzJLPpsm",
+              "text": "새로 : 여기서만 : 판정이 한 번 끝났다고 그치지 않는다. 평가에서 나온 모자란 근거를 찾을 거리로 삼아 다시 찾고, 그 주장만 다시 판정한다",
+              "children": [],
+              "createdAt": 1798106516477,
+              "updatedAt": 1798106516477
+            },
+            {
+              "id": "gQsMB3GhDSnF",
+              "text": "새로 : 여기서만 : 넣은 각주도 평가한다. 맞는 문장에 붙었는지, 눌렀을 때 그 자리로 가는지, 빠진 주장이 없는지",
+              "children": [],
+              "createdAt": 1798106516477,
+              "updatedAt": 1798106516477
+            }
+          ],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "n1GePdBX56g7": [
+                "bLgagL2ByucU",
+                "mhdl6Og2zZn7",
+                "3f4ouwVdMOZ9",
+                "9Dy5FNDhrfpi",
+                "bXbHEpoIKkMy",
+                "lW3ueYjtsrqM",
+                "ucLxsyrfrqyc",
+                "njONAPQTUNR2",
+                "vgdTrZDXL1qI"
+              ]
+            }
+          }
+        },
+        {
+          "id": "T2asXpoOcIt7",
+          "text": "v3 : 확인할 글에는 각주와 제안만 더할 수 있게 규칙을 맞춤",
+          "children": [
+            {
+              "id": "zroN16IWSYG3",
+              "text": "고침 : 확인할 글 붙이기",
+              "children": [
+                {
+                  "id": "Pdn1hpmQKUGJ",
+                  "text": "메모 : 「문장, 블록, 문서 전체. 쓰임은 「확인할 글」이다. 고칠 곳이 아니므로 잠그지 않는다 새로 더할 것 : 쓰임의 종류」 → 「문장, 블록, 문서 전체. 쓰임은 「확인할 글」이다. 글을 바꾸지 않으므로 잠그지 않는다. 각주를 넣는 순간만 잠깐 잠근다 새로 더할 것 : 쓰임의 종류」",
+                  "children": [],
+                  "createdAt": 1798106027912,
+                  "updatedAt": 1798106027912
+                }
+              ],
+              "createdAt": 1798106027912,
+              "updatedAt": 1798106027912
+            },
+            {
+              "id": "P1hOvQuLFE2g",
+              "text": "고침 : 여기서만 : 고른 곳은 확인할 글이다. 글은 바꾸지 않고 각주와 제안만 더한다",
+              "children": [
+                {
+                  "id": "iqgxYAaKHOrx",
+                  "text": "이름 : 「여기서만 : 고른 곳은 확인할 글이다. 글은 바꾸지 않는다. 잠그지도 않는다」 → 「여기서만 : 고른 곳은 확인할 글이다. 글은 바꾸지 않고 각주와 제안만 더한다」",
+                  "children": [],
+                  "createdAt": 1798106027912,
+                  "updatedAt": 1798106027912
+                }
+              ],
+              "createdAt": 1798106027912,
+              "updatedAt": 1798106027912
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "undo": {
+            "nodes": {
+              "fSPsFdi1Ar61": {
+                "text": "사람 → 화면 : 확인할 글 붙이기 `command.composer.addContext`",
+                "note": "문장, 블록, 문서 전체. 쓰임은 「확인할 글」이다. 고칠 곳이 아니므로 잠그지 않는다\n새로 더할 것 : 쓰임의 종류"
+              },
+              "3f4ouwVdMOZ9": {
+                "text": "여기서만 : 고른 곳은 확인할 글이다. 글은 바꾸지 않는다. 잠그지도 않는다"
+              }
+            },
+            "children": {}
+          }
+        },
+        {
+          "id": "Tt4QobSDOwTQ",
+          "text": "v2 : 다시 볼 때도 카드가 아니라 원문을 열게 함",
+          "children": [
+            {
+              "id": "eewi1d01J73s",
+              "text": "고침 : 여기서만 : 자료가 모인 주장부터 「근거 맞대어 보기」로 판정한다. 모두 끝날 때까지 기다리지 않는다. 카드만 보고 정하지 않고 원문을 다시 연다",
+              "children": [
+                {
+                  "id": "4keh9QTvrfSi",
+                  "text": "이름 : 「여기서만 : 자료가 모인 주장부터 「근거 맞대어 보기」로 판정한다. 모두 끝날 때까지 기다리지 않는다」 → 「여기서만 : 자료가 모인 주장부터 「근거 맞대어 보기」로 판정한다. 모두 끝날 때까지 기다리지 않는다. 카드만 보고 정하지 않고 원문을 다시 연다」",
+                  "children": [],
+                  "createdAt": 1798105850437,
+                  "updatedAt": 1798105850437
+                }
+              ],
+              "createdAt": 1798105850437,
+              "updatedAt": 1798105850437
+            },
+            {
+              "id": "jzrJIpSxfHUr",
+              "text": "고침 : 까닭을 적어 다시 보게 하기",
+              "children": [
+                {
+                  "id": "E8x1nTi3POmH",
+                  "text": "메모 : 「그 주장만 다시 본다. 앞에서 모은 카드를 그대로 쓴다」 → 「그 주장만 다시 본다. 자료를 다시 찾지는 않지만 원문은 다시 연다. 앞의 판정에 맞추지 않게 다른 보조 에이전트가 본다」",
+                  "children": [],
+                  "createdAt": 1798105850437,
+                  "updatedAt": 1798105850437
+                }
+              ],
+              "createdAt": 1798105850437,
+              "updatedAt": 1798105850437
+            }
+          ],
+          "createdAt": 1798101748358,
+          "updatedAt": 1798101748358,
+          "undo": {
+            "nodes": {
+              "ucLxsyrfrqyc": {
+                "text": "여기서만 : 자료가 모인 주장부터 「근거 맞대어 보기」로 판정한다. 모두 끝날 때까지 기다리지 않는다"
+              },
+              "FxqE5jEeCG7M": {
+                "text": "사람 → 화면 : 까닭을 적어 다시 보게 하기 `command.agent.send`",
+                "note": "그 주장만 다시 본다. 앞에서 모은 카드를 그대로 쓴다"
+              }
+            },
+            "children": {}
+          }
+        },
+        {
+          "id": "1ducYdqdZQeL",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798101748358,
+          "updatedAt": 1798101748358
+        }
+      ],
+      "createdAt": 1798101748358,
+      "updatedAt": 1798106477243
+    }
+  ],
+  "createdAt": 1798100307147,
+  "updatedAt": 1798106516478
+}

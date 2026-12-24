@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { gapsFor, moveTo, renameLane } from '../src/core/edit';
 import { layoutItems } from '../src/core/layout';
-import { compareVersions, formatArrow, readSequence, readVersions, rewrite, startVersion } from '../src/index';
+import { makeUndo, revert } from '../src/core/versions';
+import { compareVersions, formatArrow, readSequence, readVersions, rewrite, startVersion, tidyHistory, type SequenceNode, type Undo } from '../src/index';
 import { compare, openSequence } from './support';
 
 const read = (steps: Parameters<typeof openSequence>[1], lanes = ['사람', '화면']) => {
@@ -68,16 +69,16 @@ it('뺀 묶음은 제목만 자리를 차지한다', () => {
 
 describe('버전', () => {
   type Doc = ReturnType<typeof read>;
-  const start = (doc: Doc) => doc.port.apply(startVersion(doc.port.getRoots()));
+  const start = (doc: Doc) => doc.port.apply(startVersion(doc.port.getRoots(), compare));
   /** 앞의 index번째 버전과 그다음 것을 견준다 */
   const diff = (doc: Doc, index = 0) => {
     const list = readVersions(doc.port.getRoots());
     return compareVersions(list[index + 1]!.roots!, list[index]!.roots ?? doc.port.getRoots(), compare)!;
   };
-  const say = ({ changes }: ReturnType<typeof diff>) => changes.map(({ kind, what, label }) => [kind, label, what.join()]);
+  const say = ({ changes }: ReturnType<typeof diff>) => changes.map(({ kind, details, label }) => [kind, label, details.map(({ field }) => field).join()]);
   const reject = (doc: Doc, ...labels: string[]) => {
     const found = diff(doc);
-    rewrite(doc.port, found.decide(labels.length ? found.changes.filter((change) => labels.includes(change.label)).map((change) => change.id) : 'all', 'rejected').nodes);
+    rewrite(doc.port, found.undo(labels.length ? found.changes.filter((change) => labels.includes(change.label)).map((change) => change.id) : 'all'));
   };
   const edited = () => {
     const doc = read([{ text: '사람 → 화면 : 가', note: '메모' }, { text: '나' }, { text: '[묶음]', children: [{ text: '다' }] }, { text: '라' }]);
@@ -102,6 +103,74 @@ describe('버전', () => {
     expect(readVersions(doc.port.getRoots()).map(({ number, reason }) => [number, reason])).toEqual([[3, ''], [2, ''], [1, '처음 작성']]);
     expect(say(diff(doc))).toEqual([]);
     expect(say(diff(doc, 1))).toEqual(found);
+  });
+
+  it('끝난 버전에는 바뀐 것만 패치 노트로 남고, 그것으로 앞 버전을 그대로 되살린다', () => {
+    const doc = edited();
+    expect(doc.outline(2)).toEqual(['history', '  v2', '  v1 : 처음 작성']);
+    const v1 = readVersions(doc.port.getRoots())[1]!.roots;
+    start(doc);
+    const lines = doc.outline(2);
+    expect(lines.slice(0, 3)).toEqual(['history', '  v3', '  v2']);
+    expect(lines.at(-1)).toBe('  v1 : 처음 작성');
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        '    고침 : 가나',
+        '      이름 : 「가」 → 「가나」',
+        '      방향 : 「사람 → 화면」 → 「화면 → 사람」',
+        '      메모 : 「메모」 → 「없음」',
+        '    뺌 : 나',
+        '    옮김 : 라',
+        '      자리 : 「묶음 다음」 → 「가나 다음」',
+        '    새로 : [새 묶음]',
+        '    새로 : 마',
+      ]),
+    );
+    expect(readVersions(doc.port.getRoots())[2]!.roots).toEqual(v1);
+    // 이름만 담은 줄이라, 끝난 버전에 그때의 모습이 통째로 남아 있지 않다
+    expect(doc.port.getRoots()[2]!.children.map((node) => !!node.base)).toEqual([true, false, false]);
+  });
+
+  it('통째로 담긴 예전 파일과 에이전트가 직접 올린 버전을 패치 노트로 줄인다', () => {
+    const doc = edited();
+    const before = read([{ text: '가' }]).port.getRoots();
+    let made = 0;
+    const node = (text: string, children: SequenceNode[] = [], more = {}): SequenceNode => ({ id: `t${(made += 1)}`, text, children, ...more });
+    const newId = () => `new${(made += 1)}`;
+    const now = doc.port.getRoots().slice(0, 2);
+    const v2 = [...before.map((part) => ({ ...part, children: part.text === '순서' ? [...part.children, node('나')] : part.children }))];
+    const old = [...now, node('history', [node('v3 : 셋'), node('v2 : 둘', v2), node('v1 : 하나', before)])];
+    const byAgent = [...now, node('history', [node('v3 : 셋', [], { base: v2 }), node('v2 : 둘', [], { base: before }), node('v1 : 하나')])];
+    for (const roots of [old, byAgent]) {
+      const tidied = tidyHistory(roots, compare, newId);
+      const [third, second, first] = tidied[2]!.children;
+      expect([third!.children, first!.children]).toEqual([[], []]);
+      expect(second!.children.map((child) => child.text)).toEqual(['새로 : 나']);
+      expect([!!third!.base, !!second!.base, !!second!.undo]).toEqual([true, false, true]);
+      expect(readVersions(tidied)).toMatchObject(readVersions(roots).map(({ number, reason, roots: state }) => ({ number, reason, roots: state })));
+      expect(tidyHistory(tidied, compare, newId)).toBe(tidied);
+    }
+  });
+
+  it('무작위로 고쳐도 되돌리는 데 드는 것만으로 앞의 모습이 똑같이 나온다', () => {
+    let seed = 11;
+    const random = (max: number) => (seed = (seed * 1103515245 + 12345) % 2147483648) % max;
+    let made = 0;
+    for (let round = 0; round < 200; round += 1) {
+      const before: SequenceNode[] = [{ id: 'l', text: '세로줄', children: [] }, { id: 's', text: '순서', children: ['a', 'b', 'c'].map((id) => ({ id, text: id, children: [{ id: `${id}1`, text: id, children: [] }] })) }];
+      const after = structuredClone(before);
+      for (let step = 0; step < 6; step += 1) {
+        const lists: SequenceNode[][] = [];
+        const visit = (list: SequenceNode[]) => (lists.push(list), list.forEach((one) => visit(one.children)));
+        visit(after[1]!.children);
+        const list = lists[random(lists.length)]!;
+        const [taken] = random(2) ? list.splice(random(list.length || 1), 1) : [];
+        if (taken && random(2)) after[1]!.children.push(taken);
+        else if (random(2)) list.push({ id: `n${(made += 1)}`, text: '새것', children: [] });
+        else if (list[0]) list[0].note = `메모${step}`;
+      }
+      expect(revert(after, JSON.parse(JSON.stringify(makeUndo(before, after))) as Undo)).toEqual(before);
+    }
   });
 
   it('하나씩 거절하면 그것만 돌아가고, 얽힌 것은 함께 돌아간다', () => {

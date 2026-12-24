@@ -1,15 +1,17 @@
 import {
   createOutlineEditorStore,
   createOutlineModel,
+  generateNodeId,
   parseOutline,
   serializeOutline,
   type OutlineDocument,
   type OutlineEditorStore,
   type OutlineModel,
 } from 'editor-outline';
-import type { SequencePort } from 'editor-sequence';
+import { linkCalls, tidyHistory, type LibraryFile, type SequencePort } from 'editor-sequence';
 import { FileProblem, type Files, type FileText } from './files';
 import { mergeDocuments, type Clash, type Side } from './merge';
+import { compare } from './review';
 
 export type FileState =
   | { kind: 'saved' }
@@ -39,12 +41,22 @@ export interface OpenFile {
 
 const WAIT_MS = 500;
 
-/** onMerged: 다른 곳에서 고친 것과 묻지 않고 합쳤을 때. kept는 한쪽이 지웠지만 다른 쪽이 고쳐서 남긴 줄 */
-export async function openFile(files: Pick<Files, 'readFile' | 'writeFile'>, firstPath: string, onMerged: (kept: readonly string[]) => void = () => {}): Promise<OpenFile> {
+/**
+ * onMerged: 다른 곳에서 고친 것과 묻지 않고 합쳤을 때. kept는 한쪽이 지웠지만 다른 쪽이 고쳐서 남긴 줄
+ * getLibrary: 이름만 적힌 부르기를 이을 다른 그림들
+ */
+export async function openFile(
+  files: Pick<Files, 'readFile' | 'writeFile'>,
+  firstPath: string,
+  onMerged: (kept: readonly string[]) => void = () => {},
+  getLibrary: () => readonly LibraryFile[] = () => [],
+): Promise<OpenFile> {
+  const tidy = (document: OutlineDocument) => tidyDocument(document, getLibrary());
   let path = firstPath;
   const first = await files.readFile(path);
   let version = first.version;
-  const model = createOutlineModel(parse(first.content));
+  const opened = parse(first.content);
+  const model = createOutlineModel(tidy(opened));
   const store = createOutlineEditorStore(model);
 
   let state: FileState = { kind: 'saved' };
@@ -55,7 +67,7 @@ export async function openFile(files: Pick<Files, 'readFile' | 'writeFile'>, fir
   };
 
   /** 파일과 같다고 아는 마지막 모습. 합칠 때는 여기서 갈라진 것으로 본다 */
-  let written = model.getDocument();
+  let written = opened;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let saving: Promise<void> | null = null;
 
@@ -98,18 +110,22 @@ export async function openFile(files: Pick<Files, 'readFile' | 'writeFile'>, fir
     version = now.version;
     written = theirs;
     state = { kind: 'saved' };
-    model.replace(merged.document);
-    if (!isMine) return set(state);
+    model.replace(tidy(merged.document));
+    if (!isMine) return set({ kind: model.getDocument() === written ? 'saved' : 'changed' });
     set({ kind: 'changed' });
     if (!choices) onMerged(merged.kept);
   };
 
-  const unsubscribe = model.subscribe(() => {
+  const changed = () => {
     if (model.getDocument() === written || state.kind === 'conflict') return;
     set({ kind: 'changed' });
     clearTimeout(timer);
     timer = setTimeout(() => void flush(), WAIT_MS);
-  });
+  };
+  const unsubscribe = model.subscribe(changed);
+
+  // 열면서 줄인 history와 이은 부르기도 저장한다
+  if (model.getDocument() !== written) changed();
 
   return {
     model,
@@ -156,6 +172,12 @@ export async function openFile(files: Pick<Files, 'readFile' | 'writeFile'>, fir
       unsubscribe();
     },
   };
+}
+
+/** 끝난 버전에 통째로 담긴 모습은 패치 노트로 줄이고, 이름만 적힌 부르기는 원문에 잇는다 */
+function tidyDocument(document: OutlineDocument, library: readonly LibraryFile[]): OutlineDocument {
+  const rootNodes = linkCalls(tidyHistory(document.rootNodes, compare, generateNodeId), library, generateNodeId) as OutlineDocument['rootNodes'];
+  return rootNodes === document.rootNodes ? document : { ...document, rootNodes, updatedAt: Date.now() };
 }
 
 function parse(content: string): OutlineDocument {

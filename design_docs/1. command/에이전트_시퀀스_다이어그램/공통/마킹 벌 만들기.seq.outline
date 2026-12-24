@@ -1,0 +1,157 @@
+{
+  "version": "1.0.0",
+  "id": "cXN6NaWB3u2a",
+  "title": "마킹 벌 만들기",
+  "rootNodes": [
+    {
+      "id": "Dqfh7orXztgL",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "DMqQRja2EcMh",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "2jRre6fQllwF",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "CiG3rCHqWbZA",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "X3x8AuxaSjpQ",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    },
+    {
+      "id": "oAUREnoR0Gc1",
+      "text": "순서",
+      "children": [
+        {
+          "id": "mdVGmHJgb58d",
+          "text": "[이 자료에 있는 마킹 벌 보기]",
+          "note": "마킹은 요청마다 한 벌이다. 한 자료에 여러 벌이 쌓이고 서로 섞이지 않는다\n같은 계약서라도 「위험한 조항 찾아줘」와 「일정 정리해줘」는 짚는 곳도 이름표도 다르다",
+          "children": [
+            {
+              "id": "487sViExloel",
+              "text": "agent 본체 → workbench 본체 : 마킹 벌 목록 받기 `contract.host.executeCommand`",
+              "note": "벌마다 : 어떤 요청이었는지, 무엇을 짚기로 했는지, 어디까지 읽었는지. 새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "sxUqwE1rzmbB",
+              "text": "workbench 본체 → 화면 : 있는 벌 보이기 `contract.workbench.agent.activity`",
+              "note": "「계약서.pdf · 마킹 2벌 · 위험한 조항 14, 일정 9」. 자료가 바뀌어 자리를 잃은 것은 「자리 잃음」",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "9lU4372OdE1J",
+              "text": "workbench 본체 → agent 본체 : 벌 목록 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다\n같은 요청을 이어 하는 것이면 : 그 벌을 이어 쓴다. 읽지 않은 곳만 읽는다\n비슷한 요청이면 : 새 벌을 만들고, 옛 벌은 어디부터 볼지 정하는 데만 쓴다. 옛 벌에 없다고 이번에도 없는 것이 아니다\n다른 요청이면 : 새 벌로 처음부터 읽는다. 옛 마킹을 옮겨 오지 않는다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "HSPBvZW92KEA",
+          "text": "[이 요청의 벌이 아직 없으면 : 무엇을 짚을지 정하기]",
+          "note": "요청에 한 번만 한다. 자료가 여럿이어도 같은 벌이다. 그래야 자료끼리 견줄 수 있다",
+          "children": [
+            {
+              "id": "XDNghmOtCJzV",
+              "text": "agent 본체 → 화면 : 요청에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+              "note": "「위험한 조항을 찾으려면 의무, 기한, 위약금, 예외를 짚어야 합니다」",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "E8KWPv1KqoHN",
+              "text": "agent 본체 → agent 본체 : 마킹 패턴 정하기",
+              "note": "정해 둔 종류에서 고르지 않는다. 요청과 자료의 정체를 보고 만든다\n종류 : 이름표와 한 줄 뜻. 셋에서 일곱쯤\n크기 : 구절, 문장, 문단, 표의 칸. 숫자를 찾으면 작게, 논리를 따라가면 크게\n촘촘한 정도 : 하나도 놓치면 안 되는지, 대표만 있으면 되는지\n잇는 법 : 무엇과 무엇을 이을지\n예) 위험한 조항 : 의무, 기한, 위약금, 예외. 의무와 위약금을 잇는다\n예) 일정 정리 : 날짜, 할 일, 맡은 쪽. 셋을 한 묶음으로\n예) 숫자의 근거 : 답, 조건, 반대, 누가 쟀는지\n예) 논리 살피기 : 주장, 까닭, 가정, 건너뛴 곳. 주장에서 까닭으로 잇는다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "jttLzacoyMg2",
+              "text": "agent 본체 → workbench 본체 : 새 벌 만들기 `contract.host.executeCommand`",
+              "note": "요청, 패턴, 읽을 자료. 새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "0FjAyQSwAFlp",
+              "text": "workbench 본체 → 화면 : 새 벌과 이름표 보이기 `contract.workbench.agent.activity`",
+              "note": "「새 마킹 · 위험한 조항 · 의무 / 기한 / 위약금 / 예외」. 종류마다 색이 정해지고 원문 위에 색 설명이 붙는다\n옛 벌은 감춘다. 지금 벌만 보인다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "CeLTF04dJXvo",
+              "text": "workbench 본체 → agent 본체 : 벌 번호 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 뒤의 마킹은 모두 이 벌에 들어간다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    },
+    {
+      "id": "ctaqD2zzxSUD",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "8TvvqjgBwUt6",
+          "text": "주는 것 : 요청과 알고 싶은 것, 볼 자료",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "LrqIEIRqbZnx",
+          "text": "받는 것 : 마킹 벌의 번호와 패턴",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    }
+  ],
+  "createdAt": 1798105795168,
+  "updatedAt": 1798105795168
+}

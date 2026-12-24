@@ -344,7 +344,7 @@ it('버전을 남기고 고치면 달라진 곳을 보이고, 지난 버전은 �
   await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
   await userEvent.keyboard('풀어 쓴 가{Enter}');
   await expect.poll(() => row('풀어 쓴 가')?.dataset.changed).toBe('changed');
-  await expect.poll(() => document.querySelector('.dd-seq-before')?.textContent).toContain('사람 → 화면 : 가');
+  await expect.poll(() => document.querySelector('.dd-seq-before')?.textContent).toContain('이름 : 가');
 
   await userEvent.keyboard('{Escape}');
   await expect.poll(() => document.querySelectorAll('.dd-seq-version').length).toBe(2);
@@ -395,4 +395,80 @@ it('지난 버전으로 되돌리면 지금 모습을 먼저 남긴다', async (
   expect(document.querySelector('.dd-seq-version')?.textContent).toContain('v1로 되돌림');
   await userEvent.click(button('되돌리기'));
   expect(doc.steps()).toEqual(before.slice(1));
+});
+
+it('단계를 보다가 목록으로 돌아오면 보던 자리에서 이어 본다', async () => {
+  await userEvent.click(button('v1 남기고 v2 시작'));
+  const steps = doc.port.getRoots()[1]!;
+  doc.port.apply([{ op: 'insert_after', targetId: steps.id, inside: true, items: Array.from({ length: 20 }, (_, i) => ({ text: `사람 → 화면 : 새것 ${i}.` })) }]);
+  await expect.poll(() => document.querySelectorAll('.dd-seq-change').length).toBe(20);
+  const panel = () => document.querySelector('.dd-seq-inspector')!;
+  panel().scrollTop = 300;
+  await expect.poll(() => panel().scrollTop).toBe(300);
+  await new Promise(requestAnimationFrame);
+  document.querySelectorAll<HTMLElement>('.dd-seq-change > button')[9]!.click();
+  await expect.poll(() => button('목록으로')).toBeTruthy();
+  expect(document.querySelector('.dd-seq-version')).toBeNull();
+  await userEvent.click(button('목록으로'));
+  await expect.poll(() => document.querySelectorAll('.dd-seq-change').length).toBe(20);
+  expect(panel().scrollTop).toBe(300);
+});
+
+it('뺀 묶음을 수락해도 그 안에서 나온 단계는 따로 정한다', async () => {
+  await open([{ text: '[묶음]', children: [{ text: '사람 → 화면 : 가' }, { text: '화면 → 사람 : 나' }] }]);
+  await userEvent.click(button('v1 남기고 v2 시작'));
+  const [group] = doc.port.getRoots()[1]!.children;
+  doc.port.apply([{ op: 'move', ids: group!.children.map((node) => node.id), under: group!.id, inside: false }, { op: 'delete', id: group!.id, recursively: true }]);
+  await expect.poll(() => document.querySelectorAll('.dd-seq-change').length).toBe(3);
+  await userEvent.click(button('묶음 수락'));
+  await expect.poll(() => document.querySelector('.dd-seq-settled summary')?.textContent).toBe('수락한 것 1개');
+  expect(document.querySelectorAll('.dd-seq-changed')).toHaveLength(2);
+});
+
+it('단계 사이의 메모 단추를 누르면 그 자리에 메모를 바로 쓴다', async () => {
+  await userEvent.click(document.querySelectorAll('[aria-label="여기에 메모 넣기"]')[1]!);
+  const input = document.querySelector<HTMLInputElement>('.dd-seq-comment .dd-seq-inline')!;
+  expect(document.activeElement).toBe(input);
+  await userEvent.keyboard('여기서 막히면 다시 생각한다{Enter}');
+  expect(doc.steps()).toEqual(['사람 → 화면 : 가', '여기서 막히면 다시 생각한다', '화면 → 에이전트 : 나', '에이전트 → 화면 : 다']);
+});
+
+it('묶음 이름에 따라 반복과 고르기를 다르게 그리고, 고칠 때는 적은 그대로 보인다', async () => {
+  await open([{ text: '[반복 : 다 됐다고 볼 때까지]', children: [{ text: '[고르기]', children: [{ text: '사람 → 화면 : 가' }] }] }, { text: '[반복문 설명]', children: [] }]);
+  expect([...document.querySelectorAll<HTMLElement>('.dd-seq-box')].map((box) => box.dataset.frame)).toEqual(['loop', 'choice', undefined]);
+  expect(row('다 됐다고').querySelector('.dd-seq-frame')!.textContent).toBe('반복');
+  await userEvent.dblClick(row('다 됐다고').querySelector('.dd-seq-label')!);
+  expect(document.querySelector<HTMLInputElement>('.dd-seq-inline')!.value).toBe('반복 : 다 됐다고 볼 때까지');
+});
+
+it('맨 오른쪽 세로줄이 자기에게 보내는 글도 그림 안에 다 보인다', async () => {
+  await open([{ text: '에이전트 → 에이전트 : 읽은 문서와 그때의 버전을 기억하기' }]);
+  const label = document.querySelector('.dd-seq-label')!;
+  expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(document.querySelector('.dd-seq-surface')!.getBoundingClientRect().right);
+  expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
+});
+
+it('목록에 마우스를 올리면 그림에서 그 자리를 밝히고, 안 보이는 곳이면 데려간다', async () => {
+  await userEvent.click(button('v1 남기고 v2 시작'));
+  const steps = doc.port.getRoots()[1]!;
+  doc.port.apply([{ op: 'insert_after', targetId: steps.id, inside: true, items: [...Array.from({ length: 20 }, (_, i) => ({ text: `사람 → 화면 : 새것 ${i}.` })), { text: '[끝 묶음]' }] }]);
+  await expect.poll(() => document.querySelectorAll('.dd-seq-change').length).toBe(21);
+  const pointed = () => [...document.querySelectorAll('.dd-seq-row[data-pointed]')].map((one) => one.getAttribute('aria-label'));
+  const change = (label: string) => [...document.querySelectorAll('.dd-seq-change')].find((one) => one.textContent!.includes(label))!;
+  const scroll = document.querySelector('.dd-seq-scroll')!;
+
+  await userEvent.hover(change('새것 1.'));
+  await expect.poll(pointed).toEqual(['사람에서 화면로, 새것 1.']);
+  await new Promise((done) => setTimeout(done, 300));
+  expect(scroll.scrollTop).toBe(0);
+
+  await userEvent.hover(change('끝 묶음'));
+  await expect.poll(pointed).toEqual(['끝 묶음']);
+  expect(document.querySelector('.dd-seq-box[data-pointed]')).not.toBeNull();
+  await expect.poll(() => row('끝 묶음').getBoundingClientRect().bottom <= scroll.getBoundingClientRect().bottom).toBe(true);
+
+  // 수락해서 목록의 줄이 사라져도 표시가 남지 않는다
+  await userEvent.click(button('끝 묶음 수락'));
+  await userEvent.hover(button('되돌리기'));
+  await expect.poll(pointed).toEqual([]);
 });

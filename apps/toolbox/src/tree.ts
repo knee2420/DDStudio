@@ -1,4 +1,4 @@
-import { createEmptyOutline, createOutlineEditorStore, createOutlineModel, ROOT_ID, serializeOutline } from 'editor-outline';
+import { createEmptyOutline, createOutlineEditorStore, createOutlineModel, parseOutline, ROOT_ID, serializeOutline } from 'editor-outline';
 import { newSequence } from 'editor-sequence';
 import type { TreeItem, TreeProvider } from 'navigator';
 import { createFileTreeProvider } from 'navigator/files';
@@ -72,7 +72,10 @@ export async function createFolder(files: Files, folder: string): Promise<string
 }
 
 export async function duplicateFile(files: Files, path: string): Promise<string> {
-  const { content } = await files.readFile(path);
+  const original = (await files.readFile(path)).content;
+  // 부르기는 문서의 id로 원문을 찾는다. 사본이 원문과 같은 id를 쓰면 어느 것인지 알 수 없다
+  const parsed = parseOutline(original);
+  const content = parsed.success ? serializeOutline({ ...parsed.document, id: createEmptyOutline().id }) : original;
   const folder = parentOf(path);
   const extension = isSequence(path) ? EXTENSION : nameOf(path).slice(nameOf(path).lastIndexOf('.'));
   const base = nameOf(path).slice(0, -extension.length);

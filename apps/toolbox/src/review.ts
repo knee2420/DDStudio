@@ -13,16 +13,15 @@ const PREFIX = 'node:';
 export function compare(before: SequenceNode[], after: SequenceNode[]): Review | null {
   const start = () => versionControl.review(pack(before), pack(after));
   const [file] = start().getState().files;
-  if (!file) return { changes: [], decide: () => ({ ids: [], nodes: after }) };
+  if (!file) return { changes: [], undo: () => after };
   if (file.body.type !== 'outline') return null;
   return {
     changes: file.changes.map(({ id, kind }) => ({ id: id.slice(PREFIX.length), kind: kind as Review['changes'][number]['kind'] })),
-    decide(ids, decision) {
+    undo(ids) {
       const session = start();
-      session.decide(PATH, ids === 'all' ? ids : ids.map((id) => PREFIX + id), decision);
+      session.decide(PATH, ids === 'all' ? ids : ids.map((id) => PREFIX + id), 'rejected');
       const [operation] = session.operations();
-      const nodes = operation?.type === 'write' ? (JSON.parse(operation.content as string) as { rootNodes: SequenceNode[] }).rootNodes : after;
-      return { ids: [...(session.getState().decisions.get(PATH)?.keys() ?? [])].map((id) => id.slice(PREFIX.length)), nodes };
+      return operation?.type === 'write' ? (JSON.parse(operation.content as string) as { rootNodes: SequenceNode[] }).rootNodes : after;
     },
   };
 }

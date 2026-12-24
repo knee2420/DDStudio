@@ -1,0 +1,372 @@
+{
+  "version": "1.0.0",
+  "id": "snYQJamYPh8Z",
+  "title": "[제안 모드] - [남기고 골라 수락]하기",
+  "rootNodes": [
+    {
+      "id": "izaPAQwiMCr5",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "gacyj0W23V9E",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "886cYSezokGW",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "qFz5eKwbS0q6",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "ZuOnABf3kwB7",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        }
+      ],
+      "createdAt": 1798106737050,
+      "updatedAt": 1798106737050
+    },
+    {
+      "id": "zDEsaX5okL07",
+      "text": "순서",
+      "children": [
+        {
+          "id": "xYWdCzbfrh2O",
+          "text": "[제안 모드로 작업 시키기]",
+          "children": [
+            {
+              "id": "l9MnkBjN8UOM",
+              "text": "사람 → 화면 : 다듬을 문서나 블록 붙이기 `command.composer.addContext`",
+              "children": [],
+              "note": "쓰임은 「제안으로 고칠 곳」이다. 원문을 바로 덮어쓰지 않는다",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "L986ZGDTnML6",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "children": [],
+              "note": "「바로 바꾸지 말고 제안 모드로 교정해줘. 내가 하나씩 고를게」, 「오타 제안만 먼저 수락해줘」",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "AitrwPkmC8R0",
+              "text": "화면 → 화면 : 제안 모드 켜고 배지 띄우기",
+              "children": [],
+              "note": "「제안 모드 켜짐 · {++추가++} {--삭제--}로 남김」\n서식 변경(modification)은 파일 저장 시 제안 이력이 남지 않음을 작게 경고한다",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            }
+          ],
+          "note": "한 번만 한다",
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "dMs7ZeuAJx2d",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "bNddHstn4kAA",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "G2vALLB8Ij5I",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "cbOgMtyOFF2a",
+              "text": "여기서만 : setSuggesting(true) 상태에서 suggestReplacement로만 변경을 남긴다. 원문은 삭제되지 않고 취소선으로 남는다",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "dqijGlqpZvpB",
+              "text": "여기서만 : 제안마다 작성자(author)와 분류(오타 · 문체 · 내용 · 서식)를 붙여 사람이 묶음으로 고를 수 있게 한다",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "ohJyMwKh2g6Q",
+              "text": "여기서만 : 다른 참여자나 사람이 같은 자리를 방금 고쳤으면 새 제안 번호(s<임의>:<이름>)로 분리해 서로 덮어쓰지 않는다",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "sZF1CPTuUcmv",
+              "text": "여기서만 : 이 요청의 평가는 아래 「제안이 잘게 나뉘고 읽기 쉬운지」에서 고른다",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            }
+          ],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "sp0NcTgLVvw2",
+          "text": "[이 요청만의 특수 흐름 : 제안 남기기 · 분류별 필터 · 서식 제안 한계 안내]",
+          "children": [
+            {
+              "id": "BdMQ0DJtwhiM",
+              "text": "agent 본체 → workbench 본체 : 현재 제안 목록과 문서 읽기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "command.document.read + getSuggestions(id, author, inserted, deleted, modified, from, to). 새로 만들 것 : 제안 목록 command",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "0nQ9t0k7K0VS",
+              "text": "workbench 본체 → 화면 : 기존 제안 현황 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "note": "「기존 제안 4건(사람 1, 에이전트 3) · 제안 모드 ON」",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "qOFzXv3Ovdyy",
+              "text": "workbench 본체 → agent 본체 : 문서와 제안 목록 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "부탁의 답이다",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "K5UAoCECdvWe",
+              "text": "agent 본체 → 화면 : 제안 단위로 끊어서 남기기 `contract.agent.edit.apply`",
+              "children": [],
+              "note": "suggestReplacement. 문단 통째 대신 고칠 어절·문장 단위로 쪼개 보낸다\n「제안 남기는 중 · 18건(오타 7 · 문체 6 · 내용 4 · 서식 1)」",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "9Vcm1SSXNR64",
+              "text": "화면 → 화면 : 인라인 추가·삭제·서식 제안과 상단 필터 바 보이기",
+              "children": [],
+              "note": "추가(초록), 삭제(빨강 취소선), 서식 변경(파랑 점선 + 「저장 시 이력 안 남음」 툴팁)\n상단 바 : 「전체 18 · 오타 7 · 문체 6 · 내용 4 · 서식 1」",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "aXPOrTPra0DE",
+              "text": "화면 → workbench 본체 : 제안 상태와 분류 메타 보관하기 `contract.workbench.review.save`",
+              "children": [],
+              "note": "CriticMarkup으로 안 남는 작성자·분류·서식 변경 정보(modification)도 앱에 함께 둔다",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "KQxIPqC4q40L",
+              "text": "화면 → agent 본체 : 생성된 제안 id와 충돌 수 돌려주기 `contract.agent.edit.answer`",
+              "children": [],
+              "note": "남긴 제안 18건, 기존 제안과 겹쳐 분리한 건수를 돌려준다",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "t57RbfnstwMh",
+              "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [
+                {
+                  "id": "i03e1xtifpOh",
+                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                  "children": [],
+                  "createdAt": 1798106737050,
+                  "updatedAt": 1798106737050
+                },
+                {
+                  "id": "inqBJsehMYLu",
+                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                  "children": [],
+                  "createdAt": 1798106737050,
+                  "updatedAt": 1798106737050
+                },
+                {
+                  "id": "jXrOgQE1FFYQ",
+                  "text": "여기서만 : 파일 목록에 「제안 18건」 표시가 붙는다. 사람이 다른 탭을 봐도 몇 건 남았는지 보인다",
+                  "children": [],
+                  "createdAt": 1798106737050,
+                  "updatedAt": 1798106737050
+                }
+              ],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            }
+          ],
+          "note": "사람이 긴 diff 대신 작은 제안 칩을 분류별로 훑고 1초 만에 수락·거절할 수 있게 한다",
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "Gsgqj82K2JNs",
+          "text": "[이 요청의 평가 : 제안이 잘게 나뉘고 읽기 쉬운지]",
+          "children": [
+            {
+              "id": "LO8c2sh9AH0t",
+              "text": "[고르기 : 어떤 제안 작업을 시켰나]",
+              "children": [
+                {
+                  "id": "J0HXWm3GrVnt",
+                  "text": "[제안 모드 교정 · 분류별 선별]",
+                  "children": [
+                    {
+                      "id": "6oyqDmEtXNhj",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "children": [],
+                      "note": "원문과 무관한 문장을 건드리지 않았는지, 한 제안에 오타와 내용 변경이 뒤섞이지 않았는지, 모든 제안에 짧은 까닭이 있는지",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    },
+                    {
+                      "id": "W2e66Y380qMB",
+                      "text": "agent 본체 → workbench 본체 : 제안 크기·겹침·분류 검사 부탁하기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "제안별 글자 수, 겹치는 범위, 서식 변경(modification) 포함 여부 검사. 새로 만들 것 : 이 command",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    },
+                    {
+                      "id": "7CPcjVOOHTal",
+                      "text": "workbench 본체 → workbench 본체 : 제안 품질 통계 계산",
+                      "children": [],
+                      "note": "지나치게 큰 통짜 제안을 찾아낸다",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    },
+                    {
+                      "id": "bjZRMMX7otdW",
+                      "text": "workbench 본체 → 화면 : 제안 품질 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「제안 18건 · 평균 11자 · 뒤섞인 제안 1 · 서식 변경 1(이력 주의)」",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    },
+                    {
+                      "id": "Og9ruyCMRLUL",
+                      "text": "화면 → 화면 : 제안 목록에 까닭 배지와 서식 주의 표시 보이기 `event.agent.acted`",
+                      "children": [],
+                      "note": "서로 겹친 제안은 「분리됨」 배지로 가른다",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    },
+                    {
+                      "id": "cJVgQPlW9uC7",
+                      "text": "workbench 본체 → agent 본체 : 검사 결과 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    },
+                    {
+                      "id": "3kSy5iIb0FZh",
+                      "text": "agent 본체 → 화면 : 통짜 제안 쪼개기 표시 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "「#12 문단 전체 교체 → 오타 2건과 문체 1건으로 분리 권장」",
+                      "createdAt": 1798106737050,
+                      "updatedAt": 1798106737050
+                    }
+                  ],
+                  "note": "「제안 모드로 교정해줘」, 「오타 제안만 먼저 수락」",
+                  "createdAt": 1798106737050,
+                  "updatedAt": 1798106737050
+                }
+              ],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            }
+          ],
+          "note": "「에이전트에게 일 시키기」의 평가 자리에 끼운다",
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "KbuQ5gSTfSmM",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "children": [
+            {
+              "id": "4KtFnc3BeoNX",
+              "text": "사람 → 화면 : 분류(오타만) 또는 작성자(에이전트만)로 걸러 보기",
+              "children": [],
+              "note": "오타 7건만 띄워 한꺼번에 확인한다",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "MIiz4G6CLLqI",
+              "text": "사람 → 화면 : 특정 분류만 일괄 수락하거나 하나씩 수락·거절하기",
+              "children": [],
+              "note": "acceptSuggestion / rejectSuggestion / acceptAllSuggestions / rejectAllSuggestions",
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            }
+          ],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        },
+        {
+          "id": "sBbBlvby60vQ",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "08aeo0zGJb0I",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "Aksrch5U5Zjz",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "yWRT81fYFr38",
+              "text": "여기서만 : 제안 1건(또는 분류 묶음)마다 따로 확정한다. 남은 제안이 있으면 파일에는 {++ ++}, {-- --}로 안전하게 저장되거나 대기 상태로 남는다",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            },
+            {
+              "id": "XrJxXILDKCsu",
+              "text": "여기서만 : 서식 변경(modification) 제안은 확정 전까지 「파일 저장 시 결과만 남음」 경고를 유지한다",
+              "children": [],
+              "createdAt": 1798106737050,
+              "updatedAt": 1798106737050
+            }
+          ],
+          "createdAt": 1798106737050,
+          "updatedAt": 1798106737050
+        }
+      ],
+      "createdAt": 1798106737050,
+      "updatedAt": 1798106737050
+    }
+  ],
+  "createdAt": 1798106737050,
+  "updatedAt": 1798106737050
+}

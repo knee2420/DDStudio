@@ -1,0 +1,1084 @@
+{
+  "version": "1.0.0",
+  "id": "P4JtS0h8lI6Y",
+  "title": "하는 일 보고하기",
+  "rootNodes": [
+    {
+      "id": "YdVQ82pwCzKz",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "htumzXmVQT12",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        },
+        {
+          "id": "iuVee5CLkK3E",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        },
+        {
+          "id": "aitHShX0hS3g",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        },
+        {
+          "id": "Uk4al8upnVGl",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        }
+      ],
+      "createdAt": 1798100843150,
+      "updatedAt": 1798100843150
+    },
+    {
+      "id": "yAVHIiJOJ0sI",
+      "text": "순서",
+      "children": [
+        {
+          "id": "6aiF05pSLXAr",
+          "text": "[일을 시작할 때]",
+          "note": "에이전트의 부탁은 모두 이 문 하나로 들어온다. 차례는 늘 준비, 허락, 실행, 알리기다. 도구마다 따로 만들지 않으므로 빠뜨릴 수 없다",
+          "children": [
+            {
+              "id": "hIVoskzh0gG2",
+              "text": "agent 본체 → 화면 : 왜 하는지 말하기 `contract.agent.handleProgress`",
+              "note": "「43쪽 표를 다시 봅니다 · 칸 수가 안 맞아서」. 금방 끝나는 일이면 건너뛴다",
+              "children": [],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "NY74InPbuf3c",
+              "text": "agent 본체 → workbench 본체 : 도구 부르기 `contract.host.executeCommand`",
+              "note": "정해 둔 목록에 있는 command만 된다",
+              "children": [],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "3Dr81KVRg0e5",
+              "text": "workbench 본체 → workbench 본체 : 준비하기",
+              "note": "값이 맞는지, 범위 안인지, 허락이 필요한지 본다. 띄울 말을 만든다\n도구는 띄울 말 두 개를 꼭 낸다. 하는 중일 때와 끝났을 때. 내지 않는 도구는 등록되지 않는다",
+              "children": [],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "YVb2AHHw4mXp",
+              "text": "[허락이 필요하면]",
+              "note": "늘 허락했으면 묻지 않는다. 허락은 따로 만든 화면이 아니라 그 일의 상태 하나다",
+              "children": [
+                {
+                  "id": "fHI8WNOio7FQ",
+                  "text": "workbench 본체 → 화면 : 허락을 기다린다고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「허락 기다림 · 웹에서 \"전자책 출시 절차\" 찾기」. 무엇을 하려는지 그대로 보인다",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "qeX5PUOuv5RS",
+                  "text": "사람 → 화면 : 허락하거나 거절하기 `command.agent.answerApproval`",
+                  "note": "이번만, 이 일이 끝날 때까지, 늘, 안 됨",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "52jpux1mJ1WM",
+                  "text": "화면 → workbench 본체 : 답 전하기",
+                  "note": "새로 만들 것 : contract.workbench.agent.answer. 허락도 물음의 답도 이것 하나로 전한다",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "9XtmYqVN2MrA",
+                  "text": "[거절하면]",
+                  "children": [
+                    {
+                      "id": "2BR9fnUemiXF",
+                      "text": "workbench 본체 → 화면 : 하지 않았다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「하지 않음 · 거절함」",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "W9uWHS28d7S0",
+                      "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                      "note": "여기서 끝난다. 실패가 아니라 답이다. 에이전트는 그것 없이 할 수 있는 것을 다시 정한다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    }
+                  ],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                }
+              ],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "HpdqOZlMyY21",
+              "text": "workbench 본체 → 화면 : 무엇을 할지 알리기 `contract.workbench.agent.activity`",
+              "note": "소식 하나에 늘 담는 것\n무엇을 : 단계와 하는 일. 「뼈대 찾기 · 목차 맞추는 중」\n어디를 : 자료, 쪽, 쪽 안의 자리. 「서류철.pdf · 43쪽 · 아래쪽 표」\n얼마나 : 몇 개 가운데 몇 개. 모르면 적지 않는다\n상태 : 기다림 · 허락 기다림 · 답 기다림 · 하는 중 · 다시 하는 중 · 됨 · 일부만 됨 · 건너뜀 · 막힘 · 취소\n누가 : 프로그램인지 에이전트인지, 몇 번째 일꾼인지\n이어짐 : 일의 번호, 어느 일에 딸린 것인지, 소식의 차례, 시각\n새로 더할 것 : 위의 모양. 스펙에는 지금 시작, 끝, 막힘과 대상만 있다",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "DH4hiFi9iRrT",
+              "text": "화면 → 화면 : 현황판에 줄 만들기 `event.agent.acted`",
+              "note": "네 가지로 보인다. 위에서 아래로 갈수록 자세하다\n1. 한 줄 : 늘 보인다. 「서류철.pdf 43쪽 · 표 꺼내는 중 · 61/100쪽」\n2. 단계 : 됨, 하는 중, 남은 것. 펼치면 보인다\n3. 쪽 지도 : 쪽마다 칸 하나. 어디까지 했고 어디서 막혔는지\n4. 기록 : 있었던 일을 모두 시각과 함께",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            }
+          ],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798101598472
+        },
+        {
+          "id": "mmL9EvHKAOc7",
+          "text": "[오래 걸리는 일이면 : 번호를 주고 뒤로 넘긴다]",
+          "note": "처음부터 오래 걸릴 줄 알거나, 하다 보니 길어졌을 때다. 에이전트는 기다리지 않고 다른 일을 한다",
+          "children": [
+            {
+              "id": "f4wxcnP9DYhY",
+              "text": "workbench 본체 → 화면 : 뒤에서 이어 한다고 알리기 `contract.workbench.agent.activity`",
+              "note": "「자료 20개 뜯어보기 · 뒤에서 하는 중」",
+              "children": [],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "7cixnbfBFLMJ",
+              "text": "workbench 본체 → agent 본체 : 맡긴 일 번호 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 지금까지 나온 것도 함께 준다\n작업 번호와 다르다. 작업 번호는 사람이 시킨 일 전체의 것이고, 이것은 그 안에서 맡긴 일 하나의 것이다\n멈추기도 이 번호로 부탁한다. 사람이 작업을 멈추면 맡긴 일도 모두 멈춘다",
+              "children": [],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "XJFRPO8b47G9",
+              "text": "[끝났거나, 막혔거나, 쓸 만한 것이 나왔으면]",
+              "note": "에이전트가 되풀이해 묻지 않는다. 본체가 알려 준다",
+              "children": [
+                {
+                  "id": "4G7GqzdTkcj8",
+                  "text": "workbench 본체 → 화면 : 무엇이 나왔는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「자료 20개 가운데 5개 됨 · 먼저 볼 수 있음」",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "16gccys2NnMa",
+                  "text": "workbench 본체 → agent 본체 : 소식이 있다고 알리기",
+                  "note": "맡긴 일 번호와 한 줄만 보낸다. 여럿이면 모아서 한 번에. 에이전트는 하던 도구 하나를 마치고 받는다\n에이전트가 기다리는 중이면 : 깨운다. 맡긴 일이 남아 있는 동안에는 마무리하지 않으므로, 끝난 에이전트를 깨우는 일은 없다\n보조가 맡긴 일이면 : 그 보조에게 간다\n새로 만들 것 : contract.host.notifyAgent. 부탁하지 않았는데 본체가 먼저 에이전트에게 말을 거는 길이다",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "kH5JpfqzrlDb",
+                  "text": "agent 본체 → workbench 본체 : 나온 것 받기 `contract.host.executeCommand`",
+                  "note": "맡긴 일 번호로 부탁한다",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "u0AWsn8NCOfC",
+                  "text": "agent 본체 → 화면 : 받아서 무엇을 할지 말하기 `contract.agent.handleProgress`",
+                  "note": "「뜯어본 5개부터 읽습니다」",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                }
+              ],
+              "createdAt": 1798101598472,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798101598472,
+          "updatedAt": 1798101598472
+        },
+        {
+          "id": "N0T9u28Tfd83",
+          "text": "[반복 : 그 일이 끝날 때까지]",
+          "children": [
+            {
+              "id": "2uhv8O4tURdi",
+              "text": "workbench 본체 → workbench 본체 : 일꾼의 진행 소식 받기",
+              "note": "있는 것 : process-host의 progress. 따로 도는 프로그램이 쪽을 하나 마칠 때마다 보낸다",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "egnKvS5Am9Ke",
+              "text": "workbench 본체 → workbench 본체 : 소식 추리기",
+              "note": "바로 보냄 : 단계가 바뀜, 막힘, 다시 하는 중, 무언가를 찾음\n모아 보냄 : 쪽 숫자처럼 자주 바뀌는 것. 1초에 두세 번이면 넉넉하다\n버리지 않음 : 끝과 실패. 늦더라도 꼭 간다",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "WLSEhaGLdned",
+              "text": "workbench 본체 → 화면 : 지금 하는 것 알리기 `contract.workbench.agent.activity`",
+              "note": "「43쪽 · 표 꺼내는 중 · 12줄 5칸」. 이름만이 아니라 나온 것까지. 여러 쪽을 함께 하면 하는 것을 모두 보낸다\n본문의 글은 싣지 않는다. 쪽 그림은 번호로 가져간다",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "F0RhRyxcIrsz",
+              "text": "화면 → 화면 : 현황판 고치기 `event.agent.acted`",
+              "note": "지금 보는 쪽의 작은 그림에 네모가 옮겨 다닌다\n함께 하는 일이 여럿이면 줄로 나란히. 「43쪽 표 · 44쪽 글 · 51쪽 글자 인식」\n남은 시간은 여러 쪽을 해 본 뒤에만 어림으로 보인다. 모르면 「지금까지 43쪽」이라고만 한다. 가짜 막대는 그리지 않는다",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "9LfFJOqbpe2K",
+              "text": "[에이전트가 생각하거나 고르는 중이면]",
+              "note": "프로그램이 도는 것이 아니라서 따로 알린다",
+              "children": [
+                {
+                  "id": "BfqhcuuykxxT",
+                  "text": "agent 본체 → 화면 : 무엇을 놓고 생각하는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「43쪽 표의 칸 수가 안 맞아 그림을 직접 봅니다」. 고른 것과 까닭을 한 줄로",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "uIaRQZCdYxQ6",
+              "text": "[한참 소식이 없으면]",
+              "note": "오래 걸리는 것과 멈춘 것은 다르다. 가려서 보인다",
+              "children": [
+                {
+                  "id": "2dvpvyDlZxvo",
+                  "text": "workbench 본체 → workbench 본체 : 살아 있는지 확인하기",
+                  "note": "있는 것 : process-host의 ping. 큰 일을 하느라 바쁠 때를 생각해 기다려 준다",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "aW9ZIHTWW49O",
+                  "text": "workbench 본체 → 화면 : 사실대로 알리기 `contract.workbench.agent.activity`",
+                  "note": "살아 있으면 : 「43쪽 표 · 40초째 하는 중」\n답이 없으면 : 「응답 없음 · 다시 띄우는 중」. 그 쪽부터 이어 한다",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            }
+          ],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        },
+        {
+          "id": "80JEOulAgf2b",
+          "text": "[고르기 : 일이 어떻게 끝났는지에 따라]",
+          "children": [
+            {
+              "id": "7EIYmCaUybP6",
+              "text": "[됐으면]",
+              "children": [
+                {
+                  "id": "9K4ZJ3AMk0BM",
+                  "text": "workbench 본체 → 화면 : 무엇이 나왔는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「뼈대 찾기 됨 · 제목 24개 · 확인 안 된 곳 2」. 「완료」라고만 하지 않는다",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "ARgidXZct4MU",
+              "text": "[일부만 됐거나 막혔으면]",
+              "children": [
+                {
+                  "id": "wQHWs0jtMVyh",
+                  "text": "workbench 본체 → 화면 : 못 한 것과 까닭 알리기 `contract.workbench.agent.activity`",
+                  "note": "「97/100쪽 · 3쪽은 못 읽음 (12, 58, 59)」. 전체를 됨으로 보이지 않는다. 다음에 무엇을 하는지, 사람이 할 일이 있는지도 함께",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            }
+          ],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798101598472
+        },
+        {
+          "id": "hHO5CLMOhgUo",
+          "text": "workbench 본체 → agent 본체 : 결과 돌려주기 `contract.host.executeCommand`",
+          "note": "부탁의 답이다. 일부만 됐으면 못 한 것과 까닭도 함께. 뒤로 넘긴 일이면 위의 「소식이 있다고 알리기」로 대신한다",
+          "children": [],
+          "createdAt": 1798101598472,
+          "updatedAt": 1798101598472
+        },
+        {
+          "id": "gVIQrwDPVfuF",
+          "text": "화면 → 화면 : 한 줄로 접고 기록 남기기 `event.agent.acted`",
+          "note": "걸린 시간, 나온 것, 못 한 것. 누르면 다시 펼쳐진다\n오래 걸린 일이 끝났는데 사람이 다른 화면에 있으면 알림을 띄운다",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        },
+        {
+          "id": "9Jc5Gh0qLhnE",
+          "text": "[언제든 : 사람이 들여다보면]",
+          "note": "일은 멈추지 않는다",
+          "children": [
+            {
+              "id": "A8TYmAhRRNBx",
+              "text": "사람 → 화면 : 현황판 펼치기",
+              "note": "쪽 지도의 칸을 누르면 그 쪽에서 무엇을 했고 무엇이 나왔는지 보인다",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "96PJLTVx79zX",
+              "text": "사람 → 화면 : 그 쪽만 건너뛰거나 먼저 하기",
+              "note": "막힌 쪽을 두고 갈 수 있다. 멈추기는 command.agent.cancel. 새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "akyT3XQ2G2oR",
+              "text": "[화면을 나중에 열었거나 소식이 빠졌으면]",
+              "note": "탭을 닫았다 열거나 앱을 껐다 켠 때다",
+              "children": [
+                {
+                  "id": "JluYBPTI3MfI",
+                  "text": "화면 → workbench 본체 : 지금까지의 현황 달라고 하기",
+                  "note": "현황은 workbench 본체가 갖고 있고, 화면은 바뀐 것만 차례 번호와 함께 받는다. 번호가 건너뛰면 화면이 스스로 부탁한다\n조금 빠졌으면 : 빠진 것만 차례대로 받는다. 많이 빠졌으면 : 지금 모습을 통째로 받는다\n새로 만들 것 : contract.workbench.agent.getActivity",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798101598472
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798101598472
+            }
+          ],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        }
+      ],
+      "createdAt": 1798100843150,
+      "updatedAt": 1798101598472
+    },
+    {
+      "id": "1DEd4hXygNKI",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "oBtKuBHnax2j",
+          "text": "주는 것 : 하는 일과 그 대상",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        },
+        {
+          "id": "jboKTzEOLNaK",
+          "text": "받는 것 : 사람이 볼 수 있는 현황과 기록",
+          "children": [],
+          "createdAt": 1798100843150,
+          "updatedAt": 1798100843150
+        }
+      ],
+      "createdAt": 1798100843150,
+      "updatedAt": 1798100843150
+    },
+    {
+      "id": "5MOCj1cMme4f",
+      "text": "history",
+      "children": [
+        {
+          "id": "qOhL8eyaecOz",
+          "text": "v3 : 기다리는 에이전트만 깨우고, 허락의 종류를 맞춤",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "base": [
+            {
+              "id": "YdVQ82pwCzKz",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "htumzXmVQT12",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "iuVee5CLkK3E",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "aitHShX0hS3g",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "Uk4al8upnVGl",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            },
+            {
+              "id": "yAVHIiJOJ0sI",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "6aiF05pSLXAr",
+                  "text": "[일을 시작할 때]",
+                  "note": "에이전트의 부탁은 모두 이 문 하나로 들어온다. 차례는 늘 준비, 허락, 실행, 알리기다. 도구마다 따로 만들지 않으므로 빠뜨릴 수 없다",
+                  "children": [
+                    {
+                      "id": "hIVoskzh0gG2",
+                      "text": "agent 본체 → 화면 : 왜 하는지 말하기 `contract.agent.handleProgress`",
+                      "note": "「43쪽 표를 다시 봅니다 · 칸 수가 안 맞아서」. 금방 끝나는 일이면 건너뛴다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "NY74InPbuf3c",
+                      "text": "agent 본체 → workbench 본체 : 도구 부르기 `contract.host.executeCommand`",
+                      "note": "정해 둔 목록에 있는 command만 된다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "3Dr81KVRg0e5",
+                      "text": "workbench 본체 → workbench 본체 : 준비하기",
+                      "note": "값이 맞는지, 범위 안인지, 허락이 필요한지 본다. 띄울 말을 만든다\n도구는 띄울 말 두 개를 꼭 낸다. 하는 중일 때와 끝났을 때. 내지 않는 도구는 등록되지 않는다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "YVb2AHHw4mXp",
+                      "text": "[허락이 필요하면]",
+                      "note": "늘 허락했으면 묻지 않는다. 허락은 따로 만든 화면이 아니라 그 일의 상태 하나다",
+                      "children": [
+                        {
+                          "id": "fHI8WNOio7FQ",
+                          "text": "workbench 본체 → 화면 : 허락을 기다린다고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「허락 기다림 · 웹에서 \"전자책 출시 절차\" 찾기」. 무엇을 하려는지 그대로 보인다",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "qeX5PUOuv5RS",
+                          "text": "사람 → 화면 : 허락하거나 거절하기 `command.agent.answerApproval`",
+                          "note": "이번만, 늘, 안 됨",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "52jpux1mJ1WM",
+                          "text": "화면 → workbench 본체 : 답 전하기",
+                          "note": "새로 만들 것 : contract.workbench.agent.answer. 허락도 물음의 답도 이것 하나로 전한다",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "9XtmYqVN2MrA",
+                          "text": "[거절하면]",
+                          "children": [
+                            {
+                              "id": "2BR9fnUemiXF",
+                              "text": "workbench 본체 → 화면 : 하지 않았다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「하지 않음 · 거절함」",
+                              "children": [],
+                              "createdAt": 1798101598472,
+                              "updatedAt": 1798101598472
+                            },
+                            {
+                              "id": "W9uWHS28d7S0",
+                              "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                              "note": "여기서 끝난다. 실패가 아니라 답이다. 에이전트는 그것 없이 할 수 있는 것을 다시 정한다",
+                              "children": [],
+                              "createdAt": 1798101598472,
+                              "updatedAt": 1798101598472
+                            }
+                          ],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        }
+                      ],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "HpdqOZlMyY21",
+                      "text": "workbench 본체 → 화면 : 무엇을 할지 알리기 `contract.workbench.agent.activity`",
+                      "note": "소식 하나에 늘 담는 것\n무엇을 : 단계와 하는 일. 「뼈대 찾기 · 목차 맞추는 중」\n어디를 : 자료, 쪽, 쪽 안의 자리. 「서류철.pdf · 43쪽 · 아래쪽 표」\n얼마나 : 몇 개 가운데 몇 개. 모르면 적지 않는다\n상태 : 기다림 · 허락 기다림 · 답 기다림 · 하는 중 · 다시 하는 중 · 됨 · 일부만 됨 · 건너뜀 · 막힘 · 취소\n누가 : 프로그램인지 에이전트인지, 몇 번째 일꾼인지\n이어짐 : 일의 번호, 어느 일에 딸린 것인지, 소식의 차례, 시각\n새로 더할 것 : 위의 모양. 스펙에는 지금 시작, 끝, 막힘과 대상만 있다",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "DH4hiFi9iRrT",
+                      "text": "화면 → 화면 : 현황판에 줄 만들기 `event.agent.acted`",
+                      "note": "네 가지로 보인다. 위에서 아래로 갈수록 자세하다\n1. 한 줄 : 늘 보인다. 「서류철.pdf 43쪽 · 표 꺼내는 중 · 61/100쪽」\n2. 단계 : 됨, 하는 중, 남은 것. 펼치면 보인다\n3. 쪽 지도 : 쪽마다 칸 하나. 어디까지 했고 어디서 막혔는지\n4. 기록 : 있었던 일을 모두 시각과 함께",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    }
+                  ],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "mmL9EvHKAOc7",
+                  "text": "[오래 걸리는 일이면 : 번호를 주고 뒤로 넘긴다]",
+                  "note": "처음부터 오래 걸릴 줄 알거나, 하다 보니 길어졌을 때다. 에이전트는 기다리지 않고 다른 일을 한다",
+                  "children": [
+                    {
+                      "id": "f4wxcnP9DYhY",
+                      "text": "workbench 본체 → 화면 : 뒤에서 이어 한다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「자료 20개 뜯어보기 · 뒤에서 하는 중」",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "7cixnbfBFLMJ",
+                      "text": "workbench 본체 → agent 본체 : 맡긴 일 번호 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 지금까지 나온 것도 함께 준다\n작업 번호와 다르다. 작업 번호는 사람이 시킨 일 전체의 것이고, 이것은 그 안에서 맡긴 일 하나의 것이다\n멈추기도 이 번호로 부탁한다. 사람이 작업을 멈추면 맡긴 일도 모두 멈춘다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "XJFRPO8b47G9",
+                      "text": "[끝났거나, 막혔거나, 쓸 만한 것이 나왔으면]",
+                      "note": "에이전트가 되풀이해 묻지 않는다. 본체가 알려 준다",
+                      "children": [
+                        {
+                          "id": "4G7GqzdTkcj8",
+                          "text": "workbench 본체 → 화면 : 무엇이 나왔는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「자료 20개 가운데 5개 됨 · 먼저 볼 수 있음」",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "16gccys2NnMa",
+                          "text": "workbench 본체 → agent 본체 : 소식이 있다고 알리기",
+                          "note": "맡긴 일 번호와 한 줄만 보낸다. 여럿이면 모아서 한 번에. 에이전트는 하던 도구 하나를 마치고 받는다\n에이전트가 일을 다 마치고 쉬는 중이면 : 깨워서 이어 하게 한다\n새로 만들 것 : contract.host.notifyAgent. 부탁하지 않았는데 본체가 먼저 에이전트에게 말을 거는 길이다",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "kH5JpfqzrlDb",
+                          "text": "agent 본체 → workbench 본체 : 나온 것 받기 `contract.host.executeCommand`",
+                          "note": "맡긴 일 번호로 부탁한다",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "u0AWsn8NCOfC",
+                          "text": "agent 본체 → 화면 : 받아서 무엇을 할지 말하기 `contract.agent.handleProgress`",
+                          "note": "「뜯어본 5개부터 읽습니다」",
+                          "children": [],
+                          "createdAt": 1798101598472,
+                          "updatedAt": 1798101598472
+                        }
+                      ],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    }
+                  ],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "N0T9u28Tfd83",
+                  "text": "[반복 : 그 일이 끝날 때까지]",
+                  "children": [
+                    {
+                      "id": "2uhv8O4tURdi",
+                      "text": "workbench 본체 → workbench 본체 : 일꾼의 진행 소식 받기",
+                      "note": "있는 것 : process-host의 progress. 따로 도는 프로그램이 쪽을 하나 마칠 때마다 보낸다",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "egnKvS5Am9Ke",
+                      "text": "workbench 본체 → workbench 본체 : 소식 추리기",
+                      "note": "바로 보냄 : 단계가 바뀜, 막힘, 다시 하는 중, 무언가를 찾음\n모아 보냄 : 쪽 숫자처럼 자주 바뀌는 것. 1초에 두세 번이면 넉넉하다\n버리지 않음 : 끝과 실패. 늦더라도 꼭 간다",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "WLSEhaGLdned",
+                      "text": "workbench 본체 → 화면 : 지금 하는 것 알리기 `contract.workbench.agent.activity`",
+                      "note": "「43쪽 · 표 꺼내는 중 · 12줄 5칸」. 이름만이 아니라 나온 것까지. 여러 쪽을 함께 하면 하는 것을 모두 보낸다\n본문의 글은 싣지 않는다. 쪽 그림은 번호로 가져간다",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "F0RhRyxcIrsz",
+                      "text": "화면 → 화면 : 현황판 고치기 `event.agent.acted`",
+                      "note": "지금 보는 쪽의 작은 그림에 네모가 옮겨 다닌다\n함께 하는 일이 여럿이면 줄로 나란히. 「43쪽 표 · 44쪽 글 · 51쪽 글자 인식」\n남은 시간은 여러 쪽을 해 본 뒤에만 어림으로 보인다. 모르면 「지금까지 43쪽」이라고만 한다. 가짜 막대는 그리지 않는다",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "9LfFJOqbpe2K",
+                      "text": "[에이전트가 생각하거나 고르는 중이면]",
+                      "note": "프로그램이 도는 것이 아니라서 따로 알린다",
+                      "children": [
+                        {
+                          "id": "BfqhcuuykxxT",
+                          "text": "agent 본체 → 화면 : 무엇을 놓고 생각하는지 말하기 `contract.agent.handleProgress`",
+                          "note": "「43쪽 표의 칸 수가 안 맞아 그림을 직접 봅니다」. 고른 것과 까닭을 한 줄로",
+                          "children": [],
+                          "createdAt": 1798100843150,
+                          "updatedAt": 1798100843150
+                        }
+                      ],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "uIaRQZCdYxQ6",
+                      "text": "[한참 소식이 없으면]",
+                      "note": "오래 걸리는 것과 멈춘 것은 다르다. 가려서 보인다",
+                      "children": [
+                        {
+                          "id": "2dvpvyDlZxvo",
+                          "text": "workbench 본체 → workbench 본체 : 살아 있는지 확인하기",
+                          "note": "있는 것 : process-host의 ping. 큰 일을 하느라 바쁠 때를 생각해 기다려 준다",
+                          "children": [],
+                          "createdAt": 1798100843150,
+                          "updatedAt": 1798100843150
+                        },
+                        {
+                          "id": "aW9ZIHTWW49O",
+                          "text": "workbench 본체 → 화면 : 사실대로 알리기 `contract.workbench.agent.activity`",
+                          "note": "살아 있으면 : 「43쪽 표 · 40초째 하는 중」\n답이 없으면 : 「응답 없음 · 다시 띄우는 중」. 그 쪽부터 이어 한다",
+                          "children": [],
+                          "createdAt": 1798100843150,
+                          "updatedAt": 1798100843150
+                        }
+                      ],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    }
+                  ],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "80JEOulAgf2b",
+                  "text": "[고르기 : 일이 어떻게 끝났는지에 따라]",
+                  "children": [
+                    {
+                      "id": "7EIYmCaUybP6",
+                      "text": "[됐으면]",
+                      "children": [
+                        {
+                          "id": "9K4ZJ3AMk0BM",
+                          "text": "workbench 본체 → 화면 : 무엇이 나왔는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「뼈대 찾기 됨 · 제목 24개 · 확인 안 된 곳 2」. 「완료」라고만 하지 않는다",
+                          "children": [],
+                          "createdAt": 1798100843150,
+                          "updatedAt": 1798100843150
+                        }
+                      ],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "ARgidXZct4MU",
+                      "text": "[일부만 됐거나 막혔으면]",
+                      "children": [
+                        {
+                          "id": "wQHWs0jtMVyh",
+                          "text": "workbench 본체 → 화면 : 못 한 것과 까닭 알리기 `contract.workbench.agent.activity`",
+                          "note": "「97/100쪽 · 3쪽은 못 읽음 (12, 58, 59)」. 전체를 됨으로 보이지 않는다. 다음에 무엇을 하는지, 사람이 할 일이 있는지도 함께",
+                          "children": [],
+                          "createdAt": 1798100843150,
+                          "updatedAt": 1798100843150
+                        }
+                      ],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    }
+                  ],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "hHO5CLMOhgUo",
+                  "text": "workbench 본체 → agent 본체 : 결과 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 일부만 됐으면 못 한 것과 까닭도 함께. 뒤로 넘긴 일이면 위의 「소식이 있다고 알리기」로 대신한다",
+                  "children": [],
+                  "createdAt": 1798101598472,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "gVIQrwDPVfuF",
+                  "text": "화면 → 화면 : 한 줄로 접고 기록 남기기 `event.agent.acted`",
+                  "note": "걸린 시간, 나온 것, 못 한 것. 누르면 다시 펼쳐진다\n오래 걸린 일이 끝났는데 사람이 다른 화면에 있으면 알림을 띄운다",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "9Jc5Gh0qLhnE",
+                  "text": "[언제든 : 사람이 들여다보면]",
+                  "note": "일은 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "A8TYmAhRRNBx",
+                      "text": "사람 → 화면 : 현황판 펼치기",
+                      "note": "쪽 지도의 칸을 누르면 그 쪽에서 무엇을 했고 무엇이 나왔는지 보인다",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "96PJLTVx79zX",
+                      "text": "사람 → 화면 : 그 쪽만 건너뛰거나 먼저 하기",
+                      "note": "막힌 쪽을 두고 갈 수 있다. 멈추기는 command.agent.cancel. 새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798100843150
+                    },
+                    {
+                      "id": "akyT3XQ2G2oR",
+                      "text": "[화면을 나중에 열었거나 소식이 빠졌으면]",
+                      "note": "탭을 닫았다 열거나 앱을 껐다 켠 때다",
+                      "children": [
+                        {
+                          "id": "JluYBPTI3MfI",
+                          "text": "화면 → workbench 본체 : 지금까지의 현황 달라고 하기",
+                          "note": "현황은 workbench 본체가 갖고 있고, 화면은 바뀐 것만 차례 번호와 함께 받는다. 번호가 건너뛰면 화면이 스스로 부탁한다\n조금 빠졌으면 : 빠진 것만 차례대로 받는다. 많이 빠졌으면 : 지금 모습을 통째로 받는다\n새로 만들 것 : contract.workbench.agent.getActivity",
+                          "children": [],
+                          "createdAt": 1798100843150,
+                          "updatedAt": 1798101598472
+                        }
+                      ],
+                      "createdAt": 1798100843150,
+                      "updatedAt": 1798101598472
+                    }
+                  ],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798101598472
+            },
+            {
+              "id": "1DEd4hXygNKI",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "oBtKuBHnax2j",
+                  "text": "주는 것 : 하는 일과 그 대상",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                },
+                {
+                  "id": "jboKTzEOLNaK",
+                  "text": "받는 것 : 사람이 볼 수 있는 현황과 기록",
+                  "children": [],
+                  "createdAt": 1798100843150,
+                  "updatedAt": 1798100843150
+                }
+              ],
+              "createdAt": 1798100843150,
+              "updatedAt": 1798100843150
+            }
+          ]
+        },
+        {
+          "id": "zRFG93FL8FHs",
+          "text": "v2 : 부탁이 들어오는 문의 차례(준비, 허락, 실행)와 오래 걸리는 일을 넣음",
+          "children": [
+            {
+              "id": "JkKZYMNq010Y",
+              "text": "고침 : 일을 시작할 때",
+              "children": [
+                {
+                  "id": "nH194MVzAnrj",
+                  "text": "메모 : 「단계를 만드는 사람이 알리기를 잊을 수 없게 한다. 일을 돌리는 한 곳이 시작과 끝을 저절로 알린다」 → 「에이전트의 부탁은 모두 이 문 하나로 들어온다. 차례는 늘 준비, 허락, 실행, 알리기다. 도구마다 따로 만들지 않으므로 빠뜨릴 수 없다」",
+                  "children": [],
+                  "createdAt": 1798105847588,
+                  "updatedAt": 1798105847588
+                }
+              ],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "O3kI8RIGapkx",
+              "text": "새로 : agent 본체 → 화면 : 왜 하는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "Haut2RvHVpNB",
+              "text": "새로 : agent 본체 → workbench 본체 : 도구 부르기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "lOCn6JMgyLZ8",
+              "text": "새로 : workbench 본체 → workbench 본체 : 준비하기",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "f7qNDIkec0lb",
+              "text": "새로 : [허락이 필요하면]",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "3B1YccknEefq",
+              "text": "새로 : workbench 본체 → 화면 : 허락을 기다린다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "xkjmzJOdaXZ4",
+              "text": "새로 : 사람 → 화면 : 허락하거나 거절하기 `command.agent.answerApproval`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "Atv75AWJtkgQ",
+              "text": "새로 : 화면 → workbench 본체 : 답 전하기",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "aBIhj306HnUt",
+              "text": "새로 : [거절하면]",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "ih9TrzgXajiR",
+              "text": "새로 : workbench 본체 → 화면 : 하지 않았다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "ex2giqkOuD7A",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "2r4J2xughD7w",
+              "text": "고침 : 무엇을 할지 알리기",
+              "children": [
+                {
+                  "id": "rAtZ22TuTMH4",
+                  "text": "메모 : 「소식 하나에 늘 담는 것 무엇을 : 단계와 하는 일. 「뼈대 찾기 · 목차 맞추는 중」 어디를 : 자료, 쪽, 쪽 안의 자리. 「서류철.pdf · 43쪽 · 아래쪽 표」 얼마나 : 몇 개 가운데 몇 개. 모르면 적지 않는다 상태 : 기다림 · 하는 중 · 됨 · 다시 하는 중 · 건너뜀 · 막힘 누가 : 프로그램인지 에이전트인지, 몇 번째 일꾼인지 이어짐 : 일의 번호, 어느 일에 딸린 것인지, 소식의 차례, 시각 새로 더할 것 : 위의 모양. 스펙에는 지금 시작, 끝, 막힘과 대상만 있다」 → 「소식 하나에 늘 담는 것 무엇을 : 단계와 하는 일. 「뼈대 찾기 · 목차 맞추는 중」 어디를 : 자료, 쪽, 쪽 안의 자리. 「서류철.pdf · 43쪽 · 아래쪽 표」 얼마나 : 몇 개 가운데 몇 개. 모르면 적지 않는다 상태 : 기다림 · 허락 기다림 · 답 기다림 · 하는 중 · 다시 하는 중 · 됨 · 일부만 됨 · 건너뜀 · 막힘 · 취소 누가 : 프로그램인지 에이전트인지, 몇 번째 일꾼인지 이어짐 : 일의 번호, 어느 일에 딸린 것인지, 소식의 차례, 시각 새로 더할 것 : 위의 모양. 스펙에는 지금 시작, 끝, 막힘과 대상만 있다」",
+                  "children": [],
+                  "createdAt": 1798105847588,
+                  "updatedAt": 1798105847588
+                }
+              ],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "Tx5IcHZ8Yv9M",
+              "text": "새로 : [오래 걸리는 일이면 : 번호를 주고 뒤로 넘긴다]",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "N6NN0hkYH6gc",
+              "text": "새로 : workbench 본체 → 화면 : 뒤에서 이어 한다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "Jli72GoEBjF7",
+              "text": "새로 : workbench 본체 → agent 본체 : 맡긴 일 번호 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "vb1CwEMDN2gc",
+              "text": "새로 : [끝났거나, 막혔거나, 쓸 만한 것이 나왔으면]",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "UWs4giVeOE2c",
+              "text": "새로 : workbench 본체 → 화면 : 무엇이 나왔는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "HPWFk4zC4ht9",
+              "text": "새로 : workbench 본체 → agent 본체 : 소식이 있다고 알리기",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "YoAXE7HvJLky",
+              "text": "새로 : agent 본체 → workbench 본체 : 나온 것 받기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "j8ho2IOx7N77",
+              "text": "새로 : agent 본체 → 화면 : 받아서 무엇을 할지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "KMToQJDiw7KU",
+              "text": "새로 : workbench 본체 → agent 본체 : 결과 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            },
+            {
+              "id": "0ZXZColAIWOI",
+              "text": "고침 : 지금까지의 현황 달라고 하기",
+              "children": [
+                {
+                  "id": "U4rQNzhBjvey",
+                  "text": "메모 : 「소식의 차례가 건너뛰면 화면이 스스로 부탁한다. 처음부터 다시 보내지 않고 지금 모습만 받는다. 새로 만들 것 : 이 contract」 → 「현황은 workbench 본체가 갖고 있고, 화면은 바뀐 것만 차례 번호와 함께 받는다. 번호가 건너뛰면 화면이 스스로 부탁한다 조금 빠졌으면 : 빠진 것만 차례대로 받는다. 많이 빠졌으면 : 지금 모습을 통째로 받는다 새로 만들 것 : contract.workbench.agent.getActivity」",
+                  "children": [],
+                  "createdAt": 1798105847588,
+                  "updatedAt": 1798105847588
+                }
+              ],
+              "createdAt": 1798105847588,
+              "updatedAt": 1798105847588
+            }
+          ],
+          "createdAt": 1798101598472,
+          "updatedAt": 1798101598472,
+          "undo": {
+            "nodes": {
+              "6aiF05pSLXAr": {
+                "text": "[일을 시작할 때]",
+                "note": "단계를 만드는 사람이 알리기를 잊을 수 없게 한다. 일을 돌리는 한 곳이 시작과 끝을 저절로 알린다"
+              },
+              "HpdqOZlMyY21": {
+                "text": "workbench 본체 → 화면 : 무엇을 할지 알리기 `contract.workbench.agent.activity`",
+                "note": "소식 하나에 늘 담는 것\n무엇을 : 단계와 하는 일. 「뼈대 찾기 · 목차 맞추는 중」\n어디를 : 자료, 쪽, 쪽 안의 자리. 「서류철.pdf · 43쪽 · 아래쪽 표」\n얼마나 : 몇 개 가운데 몇 개. 모르면 적지 않는다\n상태 : 기다림 · 하는 중 · 됨 · 다시 하는 중 · 건너뜀 · 막힘\n누가 : 프로그램인지 에이전트인지, 몇 번째 일꾼인지\n이어짐 : 일의 번호, 어느 일에 딸린 것인지, 소식의 차례, 시각\n새로 더할 것 : 위의 모양. 스펙에는 지금 시작, 끝, 막힘과 대상만 있다"
+              },
+              "JluYBPTI3MfI": {
+                "text": "화면 → workbench 본체 : 지금까지의 현황 달라고 하기",
+                "note": "소식의 차례가 건너뛰면 화면이 스스로 부탁한다. 처음부터 다시 보내지 않고 지금 모습만 받는다. 새로 만들 것 : 이 contract"
+              }
+            },
+            "children": {
+              "yAVHIiJOJ0sI": [
+                "6aiF05pSLXAr",
+                "N0T9u28Tfd83",
+                "80JEOulAgf2b",
+                "gVIQrwDPVfuF",
+                "9Jc5Gh0qLhnE"
+              ],
+              "6aiF05pSLXAr": [
+                "HpdqOZlMyY21",
+                "DH4hiFi9iRrT"
+              ]
+            }
+          }
+        },
+        {
+          "id": "5M55269ZtTut",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798101598472,
+          "updatedAt": 1798101598472
+        }
+      ],
+      "createdAt": 1798101598472,
+      "updatedAt": 1798105795168
+    }
+  ],
+  "createdAt": 1798100843150,
+  "updatedAt": 1798105847589
+}

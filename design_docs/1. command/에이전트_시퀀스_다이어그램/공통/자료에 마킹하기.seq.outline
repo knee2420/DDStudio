@@ -1,0 +1,1427 @@
+{
+  "version": "1.0.0",
+  "id": "VUZGzLm35OQC",
+  "title": "자료에 마킹하기",
+  "rootNodes": [
+    {
+      "id": "LsQcVhgquCvV",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "0dpNuHv03Idr",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102676215
+        },
+        {
+          "id": "CkeioQUVwi59",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102676215
+        },
+        {
+          "id": "KIBoWyL8UHoN",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102676215
+        },
+        {
+          "id": "YUi3vp0WzCmj",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102676215
+        }
+      ],
+      "createdAt": 1798102676215,
+      "updatedAt": 1798102676215
+    },
+    {
+      "id": "YFFOhAFKPogp",
+      "text": "순서",
+      "children": [
+        {
+          "id": "brdmULzT85w2",
+          "text": "[반복 : 읽기로 한 곳을 끝까지 볼 때까지]",
+          "note": "첫 번째 읽기다. 넉넉하게 짚는다. 버릴지는 아래에서 정한다. 여기서 놓친 것은 뒤에서 아무도 못 찾는다\n요약하거나 답을 쓰지 않는다. 짚기만 한다. 답을 정해 놓고 읽으면 맞는 것만 보인다",
+          "children": [
+            {
+              "id": "hEDHw4xKdQml",
+              "text": "agent 본체 → 화면 : 읽는 문단 밝히기 `contract.agent.view.mark`",
+              "note": "읽는 문단이 밝아지고 다음 문단으로 옮겨 간다. 이름표 「읽는 중」. 잠깐 보이는 것이라 보관하지 않는다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "Ag78LjaiJYxg",
+              "text": "agent 본체 → agent 본체 : 짚을 글 고르기",
+              "note": "이번 벌의 종류에 맞는 글만 고른다. 같은 문장도 요청이 다르면 짚지 않거나 다른 이름표가 붙는다\n어느 벌이든 함께 짚는 것 : 뜻을 바꾸는 말. 「다만」, 「제외하고」, 부록에서 고친 것, 언제 어디의 것인지. 흔히 다른 문단이나 각주에 있다\n어느 종류에도 안 맞지만 요청에 중요하면 「뜻밖」으로 짚는다\n패턴에서 정한 크기로 짚는다. 한 문장이면 되는데 문단을 통째로 짚지 않는다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "rP7ldWltMmaC",
+              "text": "agent 본체 → 화면 : 고른 글에 옅게 짚기 `contract.agent.view.mark`",
+              "note": "원문의 그 글에 옅은 색과 이번 벌의 이름표가 생긴다. 「기한 · 30일 안」, 「위약금 · 10%」. 아직 저장하지 않았다는 뜻이다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "iNWKvp5w9Zer",
+              "text": "agent 본체 → workbench 본체 : 마킹 맡기기 `contract.host.executeCommand`",
+              "note": "글을 옮겨 적지 않고 글 조각의 번호로 가리킨다. 그래서 없는 글은 짚을 수 없다\n함께 보내는 것 : 벌 번호, 종류, 왜 짚었는지 한 줄\n새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "TkpxpxpOBj7d",
+              "text": "workbench 본체 → workbench 본체 : 번호를 자리로 바꿔 보관하기",
+              "note": "벌마다 따로 보관한다. 같은 자리를 두 벌이 짚으면 자리만 같고 종류, 까닭, 무게는 저마다다. 한 벌을 고쳐도 다른 벌은 그대로다\n자리는 자료마다 다르다. PDF와 스캔 : 쪽과 네모들. 표 : 시트와 칸. 글과 웹 : 글자의 처음과 끝. 차트와 사진 : 그림 속 네모\n여러 줄이나 다음 쪽으로 이어지면 네모 여럿을 한 마킹으로 묶는다\n그 자리의 글과 그림도 함께 떠 둔다. 원본이 없어져도 무엇을 봤는지 남는다\n자료 파일은 고치지 않는다. local-store에 따로 둔다\n있는 것 : renderer의 근거 자리(쪽마다 네모 여럿), contracts의 Anchor. 새로 만들 것 : 마킹 보관소",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "8ya6zs5Vu748",
+              "text": "workbench 본체 → 화면 : 보관한 마킹 알리기 `contract.workbench.agent.activity`",
+              "note": "「43쪽 · 의무 1, 위약금 2」. 이번 벌의 이름표로 알린다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "PF9bNpHLyc7y",
+              "text": "화면 → 화면 : 원문 위의 마킹을 진하게 바꾸기 `event.agent.acted`",
+              "note": "보관된 것만 진하다. 화면에 보이는 마킹과 저장된 마킹이 늘 같다\n색과 이름표는 이번 벌의 것이다\n원문 옆 막대에도 점이 찍힌다. 자료 전체에서 어디에 몰렸고 어디가 비었는지 한눈에 보인다\n있는 것 : renderer의 markers. 새로 더할 것 : 마킹의 종류, 옆 막대",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "ml6y4XZHWIE8",
+              "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [
+                {
+                  "id": "hMIVFwpyE0s1",
+                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "zl2h9bZVdFqg",
+                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "AEMeCRcZlkVj",
+                  "text": "여기서만 : 마킹 벌과 관계는 DB. 마킹한 자리를 뜬 그림은 앱의 보관 폴더",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "vjtjFvwwXr4w",
+                  "text": "여기서만 : 파일에 「마킹 2벌」이 붙는다. 하나 짚을 때마다 바꾸지 않고 벌이 늘 때만 바꾼다. 짚는 동안에는 「마킹하는 중」이 돈다",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "Kp7jS6aQcZ7V",
+                  "text": "여기서만 : 파일을 다시 열면 마지막에 본 벌이 원문 위에 뜬다",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "Ey1oeSlkucKh",
+              "text": "workbench 본체 → agent 본체 : 마킹 번호 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 뒤의 카드, 판정, 각주는 모두 이 번호로 가리킨다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "D6WzyBS2Xw9v",
+              "text": "[자리를 찾지 못하면]",
+              "children": [
+                {
+                  "id": "ndRBbgGRzOwU",
+                  "text": "workbench 본체 → 화면 : 짚지 못했다고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「43쪽 · 짚지 못함 · 그런 글 조각 없음」. 옅은 색을 지운다",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "KeopFLyAbFlZ",
+                  "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                  "note": "그 문단을 다시 읽는다. 비슷한 자리에 대신 짚지 않는다",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                }
+              ],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "hG0YYEceD6Vu",
+              "text": "[짚을 것이 없으면]",
+              "children": [
+                {
+                  "id": "PJXGG2Or1JvF",
+                  "text": "agent 본체 → 화면 : 훑었지만 없다고 보이기 `contract.agent.view.mark`",
+                  "note": "옆 막대의 그 자리가 「훑음 · 없음」이 된다. 안 본 곳과 봤는데 없는 곳은 다르다\n이번 벌에서 없다는 뜻이다. 다른 요청이면 다시 읽는다",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102809610
+                }
+              ],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "bTVrhx3xQbSy",
+              "text": "[읽다 보니 패턴이 모자라면]",
+              "note": "「뜻밖」이 되풀이되거나 한 종류에 다른 것이 섞일 때다\n보조 에이전트면 : 스스로 고치지 않고 맡긴 쪽에 알린다. 맡긴 쪽이 벌을 고쳐 모두에게 알린다. 저마다 고치면 자료끼리 견줄 수 없다",
+              "children": [
+                {
+                  "id": "5fil0wsVQQ4H",
+                  "text": "agent 본체 → 화면 : 패턴을 고친다고 말하기 `contract.agent.handleProgress`",
+                  "note": "「자동 연장 조항이 되풀이됨 · 종류에 더합니다」",
+                  "children": [],
+                  "createdAt": 1798102809610,
+                  "updatedAt": 1798102809610
+                },
+                {
+                  "id": "XWBtGGVr2OAv",
+                  "text": "agent 본체 → workbench 본체 : 이 벌의 패턴 고치기 `contract.host.executeCommand`",
+                  "note": "새 종류를 더하거나 나눈다. 이미 짚은 것은 남는다",
+                  "children": [],
+                  "createdAt": 1798102809610,
+                  "updatedAt": 1798102809610
+                },
+                {
+                  "id": "R9RyjAeahBsH",
+                  "text": "workbench 본체 → 화면 : 바뀐 이름표와 다시 볼 곳 보이기 `contract.workbench.agent.activity`",
+                  "note": "「자동 연장 더함 · 앞의 42쪽은 이 종류만 다시 봄」. 옆 막대에서 다시 볼 곳이 비워진다",
+                  "children": [],
+                  "createdAt": 1798102809610,
+                  "updatedAt": 1798102809610
+                },
+                {
+                  "id": "PTxfRPwBXBgf",
+                  "text": "workbench 본체 → agent 본체 : 고친 패턴 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798102809610,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "0NXItvOvMhgE",
+          "text": "[다시 보기 : 마킹만 모아 놓고]",
+          "note": "두 번째 읽기다. 한 문단씩 볼 때는 모르는 것을 여기서 본다",
+          "children": [
+            {
+              "id": "iJi3Jj1eV8cS",
+              "text": "agent 본체 → 화면 : 마킹을 모아 본다고 말하기 `contract.agent.handleProgress`",
+              "note": "「마킹 14개를 모아 다시 보는 중」. 원문에서 마킹이 없는 곳은 흐려진다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "s8U4oJtlpMeY",
+              "text": "agent 본체 → agent 본체 : 마킹끼리 잇고 무게 정하기",
+              "note": "패턴에서 정한 대로 잇는다. 의무 → 위약금, 주장 → 까닭, 답 → 조건\n어느 벌이든 잇는 것 : 고침 → 원래 글(부록이 본문의 30일을 60일로 바꿨다. 둘 다 남긴다), 어긋남 ↔ 어긋남\n무게 : 꼭 필요함, 곁들임, 쓰지 않음. 이 요청에서의 무게다. 다른 벌에서는 다를 수 있다\n이을 짝이 없으면 앞뒤 절에서 더 찾고, 그래도 없으면 「짝 없음」으로 둔다. 위약금이 안 적힌 의무도 찾아낸 것이다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102809610
+            },
+            {
+              "id": "zp4q2CWDero6",
+              "text": "agent 본체 → 화면 : 이을 것을 선으로 짚기 `contract.agent.view.mark`",
+              "note": "「30일」에서 부록의 「60일」로 옅은 선이 이어진다. 선에 「고침」",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "t7odBinoi9jG",
+              "text": "agent 본체 → workbench 본체 : 관계와 무게 맡기기 `contract.host.executeCommand`",
+              "note": "마킹 번호와 번호 사이의 관계로 보낸다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "KtuM84dTV7ro",
+              "text": "workbench 본체 → workbench 본체 : 마킹에 덧붙여 보관하기",
+              "note": "「쓰지 않음」도 지우지 않는다. 왜 뺐는지가 남아야 다음에 다시 볼 수 있다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "GwEDHmU2YtYt",
+              "text": "workbench 본체 → 화면 : 정리한 마킹 보이기 `contract.workbench.agent.activity`",
+              "note": "「마킹 14개 · 꼭 필요함 5, 곁들임 6, 쓰지 않음 3 · 이은 것 4」\n꼭 필요한 것은 진하게, 쓰지 않는 것은 테두리만. 하나를 누르면 이어진 것이 함께 밝아진다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "5kqjXd33pyPq",
+              "text": "workbench 본체 → agent 본체 : 정리한 마킹 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 쪽 전체가 아니라 이 마킹들만 들고 다음 일로 간다",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            }
+          ],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102809610
+        },
+        {
+          "id": "u0MxVWhvOqUJ",
+          "text": "[놓친 곳 다시 훑기 : 새로 나오는 것이 없을 때까지]",
+          "note": "한 번에 다 짚지 못한다. 이번에는 짚지 않은 곳만 본다",
+          "children": [
+            {
+              "id": "5Gml6FaRLoOi",
+              "text": "agent 본체 → 화면 : 어디를 다시 훑는지 보이기 `contract.agent.view.mark`",
+              "note": "짚은 곳은 흐려지고 짚지 않은 문단이 밝아진다. 이름표 「다시 훑는 중」",
+              "children": [],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            },
+            {
+              "id": "GYNUw25udDmz",
+              "text": "agent 본체 → agent 본체 : 놓친 글 찾기",
+              "note": "종류마다 한 번씩 묻는다. 「기한이 여기 정말 없는가」. 한 종류가 한 번도 안 나왔으면 특히 본다\n잘못 짚은 것도 가린다. 종류에 안 맞거나 너무 넓게 짚은 것",
+              "children": [],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            },
+            {
+              "id": "ex8gdmjN2Y3c",
+              "text": "agent 본체 → 화면 : 놓친 것과 잘못 짚은 것 짚기 `contract.agent.view.mark`",
+              "note": "「2곳 더 짚음 · 1곳 좁힘」. 새로 짚은 것은 위의 「마킹 맡기기」부터 똑같이 한다. 없으면 「더 없음」이고 그친다",
+              "children": [],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            }
+          ],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        },
+        {
+          "id": "uDJGueqM1ZDb",
+          "text": "[언제든 : 사람이 마킹을 보면]",
+          "note": "보기만 한다. 에이전트는 멈추지 않는다",
+          "children": [
+            {
+              "id": "QA9KAZLa5iSk",
+              "text": "사람 → 화면 : 마킹 누르기",
+              "note": "무엇을, 왜 짚었는지, 어느 질문의 것인지, 무엇과 이어졌는지가 그 옆에 보인다. 쓰인 카드와 문장도 보인다. 새로 만들 것 : 이 화면",
+              "children": [],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "OpmDIP3f2bkX",
+              "text": "사람 → 화면 : 다른 벌로 바꿔 보기",
+              "note": "요청 이름을 고르면 같은 원문의 마킹이 그 벌로 바뀐다. 두 벌을 겹쳐 볼 수도 있다. 겹친 자리에는 이름표가 둘이다\n보기만 바뀐다. 에이전트가 쓰는 벌은 그대로다. 새로 만들 것 : 이 화면",
+              "children": [],
+              "createdAt": 1798102809610,
+              "updatedAt": 1798102809610
+            }
+          ],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102809610
+        }
+      ],
+      "createdAt": 1798102676215,
+      "updatedAt": 1798105995548
+    },
+    {
+      "id": "I2XDgWBbtP41",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "eiFmAI2qP9ra",
+          "text": "주는 것 : 열어 둔 원문, 마킹 벌",
+          "children": [],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "pwmmX96qwQo8",
+          "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+          "children": [],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798102676215,
+      "updatedAt": 1798102676215
+    },
+    {
+      "id": "HgbLDd97jk3h",
+      "text": "history",
+      "children": [
+        {
+          "id": "VvLwGFDPo5TZ",
+          "text": "v5 : 마킹하지 않은 곳을 다시 훑어 놓친 것을 찾게 함",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548,
+          "base": [
+            {
+              "id": "LsQcVhgquCvV",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "0dpNuHv03Idr",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "CkeioQUVwi59",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "KIBoWyL8UHoN",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "YUi3vp0WzCmj",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                }
+              ],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            },
+            {
+              "id": "YFFOhAFKPogp",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "brdmULzT85w2",
+                  "text": "[반복 : 읽기로 한 곳을 끝까지 볼 때까지]",
+                  "note": "첫 번째 읽기다. 넉넉하게 짚는다. 버릴지는 아래에서 정한다. 여기서 놓친 것은 뒤에서 아무도 못 찾는다\n요약하거나 답을 쓰지 않는다. 짚기만 한다. 답을 정해 놓고 읽으면 맞는 것만 보인다",
+                  "children": [
+                    {
+                      "id": "hEDHw4xKdQml",
+                      "text": "agent 본체 → 화면 : 읽는 문단 밝히기 `contract.agent.view.mark`",
+                      "note": "읽는 문단이 밝아지고 다음 문단으로 옮겨 간다. 이름표 「읽는 중」. 잠깐 보이는 것이라 보관하지 않는다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "Ag78LjaiJYxg",
+                      "text": "agent 본체 → agent 본체 : 짚을 글 고르기",
+                      "note": "이번 벌의 종류에 맞는 글만 고른다. 같은 문장도 요청이 다르면 짚지 않거나 다른 이름표가 붙는다\n어느 벌이든 함께 짚는 것 : 뜻을 바꾸는 말. 「다만」, 「제외하고」, 부록에서 고친 것, 언제 어디의 것인지. 흔히 다른 문단이나 각주에 있다\n어느 종류에도 안 맞지만 요청에 중요하면 「뜻밖」으로 짚는다\n패턴에서 정한 크기로 짚는다. 한 문장이면 되는데 문단을 통째로 짚지 않는다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "rP7ldWltMmaC",
+                      "text": "agent 본체 → 화면 : 고른 글에 옅게 짚기 `contract.agent.view.mark`",
+                      "note": "원문의 그 글에 옅은 색과 이번 벌의 이름표가 생긴다. 「기한 · 30일 안」, 「위약금 · 10%」. 아직 저장하지 않았다는 뜻이다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "iNWKvp5w9Zer",
+                      "text": "agent 본체 → workbench 본체 : 마킹 맡기기 `contract.host.executeCommand`",
+                      "note": "글을 옮겨 적지 않고 글 조각의 번호로 가리킨다. 그래서 없는 글은 짚을 수 없다\n함께 보내는 것 : 벌 번호, 종류, 왜 짚었는지 한 줄\n새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "TkpxpxpOBj7d",
+                      "text": "workbench 본체 → workbench 본체 : 번호를 자리로 바꿔 보관하기",
+                      "note": "벌마다 따로 보관한다. 같은 자리를 두 벌이 짚으면 자리만 같고 종류, 까닭, 무게는 저마다다. 한 벌을 고쳐도 다른 벌은 그대로다\n자리는 자료마다 다르다. PDF와 스캔 : 쪽과 네모들. 표 : 시트와 칸. 글과 웹 : 글자의 처음과 끝. 차트와 사진 : 그림 속 네모\n여러 줄이나 다음 쪽으로 이어지면 네모 여럿을 한 마킹으로 묶는다\n그 자리의 글과 그림도 함께 떠 둔다. 원본이 없어져도 무엇을 봤는지 남는다\n자료 파일은 고치지 않는다. local-store에 따로 둔다\n있는 것 : renderer의 근거 자리(쪽마다 네모 여럿), contracts의 Anchor. 새로 만들 것 : 마킹 보관소",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "8ya6zs5Vu748",
+                      "text": "workbench 본체 → 화면 : 보관한 마킹 알리기 `contract.workbench.agent.activity`",
+                      "note": "「43쪽 · 의무 1, 위약금 2」. 이번 벌의 이름표로 알린다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "PF9bNpHLyc7y",
+                      "text": "화면 → 화면 : 원문 위의 마킹을 진하게 바꾸기 `event.agent.acted`",
+                      "note": "보관된 것만 진하다. 화면에 보이는 마킹과 저장된 마킹이 늘 같다\n색과 이름표는 이번 벌의 것이다\n원문 옆 막대에도 점이 찍힌다. 자료 전체에서 어디에 몰렸고 어디가 비었는지 한눈에 보인다\n있는 것 : renderer의 markers. 새로 더할 것 : 마킹의 종류, 옆 막대",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "ml6y4XZHWIE8",
+                      "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                      "children": [
+                        {
+                          "id": "hMIVFwpyE0s1",
+                          "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                          "children": [],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "zl2h9bZVdFqg",
+                          "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                          "children": [],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "AEMeCRcZlkVj",
+                          "text": "여기서만 : 마킹 벌과 관계는 DB. 마킹한 자리를 뜬 그림은 앱의 보관 폴더",
+                          "children": [],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "vjtjFvwwXr4w",
+                          "text": "여기서만 : 파일에 「마킹 2벌」이 붙는다. 하나 짚을 때마다 바꾸지 않고 벌이 늘 때만 바꾼다. 짚는 동안에는 「마킹하는 중」이 돈다",
+                          "children": [],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "Kp7jS6aQcZ7V",
+                          "text": "여기서만 : 파일을 다시 열면 마지막에 본 벌이 원문 위에 뜬다",
+                          "children": [],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        }
+                      ],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "Ey1oeSlkucKh",
+                      "text": "workbench 본체 → agent 본체 : 마킹 번호 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 뒤의 카드, 판정, 각주는 모두 이 번호로 가리킨다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "D6WzyBS2Xw9v",
+                      "text": "[자리를 찾지 못하면]",
+                      "children": [
+                        {
+                          "id": "ndRBbgGRzOwU",
+                          "text": "workbench 본체 → 화면 : 짚지 못했다고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「43쪽 · 짚지 못함 · 그런 글 조각 없음」. 옅은 색을 지운다",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102676215
+                        },
+                        {
+                          "id": "KeopFLyAbFlZ",
+                          "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                          "note": "그 문단을 다시 읽는다. 비슷한 자리에 대신 짚지 않는다",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102676215
+                        }
+                      ],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "hG0YYEceD6Vu",
+                      "text": "[짚을 것이 없으면]",
+                      "children": [
+                        {
+                          "id": "PJXGG2Or1JvF",
+                          "text": "agent 본체 → 화면 : 훑었지만 없다고 보이기 `contract.agent.view.mark`",
+                          "note": "옆 막대의 그 자리가 「훑음 · 없음」이 된다. 안 본 곳과 봤는데 없는 곳은 다르다\n이번 벌에서 없다는 뜻이다. 다른 요청이면 다시 읽는다",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102809610
+                        }
+                      ],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "bTVrhx3xQbSy",
+                      "text": "[읽다 보니 패턴이 모자라면]",
+                      "note": "「뜻밖」이 되풀이되거나 한 종류에 다른 것이 섞일 때다\n보조 에이전트면 : 스스로 고치지 않고 맡긴 쪽에 알린다. 맡긴 쪽이 벌을 고쳐 모두에게 알린다. 저마다 고치면 자료끼리 견줄 수 없다",
+                      "children": [
+                        {
+                          "id": "5fil0wsVQQ4H",
+                          "text": "agent 본체 → 화면 : 패턴을 고친다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「자동 연장 조항이 되풀이됨 · 종류에 더합니다」",
+                          "children": [],
+                          "createdAt": 1798102809610,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "XWBtGGVr2OAv",
+                          "text": "agent 본체 → workbench 본체 : 이 벌의 패턴 고치기 `contract.host.executeCommand`",
+                          "note": "새 종류를 더하거나 나눈다. 이미 짚은 것은 남는다",
+                          "children": [],
+                          "createdAt": 1798102809610,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "R9RyjAeahBsH",
+                          "text": "workbench 본체 → 화면 : 바뀐 이름표와 다시 볼 곳 보이기 `contract.workbench.agent.activity`",
+                          "note": "「자동 연장 더함 · 앞의 42쪽은 이 종류만 다시 봄」. 옆 막대에서 다시 볼 곳이 비워진다",
+                          "children": [],
+                          "createdAt": 1798102809610,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "PTxfRPwBXBgf",
+                          "text": "workbench 본체 → agent 본체 : 고친 패턴 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        }
+                      ],
+                      "createdAt": 1798102809610,
+                      "updatedAt": 1798105795168
+                    }
+                  ],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "0NXItvOvMhgE",
+                  "text": "[다시 보기 : 마킹만 모아 놓고]",
+                  "note": "두 번째 읽기다. 한 문단씩 볼 때는 모르는 것을 여기서 본다",
+                  "children": [
+                    {
+                      "id": "iJi3Jj1eV8cS",
+                      "text": "agent 본체 → 화면 : 마킹을 모아 본다고 말하기 `contract.agent.handleProgress`",
+                      "note": "「마킹 14개를 모아 다시 보는 중」. 원문에서 마킹이 없는 곳은 흐려진다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "s8U4oJtlpMeY",
+                      "text": "agent 본체 → agent 본체 : 마킹끼리 잇고 무게 정하기",
+                      "note": "패턴에서 정한 대로 잇는다. 의무 → 위약금, 주장 → 까닭, 답 → 조건\n어느 벌이든 잇는 것 : 고침 → 원래 글(부록이 본문의 30일을 60일로 바꿨다. 둘 다 남긴다), 어긋남 ↔ 어긋남\n무게 : 꼭 필요함, 곁들임, 쓰지 않음. 이 요청에서의 무게다. 다른 벌에서는 다를 수 있다\n이을 짝이 없으면 앞뒤 절에서 더 찾고, 그래도 없으면 「짝 없음」으로 둔다. 위약금이 안 적힌 의무도 찾아낸 것이다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102809610
+                    },
+                    {
+                      "id": "zp4q2CWDero6",
+                      "text": "agent 본체 → 화면 : 이을 것을 선으로 짚기 `contract.agent.view.mark`",
+                      "note": "「30일」에서 부록의 「60일」로 옅은 선이 이어진다. 선에 「고침」",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "t7odBinoi9jG",
+                      "text": "agent 본체 → workbench 본체 : 관계와 무게 맡기기 `contract.host.executeCommand`",
+                      "note": "마킹 번호와 번호 사이의 관계로 보낸다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "KtuM84dTV7ro",
+                      "text": "workbench 본체 → workbench 본체 : 마킹에 덧붙여 보관하기",
+                      "note": "「쓰지 않음」도 지우지 않는다. 왜 뺐는지가 남아야 다음에 다시 볼 수 있다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "GwEDHmU2YtYt",
+                      "text": "workbench 본체 → 화면 : 정리한 마킹 보이기 `contract.workbench.agent.activity`",
+                      "note": "「마킹 14개 · 꼭 필요함 5, 곁들임 6, 쓰지 않음 3 · 이은 것 4」\n꼭 필요한 것은 진하게, 쓰지 않는 것은 테두리만. 하나를 누르면 이어진 것이 함께 밝아진다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "5kqjXd33pyPq",
+                      "text": "workbench 본체 → agent 본체 : 정리한 마킹 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 쪽 전체가 아니라 이 마킹들만 들고 다음 일로 간다",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    }
+                  ],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102809610
+                },
+                {
+                  "id": "uDJGueqM1ZDb",
+                  "text": "[언제든 : 사람이 마킹을 보면]",
+                  "note": "보기만 한다. 에이전트는 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "QA9KAZLa5iSk",
+                      "text": "사람 → 화면 : 마킹 누르기",
+                      "note": "무엇을, 왜 짚었는지, 어느 질문의 것인지, 무엇과 이어졌는지가 그 옆에 보인다. 쓰인 카드와 문장도 보인다. 새로 만들 것 : 이 화면",
+                      "children": [],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798102676215
+                    },
+                    {
+                      "id": "OpmDIP3f2bkX",
+                      "text": "사람 → 화면 : 다른 벌로 바꿔 보기",
+                      "note": "요청 이름을 고르면 같은 원문의 마킹이 그 벌로 바뀐다. 두 벌을 겹쳐 볼 수도 있다. 겹친 자리에는 이름표가 둘이다\n보기만 바뀐다. 에이전트가 쓰는 벌은 그대로다. 새로 만들 것 : 이 화면",
+                      "children": [],
+                      "createdAt": 1798102809610,
+                      "updatedAt": 1798102809610
+                    }
+                  ],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102809610
+                }
+              ],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "I2XDgWBbtP41",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "eiFmAI2qP9ra",
+                  "text": "주는 것 : 열어 둔 원문, 마킹 벌",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "pwmmX96qwQo8",
+                  "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798102676215,
+              "updatedAt": 1798102676215
+            }
+          ]
+        },
+        {
+          "id": "qjdlzXT458wr",
+          "text": "v4 : 마킹 벌은 읽기 전에 따로 만들고, 여기서는 받은 벌로 짚기만 함",
+          "children": [
+            {
+              "id": "mTUxVckqw54u",
+              "text": "뺌 : [이 자료에 있는 마킹 벌 보기]",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "Ly1RkmxztYMA",
+              "text": "뺌 : agent 본체 → workbench 본체 : 마킹 벌 목록 받기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "GUqLnUrfq1vu",
+              "text": "뺌 : workbench 본체 → 화면 : 있는 벌 보이기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "BYzlCWa6EI7c",
+              "text": "뺌 : workbench 본체 → agent 본체 : 벌 목록 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "q2GDK3A3jssy",
+              "text": "뺌 : [이 요청의 벌이 아직 없으면 : 무엇을 짚을지 정하기]",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "AeGn6Wwi0Sss",
+              "text": "뺌 : agent 본체 → 화면 : 요청에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "slAyf7N8dVdF",
+              "text": "뺌 : agent 본체 → agent 본체 : 마킹 패턴 정하기",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "AfQl9W3VF6BD",
+              "text": "뺌 : agent 본체 → workbench 본체 : 새 벌 만들기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "KffA7lHe3xuB",
+              "text": "뺌 : workbench 본체 → 화면 : 새 벌과 이름표 보이기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "I1X90OHfE5vA",
+              "text": "뺌 : workbench 본체 → agent 본체 : 벌 번호 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "CRmB2YYqijMp",
+              "text": "고침 : 읽다 보니 패턴이 모자라면",
+              "children": [
+                {
+                  "id": "lmYU7GyIcjs1",
+                  "text": "메모 : 「「뜻밖」이 되풀이되거나 한 종류에 다른 것이 섞일 때다」 → 「「뜻밖」이 되풀이되거나 한 종류에 다른 것이 섞일 때다 보조 에이전트면 : 스스로 고치지 않고 맡긴 쪽에 알린다. 맡긴 쪽이 벌을 고쳐 모두에게 알린다. 저마다 고치면 자료끼리 견줄 수 없다」",
+                  "children": [],
+                  "createdAt": 1798106022641,
+                  "updatedAt": 1798106022641
+                }
+              ],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "1IchlxOFWGBx",
+              "text": "새로 : workbench 본체 → agent 본체 : 고친 패턴 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "DuLSXN5WQSaZ",
+              "text": "고침 : 주는 것 : 열어 둔 원문, 마킹 벌",
+              "children": [
+                {
+                  "id": "RmDWgRC1544I",
+                  "text": "이름 : 「주는 것 : 열어 둔 원문, 요청과 알고 싶은 것」 → 「주는 것 : 열어 둔 원문, 마킹 벌」",
+                  "children": [],
+                  "createdAt": 1798106022641,
+                  "updatedAt": 1798106022641
+                }
+              ],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            },
+            {
+              "id": "UyAx0GpKJK4b",
+              "text": "고침 : 받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+              "children": [
+                {
+                  "id": "CPmPPePXwKR2",
+                  "text": "이름 : 「받는 것 : 이 요청의 마킹 한 벌, 마킹끼리의 관계, 훑었지만 없던 곳」 → 「받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳」",
+                  "children": [],
+                  "createdAt": 1798106022641,
+                  "updatedAt": 1798106022641
+                }
+              ],
+              "createdAt": 1798106022641,
+              "updatedAt": 1798106022641
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "undo": {
+            "nodes": {
+              "drWp00RfcCgF": {
+                "text": "[이 자료에 있는 마킹 벌 보기]",
+                "note": "마킹은 요청마다 한 벌이다. 한 자료에 여러 벌이 쌓이고 서로 섞이지 않는다\n같은 계약서라도 「위험한 조항 찾아줘」와 「일정 정리해줘」는 짚는 곳도 이름표도 다르다"
+              },
+              "kY6AMsSg9C3R": {
+                "text": "agent 본체 → workbench 본체 : 마킹 벌 목록 받기 `contract.host.executeCommand`",
+                "note": "벌마다 : 어떤 요청이었는지, 무엇을 짚기로 했는지, 어디까지 읽었는지. 새로 만들 것 : 이 command"
+              },
+              "4IlVaqlbTYGs": {
+                "text": "workbench 본체 → 화면 : 있는 벌 보이기 `contract.workbench.agent.activity`",
+                "note": "「계약서.pdf · 마킹 2벌 · 위험한 조항 14, 일정 9」. 자료가 바뀌어 자리를 잃은 것은 「자리 잃음」"
+              },
+              "CDmgpJcZIFk1": {
+                "text": "workbench 본체 → agent 본체 : 벌 목록 돌려주기 `contract.host.executeCommand`",
+                "note": "부탁의 답이다\n같은 요청을 이어 하는 것이면 : 그 벌을 이어 쓴다. 읽지 않은 곳만 읽는다\n비슷한 요청이면 : 새 벌을 만들고, 옛 벌은 어디부터 볼지 정하는 데만 쓴다. 옛 벌에 없다고 이번에도 없는 것이 아니다\n다른 요청이면 : 새 벌로 처음부터 읽는다. 옛 마킹을 옮겨 오지 않는다"
+              },
+              "6r23VdIpIjSe": {
+                "text": "[이 요청의 벌이 아직 없으면 : 무엇을 짚을지 정하기]",
+                "note": "요청에 한 번만 한다. 자료가 여럿이어도 같은 벌이다. 그래야 자료끼리 견줄 수 있다"
+              },
+              "9nYBQUlPF4ql": {
+                "text": "agent 본체 → 화면 : 요청에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+                "note": "「위험한 조항을 찾으려면 의무, 기한, 위약금, 예외를 짚어야 합니다」"
+              },
+              "mFcShIqQDncp": {
+                "text": "agent 본체 → agent 본체 : 마킹 패턴 정하기",
+                "note": "정해 둔 종류에서 고르지 않는다. 요청과 자료의 정체를 보고 만든다\n종류 : 이름표와 한 줄 뜻. 셋에서 일곱쯤\n크기 : 구절, 문장, 문단, 표의 칸. 숫자를 찾으면 작게, 논리를 따라가면 크게\n촘촘한 정도 : 하나도 놓치면 안 되는지, 대표만 있으면 되는지\n잇는 법 : 무엇과 무엇을 이을지\n예) 위험한 조항 : 의무, 기한, 위약금, 예외. 의무와 위약금을 잇는다\n예) 일정 정리 : 날짜, 할 일, 맡은 쪽. 셋을 한 묶음으로\n예) 숫자의 근거 : 답, 조건, 반대, 누가 쟀는지\n예) 논리 살피기 : 주장, 까닭, 가정, 건너뛴 곳. 주장에서 까닭으로 잇는다"
+              },
+              "ApGRxtCAazhe": {
+                "text": "agent 본체 → workbench 본체 : 새 벌 만들기 `contract.host.executeCommand`",
+                "note": "요청, 패턴, 읽을 자료. 새로 만들 것 : 이 command"
+              },
+              "nyFJcfsQnIDK": {
+                "text": "workbench 본체 → 화면 : 새 벌과 이름표 보이기 `contract.workbench.agent.activity`",
+                "note": "「새 마킹 · 위험한 조항 · 의무 / 기한 / 위약금 / 예외」. 종류마다 색이 정해지고 원문 위에 색 설명이 붙는다\n옛 벌은 감춘다. 지금 벌만 보인다"
+              },
+              "1z8JnCqHuUiL": {
+                "text": "workbench 본체 → agent 본체 : 벌 번호 돌려주기 `contract.host.executeCommand`",
+                "note": "부탁의 답이다. 뒤의 마킹은 모두 이 벌에 들어간다"
+              },
+              "bTVrhx3xQbSy": {
+                "text": "[읽다 보니 패턴이 모자라면]",
+                "note": "「뜻밖」이 되풀이되거나 한 종류에 다른 것이 섞일 때다"
+              },
+              "eiFmAI2qP9ra": {
+                "text": "주는 것 : 열어 둔 원문, 요청과 알고 싶은 것"
+              },
+              "pwmmX96qwQo8": {
+                "text": "받는 것 : 이 요청의 마킹 한 벌, 마킹끼리의 관계, 훑었지만 없던 곳"
+              }
+            },
+            "children": {
+              "YFFOhAFKPogp": [
+                "drWp00RfcCgF",
+                "6r23VdIpIjSe",
+                "brdmULzT85w2",
+                "0NXItvOvMhgE",
+                "uDJGueqM1ZDb"
+              ],
+              "drWp00RfcCgF": [
+                "kY6AMsSg9C3R",
+                "4IlVaqlbTYGs",
+                "CDmgpJcZIFk1"
+              ],
+              "kY6AMsSg9C3R": [],
+              "4IlVaqlbTYGs": [],
+              "CDmgpJcZIFk1": [],
+              "6r23VdIpIjSe": [
+                "9nYBQUlPF4ql",
+                "mFcShIqQDncp",
+                "ApGRxtCAazhe",
+                "nyFJcfsQnIDK",
+                "1z8JnCqHuUiL"
+              ],
+              "9nYBQUlPF4ql": [],
+              "mFcShIqQDncp": [],
+              "ApGRxtCAazhe": [],
+              "nyFJcfsQnIDK": [],
+              "1z8JnCqHuUiL": [],
+              "bTVrhx3xQbSy": [
+                "5fil0wsVQQ4H",
+                "XWBtGGVr2OAv",
+                "R9RyjAeahBsH"
+              ]
+            }
+          }
+        },
+        {
+          "id": "y0iTzYL09a4D",
+          "text": "v3 : 마킹이 자료 파일에 표시되고, 다시 열어도 원문 위에 보이게 함",
+          "children": [
+            {
+              "id": "woRJzn2BtBRb",
+              "text": "새로 : [부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [],
+              "createdAt": 1798105844774,
+              "updatedAt": 1798105844774
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "brdmULzT85w2": [
+                "hEDHw4xKdQml",
+                "Ag78LjaiJYxg",
+                "rP7ldWltMmaC",
+                "iNWKvp5w9Zer",
+                "TkpxpxpOBj7d",
+                "8ya6zs5Vu748",
+                "PF9bNpHLyc7y",
+                "Ey1oeSlkucKh",
+                "D6WzyBS2Xw9v",
+                "hG0YYEceD6Vu",
+                "bTVrhx3xQbSy"
+              ]
+            }
+          }
+        },
+        {
+          "id": "koqT7SnwWeuC",
+          "text": "v2 : 요청마다 마킹 패턴을 새로 정하고, 한 자료에 여러 벌이 따로 남게 함",
+          "children": [
+            {
+              "id": "xC6RNlY0zV2x",
+              "text": "고침 : 이 자료에 있는 마킹 벌 보기",
+              "children": [
+                {
+                  "id": "Env5u5qnbREg",
+                  "text": "이름 : 「남아 있는 마킹부터 꺼내기」 → 「이 자료에 있는 마킹 벌 보기」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                },
+                {
+                  "id": "lgX70UnHAT0Y",
+                  "text": "메모 : 「마킹은 자료에 붙어 남는다. 어제 읽은 자료를 오늘 처음 보는 것처럼 읽지 않는다」 → 「마킹은 요청마다 한 벌이다. 한 자료에 여러 벌이 쌓이고 서로 섞이지 않는다 같은 계약서라도 「위험한 조항 찾아줘」와 「일정 정리해줘」는 짚는 곳도 이름표도 다르다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "KwTh9eDVGCa2",
+              "text": "고침 : 마킹 벌 목록 받기",
+              "children": [
+                {
+                  "id": "Brg4B66LBR6J",
+                  "text": "이름 : 「이 자료의 마킹 받기」 → 「마킹 벌 목록 받기」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                },
+                {
+                  "id": "Jtoc13FA8I0j",
+                  "text": "메모 : 「새로 만들 것 : 이 command. 마킹한 뒤에 자료가 바뀌었으면 함께 알려 준다」 → 「벌마다 : 어떤 요청이었는지, 무엇을 짚기로 했는지, 어디까지 읽었는지. 새로 만들 것 : 이 command」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "hvCHcp6m4KC5",
+              "text": "고침 : 있는 벌 보이기",
+              "children": [
+                {
+                  "id": "y2hC1GFlM9AU",
+                  "text": "이름 : 「남아 있는 마킹 보이기」 → 「있는 벌 보이기」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                },
+                {
+                  "id": "pi2cGuHagPt0",
+                  "text": "메모 : 「「시장보고서.pdf · 전에 남긴 마킹 12개」. 원문 위에 그대로 나타난다. 자료가 바뀌어 자리를 잃은 것은 「자리 잃음」」 → 「「계약서.pdf · 마킹 2벌 · 위험한 조항 14, 일정 9」. 자료가 바뀌어 자리를 잃은 것은 「자리 잃음」」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "eoq4xOx0sohD",
+              "text": "고침 : 벌 목록 돌려주기",
+              "children": [
+                {
+                  "id": "Bth0Um64goPZ",
+                  "text": "이름 : 「마킹 돌려주기」 → 「벌 목록 돌려주기」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                },
+                {
+                  "id": "TO5pCdi1fZZV",
+                  "text": "메모 : 「부탁의 답이다. 전에 다른 질문으로 짚은 것도 준다. 이번에도 맞는지는 다시 본다」 → 「부탁의 답이다 같은 요청을 이어 하는 것이면 : 그 벌을 이어 쓴다. 읽지 않은 곳만 읽는다 비슷한 요청이면 : 새 벌을 만들고, 옛 벌은 어디부터 볼지 정하는 데만 쓴다. 옛 벌에 없다고 이번에도 없는 것이 아니다 다른 요청이면 : 새 벌로 처음부터 읽는다. 옛 마킹을 옮겨 오지 않는다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "dqF3MJsV20IA",
+              "text": "새로 : [이 요청의 벌이 아직 없으면 : 무엇을 짚을지 정하기]",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "0zrq6xwrPKPD",
+              "text": "새로 : agent 본체 → 화면 : 요청에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "pYiUrFeclVgN",
+              "text": "새로 : agent 본체 → agent 본체 : 마킹 패턴 정하기",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "ZFqLNVXAF8iU",
+              "text": "새로 : agent 본체 → workbench 본체 : 새 벌 만들기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "eaFAlo0xrkwj",
+              "text": "새로 : workbench 본체 → 화면 : 새 벌과 이름표 보이기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "rFVDg5v7oHr3",
+              "text": "새로 : workbench 본체 → agent 본체 : 벌 번호 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "1674KZsXU6FS",
+              "text": "고침 : 짚을 글 고르기",
+              "children": [
+                {
+                  "id": "Hqi367p3rBBQ",
+                  "text": "메모 : 「답 : 찾는 것을 바로 말한 글 조건 : 언제, 어디, 무엇을, 어떤 단위로 잰 것인지. 흔히 다른 문단, 표 제목, 각주에 있다 반대 : 답과 어긋나는 글 예외 : 「다만」, 「제외하고」, 부록에서 고친 것 뜻풀이 : 이 자료에서만 다르게 쓰는 낱말 뜻밖 : 묻지 않았지만 알아야 할 것 한 문장이면 되는데 문단을 통째로 짚지 않는다. 숫자면 그 숫자가 든 구절이나 칸이다」 → 「이번 벌의 종류에 맞는 글만 고른다. 같은 문장도 요청이 다르면 짚지 않거나 다른 이름표가 붙는다 어느 벌이든 함께 짚는 것 : 뜻을 바꾸는 말. 「다만」, 「제외하고」, 부록에서 고친 것, 언제 어디의 것인지. 흔히 다른 문단이나 각주에 있다 어느 종류에도 안 맞지만 요청에 중요하면 「뜻밖」으로 짚는다 패턴에서 정한 크기로 짚는다. 한 문장이면 되는데 문단을 통째로 짚지 않는다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "WJYnudOUmhc1",
+              "text": "고침 : 고른 글에 옅게 짚기",
+              "children": [
+                {
+                  "id": "a0bTbz5PMQye",
+                  "text": "메모 : 「원문의 그 글에 옅은 색과 이름표가 생긴다. 「답 · 질문 2」, 「조건 · 2024년」. 아직 확인하지 않았다는 뜻이다」 → 「원문의 그 글에 옅은 색과 이번 벌의 이름표가 생긴다. 「기한 · 30일 안」, 「위약금 · 10%」. 아직 저장하지 않았다는 뜻이다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "GTLogODaekVb",
+              "text": "고침 : 마킹 맡기기",
+              "children": [
+                {
+                  "id": "Sbg32LSn9Mto",
+                  "text": "메모 : 「글을 옮겨 적지 않고 글 조각의 번호로 가리킨다. 그래서 없는 글은 짚을 수 없다 함께 보내는 것 : 종류, 어느 질문의 것인지, 왜 짚었는지 한 줄 새로 만들 것 : 이 command」 → 「글을 옮겨 적지 않고 글 조각의 번호로 가리킨다. 그래서 없는 글은 짚을 수 없다 함께 보내는 것 : 벌 번호, 종류, 왜 짚었는지 한 줄 새로 만들 것 : 이 command」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "yGK6B9BpIqqB",
+              "text": "고침 : 번호를 자리로 바꿔 보관하기",
+              "children": [
+                {
+                  "id": "utoiSVAlo5L0",
+                  "text": "메모 : 「자리는 자료마다 다르다. PDF와 스캔 : 쪽과 네모들. 표 : 시트와 칸. 글과 웹 : 글자의 처음과 끝. 차트와 사진 : 그림 속 네모 여러 줄이나 다음 쪽으로 이어지면 네모 여럿을 한 마킹으로 묶는다 그 자리의 글과 그림도 함께 떠 둔다. 원본이 없어져도 무엇을 봤는지 남는다 자료 파일은 고치지 않는다. local-store에 따로 둔다 있는 것 : renderer의 근거 자리(쪽마다 네모 여럿), contracts의 Anchor. 새로 만들 것 : 마킹 보관소」 → 「벌마다 따로 보관한다. 같은 자리를 두 벌이 짚으면 자리만 같고 종류, 까닭, 무게는 저마다다. 한 벌을 고쳐도 다른 벌은 그대로다 자리는 자료마다 다르다. PDF와 스캔 : 쪽과 네모들. 표 : 시트와 칸. 글과 웹 : 글자의 처음과 끝. 차트와 사진 : 그림 속 네모 여러 줄이나 다음 쪽으로 이어지면 네모 여럿을 한 마킹으로 묶는다 그 자리의 글과 그림도 함께 떠 둔다. 원본이 없어져도 무엇을 봤는지 남는다 자료 파일은 고치지 않는다. local-store에 따로 둔다 있는 것 : renderer의 근거 자리(쪽마다 네모 여럿), contracts의 Anchor. 새로 만들 것 : 마킹 보관소」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "MwM7Lz4qbHLh",
+              "text": "고침 : 보관한 마킹 알리기",
+              "children": [
+                {
+                  "id": "gVK6m684y0qQ",
+                  "text": "메모 : 「「43쪽 · 답 1, 조건 2」」 → 「「43쪽 · 의무 1, 위약금 2」. 이번 벌의 이름표로 알린다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "CTI32BDaeVaG",
+              "text": "고침 : 원문 위의 마킹을 진하게 바꾸기",
+              "children": [
+                {
+                  "id": "jRg6oIS0r7Fj",
+                  "text": "메모 : 「보관된 것만 진하다. 화면에 보이는 마킹과 저장된 마킹이 늘 같다 종류마다 색이 다르다. 답, 조건, 반대, 예외, 뜻풀이, 뜻밖 원문 옆 막대에도 점이 찍힌다. 자료 전체에서 어디에 몰렸고 어디가 비었는지 한눈에 보인다 있는 것 : renderer의 markers. 새로 더할 것 : 마킹의 종류, 옆 막대」 → 「보관된 것만 진하다. 화면에 보이는 마킹과 저장된 마킹이 늘 같다 색과 이름표는 이번 벌의 것이다 원문 옆 막대에도 점이 찍힌다. 자료 전체에서 어디에 몰렸고 어디가 비었는지 한눈에 보인다 있는 것 : renderer의 markers. 새로 더할 것 : 마킹의 종류, 옆 막대」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "Rqkefw8cjpUC",
+              "text": "고침 : 훑었지만 없다고 보이기",
+              "children": [
+                {
+                  "id": "JZ5V0UjmDx0K",
+                  "text": "메모 : 「옆 막대의 그 자리가 「훑음 · 없음」이 된다. 안 본 곳과 봤는데 없는 곳은 다르다」 → 「옆 막대의 그 자리가 「훑음 · 없음」이 된다. 안 본 곳과 봤는데 없는 곳은 다르다 이번 벌에서 없다는 뜻이다. 다른 요청이면 다시 읽는다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "92HIVKqY7BoU",
+              "text": "새로 : [읽다 보니 패턴이 모자라면]",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "mmA2s5tvl9vt",
+              "text": "새로 : agent 본체 → 화면 : 패턴을 고친다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "oGDlo2rbZRRZ",
+              "text": "새로 : agent 본체 → workbench 본체 : 이 벌의 패턴 고치기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "Omv373FdTpRv",
+              "text": "새로 : workbench 본체 → 화면 : 바뀐 이름표와 다시 볼 곳 보이기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "oZPH3BymK77R",
+              "text": "고침 : 마킹끼리 잇고 무게 정하기",
+              "children": [
+                {
+                  "id": "k0G5mr17fWhe",
+                  "text": "메모 : 「조건 → 답 : 이 숫자는 이 해, 이 지역의 것이다 고침 → 원래 글 : 부록이 본문의 30일을 60일로 바꿨다. 둘 다 남긴다 반대 ↔ 답, 같은 말 = 같은 말, 뜻풀이 → 낱말 무게 : 꼭 필요함, 곁들임, 쓰지 않음. 까닭을 한 줄로 고쳐 적는다 조건을 못 찾은 답은 「조건 없음」이다. 앞뒤 절에서 조건을 더 찾는다」 → 「패턴에서 정한 대로 잇는다. 의무 → 위약금, 주장 → 까닭, 답 → 조건 어느 벌이든 잇는 것 : 고침 → 원래 글(부록이 본문의 30일을 60일로 바꿨다. 둘 다 남긴다), 어긋남 ↔ 어긋남 무게 : 꼭 필요함, 곁들임, 쓰지 않음. 이 요청에서의 무게다. 다른 벌에서는 다를 수 있다 이을 짝이 없으면 앞뒤 절에서 더 찾고, 그래도 없으면 「짝 없음」으로 둔다. 위약금이 안 적힌 의무도 찾아낸 것이다」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "B4vqST3kt8nR",
+              "text": "새로 : 사람 → 화면 : 다른 벌로 바꿔 보기",
+              "children": [],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "sMxA4uKThAjt",
+              "text": "고침 : 주는 것 : 열어 둔 원문, 요청과 알고 싶은 것",
+              "children": [
+                {
+                  "id": "8F5N568F3bc1",
+                  "text": "이름 : 「주는 것 : 열어 둔 원문, 무엇을 찾는지」 → 「주는 것 : 열어 둔 원문, 요청과 알고 싶은 것」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            },
+            {
+              "id": "WCHyByQIGPw0",
+              "text": "고침 : 받는 것 : 이 요청의 마킹 한 벌, 마킹끼리의 관계, 훑었지만 없던 곳",
+              "children": [
+                {
+                  "id": "5zUhvvwWHwzF",
+                  "text": "이름 : 「받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳」 → 「받는 것 : 이 요청의 마킹 한 벌, 마킹끼리의 관계, 훑었지만 없던 곳」",
+                  "children": [],
+                  "createdAt": 1798103355396,
+                  "updatedAt": 1798103355396
+                }
+              ],
+              "createdAt": 1798103355396,
+              "updatedAt": 1798103355396
+            }
+          ],
+          "createdAt": 1798102809610,
+          "updatedAt": 1798102809610,
+          "undo": {
+            "nodes": {
+              "drWp00RfcCgF": {
+                "text": "[남아 있는 마킹부터 꺼내기]",
+                "note": "마킹은 자료에 붙어 남는다. 어제 읽은 자료를 오늘 처음 보는 것처럼 읽지 않는다"
+              },
+              "kY6AMsSg9C3R": {
+                "text": "agent 본체 → workbench 본체 : 이 자료의 마킹 받기 `contract.host.executeCommand`",
+                "note": "새로 만들 것 : 이 command. 마킹한 뒤에 자료가 바뀌었으면 함께 알려 준다"
+              },
+              "4IlVaqlbTYGs": {
+                "text": "workbench 본체 → 화면 : 남아 있는 마킹 보이기 `contract.workbench.agent.activity`",
+                "note": "「시장보고서.pdf · 전에 남긴 마킹 12개」. 원문 위에 그대로 나타난다. 자료가 바뀌어 자리를 잃은 것은 「자리 잃음」"
+              },
+              "CDmgpJcZIFk1": {
+                "text": "workbench 본체 → agent 본체 : 마킹 돌려주기 `contract.host.executeCommand`",
+                "note": "부탁의 답이다. 전에 다른 질문으로 짚은 것도 준다. 이번에도 맞는지는 다시 본다"
+              },
+              "Ag78LjaiJYxg": {
+                "text": "agent 본체 → agent 본체 : 짚을 글 고르기",
+                "note": "답 : 찾는 것을 바로 말한 글\n조건 : 언제, 어디, 무엇을, 어떤 단위로 잰 것인지. 흔히 다른 문단, 표 제목, 각주에 있다\n반대 : 답과 어긋나는 글\n예외 : 「다만」, 「제외하고」, 부록에서 고친 것\n뜻풀이 : 이 자료에서만 다르게 쓰는 낱말\n뜻밖 : 묻지 않았지만 알아야 할 것\n한 문장이면 되는데 문단을 통째로 짚지 않는다. 숫자면 그 숫자가 든 구절이나 칸이다"
+              },
+              "rP7ldWltMmaC": {
+                "text": "agent 본체 → 화면 : 고른 글에 옅게 짚기 `contract.agent.view.mark`",
+                "note": "원문의 그 글에 옅은 색과 이름표가 생긴다. 「답 · 질문 2」, 「조건 · 2024년」. 아직 확인하지 않았다는 뜻이다"
+              },
+              "iNWKvp5w9Zer": {
+                "text": "agent 본체 → workbench 본체 : 마킹 맡기기 `contract.host.executeCommand`",
+                "note": "글을 옮겨 적지 않고 글 조각의 번호로 가리킨다. 그래서 없는 글은 짚을 수 없다\n함께 보내는 것 : 종류, 어느 질문의 것인지, 왜 짚었는지 한 줄\n새로 만들 것 : 이 command"
+              },
+              "TkpxpxpOBj7d": {
+                "text": "workbench 본체 → workbench 본체 : 번호를 자리로 바꿔 보관하기",
+                "note": "자리는 자료마다 다르다. PDF와 스캔 : 쪽과 네모들. 표 : 시트와 칸. 글과 웹 : 글자의 처음과 끝. 차트와 사진 : 그림 속 네모\n여러 줄이나 다음 쪽으로 이어지면 네모 여럿을 한 마킹으로 묶는다\n그 자리의 글과 그림도 함께 떠 둔다. 원본이 없어져도 무엇을 봤는지 남는다\n자료 파일은 고치지 않는다. local-store에 따로 둔다\n있는 것 : renderer의 근거 자리(쪽마다 네모 여럿), contracts의 Anchor. 새로 만들 것 : 마킹 보관소"
+              },
+              "8ya6zs5Vu748": {
+                "text": "workbench 본체 → 화면 : 보관한 마킹 알리기 `contract.workbench.agent.activity`",
+                "note": "「43쪽 · 답 1, 조건 2」"
+              },
+              "PF9bNpHLyc7y": {
+                "text": "화면 → 화면 : 원문 위의 마킹을 진하게 바꾸기 `event.agent.acted`",
+                "note": "보관된 것만 진하다. 화면에 보이는 마킹과 저장된 마킹이 늘 같다\n종류마다 색이 다르다. 답, 조건, 반대, 예외, 뜻풀이, 뜻밖\n원문 옆 막대에도 점이 찍힌다. 자료 전체에서 어디에 몰렸고 어디가 비었는지 한눈에 보인다\n있는 것 : renderer의 markers. 새로 더할 것 : 마킹의 종류, 옆 막대"
+              },
+              "PJXGG2Or1JvF": {
+                "text": "agent 본체 → 화면 : 훑었지만 없다고 보이기 `contract.agent.view.mark`",
+                "note": "옆 막대의 그 자리가 「훑음 · 없음」이 된다. 안 본 곳과 봤는데 없는 곳은 다르다"
+              },
+              "s8U4oJtlpMeY": {
+                "text": "agent 본체 → agent 본체 : 마킹끼리 잇고 무게 정하기",
+                "note": "조건 → 답 : 이 숫자는 이 해, 이 지역의 것이다\n고침 → 원래 글 : 부록이 본문의 30일을 60일로 바꿨다. 둘 다 남긴다\n반대 ↔ 답, 같은 말 = 같은 말, 뜻풀이 → 낱말\n무게 : 꼭 필요함, 곁들임, 쓰지 않음. 까닭을 한 줄로 고쳐 적는다\n조건을 못 찾은 답은 「조건 없음」이다. 앞뒤 절에서 조건을 더 찾는다"
+              },
+              "eiFmAI2qP9ra": {
+                "text": "주는 것 : 열어 둔 원문, 무엇을 찾는지"
+              },
+              "pwmmX96qwQo8": {
+                "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳"
+              }
+            },
+            "children": {
+              "YFFOhAFKPogp": [
+                "drWp00RfcCgF",
+                "brdmULzT85w2",
+                "0NXItvOvMhgE",
+                "uDJGueqM1ZDb"
+              ],
+              "brdmULzT85w2": [
+                "hEDHw4xKdQml",
+                "Ag78LjaiJYxg",
+                "rP7ldWltMmaC",
+                "iNWKvp5w9Zer",
+                "TkpxpxpOBj7d",
+                "8ya6zs5Vu748",
+                "PF9bNpHLyc7y",
+                "Ey1oeSlkucKh",
+                "D6WzyBS2Xw9v",
+                "hG0YYEceD6Vu"
+              ],
+              "uDJGueqM1ZDb": [
+                "QA9KAZLa5iSk"
+              ]
+            }
+          }
+        },
+        {
+          "id": "iUO6arO7zGiR",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798102809610,
+          "updatedAt": 1798102809610
+        }
+      ],
+      "createdAt": 1798102809610,
+      "updatedAt": 1798105995548
+    }
+  ],
+  "createdAt": 1798102676215,
+  "updatedAt": 1798106022642
+}

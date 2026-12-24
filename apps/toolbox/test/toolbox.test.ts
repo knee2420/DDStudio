@@ -6,6 +6,7 @@ import { runCommand } from 'process-host/node';
 import { pickFolder } from '../server/pickFolder';
 import { readSpecNames } from '../server/specNames';
 import { FileProblem, type Files } from '../src/files';
+import { createLibrary } from '../src/library';
 import { openFile } from '../src/openFile';
 import { compare } from '../src/review';
 import { createFolder, createSequenceFile, createSequenceTree, duplicateFile } from '../src/tree';
@@ -176,16 +177,25 @@ it('스펙에서 지금 쓰는 이름만 모은다', () => {
 
 it('버전을 견주고 거절한 것이 파일에 남는다', async () => {
   const { path, file } = await open();
-  file.port.apply(startVersion(file.port.getRoots()));
+  file.port.apply(startVersion(file.port.getRoots(), compare));
   const changes = () => compareVersions(readVersions(file.port.getRoots())[1]!.roots!, file.port.getRoots(), compare)!;
   expect(changes().changes).toEqual([]);
   addLane(file, '서버');
   expect(changes().changes.map(({ kind, label }) => [kind, label])).toEqual([['new', '세로줄 「서버」']]);
-  rewrite(file.port, changes().decide('all', 'rejected').nodes);
+  rewrite(file.port, changes().undo('all'));
   expect(changes().changes).toEqual([]);
   await file.flush();
   expect(await onDisk(path)).not.toContain('서버');
-  expect(await onDisk(path)).toContain('versionOf');
+
+  // 파일을 거쳐도 패치 노트만으로 앞 버전을 되살린다
+  addLane(file, '서버');
+  file.port.apply(startVersion(file.port.getRoots(), compare));
+  await file.flush();
+  const again = await openFile(files, path);
+  expect(again.getState().kind).toBe('saved');
+  const [, v2, v1] = readVersions(again.port.getRoots());
+  expect(v2!.roots![0]!.children[0]!.text).toBe('서버');
+  expect(v1!.roots![0]!.children).toHaveLength(4);
 });
 
 it.runIf(process.platform === 'win32')('폴더 고르기 창은 하나만 띄우고, 고른 것, 그만둔 것, 실패를 가린다', async () => {
@@ -200,4 +210,95 @@ it.runIf(process.platform === 'win32')('폴더 고르기 창은 하나만 띄우
   expect(await pickFolder('C:/가')).toBeNull();
   answer(1, 'stderr', '까닭');
   await expect(pickFolder('C:/가')).rejects.toThrow('까닭');
+});
+
+it('에이전트가 명세대로 파일에 버전을 올리면, 도구 상자가 견주고 패치 노트를 적는다', async () => {
+  const { path, file } = await open();
+  addLane(file, '서버');
+  await file.flush();
+  const edit = async (reason: string, from: string, to: string) => {
+    const document = JSON.parse(await onDisk(path)) as { rootNodes: { text: string; children: object[] }[] };
+    const base = structuredClone(document.rootNodes.slice(0, 2));
+    let history = document.rootNodes.find((node) => node.text === 'history');
+    const isFirst = !history;
+    if (!history) document.rootNodes.push((history = { id: 'history00001', text: 'history', children: [], createdAt: 1, updatedAt: 1 } as never));
+    if (isFirst) history!.children.push({ id: 'version00001', text: 'v1 : 처음 작성', children: [], createdAt: 1, updatedAt: 1 });
+    history!.children.unshift({ id: `id${reason}`, text: reason, children: [], base, createdAt: 1, updatedAt: 1 });
+    const lane = document.rootNodes[0]!.children.find((node) => (node as { text: string }).text === from) as { text: string };
+    lane.text = to;
+    await disk.writeFile(path, JSON.stringify(document, null, 2));
+    await file.checkDisk();
+    await file.flush();
+  };
+  const notes = () => file.port.getRoots().at(-1)!.children.map((node) => [node.text, node.children.map((note) => [note.text, ...note.children.map((line) => line.text)])]);
+
+  await edit('v2 : 이름', '서버', '저장소');
+  expect(notes()).toEqual([['v2 : 이름', []], ['v1 : 처음 작성', []]]);
+  const [, v1] = readVersions(file.port.getRoots());
+  expect(compareVersions(v1!.roots!, file.port.getRoots(), compare)!.changes.map(({ label, kind }) => [label, kind])).toEqual([['세로줄 「저장소」', 'changed']]);
+
+  await edit('v3 : 또', '저장소', '창고');
+  expect(notes()).toEqual([['v3 : 또', []], ['v2 : 이름', [['고침 : 세로줄 「저장소」', '이름 : 「서버」 → 「저장소」']]], ['v1 : 처음 작성', []]]);
+  expect(readVersions(file.port.getRoots()).slice(1).map((version) => version.roots![0]!.children[0]!.text)).toEqual(['저장소', '서버']);
+  // 도구 상자가 적은 것은 파일에도 있다
+  expect(file.getState().kind).toBe('saved');
+  expect(await onDisk(path)).toContain('「서버」 → 「저장소」');
+});
+
+/** 부르는 법이 있는 파일을 만든다 */
+const createSource = async (name: string) => {
+  const file = await openFile(files, await createSequenceFile(files, ''));
+  file.port.apply([{ op: 'insert_after', targetId: file.port.getRoots()[1]!.id, items: [{ text: '부르는 법', children: [{ text: '주는 것 : 찾을 말' }] }] }]);
+  await file.flush();
+  await disk.rename(file.getPath(), `공통/${name}.seq.outline`);
+  return file.model.getDocument().id;
+};
+
+it('폴더 안의 그림을 모두 읽고, 바뀌고 옮기고 지운 것을 따라간다', async () => {
+  const id = await createSource('찾기');
+  await disk.writeFile('깨짐.seq.outline', '{');
+  const library = createLibrary(files);
+  await library.ready;
+  const seen = () => library.getFiles().map(({ name, folder }) => `${folder}/${name}`);
+  expect(seen()).toEqual(['공통/찾기']);
+  expect(library.pathOf(id)).toBe('공통/찾기.seq.outline');
+
+  await editOutside('공통/찾기.seq.outline', '찾을 말', '범위');
+  await vi.waitFor(() => expect(library.getFiles()[0]!.sequence!.uses!.lines[0]!.text).toBe('범위'));
+  await disk.rename('공통/찾기.seq.outline', '문서 찾기.seq.outline');
+  await vi.waitFor(() => expect(seen()).toEqual(['/문서 찾기']));
+  await createSequenceFile(files, '');
+  await vi.waitFor(() => expect(seen()).toHaveLength(2));
+  await disk.moveToTrash('문서 찾기.seq.outline');
+  await vi.waitFor(() => expect(seen()).toEqual(['/새 시나리오']));
+  library.dispose();
+});
+
+it('에이전트가 이름만 적은 부르기를 열 때와 합칠 때 원문에 잇는다', async () => {
+  const id = await createSource('찾기');
+  const library = createLibrary(files);
+  await library.ready;
+  const path = await createSequenceFile(files, '');
+  const write = async (text: string) => {
+    const document = JSON.parse(await onDisk(path)) as { rootNodes: { children: object[] }[] };
+    document.rootNodes[1]!.children.push({ id: `id${text}`, text, children: [], createdAt: 1, updatedAt: 1 });
+    await disk.writeFile(path, JSON.stringify(document));
+  };
+  await write('[부르기 : 찾기]');
+  const file = await openFile(files, path, undefined, library.getFiles);
+  expect(await file.flush()).toBe(true);
+  expect(await onDisk(path)).toContain(`[부르기 : 찾기] \`${id}\``);
+  await write('[부르기 : 찾기] ');
+  await file.checkDisk();
+  expect(await file.flush()).toBe(true);
+  expect(file.port.getRoots()[1]!.children.map((node) => [node.text, node.children.map((line) => line.text)])).toEqual(Array(2).fill([`[부르기 : 찾기] \`${id}\``, ['주는 것 : 찾을 말']]));
+  library.dispose();
+});
+
+it('복제한 그림은 원문과 다른 번호를 쓴다', async () => {
+  const path = await createSequenceFile(files, '');
+  const copy = await duplicateFile(files, path);
+  const [a, b] = await Promise.all([path, copy].map(async (one) => (await openFile(files, one)).model.getDocument()));
+  expect(a!.id).not.toBe(b!.id);
+  expect(a!.rootNodes).toEqual(b!.rootNodes);
 });

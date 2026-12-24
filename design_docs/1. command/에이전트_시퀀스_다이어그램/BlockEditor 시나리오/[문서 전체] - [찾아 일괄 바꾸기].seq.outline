@@ -1,0 +1,445 @@
+{
+  "version": "1.0.0",
+  "id": "5IIhwtzoLT61",
+  "title": "[문서 전체] - [찾아 일괄 바꾸기]",
+  "rootNodes": [
+    {
+      "id": "jMBjJI5Bvdmb",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "Ac6lN600CuEM",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "C3lJONYflMVl",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "fufIWMmauzbm",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "cG0H6A7W1I6t",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        }
+      ],
+      "createdAt": 1798106737029,
+      "updatedAt": 1798106737029
+    },
+    {
+      "id": "qpwoEbHhL0C7",
+      "text": "순서",
+      "children": [
+        {
+          "id": "6s4lb19Vp42t",
+          "text": "[범위와 바꿀 말을 정해 시키기]",
+          "children": [
+            {
+              "id": "9UNLWMsdopka",
+              "text": "사람 → 화면 : 바꿀 범위 붙이기 `command.composer.addContext`",
+              "children": [],
+              "note": "문서 전체(기본) 또는 특정 제목·블록·표. 쓰임은 「고칠 곳」이다\n찾기 조건(대소문자, 전체 단어, 정규식)도 함께 적을 수 있다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "12IHyJK9tZbn",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "children": [],
+              "note": "「문서 전체에서 구용어를 신용어로 일괄 치환해줘」",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "IMc0TDkkRkJI",
+              "text": "화면 → 화면 : 찾는 중임을 문서에 표시하기",
+              "children": [],
+              "note": "「전체 훑는 중 · 바꾸기 전에는 잠그지 않는다」\n글이 긴 문서여도 스크롤을 옮기지 않고 상단 표시줄에 진행 수를 보인다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            }
+          ],
+          "note": "한 번만 한다",
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "janI0bj0pxyc",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "WD0FokkKhYTG",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "GNuI9mt9hHbQ",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "neqmtJuZoyDH",
+              "text": "여기서만 : 먼저 문서 전체를 한 번에 훑어 모든 적중 자리를 갈래별로 나눈다. 곧바로 고치지 않는다",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "i6rpmAbeFZgI",
+              "text": "여기서만 : codeBlock 식별자, URL, wikilink 경로, rawBlock, 인용 원문처럼 기계적 치환이 위험한 자리는 기본으로 건너뜀에 둔다",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "MuP9QlYf46Mq",
+              "text": "여기서만 : 복합어 일부 일치나 조사(은/는, 이/가, 을/를)가 어긋나는 자리는 「애매함」으로 따로 짚는다",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "jGiFJlkftrrJ",
+              "text": "여기서만 : 이 요청의 평가는 아래 「모두 맞게 바뀌었는지」에서 고른다",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            }
+          ],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "kBlZg942qOGX",
+          "text": "[이 요청만의 특수 흐름 : 안전 가드와 적중 지도 표시]",
+          "children": [
+            {
+              "id": "NV59n0vPr9y0",
+              "text": "agent 본체 → workbench 본체 : 문서의 호환성과 전체 적중 자리 찾기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "command.document.read. FindReplace 조건(단어, 대소문자, 정규식)과 제외 구역 규칙을 함께 보낸다\n새로 만들 것 : FindReplace 전용 검색 command",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "7iu9tEk0GmQC",
+              "text": "workbench 본체 → workbench 본체 : 안전 확인과 구역 분류",
+              "children": [],
+              "note": "hasUnknownContent면 전체 수정을 멈춘다\n적중마다 어느 노드인지(heading, paragraph, table, callout, tabs, codeBlock, link, wikilink, frontmatter, rawBlock) 가린다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "1nFywdmPnk8v",
+              "text": "workbench 본체 → 화면 : 찾은 수와 막힌 곳 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "note": "「찾음 23곳 · 바꿀 곳 17 · 건너뜀 4(코드 3, 링크 1) · 애매함 2」\nhasUnknownContent면 「수정 멈춤 · 모르는 내용 포함 · 읽기만 가능」",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "AWnbZucThgSG",
+              "text": "workbench 본체 → agent 본체 : 적중 목록과 분류 결과 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "부탁의 답이다. 블록 번호, 노드 종류, 앞뒤 문맥, 제외 사유, 조사 변경 여부를 담는다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "Sw3hxHp27nAp",
+              "text": "[찾은 자리를 색과 지도로 미리 보이기]",
+              "children": [
+                {
+                  "id": "I2GWwnYIMrFf",
+                  "text": "agent 본체 → 화면 : 갈래별로 문서 위에 직접 짚기 `contract.agent.view.mark`",
+                  "children": [],
+                  "note": "초록 : 바꿀 곳 17 · 회색 : 건너뜀 4(코드·링크) · 주황 : 애매함 2(복합어·조사)\n오른쪽 스크롤 막대에도 점 지도가 찍혀 문서 전체 분포를 한눈에 본다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "vm2tg4fgsl1e",
+                  "text": "agent 본체 → 화면 : 조사와 문맥 미리 보기 보이기 `contract.agent.handleProgress`",
+                  "children": [],
+                  "note": "「\"구용어는\" → \"신용어가\" 조사 2곳 자동 교정 예정 · 복합어 \"구용어사전\"은 확인 필요」",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "pcuEqQapinUn",
+                  "text": "화면 → 화면 : 항목별 전→후 목록과 제외 토글 보이기 `event.agent.acted`",
+                  "children": [],
+                  "note": "사람이 묶음으로 「건너뜀 포함」, 「애매함 제외」를 고르거나 한 건씩 빼고 넣을 수 있다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "mpfeP7jFIn13",
+                  "text": "사람 → 화면 : 바꿀 대상 고르거나 빼기",
+                  "children": [],
+                  "note": "빼기한 자리는 앱이 반드시 지킨다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "i4bYA4wgvk13",
+                  "text": "화면 → agent 본체 : 사람이 고른 대상 전하기 `contract.agent.view.answerMark`",
+                  "children": [],
+                  "note": "바꿀 곳만 최종 목록으로 확정한다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                }
+              ],
+              "note": "일괄 치환은 사람이 23곳을 다 읽지 않아도 판단할 수 있게 색·지도·미리보기를 먼저 띄운다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "MCuSr4F0CYYf",
+              "text": "[선택된 자리만 임시로 바꾸기]",
+              "children": [
+                {
+                  "id": "adandt9Q5ewz",
+                  "text": "agent 본체 → 화면 : 확정된 자리만 순서대로 치환하기 `contract.agent.edit.apply`",
+                  "children": [],
+                  "note": "command.document.applyBlocks. 한 건이 아니라 묶음 번호로 묶어 한 번에 되돌릴 수 있게 보낸다\n「바꾸는 중 · 17곳 가운데 9곳 · 표 3행」",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "24ThGHBOGJiu",
+                  "text": "화면 → 화면 : 바뀐 곳마다 구용어→신용어 인라인 diff 남기기",
+                  "children": [],
+                  "note": "취소선 구용어와 초록 신용어를 그 자리에 바로 보인다. 건너뛴 곳은 회색 사유 칩이 남는다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "8RqDLx9JwBuK",
+                  "text": "화면 → workbench 본체 : 승인 대기 묶음 보관하기 `contract.workbench.review.save`",
+                  "children": [],
+                  "note": "치환 전 원문과 새 글, 건너뛴 목록까지 함께 둔다. 앱이 꺼져도 그대로 남는다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "XxHqAj8fB6xR",
+                  "text": "화면 → agent 본체 : 치환 결과 돌려주기 `contract.agent.edit.answer`",
+                  "children": [],
+                  "note": "성공 수, 그사이 사람이 고쳐 제안으로 돌린 수(conflict), 막힌 수를 돌려준다",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                },
+                {
+                  "id": "Vbe4CxzmCIf6",
+                  "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                  "children": [
+                    {
+                      "id": "5Qu5Io1ZEgGx",
+                      "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                      "children": [],
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "SR1tJJ61WVbf",
+                      "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                      "children": [],
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "basjZYZj1IrU",
+                      "text": "여기서만 : 문서에 「승인 대기 17곳 · 건너뜀 4」 표시가 붙는다",
+                      "children": [],
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "rIQF0gWAVbsi",
+                      "text": "여기서만 : 접힌 탭이나 열 안의 바뀐 곳도 숫자에 빠짐없이 넣고, 탭 이름에도 작은 점을 띄운다",
+                      "children": [],
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    }
+                  ],
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                }
+              ],
+              "note": "건드리지 않은 곳과 바꾼 곳이 화면에서 즉각 갈린다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            }
+          ],
+          "note": "단순 수정 화살표 하나로 뭉개지 않는다. 어디를 바꾸고 왜 건너뛰었는지 직관적으로 보이게 한다",
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "hjOpAa5rPsEv",
+          "text": "[이 요청의 평가 : 모두 맞게 바뀌었는지]",
+          "children": [
+            {
+              "id": "hpZGfHQxAjXH",
+              "text": "[고르기 : 어떤 일괄 치환을 시켰나]",
+              "children": [
+                {
+                  "id": "oDSc25ZeRL1q",
+                  "text": "[용어와 문맥까지 맞게 일괄 치환]",
+                  "children": [
+                    {
+                      "id": "m7fkUIlwfL92",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "children": [],
+                      "note": "바꿔야 할 자리가 남지 않았는지, 건너뛸 곳(코드·URL·wikilink 경로)이 안 깨졌는지, 조사와 띄어쓰기가 자연스러운지",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "fqhTP9YJDOqD",
+                      "text": "agent 본체 → workbench 본체 : 치환 뒤 잔여 적중과 깨진 링크 검사 부탁하기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "구용어 재검색 + wikilink·anchor·코드블록 변경 여부 검사. 새로 만들 것 : 이 command",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "laAg9YwI90ur",
+                      "text": "workbench 본체 → workbench 본체 : 남은 구용어와 보호 구역 대조",
+                      "children": [],
+                      "note": "남은 곳 중 의도적 건너뜀과 실수로 놓친 곳을 가른다. 깨진 링크·조사 어색함 후보도 센다",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "z7vxfpv2XxVz",
+                      "text": "workbench 본체 → 화면 : 재검사 결과 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「바뀜 17 · 남은 구용어 4(모두 건너뜀 확인) · 깨진 링크 0 · 조사 확인 필요 1」",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "OE1WCwh02vDh",
+                      "text": "화면 → 화면 : 스크롤 지도에서 바뀐·남은·경고 점 갱신하기 `event.agent.acted`",
+                      "children": [],
+                      "note": "남은 구용어 0 또는 의도된 회색 점만 남았는지 한눈에 확인한다",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "1xsjEcxJE4eu",
+                      "text": "workbench 본체 → agent 본체 : 잔여 목록과 이상 자리 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    },
+                    {
+                      "id": "k5DbDPkt3nni",
+                      "text": "agent 본체 → 화면 : 놓친 곳과 어색한 조사 짚기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "「3문단 · \"신용어를\" → \"신용어가\" 재수정 필요」",
+                      "createdAt": 1798106737029,
+                      "updatedAt": 1798106737029
+                    }
+                  ],
+                  "note": "「구용어를 신용어로 일괄 치환해줘」",
+                  "createdAt": 1798106737029,
+                  "updatedAt": 1798106737029
+                }
+              ],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            }
+          ],
+          "note": "「에이전트에게 일 시키기」의 평가 자리에 끼운다",
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "k9JuWIPQXJe2",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "children": [
+            {
+              "id": "5ye4dgqXY3GM",
+              "text": "사람 → 화면 : 다음/이전 바뀐 곳으로 건너뛰기",
+              "children": [],
+              "note": "스크롤 지도나 상단 바(1/17)를 눌러 점프한다. 접힌 탭 안이면 자동으로 펼쳐 보여 준다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "FT2Y3PEzzZpx",
+              "text": "사람 → 화면 : 건너뛴 코드·링크를 예외로 포함하거나 바뀐 곳 하나만 빼기",
+              "children": [],
+              "note": "「이 1곳만 되돌리기」가 바로 동작한다",
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            }
+          ],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        },
+        {
+          "id": "jtZwb3giRkQS",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "XHw4QfvRgta1",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "nKaR7XDGxKdp",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "ylyRddxGcpOp",
+              "text": "여기서만 : 「모두 승인」, 「묶음별 승인(본문만·표만)」, 「한 건씩 승인/거절」을 모두 고를 수 있다",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            },
+            {
+              "id": "gXZdM0rRr1ve",
+              "text": "여기서만 : 건너뛰어 사람이 보류한 애매한 곳은 승인 뒤에도 회색 「미확인 2곳」 표시를 잠깐 남겨 놓친 게 없게 한다",
+              "children": [],
+              "createdAt": 1798106737029,
+              "updatedAt": 1798106737029
+            }
+          ],
+          "createdAt": 1798106737029,
+          "updatedAt": 1798106737029
+        }
+      ],
+      "createdAt": 1798106737029,
+      "updatedAt": 1798106737029
+    }
+  ],
+  "createdAt": 1798106737029,
+  "updatedAt": 1798106737029
+}

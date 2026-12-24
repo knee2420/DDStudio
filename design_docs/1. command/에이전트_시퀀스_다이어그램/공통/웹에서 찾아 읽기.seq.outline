@@ -1,0 +1,1452 @@
+{
+  "version": "1.0.0",
+  "id": "fDLo0l8jUfDL",
+  "title": "웹에서 찾아 읽기",
+  "rootNodes": [
+    {
+      "id": "2d3Agh6pjIRw",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "CQVrBylMDWwZ",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "oIxNwA4DuNuV",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "R4bLfIWoc9Ie",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "uybePrRyTLlq",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798096188752
+    },
+    {
+      "id": "k8sshLKTXjPf",
+      "text": "순서",
+      "children": [
+        {
+          "id": "jTHPRe9DxOpq",
+          "text": "[고르기 : 주소를 모르면 찾기부터, 알면 바로 읽기]",
+          "note": "에이전트가 정한다. 몇 번이고 되풀이해도 된다\n화면에 알릴 때 늘 지키는 것\n한 줄 : 부탁 하나가 대화의 한 줄이다. 소식이 올 때마다 줄을 늘리지 않고 그 줄을 고친다\n묶음 : 한꺼번에 여럿을 부탁하면 한 묶음으로 접어 보인다. 「웹 페이지 3개 읽음」\n실제 일만 : 에이전트가 한다고 말한 것이 아니라 workbench 본체가 정말 한 일을 알린다. 왜 하는지는 에이전트가 따로 말한다\n밖으로 나간 말은 그대로 : 검색 서비스에 보낸 말을 줄이거나 바꾸지 않고 보인다. 무엇이 밖으로 나갔는지 사람이 알 수 있다\n글은 빼고 : 가져온 본문은 싣지 않는다. 보낸 말, 제목, 주소, 개수만 싣는다\n어디 것인지 : 제목은 그 페이지가 지은 것이라 믿을 수 없다. 사이트 주소를 늘 함께 보인다\n남긴다 : 끝난 뒤에도 대화에 남아서 무엇을 보고 답했는지 나중에 볼 수 있다",
+          "children": [
+            {
+              "id": "ab8EQDaxOLdd",
+              "text": "[자리 찾기]",
+              "children": [
+                {
+                  "id": "Ghe3F8dg7Qgv",
+                  "text": "agent 본체 → 화면 : 무엇을 왜 찾는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「Vault에 없어서 웹에서 찾습니다」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "3NII5D8TUFcY",
+                  "text": "agent 본체 → workbench 본체 : 검색 부탁하기 `contract.host.executeCommand`",
+                  "note": "여러 낱말을 한꺼번에 보낸다. 못 찾으면 다른 낱말로 다시 찾는다\n문서의 내용을 검색어에 그대로 싣지 않는다. 밖으로 새는 길이 된다\n새로 만들 것 : 웹 검색 command",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798095125807
+                },
+                {
+                  "id": "VHrBLKaqPDL0",
+                  "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                  "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "9Z8VG0scKfLZ",
+                  "text": "[허락이 필요하면]",
+                  "note": "늘 허락했으면 묻지 않는다. 한 번 허락하면 이 일이 끝날 때까지다\n「하는 일 보고하기」의 허락과 같은 길이다. 웹만의 길을 만들지 않는다",
+                  "children": [
+                    {
+                      "id": "NAsvD16gGpIa",
+                      "text": "workbench 본체 → 화면 : 허락을 기다린다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「허락 기다림 · 웹에서 \"전자책 출시 절차\" 찾기」. 밖으로 보낼 말을 그대로 보이고, 왜 찾는지도 보인다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    },
+                    {
+                      "id": "tK6Wtj7N7iwu",
+                      "text": "사람 → 화면 : 허락하거나 거절하기 `command.agent.answerApproval`",
+                      "children": [],
+                      "createdAt": 1798092807600,
+                      "updatedAt": 1798098913354
+                    },
+                    {
+                      "id": "Qm1QJGR7vZZC",
+                      "text": "화면 → workbench 본체 : 답 전하기",
+                      "note": "새로 만들 것 : contract.workbench.agent.answer. 허락도 물음의 답도 이것 하나로 전한다",
+                      "children": [],
+                      "createdAt": 1798101598472,
+                      "updatedAt": 1798101598472
+                    }
+                  ],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798101598472
+                },
+                {
+                  "id": "wJJazKCJpSb0",
+                  "text": "[막히거나 거절하면]",
+                  "note": "웹을 쓰지 않기로 했거나 사람이 거절했을 때. 여기서 끝나고 아래로 가지 않는다. 아무것도 밖으로 나가지 않는다",
+                  "children": [
+                    {
+                      "id": "pXHrsxmogf7H",
+                      "text": "workbench 본체 → 화면 : 찾지 않았다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「웹에서 찾지 않음 · 거절함」, 「막힘 · 웹 쓰기가 꺼져 있음」",
+                      "children": [],
+                      "createdAt": 1798098913354,
+                      "updatedAt": 1798098913354
+                    },
+                    {
+                      "id": "7FmQ0O9WqmVM",
+                      "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 에이전트는 웹 없이 할 수 있는 것을 다시 정한다. 같은 것을 다시 묻지 않는다",
+                      "children": [],
+                      "createdAt": 1798098913354,
+                      "updatedAt": 1798098913354
+                    }
+                  ],
+                  "createdAt": 1798098913354,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "su5lZgqu9TcW",
+                  "text": "workbench 본체 → 화면 : 무엇을 찾는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「웹에서 \"전자책 출시 절차\" 찾는 중」. 검색 서비스에 보낸 말 그대로다\n새로 더할 것 : 부탁마다 다른 번호와 찾은 말. Vault와 같은 것을 쓴다",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "rT7B4JpyIKEp",
+                  "text": "화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+                  "note": "도는 표시와 함께 보인다. 허락을 구하느라 만든 줄이 있으면 그 줄을 이어 쓴다",
+                  "children": [],
+                  "createdAt": 1798098913354,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "cOIIdAc7iYMA",
+                  "text": "workbench 본체 → workbench 본체 : 검색하기",
+                  "note": "크롤러는 주소를 알아야 가져올 수 있다. 어떤 주소가 있는지는 검색이 알려 준다\n정할 것 : 검색 서비스",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798095125807
+                },
+                {
+                  "id": "fyOMQzfI31nx",
+                  "text": "workbench 본체 → 화면 : 무엇을 찾았는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「웹 · \"전자책 출시 절차\" · 8곳」\n없으면 : 「찾은 것 없음」. 헛걸음도 숨기지 않는다\n검색 서비스가 답하지 않으면 : 「검색하지 못함」. 찾은 것이 없는 것과 가려서 보인다\n새로 더할 것 : 찾은 곳의 수, 제목과 주소의 목록",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "Kxl1vvfwonyt",
+                  "text": "화면 → 화면 : 그 줄에 찾은 곳 목록 붙이기 `event.agent.acted`",
+                  "note": "접어 둔다. 펼치면 제목과 사이트 주소가 보인다. 찾기만 한 곳은 옅게, 본문까지 읽은 곳은 진하게 보여서 근거로 쓴 것을 가린다",
+                  "children": [],
+                  "createdAt": 1798098913354,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "LRO8u5RvQfYV",
+                  "text": "workbench 본체 → agent 본체 : 찾은 주소 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 주소, 제목, 짧은 글, 날짜, 모두 몇 곳인지",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798095125807
+                }
+              ],
+              "createdAt": 1798092807600,
+              "updatedAt": 1798101598472,
+              "note": "어느 페이지를 볼지 고르는 데까지만 쓴다. 짧은 글만 보고 근거로 삼지 않는다"
+            },
+            {
+              "id": "0PSTfUQnQDA4",
+              "text": "[웹 페이지 읽기]",
+              "note": "크롤러로 본문을 가져온다. 근거로 쓰는 것은 여기서 읽은 것뿐이다",
+              "children": [
+                {
+                  "id": "g4Y8J1f7bPDY",
+                  "text": "agent 본체 → 화면 : 어느 페이지를 왜 골랐는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「8곳 가운데 3곳을 봅니다 · 공식 안내와 최근 글」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "wOuvnrJHfkgL",
+                  "text": "agent 본체 → workbench 본체 : 볼 페이지를 골라 부탁하기 `contract.host.executeCommand`",
+                  "note": "여러 페이지를 한꺼번에 보낸다\n새로 만들 것 : 웹 페이지 읽기 command",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798095125807
+                },
+                {
+                  "id": "1QcxMf3Yef4A",
+                  "text": "workbench 본체 → workbench 본체 : 주소와 권한 확인하기",
+                  "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다\n내 컴퓨터와 회사 안쪽 주소는 막는다\n허락이 필요하면 자리 찾기와 똑같이 묻는다. 한 번 허락했으면 다시 묻지 않는다",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "UF9yvuGVrsRn",
+                  "text": "workbench 본체 → 화면 : 어느 페이지를 읽는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「웹 페이지 3개 읽는 중」. 펼치면 페이지마다 제목과 사이트 주소, 「기다림 · 읽는 중 · 읽음 · 막힘」이 보인다\n하나면 묶지 않는다. 「읽는 중 · 출시 안내 · example.com」",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "N7RYTHd5oXZv",
+                  "text": "화면 → 화면 : 대화에 페이지 목록 보이기 `event.agent.acted`",
+                  "note": "페이지를 저절로 열지 않는다. 사람이 보던 화면은 그대로다",
+                  "children": [],
+                  "createdAt": 1798098913354,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "9YvXdGokWDlD",
+                  "text": "[반복 : 부탁한 페이지를 모두 마칠 때까지]",
+                  "note": "여러 페이지를 동시에 한다. 하나가 막혀도 나머지는 이어 간다",
+                  "children": [
+                    {
+                      "id": "R7NMjsE8kdhx",
+                      "text": "workbench 본체 → workbench 본체 : 크롤러로 본문 가져오기",
+                      "note": "process-host로 따로 돌린다. 여러 페이지를 동시에, 시간 한도 안에서. 멈추면 함께 멈춘다\n메뉴와 광고를 빼고 본문만 뽑는다\n막힌 페이지(로그인, 로봇 확인, 수집 금지)는 뚫지 않는다\n도중에 다른 주소로 넘어가면 그 주소도 확인한다. 막는 주소면 거기서 멈춘다",
+                      "children": [],
+                      "createdAt": 1798095125807,
+                      "updatedAt": 1798098913354
+                    },
+                    {
+                      "id": "YxvDAolxXhln",
+                      "text": "[고르기 : 본문을 가져왔는지에 따라]",
+                      "children": [
+                        {
+                          "id": "zc2agWwQyB7d",
+                          "text": "[가져왔으면]",
+                          "children": [
+                            {
+                              "id": "PzI1pnFZTBWW",
+                              "text": "workbench 본체 → workbench 본체 : 가져온 모습 고정하기",
+                              "note": "주소, 가져온 시각, 본문을 사본으로 둔다. 다시 읽어도 같은 글이고, 나중에 근거를 확인할 수 있다",
+                              "children": [],
+                              "createdAt": 1798095125807,
+                              "updatedAt": 1798095125807
+                            },
+                            {
+                              "id": "mYmq70N1Ji7N",
+                              "text": "workbench 본체 → 화면 : 읽었다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "그 페이지의 줄만 고친다. 「읽음 · 출시 안내 · example.com」\n일부만 가져왔으면 : 「일부만 읽음」\n넘어간 주소가 있으면 마지막으로 닿은 주소를 보인다",
+                              "children": [],
+                              "createdAt": 1798098913354,
+                              "updatedAt": 1798098913354
+                            },
+                            {
+                              "id": "s5Ey06wg3nzl",
+                              "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                              "children": [
+                                {
+                                  "id": "6xfd6zS7WGNs",
+                                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                                  "children": [],
+                                  "createdAt": 1798103355082,
+                                  "updatedAt": 1798103355082
+                                },
+                                {
+                                  "id": "ri946Pf48QnW",
+                                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                                  "children": [],
+                                  "createdAt": 1798103355082,
+                                  "updatedAt": 1798103355082
+                                },
+                                {
+                                  "id": "lfWzgvmSPJWM",
+                                  "text": "여기서만 : 사본은 앱의 보관 폴더에 둔다. 대화의 그 줄에 「사본 있음」이 붙는다. 근거로 썼으면 「Vault 밖 자료」에도 나타난다",
+                                  "children": [],
+                                  "createdAt": 1798103355082,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "9TEH9cyADZMV",
+                                  "text": "여기서만 : 사람이 남기기를 누르면 스크랩 폴더에 문서로 생긴다",
+                                  "children": [],
+                                  "createdAt": 1798103355082,
+                                  "updatedAt": 1798103355082
+                                },
+                                {
+                                  "id": "ARpia1pg6L4n",
+                                  "text": "여기서만 : 페이지에 든 그림과 PDF는 읽은 것만 함께 받는다",
+                                  "children": [],
+                                  "createdAt": 1798103355082,
+                                  "updatedAt": 1798103355082
+                                }
+                              ],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798105795168
+                            }
+                          ],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "sK1raYqffGLa",
+                          "text": "[가져오지 못했으면]",
+                          "note": "뚫거나 될 때까지 되풀이하지 않는다",
+                          "children": [
+                            {
+                              "id": "toG1KKEWl5MW",
+                              "text": "workbench 본체 → 화면 : 까닭과 함께 막혔다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「막힘 · example.com · 로그인이 필요함」. 까닭은 로그인, 로봇 확인, 수집 금지, 막는 주소, 시간 넘김, 없는 페이지",
+                              "children": [],
+                              "createdAt": 1798098913354,
+                              "updatedAt": 1798098913354
+                            }
+                          ],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798098913354
+                        }
+                      ],
+                      "createdAt": 1798098913354,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798098913354,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "M4NW9Psu46za",
+                  "text": "workbench 본체 → 화면 : 모두 몇 개를 읽었는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「웹 페이지 3개 가운데 2개 읽음 · 1개 막힘」. 묶음의 줄을 고치고 접는다",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "nVFCHzoAlVw6",
+                  "text": "workbench 본체 → agent 본체 : 필요한 부분과 출처 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 본문, 주소, 가져온 시각, 이어 읽을 자리\n막힌 페이지는 까닭을 돌려준다. 에이전트는 다른 출처를 찾는다",
+                  "children": [],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "R8QqYHVRz23d",
+                  "text": "[크롤러로 가져오지 못했고 다른 출처도 없으면]",
+                  "note": "허락받은 때만 쓴다",
+                  "children": [
+                    {
+                      "id": "1SZiPKlSPQ9X",
+                      "text": "agent 본체 → agent 본체 : 에이전트의 웹 검색 쓰기",
+                      "note": "workbench 본체를 거치지 않는다. 부정확할 수 있어 마지막에만 쓴다",
+                      "children": [],
+                      "createdAt": 1798092807600,
+                      "updatedAt": 1798095125807
+                    },
+                    {
+                      "id": "LsAgKoSNITsj",
+                      "text": "agent 본체 → 화면 : 「본문 확인 안 됨」으로 알리기 `contract.agent.handleProgress`",
+                      "note": "화면에 : 「본문 확인 안 됨 · example.com · 검색 결과만 봄」\n출처와 함께, 본문을 읽지 못했다고 보인다. 고친 글에 쓰면 그 자리에도 표시한다",
+                      "children": [],
+                      "createdAt": 1798092807600,
+                      "updatedAt": 1798100996953
+                    }
+                  ],
+                  "createdAt": 1798095125807,
+                  "updatedAt": 1798095125807
+                }
+              ],
+              "createdAt": 1798095125807,
+              "updatedAt": 1798100949305
+            }
+          ],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798098913354
+        },
+        {
+          "id": "SFpqbMrPEg0u",
+          "text": "[언제든 : 사람이 그 줄을 누르면]",
+          "note": "찾는 동안에도, 다 끝난 뒤에도 된다. 에이전트의 일은 멈추지 않는다",
+          "children": [
+            {
+              "id": "1OjFg5gluVbT",
+              "text": "사람 → 화면 : 페이지나 에이전트가 읽은 글 보기",
+              "note": "페이지 : 그 주소를 연다. 열기 전에 전체 주소를 보인다\n읽은 글 : 보관한 사본과 가져온 시각을 보인다. 페이지가 그 뒤에 바뀌었어도 무엇을 근거로 했는지 확인할 수 있다\n새로 만들 것 : 주소를 여는 command, 사본을 보는 command",
+              "children": [],
+              "createdAt": 1798098913354,
+              "updatedAt": 1798098913354
+            }
+          ],
+          "createdAt": 1798098913354,
+          "updatedAt": 1798098913354
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798098913354
+    },
+    {
+      "id": "LmpY2kmxBNj2",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "i8BdyjdOYAL5",
+          "text": "주는 것 : 찾을 말이나 주소",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "dow8Q6YboTZ5",
+          "text": "받는 것 : 본문, 주소, 가져온 시각",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798096188752
+    },
+    {
+      "id": "kKHWu7ZNB7rj",
+      "text": "history",
+      "children": [
+        {
+          "id": "DkMEc8fs0LlM",
+          "text": "v6 : 근거로 쓴 페이지를 나중에 다시 열 수 있게 함",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "base": [
+            {
+              "id": "2d3Agh6pjIRw",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "CQVrBylMDWwZ",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "oIxNwA4DuNuV",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "R4bLfIWoc9Ie",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "uybePrRyTLlq",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798096188752
+            },
+            {
+              "id": "k8sshLKTXjPf",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "jTHPRe9DxOpq",
+                  "text": "[고르기 : 주소를 모르면 찾기부터, 알면 바로 읽기]",
+                  "note": "에이전트가 정한다. 몇 번이고 되풀이해도 된다\n화면에 알릴 때 늘 지키는 것\n한 줄 : 부탁 하나가 대화의 한 줄이다. 소식이 올 때마다 줄을 늘리지 않고 그 줄을 고친다\n묶음 : 한꺼번에 여럿을 부탁하면 한 묶음으로 접어 보인다. 「웹 페이지 3개 읽음」\n실제 일만 : 에이전트가 한다고 말한 것이 아니라 workbench 본체가 정말 한 일을 알린다. 왜 하는지는 에이전트가 따로 말한다\n밖으로 나간 말은 그대로 : 검색 서비스에 보낸 말을 줄이거나 바꾸지 않고 보인다. 무엇이 밖으로 나갔는지 사람이 알 수 있다\n글은 빼고 : 가져온 본문은 싣지 않는다. 보낸 말, 제목, 주소, 개수만 싣는다\n어디 것인지 : 제목은 그 페이지가 지은 것이라 믿을 수 없다. 사이트 주소를 늘 함께 보인다\n남긴다 : 끝난 뒤에도 대화에 남아서 무엇을 보고 답했는지 나중에 볼 수 있다",
+                  "children": [
+                    {
+                      "id": "ab8EQDaxOLdd",
+                      "text": "[자리 찾기]",
+                      "children": [
+                        {
+                          "id": "Ghe3F8dg7Qgv",
+                          "text": "agent 본체 → 화면 : 무엇을 왜 찾는지 말하기 `contract.agent.handleProgress`",
+                          "note": "「Vault에 없어서 웹에서 찾습니다」",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "3NII5D8TUFcY",
+                          "text": "agent 본체 → workbench 본체 : 검색 부탁하기 `contract.host.executeCommand`",
+                          "note": "여러 낱말을 한꺼번에 보낸다. 못 찾으면 다른 낱말로 다시 찾는다\n문서의 내용을 검색어에 그대로 싣지 않는다. 밖으로 새는 길이 된다\n새로 만들 것 : 웹 검색 command",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798095125807
+                        },
+                        {
+                          "id": "VHrBLKaqPDL0",
+                          "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                          "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "9Z8VG0scKfLZ",
+                          "text": "[허락이 필요하면]",
+                          "note": "늘 허락했으면 묻지 않는다. 한 번 허락하면 이 일이 끝날 때까지다\n「하는 일 보고하기」의 허락과 같은 길이다. 웹만의 길을 만들지 않는다",
+                          "children": [
+                            {
+                              "id": "NAsvD16gGpIa",
+                              "text": "workbench 본체 → 화면 : 허락을 기다린다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「허락 기다림 · 웹에서 \"전자책 출시 절차\" 찾기」. 밖으로 보낼 말을 그대로 보이고, 왜 찾는지도 보인다",
+                              "children": [],
+                              "createdAt": 1798101598472,
+                              "updatedAt": 1798101598472
+                            },
+                            {
+                              "id": "tK6Wtj7N7iwu",
+                              "text": "사람 → 화면 : 허락하거나 거절하기 `command.agent.answerApproval`",
+                              "children": [],
+                              "createdAt": 1798092807600,
+                              "updatedAt": 1798098913354
+                            },
+                            {
+                              "id": "Qm1QJGR7vZZC",
+                              "text": "화면 → workbench 본체 : 답 전하기",
+                              "note": "새로 만들 것 : contract.workbench.agent.answer. 허락도 물음의 답도 이것 하나로 전한다",
+                              "children": [],
+                              "createdAt": 1798101598472,
+                              "updatedAt": 1798101598472
+                            }
+                          ],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798101598472
+                        },
+                        {
+                          "id": "wJJazKCJpSb0",
+                          "text": "[막히거나 거절하면]",
+                          "note": "웹을 쓰지 않기로 했거나 사람이 거절했을 때. 여기서 끝나고 아래로 가지 않는다. 아무것도 밖으로 나가지 않는다",
+                          "children": [
+                            {
+                              "id": "pXHrsxmogf7H",
+                              "text": "workbench 본체 → 화면 : 찾지 않았다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「웹에서 찾지 않음 · 거절함」, 「막힘 · 웹 쓰기가 꺼져 있음」",
+                              "children": [],
+                              "createdAt": 1798098913354,
+                              "updatedAt": 1798098913354
+                            },
+                            {
+                              "id": "7FmQ0O9WqmVM",
+                              "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다. 에이전트는 웹 없이 할 수 있는 것을 다시 정한다. 같은 것을 다시 묻지 않는다",
+                              "children": [],
+                              "createdAt": 1798098913354,
+                              "updatedAt": 1798098913354
+                            }
+                          ],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "su5lZgqu9TcW",
+                          "text": "workbench 본체 → 화면 : 무엇을 찾는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「웹에서 \"전자책 출시 절차\" 찾는 중」. 검색 서비스에 보낸 말 그대로다\n새로 더할 것 : 부탁마다 다른 번호와 찾은 말. Vault와 같은 것을 쓴다",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "rT7B4JpyIKEp",
+                          "text": "화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+                          "note": "도는 표시와 함께 보인다. 허락을 구하느라 만든 줄이 있으면 그 줄을 이어 쓴다",
+                          "children": [],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "cOIIdAc7iYMA",
+                          "text": "workbench 본체 → workbench 본체 : 검색하기",
+                          "note": "크롤러는 주소를 알아야 가져올 수 있다. 어떤 주소가 있는지는 검색이 알려 준다\n정할 것 : 검색 서비스",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798095125807
+                        },
+                        {
+                          "id": "fyOMQzfI31nx",
+                          "text": "workbench 본체 → 화면 : 무엇을 찾았는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「웹 · \"전자책 출시 절차\" · 8곳」\n없으면 : 「찾은 것 없음」. 헛걸음도 숨기지 않는다\n검색 서비스가 답하지 않으면 : 「검색하지 못함」. 찾은 것이 없는 것과 가려서 보인다\n새로 더할 것 : 찾은 곳의 수, 제목과 주소의 목록",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "Kxl1vvfwonyt",
+                          "text": "화면 → 화면 : 그 줄에 찾은 곳 목록 붙이기 `event.agent.acted`",
+                          "note": "접어 둔다. 펼치면 제목과 사이트 주소가 보인다. 찾기만 한 곳은 옅게, 본문까지 읽은 곳은 진하게 보여서 근거로 쓴 것을 가린다",
+                          "children": [],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "LRO8u5RvQfYV",
+                          "text": "workbench 본체 → agent 본체 : 찾은 주소 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 주소, 제목, 짧은 글, 날짜, 모두 몇 곳인지",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798095125807
+                        }
+                      ],
+                      "createdAt": 1798092807600,
+                      "updatedAt": 1798101598472,
+                      "note": "어느 페이지를 볼지 고르는 데까지만 쓴다. 짧은 글만 보고 근거로 삼지 않는다"
+                    },
+                    {
+                      "id": "0PSTfUQnQDA4",
+                      "text": "[웹 페이지 읽기]",
+                      "note": "크롤러로 본문을 가져온다. 근거로 쓰는 것은 여기서 읽은 것뿐이다",
+                      "children": [
+                        {
+                          "id": "g4Y8J1f7bPDY",
+                          "text": "agent 본체 → 화면 : 어느 페이지를 왜 골랐는지 말하기 `contract.agent.handleProgress`",
+                          "note": "「8곳 가운데 3곳을 봅니다 · 공식 안내와 최근 글」",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "wOuvnrJHfkgL",
+                          "text": "agent 본체 → workbench 본체 : 볼 페이지를 골라 부탁하기 `contract.host.executeCommand`",
+                          "note": "여러 페이지를 한꺼번에 보낸다\n새로 만들 것 : 웹 페이지 읽기 command",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798095125807
+                        },
+                        {
+                          "id": "1QcxMf3Yef4A",
+                          "text": "workbench 본체 → workbench 본체 : 주소와 권한 확인하기",
+                          "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다\n내 컴퓨터와 회사 안쪽 주소는 막는다\n허락이 필요하면 자리 찾기와 똑같이 묻는다. 한 번 허락했으면 다시 묻지 않는다",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "UF9yvuGVrsRn",
+                          "text": "workbench 본체 → 화면 : 어느 페이지를 읽는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「웹 페이지 3개 읽는 중」. 펼치면 페이지마다 제목과 사이트 주소, 「기다림 · 읽는 중 · 읽음 · 막힘」이 보인다\n하나면 묶지 않는다. 「읽는 중 · 출시 안내 · example.com」",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "N7RYTHd5oXZv",
+                          "text": "화면 → 화면 : 대화에 페이지 목록 보이기 `event.agent.acted`",
+                          "note": "페이지를 저절로 열지 않는다. 사람이 보던 화면은 그대로다",
+                          "children": [],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "9YvXdGokWDlD",
+                          "text": "[반복 : 부탁한 페이지를 모두 마칠 때까지]",
+                          "note": "여러 페이지를 동시에 한다. 하나가 막혀도 나머지는 이어 간다",
+                          "children": [
+                            {
+                              "id": "R7NMjsE8kdhx",
+                              "text": "workbench 본체 → workbench 본체 : 크롤러로 본문 가져오기",
+                              "note": "process-host로 따로 돌린다. 여러 페이지를 동시에, 시간 한도 안에서. 멈추면 함께 멈춘다\n메뉴와 광고를 빼고 본문만 뽑는다\n막힌 페이지(로그인, 로봇 확인, 수집 금지)는 뚫지 않는다\n도중에 다른 주소로 넘어가면 그 주소도 확인한다. 막는 주소면 거기서 멈춘다",
+                              "children": [],
+                              "createdAt": 1798095125807,
+                              "updatedAt": 1798098913354
+                            },
+                            {
+                              "id": "YxvDAolxXhln",
+                              "text": "[고르기 : 본문을 가져왔는지에 따라]",
+                              "children": [
+                                {
+                                  "id": "zc2agWwQyB7d",
+                                  "text": "[가져왔으면]",
+                                  "children": [
+                                    {
+                                      "id": "PzI1pnFZTBWW",
+                                      "text": "workbench 본체 → workbench 본체 : 가져온 모습 고정하기",
+                                      "note": "주소, 가져온 시각, 본문을 사본으로 둔다. 다시 읽어도 같은 글이고, 나중에 근거를 확인할 수 있다",
+                                      "children": [],
+                                      "createdAt": 1798095125807,
+                                      "updatedAt": 1798095125807
+                                    },
+                                    {
+                                      "id": "mYmq70N1Ji7N",
+                                      "text": "workbench 본체 → 화면 : 읽었다고 알리기 `contract.workbench.agent.activity`",
+                                      "note": "그 페이지의 줄만 고친다. 「읽음 · 출시 안내 · example.com」\n일부만 가져왔으면 : 「일부만 읽음」\n넘어간 주소가 있으면 마지막으로 닿은 주소를 보인다",
+                                      "children": [],
+                                      "createdAt": 1798098913354,
+                                      "updatedAt": 1798098913354
+                                    },
+                                    {
+                                      "id": "s5Ey06wg3nzl",
+                                      "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                                      "children": [
+                                        {
+                                          "id": "6xfd6zS7WGNs",
+                                          "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                                          "children": [],
+                                          "createdAt": 1798103355082,
+                                          "updatedAt": 1798103355082
+                                        },
+                                        {
+                                          "id": "ri946Pf48QnW",
+                                          "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                                          "children": [],
+                                          "createdAt": 1798103355082,
+                                          "updatedAt": 1798103355082
+                                        },
+                                        {
+                                          "id": "lfWzgvmSPJWM",
+                                          "text": "여기서만 : 사본은 앱의 보관 폴더에 둔다. Vault에 없으므로 파일 목록이 아니라 대화의 그 줄에 「사본 있음」이 붙는다",
+                                          "children": [],
+                                          "createdAt": 1798103355082,
+                                          "updatedAt": 1798103355082
+                                        },
+                                        {
+                                          "id": "9TEH9cyADZMV",
+                                          "text": "여기서만 : 사람이 남기기를 누르면 스크랩 폴더에 문서로 생긴다",
+                                          "children": [],
+                                          "createdAt": 1798103355082,
+                                          "updatedAt": 1798103355082
+                                        },
+                                        {
+                                          "id": "ARpia1pg6L4n",
+                                          "text": "여기서만 : 페이지에 든 그림과 PDF는 읽은 것만 함께 받는다",
+                                          "children": [],
+                                          "createdAt": 1798103355082,
+                                          "updatedAt": 1798103355082
+                                        }
+                                      ],
+                                      "createdAt": 1798103355082,
+                                      "updatedAt": 1798103355082
+                                    }
+                                  ],
+                                  "createdAt": 1798098913354,
+                                  "updatedAt": 1798103355082
+                                },
+                                {
+                                  "id": "sK1raYqffGLa",
+                                  "text": "[가져오지 못했으면]",
+                                  "note": "뚫거나 될 때까지 되풀이하지 않는다",
+                                  "children": [
+                                    {
+                                      "id": "toG1KKEWl5MW",
+                                      "text": "workbench 본체 → 화면 : 까닭과 함께 막혔다고 알리기 `contract.workbench.agent.activity`",
+                                      "note": "「막힘 · example.com · 로그인이 필요함」. 까닭은 로그인, 로봇 확인, 수집 금지, 막는 주소, 시간 넘김, 없는 페이지",
+                                      "children": [],
+                                      "createdAt": 1798098913354,
+                                      "updatedAt": 1798098913354
+                                    }
+                                  ],
+                                  "createdAt": 1798098913354,
+                                  "updatedAt": 1798098913354
+                                }
+                              ],
+                              "createdAt": 1798098913354,
+                              "updatedAt": 1798103355082
+                            }
+                          ],
+                          "createdAt": 1798098913354,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "M4NW9Psu46za",
+                          "text": "workbench 본체 → 화면 : 모두 몇 개를 읽었는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「웹 페이지 3개 가운데 2개 읽음 · 1개 막힘」. 묶음의 줄을 고치고 접는다",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "nVFCHzoAlVw6",
+                          "text": "workbench 본체 → agent 본체 : 필요한 부분과 출처 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 본문, 주소, 가져온 시각, 이어 읽을 자리\n막힌 페이지는 까닭을 돌려준다. 에이전트는 다른 출처를 찾는다",
+                          "children": [],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798098913354
+                        },
+                        {
+                          "id": "R8QqYHVRz23d",
+                          "text": "[크롤러로 가져오지 못했고 다른 출처도 없으면]",
+                          "note": "허락받은 때만 쓴다",
+                          "children": [
+                            {
+                              "id": "1SZiPKlSPQ9X",
+                              "text": "agent 본체 → agent 본체 : 에이전트의 웹 검색 쓰기",
+                              "note": "workbench 본체를 거치지 않는다. 부정확할 수 있어 마지막에만 쓴다",
+                              "children": [],
+                              "createdAt": 1798092807600,
+                              "updatedAt": 1798095125807
+                            },
+                            {
+                              "id": "LsAgKoSNITsj",
+                              "text": "agent 본체 → 화면 : 「본문 확인 안 됨」으로 알리기 `contract.agent.handleProgress`",
+                              "note": "화면에 : 「본문 확인 안 됨 · example.com · 검색 결과만 봄」\n출처와 함께, 본문을 읽지 못했다고 보인다. 고친 글에 쓰면 그 자리에도 표시한다",
+                              "children": [],
+                              "createdAt": 1798092807600,
+                              "updatedAt": 1798100996953
+                            }
+                          ],
+                          "createdAt": 1798095125807,
+                          "updatedAt": 1798095125807
+                        }
+                      ],
+                      "createdAt": 1798095125807,
+                      "updatedAt": 1798100949305
+                    }
+                  ],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798098913354
+                },
+                {
+                  "id": "SFpqbMrPEg0u",
+                  "text": "[언제든 : 사람이 그 줄을 누르면]",
+                  "note": "찾는 동안에도, 다 끝난 뒤에도 된다. 에이전트의 일은 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "1OjFg5gluVbT",
+                      "text": "사람 → 화면 : 페이지나 에이전트가 읽은 글 보기",
+                      "note": "페이지 : 그 주소를 연다. 열기 전에 전체 주소를 보인다\n읽은 글 : 보관한 사본과 가져온 시각을 보인다. 페이지가 그 뒤에 바뀌었어도 무엇을 근거로 했는지 확인할 수 있다\n새로 만들 것 : 주소를 여는 command, 사본을 보는 command",
+                      "children": [],
+                      "createdAt": 1798098913354,
+                      "updatedAt": 1798098913354
+                    }
+                  ],
+                  "createdAt": 1798098913354,
+                  "updatedAt": 1798098913354
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798098913354
+            },
+            {
+              "id": "LmpY2kmxBNj2",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "i8BdyjdOYAL5",
+                  "text": "주는 것 : 찾을 말이나 주소",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "dow8Q6YboTZ5",
+                  "text": "받는 것 : 본문, 주소, 가져온 시각",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798096188752
+            }
+          ]
+        },
+        {
+          "id": "h52MsHkJ9lJh",
+          "text": "v5 : 읽은 페이지의 사본을 둘 곳을 정함",
+          "children": [
+            {
+              "id": "j33e2j4PJORd",
+              "text": "새로 : [부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [],
+              "createdAt": 1798105840559,
+              "updatedAt": 1798105840559
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "zc2agWwQyB7d": [
+                "PzI1pnFZTBWW",
+                "mYmq70N1Ji7N"
+              ]
+            }
+          }
+        },
+        {
+          "id": "Cf0AZJjAuHCM",
+          "text": "v4 : 허락을 따로 묻지 않고 그 일의 상태로 보이게 함",
+          "children": [
+            {
+              "id": "go6prxlDASAo",
+              "text": "고침 : 허락이 필요하면",
+              "children": [
+                {
+                  "id": "b4277BR3lhCG",
+                  "text": "메모 : 「늘 허락했으면 묻지 않는다. 한 번 허락하면 이 일이 끝날 때까지다」 → 「늘 허락했으면 묻지 않는다. 한 번 허락하면 이 일이 끝날 때까지다 「하는 일 보고하기」의 허락과 같은 길이다. 웹만의 길을 만들지 않는다」",
+                  "children": [],
+                  "createdAt": 1798103377501,
+                  "updatedAt": 1798103377501
+                }
+              ],
+              "createdAt": 1798103377501,
+              "updatedAt": 1798103377501
+            },
+            {
+              "id": "CSc2quwz8ErP",
+              "text": "뺌 : workbench 본체 → 화면 : 허락 구하기",
+              "children": [],
+              "createdAt": 1798103377501,
+              "updatedAt": 1798103377501
+            },
+            {
+              "id": "FJFGCNR9oUlY",
+              "text": "새로 : workbench 본체 → 화면 : 허락을 기다린다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103377501,
+              "updatedAt": 1798103377501
+            },
+            {
+              "id": "3N8IWrIJyQla",
+              "text": "뺌 : 화면 → workbench 본체 : 허락했는지 답하기",
+              "children": [],
+              "createdAt": 1798103377501,
+              "updatedAt": 1798103377501
+            },
+            {
+              "id": "tC0dblquFXOC",
+              "text": "새로 : 화면 → workbench 본체 : 답 전하기",
+              "children": [],
+              "createdAt": 1798103377501,
+              "updatedAt": 1798103377501
+            }
+          ],
+          "createdAt": 1798101598472,
+          "updatedAt": 1798101598472,
+          "undo": {
+            "nodes": {
+              "9Z8VG0scKfLZ": {
+                "text": "[허락이 필요하면]",
+                "note": "늘 허락했으면 묻지 않는다. 한 번 허락하면 이 일이 끝날 때까지다"
+              },
+              "ZcfvC63oRT4x": {
+                "text": "workbench 본체 → 화면 : 허락 구하기",
+                "note": "밖으로 보낼 말을 그대로 보이고, 왜 찾는지도 보인다. 답할 때까지 그 줄은 「허락 기다리는 중」이다\n새로 만들 것 : 이 물음과 답의 contract"
+              },
+              "bFB7VNqgDpx7": {
+                "text": "화면 → workbench 본체 : 허락했는지 답하기"
+              }
+            },
+            "children": {
+              "9Z8VG0scKfLZ": [
+                "ZcfvC63oRT4x",
+                "tK6Wtj7N7iwu",
+                "bFB7VNqgDpx7"
+              ],
+              "ZcfvC63oRT4x": [],
+              "bFB7VNqgDpx7": []
+            }
+          }
+        },
+        {
+          "id": "iImFPWKYYQX2",
+          "text": "v3 : 말없이 일하던 단계마다 화면에 뜰 말을 넣음",
+          "children": [
+            {
+              "id": "q8HB1C2RZAKX",
+              "text": "새로 : agent 본체 → 화면 : 무엇을 왜 찾는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101621883,
+              "updatedAt": 1798101621883
+            },
+            {
+              "id": "a4x4vH0DT951",
+              "text": "새로 : agent 본체 → 화면 : 어느 페이지를 왜 골랐는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101621883,
+              "updatedAt": 1798101621883
+            },
+            {
+              "id": "CQI9lgDKptU0",
+              "text": "고침 : 「본문 확인 안 됨」으로 알리기",
+              "children": [
+                {
+                  "id": "pkQMEeWM2CQC",
+                  "text": "메모 : 「출처와 함께, 본문을 읽지 못했다고 보인다. 고친 글에 쓰면 그 자리에도 표시한다」 → 「화면에 : 「본문 확인 안 됨 · example.com · 검색 결과만 봄」 출처와 함께, 본문을 읽지 못했다고 보인다. 고친 글에 쓰면 그 자리에도 표시한다」",
+                  "children": [],
+                  "createdAt": 1798101621883,
+                  "updatedAt": 1798101621883
+                }
+              ],
+              "createdAt": 1798101621883,
+              "updatedAt": 1798101621883
+            }
+          ],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305,
+          "undo": {
+            "nodes": {
+              "LsAgKoSNITsj": {
+                "text": "agent 본체 → 화면 : 「본문 확인 안 됨」으로 알리기 `contract.agent.handleProgress`",
+                "note": "출처와 함께, 본문을 읽지 못했다고 보인다. 고친 글에 쓰면 그 자리에도 표시한다"
+              }
+            },
+            "children": {
+              "ab8EQDaxOLdd": [
+                "3NII5D8TUFcY",
+                "VHrBLKaqPDL0",
+                "9Z8VG0scKfLZ",
+                "wJJazKCJpSb0",
+                "su5lZgqu9TcW",
+                "rT7B4JpyIKEp",
+                "cOIIdAc7iYMA",
+                "fyOMQzfI31nx",
+                "Kxl1vvfwonyt",
+                "LRO8u5RvQfYV"
+              ],
+              "0PSTfUQnQDA4": [
+                "wOuvnrJHfkgL",
+                "1QcxMf3Yef4A",
+                "UF9yvuGVrsRn",
+                "N7RYTHd5oXZv",
+                "9YvXdGokWDlD",
+                "M4NW9Psu46za",
+                "nVFCHzoAlVw6",
+                "R8QqYHVRz23d"
+              ]
+            }
+          }
+        },
+        {
+          "id": "yi8j0T0BF88d",
+          "text": "v2 : 찾고 읽는 동안 화면에 남길 말을 정하고, 페이지마다 읽음과 막힘을 따로 알림",
+          "children": [
+            {
+              "id": "Hlp3d06Zv3BS",
+              "text": "고침 : 고르기 : 주소를 모르면 찾기부터, 알면 바로 읽기",
+              "children": [
+                {
+                  "id": "ysk5yIiqfpaC",
+                  "text": "메모 : 「에이전트가 정한다. 몇 번이고 되풀이해도 된다」 → 「에이전트가 정한다. 몇 번이고 되풀이해도 된다 화면에 알릴 때 늘 지키는 것 한 줄 : 부탁 하나가 대화의 한 줄이다. 소식이 올 때마다 줄을 늘리지 않고 그 줄을 고친다 묶음 : 한꺼번에 여럿을 부탁하면 한 묶음으로 접어 보인다. 「웹 페이지 3개 읽음」 실제 일만 : 에이전트가 한다고 말한 것이 아니라 workbench 본체가 정말 한 일을 알린다. 왜 하는지는 에이전트가 따로 말한다 밖으로 나간 말은 그대로 : 검색 서비스에 보낸 말을 줄이거나 바꾸지 않고 보인다. 무엇이 밖으로 나갔는지 사람이 알 수 있다 글은 빼고 : 가져온 본문은 싣지 않는다. 보낸 말, 제목, 주소, 개수만 싣는다 어디 것인지 : 제목은 그 페이지가 지은 것이라 믿을 수 없다. 사이트 주소를 늘 함께 보인다 남긴다 : 끝난 뒤에도 대화에 남아서 무엇을 보고 답했는지 나중에 볼 수 있다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "jvlBgjnRRPZV",
+              "text": "고침 : 범위와 권한 확인하기",
+              "children": [
+                {
+                  "id": "fGbkvlvVrdez",
+                  "text": "메모 : 「workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다 막히면 : 까닭을 결과로 돌려주고, 막혔다고 화면에 알린다」 → 「workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "USx13kAZ7BzN",
+              "text": "고침 : 허락 구하기",
+              "children": [
+                {
+                  "id": "7dBKqZRT0CBh",
+                  "text": "메모 : 「무엇을 왜 찾는지 보인다 새로 만들 것 : 이 물음과 답의 contract」 → 「밖으로 보낼 말을 그대로 보이고, 왜 찾는지도 보인다. 답할 때까지 그 줄은 「허락 기다리는 중」이다 새로 만들 것 : 이 물음과 답의 contract」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "E1e0I8A8MK35",
+              "text": "고침 : 허락하거나 거절하기",
+              "children": [
+                {
+                  "id": "srXdsWkGTRmq",
+                  "text": "메모 : 「거절이면 : 결과로 돌려받아 웹 없이 할 수 있는 것을 다시 정한다」 → 「없음」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "022PoFqiF5Ov",
+              "text": "새로 : [막히거나 거절하면]",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "Qbv7AUA6NTNf",
+              "text": "새로 : workbench 본체 → 화면 : 찾지 않았다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "Dyu1WchlL8RS",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "zBiWh8iNTYUK",
+              "text": "고침 : 무엇을 찾는지 알리기",
+              "children": [
+                {
+                  "id": "01qsIF7UthiU",
+                  "text": "이름 : 「시작 알리기」 → 「무엇을 찾는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                },
+                {
+                  "id": "OagrWNQa5ixR",
+                  "text": "메모 : 「무엇을 찾는지」 → 「「웹에서 \"전자책 출시 절차\" 찾는 중」. 검색 서비스에 보낸 말 그대로다 새로 더할 것 : 부탁마다 다른 번호와 찾은 말. Vault와 같은 것을 쓴다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "pWRhOL1gU9RZ",
+              "text": "새로 : 화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "Gc1ZyvaQ5JQc",
+              "text": "고침 : 무엇을 찾았는지 알리기",
+              "children": [
+                {
+                  "id": "j5NXfRmmgsbE",
+                  "text": "이름 : 「끝 알리기」 → 「무엇을 찾았는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                },
+                {
+                  "id": "tRfd9JZF1aWJ",
+                  "text": "메모 : 「몇 곳을 찾았는지, 막힘」 → 「「웹 · \"전자책 출시 절차\" · 8곳」 없으면 : 「찾은 것 없음」. 헛걸음도 숨기지 않는다 검색 서비스가 답하지 않으면 : 「검색하지 못함」. 찾은 것이 없는 것과 가려서 보인다 새로 더할 것 : 찾은 곳의 수, 제목과 주소의 목록」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "NG7xhmnMCrvV",
+              "text": "새로 : 화면 → 화면 : 그 줄에 찾은 곳 목록 붙이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "f5QsbtKLm3jb",
+              "text": "고침 : 주소와 권한 확인하기",
+              "children": [
+                {
+                  "id": "CZxJ1e2eNsHD",
+                  "text": "메모 : 「workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다 내 컴퓨터와 회사 안쪽 주소는 막는다. 다른 주소로 넘어가면 그 주소도 다시 본다」 → 「workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다 내 컴퓨터와 회사 안쪽 주소는 막는다 허락이 필요하면 자리 찾기와 똑같이 묻는다. 한 번 허락했으면 다시 묻지 않는다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "EsnUdyNT15MD",
+              "text": "고침 : 어느 페이지를 읽는지 알리기",
+              "children": [
+                {
+                  "id": "uuUUN8M36YSe",
+                  "text": "이름 : 「시작 알리기」 → 「어느 페이지를 읽는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                },
+                {
+                  "id": "3ecyDT5wy7Hn",
+                  "text": "메모 : 「어느 주소를 읽는지」 → 「「웹 페이지 3개 읽는 중」. 펼치면 페이지마다 제목과 사이트 주소, 「기다림 · 읽는 중 · 읽음 · 막힘」이 보인다 하나면 묶지 않는다. 「읽는 중 · 출시 안내 · example.com」」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "IbgQqs9y1GCD",
+              "text": "새로 : 화면 → 화면 : 대화에 페이지 목록 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "JxR9vBZjb13H",
+              "text": "새로 : [반복 : 부탁한 페이지를 모두 마칠 때까지]",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "d9XEooS6e1TY",
+              "text": "고침 : 크롤러로 본문 가져오기",
+              "children": [
+                {
+                  "id": "F54Khmr6Pd5D",
+                  "text": "메모 : 「process-host로 따로 돌린다. 여러 페이지를 동시에, 시간 한도 안에서. 멈추면 함께 멈춘다 메뉴와 광고를 빼고 본문만 뽑는다 막힌 페이지(로그인, 로봇 확인, 수집 금지)는 뚫지 않는다」 → 「process-host로 따로 돌린다. 여러 페이지를 동시에, 시간 한도 안에서. 멈추면 함께 멈춘다 메뉴와 광고를 빼고 본문만 뽑는다 막힌 페이지(로그인, 로봇 확인, 수집 금지)는 뚫지 않는다 도중에 다른 주소로 넘어가면 그 주소도 확인한다. 막는 주소면 거기서 멈춘다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                },
+                {
+                  "id": "EvtGJ3S8fBDI",
+                  "text": "자리 : 「[웹 페이지 읽기] 안, 시작 알리기 다음」 → 「[반복 : 부탁한 페이지를 모두 마칠 때까지] 안, 맨 앞」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "5wZ4CmGP3rks",
+              "text": "새로 : [고르기 : 본문을 가져왔는지에 따라]",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "RXUAOgU7Mqhz",
+              "text": "새로 : [가져왔으면]",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "kuEHl6C2V3M1",
+              "text": "옮김 : 가져온 모습 고정하기",
+              "children": [
+                {
+                  "id": "iFiNuOeC9cPb",
+                  "text": "자리 : 「[웹 페이지 읽기] 안, 크롤러로 본문 가져오기 다음」 → 「[가져왔으면] 안, 맨 앞」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "n7UN80NAdBnn",
+              "text": "새로 : workbench 본체 → 화면 : 읽었다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "3jiWwB4T53wA",
+              "text": "새로 : [가져오지 못했으면]",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "Iqd6BR5SE2m9",
+              "text": "새로 : workbench 본체 → 화면 : 까닭과 함께 막혔다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "pV1LX9D1FUQE",
+              "text": "고침 : 모두 몇 개를 읽었는지 알리기",
+              "children": [
+                {
+                  "id": "9avnsYZs7mjP",
+                  "text": "이름 : 「끝 알리기」 → 「모두 몇 개를 읽었는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                },
+                {
+                  "id": "OvmmN0nTSgB5",
+                  "text": "메모 : 「가져온 곳과 막힌 곳. 출처를 누르면 그 페이지가 열린다」 → 「「웹 페이지 3개 가운데 2개 읽음 · 1개 막힘」. 묶음의 줄을 고치고 접는다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "9C1nKD50AXEU",
+              "text": "고침 : 필요한 부분과 출처 돌려주기",
+              "children": [
+                {
+                  "id": "PV2fb2NLpQk1",
+                  "text": "메모 : 「부탁의 답이다. 본문, 주소, 가져온 시각, 이어 읽을 자리 막혔으면 : 까닭을 돌려준다. 에이전트는 다른 출처를 찾는다」 → 「부탁의 답이다. 본문, 주소, 가져온 시각, 이어 읽을 자리 막힌 페이지는 까닭을 돌려준다. 에이전트는 다른 출처를 찾는다」",
+                  "children": [],
+                  "createdAt": 1798100949491,
+                  "updatedAt": 1798100949491
+                }
+              ],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "iSuF3c56056o",
+              "text": "새로 : [언제든 : 사람이 그 줄을 누르면]",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            },
+            {
+              "id": "dqBRzvQfCeAu",
+              "text": "새로 : 사람 → 화면 : 페이지나 에이전트가 읽은 글 보기",
+              "children": [],
+              "createdAt": 1798100949491,
+              "updatedAt": 1798100949491
+            }
+          ],
+          "createdAt": 1798098913354,
+          "updatedAt": 1798098913354,
+          "undo": {
+            "nodes": {
+              "jTHPRe9DxOpq": {
+                "text": "[고르기 : 주소를 모르면 찾기부터, 알면 바로 읽기]",
+                "note": "에이전트가 정한다. 몇 번이고 되풀이해도 된다"
+              },
+              "VHrBLKaqPDL0": {
+                "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다\n막히면 : 까닭을 결과로 돌려주고, 막혔다고 화면에 알린다"
+              },
+              "ZcfvC63oRT4x": {
+                "text": "workbench 본체 → 화면 : 허락 구하기",
+                "note": "무엇을 왜 찾는지 보인다\n새로 만들 것 : 이 물음과 답의 contract"
+              },
+              "tK6Wtj7N7iwu": {
+                "text": "사람 → 화면 : 허락하거나 거절하기 `command.agent.answerApproval`",
+                "note": "거절이면 : 결과로 돌려받아 웹 없이 할 수 있는 것을 다시 정한다"
+              },
+              "su5lZgqu9TcW": {
+                "text": "workbench 본체 → 화면 : 시작 알리기 `contract.workbench.agent.activity`",
+                "note": "무엇을 찾는지"
+              },
+              "fyOMQzfI31nx": {
+                "text": "workbench 본체 → 화면 : 끝 알리기 `contract.workbench.agent.activity`",
+                "note": "몇 곳을 찾았는지, 막힘"
+              },
+              "1QcxMf3Yef4A": {
+                "text": "workbench 본체 → workbench 본체 : 주소와 권한 확인하기",
+                "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다\n내 컴퓨터와 회사 안쪽 주소는 막는다. 다른 주소로 넘어가면 그 주소도 다시 본다"
+              },
+              "UF9yvuGVrsRn": {
+                "text": "workbench 본체 → 화면 : 시작 알리기 `contract.workbench.agent.activity`",
+                "note": "어느 주소를 읽는지"
+              },
+              "R7NMjsE8kdhx": {
+                "text": "workbench 본체 → workbench 본체 : 크롤러로 본문 가져오기",
+                "note": "process-host로 따로 돌린다. 여러 페이지를 동시에, 시간 한도 안에서. 멈추면 함께 멈춘다\n메뉴와 광고를 빼고 본문만 뽑는다\n막힌 페이지(로그인, 로봇 확인, 수집 금지)는 뚫지 않는다"
+              },
+              "M4NW9Psu46za": {
+                "text": "workbench 본체 → 화면 : 끝 알리기 `contract.workbench.agent.activity`",
+                "note": "가져온 곳과 막힌 곳. 출처를 누르면 그 페이지가 열린다"
+              },
+              "nVFCHzoAlVw6": {
+                "text": "workbench 본체 → agent 본체 : 필요한 부분과 출처 돌려주기 `contract.host.executeCommand`",
+                "note": "부탁의 답이다. 본문, 주소, 가져온 시각, 이어 읽을 자리\n막혔으면 : 까닭을 돌려준다. 에이전트는 다른 출처를 찾는다"
+              }
+            },
+            "children": {
+              "k8sshLKTXjPf": [
+                "jTHPRe9DxOpq"
+              ],
+              "ab8EQDaxOLdd": [
+                "3NII5D8TUFcY",
+                "VHrBLKaqPDL0",
+                "9Z8VG0scKfLZ",
+                "su5lZgqu9TcW",
+                "cOIIdAc7iYMA",
+                "fyOMQzfI31nx",
+                "LRO8u5RvQfYV"
+              ],
+              "0PSTfUQnQDA4": [
+                "wOuvnrJHfkgL",
+                "1QcxMf3Yef4A",
+                "UF9yvuGVrsRn",
+                "R7NMjsE8kdhx",
+                "PzI1pnFZTBWW",
+                "M4NW9Psu46za",
+                "nVFCHzoAlVw6",
+                "R8QqYHVRz23d"
+              ]
+            }
+          }
+        },
+        {
+          "id": "WUtHZGMvXqtC",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798098913354,
+          "updatedAt": 1798098913354
+        }
+      ],
+      "createdAt": 1798098913354,
+      "updatedAt": 1798105795168
+    }
+  ],
+  "createdAt": 1798096188752,
+  "updatedAt": 1798105840561
+}

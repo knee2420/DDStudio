@@ -1,10 +1,12 @@
-import { Eye, EyeOff, GripVertical, NotebookPen, Plus, TriangleAlert, X } from 'lucide-react';
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { gapsFor, isLaneUsed, moveTo, renameLane, topmost } from '../core/edit';
+import { CornerDownRight, Eye, EyeOff, GripVertical, ListChecks, NotebookPen, Plus, Repeat, StickyNote, TriangleAlert, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { gapsFor, moveTo, renameLane, topmost } from '../core/edit';
 import { nearestGap, ROW, settle, type Gap, type Layout, type Row } from '../core/layout';
-import { flatten, formatArrow, formatGroup, laneName, oneLine } from '../core/read';
+import { flatten, formatArrow, formatCall, formatGroup, frameOf, laneName, oneLine } from '../core/read';
 import type { Arrow, Item, Lane, Sequence, SequencePort } from '../core/types';
+import { isLaneNeeded, type CallInfo } from '../core/calls';
 import type { Change } from '../core/compare';
+import { CallView } from './CallView';
 import { trackPointer } from './drag';
 import { InlineEdit } from './InlineEdit';
 import { SequenceMenu, type MenuEntry } from './Menu';
@@ -20,6 +22,8 @@ const LINE = 32;
 const HEAD = 48;
 /** 세로줄에 이만큼 다가가면 달라붙는다 */
 const SNAP = 34;
+/** 목록에서 이만큼 머물면 그 자리로 그림을 옮긴다 */
+const FOLLOW_MS = 180;
 
 /** 오른쪽 단추로 누른 것 */
 export type MenuTarget = { kind: 'items'; ids: string[] } | { kind: 'lane'; name: string } | { kind: 'blank'; gap: Gap };
@@ -29,11 +33,16 @@ export interface CanvasProps {
   sequence: Sequence;
   layout: Layout;
   names: readonly string[];
+  calls: ReadonlyMap<string, CallInfo>;
+  /** 처음 열 때 보일 줄 */
+  reveal: string | undefined;
   selected: string[];
   /** 지난 버전을 보는 중이라 고르기만 된다 */
   locked: boolean;
   /** 앞 버전과 달라진 줄 */
   changes: ReadonlyMap<string, Change> | null;
+  /** 오른쪽 목록에서 가리킨 줄 */
+  pointed: string | null;
   /** 고치고 있는 줄의 id, 세로줄이면 `lane:이름` */
   editing: string | null;
   onSelect: (ids: string[]) => void;
@@ -43,6 +52,11 @@ export interface CanvasProps {
   menu: (target: MenuTarget) => MenuEntry[];
   onPlace: (placing: Placing | null) => void;
   onAddArrow: (gap: Placing['gap'], from: string, to: string) => void;
+  onAddComment: (gap: Gap) => void;
+  /** 없으면 부를 것이 없는 곳이다. button은 누른 단추 */
+  onAddCall?: (gap: Gap, button: Element) => void;
+  onToggleCall: (id: string) => void;
+  onOpenCall: (id: string) => void;
 }
 
 /** 끄는 동안 보이는 것 */
@@ -55,7 +69,7 @@ type Ghost =
   | { kind: 'box'; left: number; top: number; width: number; height: number }
   | { kind: 'lane'; name: string; dx: number; index: number | null };
 
-export function Canvas({ port, sequence, layout, names, selected, locked, changes, editing, onSelect, onEdit, placing, suggest, menu, onPlace, onAddArrow }: CanvasProps) {
+export function Canvas({ port, sequence, layout, names, calls, reveal, selected, locked, changes, pointed, editing, onSelect, onEdit, placing, suggest, menu, onPlace, onAddArrow, onAddComment, onAddCall, onToggleCall, onOpenCall }: CanvasProps) {
   const surface = useRef<HTMLDivElement>(null);
   const [ghost, setGhost] = useState<Ghost | null>(null);
   /** +에 마우스를 올린 자리. 누르기 전에 무엇이 생길지 미리 보인다 */
@@ -65,8 +79,33 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
   const hinted = hint && !placing && !ghost && layout.gaps.includes(hint) ? { y: hint.y, ...suggest(hint) } : null;
   const x = (index: number) => LEFT + LANE * (index + 0.5);
   const laneAt = (name: string) => lanes.findIndex((lane) => lane.name === name);
-  const width = LEFT + LANE * Math.max(lanes.length, 1) + 24;
+  // 맨 오른쪽 세로줄이 자기에게 보내면 글이 그 오른쪽에 놓인다
+  const isWide = layout.rows.some(({ item }) => item.kind === 'arrow' && item.from === item.to && laneAt(item.from) === lanes.length - 1);
+  const width = LEFT + LANE * Math.max(lanes.length, 1) + (isWide ? 150 : 24);
   const height = layout.height + 48;
+
+  const pointedRow = layout.rows.find((row) => row.item.id === pointed);
+  const [pointedY, pointedHeight] = [pointedRow?.y, pointedRow?.height ?? 0];
+  useEffect(() => {
+    if (pointedY === undefined) return;
+    // 목록을 훑고 지나갈 때마다 그림이 움직이지 않게 잠깐 머문 것만 따라간다
+    const timer = setTimeout(() => {
+      const box = surface.current!.parentElement!;
+      const shown = box.clientHeight - HEAD;
+      if (pointedY >= box.scrollTop && pointedY + pointedHeight <= box.scrollTop + shown) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      box.scrollTo({ top: pointedY - shown / 3, behavior: still ? 'auto' : 'smooth' });
+    }, FOLLOW_MS);
+    return () => clearTimeout(timer);
+  }, [pointedY, pointedHeight]);
+
+  const revealY = layout.rows.find((row) => row.item.id === reveal)?.y;
+  const [startY] = useState(revealY);
+  useEffect(() => {
+    if (startY === undefined) return;
+    const box = surface.current!.parentElement!;
+    box.scrollTop = startY - (box.clientHeight - HEAD) / 3;
+  }, [startY]);
 
   const point = (event: { clientX: number; clientY: number }) => {
     const box = surface.current!.getBoundingClientRect();
@@ -143,7 +182,7 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
   const chooseRow = (event: ReactPointerEvent, item: Item): boolean => {
     const many = event.ctrlKey || event.metaKey;
     if (event.shiftKey && selected.length > 0) {
-      const order = layout.rows.map((row) => row.item.id);
+      const order = layout.rows.flatMap((row) => (row.inside ? [] : [row.item.id]));
       const [a, b] = [order.indexOf(selected[0]), order.indexOf(item.id)].sort((one, two) => one - two);
       // 처음 고른 것이 맨 앞에 남아야 이어서 늘리고 줄일 수 있다
       onSelect([selected[0], ...order.slice(a, b + 1).filter((id) => id !== selected[0])]);
@@ -192,6 +231,8 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
 
   const pressRow = (event: ReactPointerEvent, item: Item) => {
     if (event.button !== 0) return;
+    const { inside } = layout.rows.find((one) => one.item.id === item.id)!;
+    if (inside) return selectBox(event, () => onSelect([inside]));
     // 줄에서 화살표나 글이 없는 곳은 빈 곳과 같다. 누르기만 하면 그 줄을 고른다
     if (!(event.target as HTMLElement).closest('.dd-seq-grab, .dd-seq-text')) {
       return selectBox(event, () => {
@@ -295,7 +336,8 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
     if (placing) onPlace(null);
     const name = target.closest<HTMLElement>('[data-lane-name]')?.dataset.laneName;
     if (name !== undefined) return menu({ kind: 'lane', name });
-    const id = target.closest<HTMLElement>('[data-row-id]')?.dataset.rowId;
+    const row = target.closest<HTMLElement>('[data-row-id], [data-inside]');
+    const id = row?.dataset.rowId ?? row?.dataset.inside;
     // 자판의 메뉴 단추로 열면 고른 것의 메뉴다
     if (id === undefined && event.button !== 2 && selected.length > 0) return menu({ kind: 'items', ids: selected });
     if (id === undefined) return menu({ kind: 'blank', gap: nearestGap(layout.gaps, point(event).y)! });
@@ -318,18 +360,19 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
             style={{ left: x(index) - 80, transform: ghost?.kind === 'lane' && ghost.name === lane.name ? `translateX(${ghost.dx}px)` : undefined }}
             data-lane-name={lane.name}
             data-lifted={(ghost?.kind === 'lane' && ghost.name === lane.name) || undefined}
-            data-unlisted={lane.id === null || undefined}
+            data-unlisted={(lane.id === null && !lane.isBorrowed) || undefined}
+            data-borrowed={lane.isBorrowed}
             data-active={(active && (index === active.from || index === active.to)) || undefined}
-            title={lane.id === null ? '「세로줄」에 적혀 있지 않은 이름입니다. 두 번 눌러 고칩니다' : '두 번 누르면 이름 고치기, 끌면 옮기기'}
+            title={lane.isBorrowed ? '펼친 원문에만 나오는 세로줄입니다' : lane.id === null ? '「세로줄」에 적혀 있지 않은 이름입니다. 두 번 눌러 고칩니다' : '두 번 누르면 이름 고치기, 끌면 옮기기'}
             onPointerDown={(event) => pressLane(event, lane, index)}
-            onDoubleClick={() => !locked && onEdit(`lane:${lane.name}`)}
+            onDoubleClick={() => !locked && !lane.isBorrowed && onEdit(`lane:${lane.name}`)}
           >
             {editing === `lane:${lane.name}` ? (
               <InlineEdit value={lane.name} label="세로줄 이름" onDone={(value) => finishLane(lane, value)} />
             ) : (
               <>
                 <span>{lane.name}</span>
-                {!locked && lane.id !== null && !isLaneUsed(sequence, lane.name) && (
+                {!locked && lane.id !== null && !isLaneNeeded(sequence, lane.name, calls) && (
                   <button
                     type="button"
                     aria-label={`${lane.name} 지우기`}
@@ -369,16 +412,21 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
             row={row}
             width={width}
             x={(name) => x(laneAt(name))}
+            hasLane={(name) => laneAt(name) !== -1}
+            call={calls.get(row.item.id)}
+            onToggleCall={() => onToggleCall(row.item.id)}
+            onOpenCall={() => onOpenCall(row.item.id)}
             unknown={row.item.kind === 'arrow' && isUnknown(row.item.name, names)}
             selected={selected.includes(row.item.id)}
-            lift={lifted?.has(row.item.id) && ghost?.kind === 'rows' ? ghost.dy : null}
+            lift={lifted?.has(row.inside ?? row.item.id) && ghost?.kind === 'rows' ? ghost.dy : null}
             shift={settling?.offset(row.y) ?? 0}
             shiftEnd={settling?.offset(row.y + (row.boxHeight ?? row.height), true) ?? 0}
             bend={ghost?.kind === 'line' && ghost.id === row.item.id ? ghost : null}
             editing={editing === row.item.id}
             onPress={(event) => pressRow(event, row.item)}
-            onEdit={() => !locked && onEdit(row.item.id)}
+            onEdit={() => (row.item.kind === 'call' ? onOpenCall(row.item.id) : !locked && !row.inside && onEdit(row.item.id))}
             change={changes?.get(row.item.id)}
+            pointed={pointed === row.item.id}
             onDone={(value) => finishItem(row.item, value)}
             onMoveEnd={moveEnd}
             onToggle={() => row.item.kind === 'group' && port.apply([{ op: row.item.off ? 'uncomplete' : 'complete', id: row.item.id }])}
@@ -404,6 +452,14 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
               >
                 <Plus size={12} />
               </button>
+              <button type="button" className="dd-seq-gap-memo" aria-label="여기에 메모 넣기" title="여기에 메모 넣기" onClick={() => onAddComment(gap)}>
+                <StickyNote size={11} />
+              </button>
+              {onAddCall && (
+                <button type="button" className="dd-seq-gap-call" aria-label="여기에 부르기 넣기" title="여기에 부르기 넣기" onClick={(event) => onAddCall(gap, event.currentTarget)}>
+                  <CornerDownRight size={11} />
+                </button>
+              )}
               {lanes.map((lane, index) => (
                 <i
                   key={lane.name}
@@ -459,21 +515,26 @@ export function Canvas({ port, sequence, layout, names, selected, locked, change
 
 const CHANGE_TEXT: Record<Change['kind'], string> = { new: '새로', changed: '고침', moved: '옮김', removed: '뺌' };
 
-/** 예) 전에는 「됐음」. 달라진 것 : 이름, 메모 */
-export const describeChange = ({ kind, what, before }: Change): string =>
-  kind === 'new' ? '새로 넣음' : kind === 'removed' ? '뺌' : `${what.includes('이름') ? `전에는 「${before?.label}」. ` : ''}달라진 것 : ${what.join(', ')}`;
+/** 예) 이름 : 됐음 ⇒ 고쳤다고 답하기 */
+export const describeChange = ({ kind, details }: Change): string =>
+  kind === 'new' ? '새로 넣음' : kind === 'removed' ? '뺌' : details.map(({ field, from, to }) => `${field} : ${from || '없음'} ⇒ ${to || '없음'}`).join('\n');
 
 export const isUnknown = (name: string, names: readonly string[]) => name !== '' && names.length > 0 && !names.includes(name);
 
 export const withLabel = (item: Item, label: string): string =>
-  item.kind === 'arrow' ? formatArrow({ ...item, label }) : item.kind === 'group' ? formatGroup(label) : label;
+  item.kind === 'arrow' ? formatArrow({ ...item, label }) : item.kind === 'group' ? formatGroup(label) : item.kind === 'call' ? formatCall({ ...item, label }) : label;
 
 interface RowViewProps {
   row: Row;
   width: number;
   x: (lane: string) => number;
+  hasLane: (lane: string) => boolean;
+  call: CallInfo | undefined;
+  onToggleCall: () => void;
+  onOpenCall: () => void;
   unknown: boolean;
   change?: Change;
+  pointed: boolean;
   selected: boolean;
   editing: boolean;
   /** 들려 있으면 움직인 거리 */
@@ -490,16 +551,28 @@ interface RowViewProps {
   onToggle: () => void;
 }
 
-function RowView({ row, width, x, unknown, change, selected, editing, lift, shift, shiftEnd, bend, onPress, onEdit, onDone, onMoveEnd, onToggle }: RowViewProps) {
-  const { item, y, height, depth } = row;
+function RowView({ row, width, x, hasLane, call, onToggleCall, onOpenCall, unknown, change, pointed, selected, editing, lift, shift, shiftEnd, bend, onPress, onEdit, onDone, onMoveEnd, onToggle }: RowViewProps) {
+  const { item, y, height, depth, inside } = row;
+  const frame = item.kind === 'group' ? frameOf(item.label) : null;
+  const badge = change && (
+    <em className="dd-seq-changed" data-kind={change.kind} title={describeChange(change)}>
+      {CHANGE_TEXT[change.kind]}
+    </em>
+  );
   const label = editing ? <InlineEdit value={item.label} label="이름" onDone={onDone} /> : (
     <span className="dd-seq-label">
-      {change && (
-        <em className="dd-seq-changed" data-kind={change.kind} title={describeChange(change)}>
-          {CHANGE_TEXT[change.kind]}
-        </em>
+      {badge}
+      {frame ? (
+        <>
+          <b className="dd-seq-frame" title={frame.kind === 'loop' ? '이 안을 되풀이한다' : '이 가운데 필요한 것만 고른다. 위아래는 차례가 아니다'}>
+            {frame.kind === 'loop' ? <Repeat size={12} /> : <ListChecks size={12} />}
+            {frame.name}
+          </b>
+          {frame.rule}
+        </>
+      ) : (
+        item.label || '이름 없음'
       )}
-      {item.label || '이름 없음'}
       {item.note && <NotebookPen size={11} aria-label="메모 있음" />}
     </span>
   );
@@ -509,33 +582,57 @@ function RowView({ row, width, x, unknown, change, selected, editing, lift, shif
     role: 'option',
     'aria-selected': selected,
     'aria-label': item.kind === 'arrow' ? `${item.from}에서 ${item.to}로, ${item.label}` : item.label,
-    'data-row-id': item.id,
+    ...(inside ? { 'data-inside': inside } : { 'data-row-id': item.id }),
     'data-changed': change?.kind,
+    'data-pointed': pointed || undefined,
     title: item.note || undefined,
     onPointerDown: onPress,
     onDoubleClick: onEdit,
   };
 
+  if (item.kind === 'call') {
+    return (
+      <CallView
+        row={row}
+        item={item}
+        info={call}
+        width={width}
+        x={(lane) => (hasLane(lane) ? x(lane) : null)}
+        badge={badge}
+        common={common}
+        place={place}
+        isPointed={pointed}
+        isLifted={lift !== null}
+        stretch={lift === null ? shiftEnd - shift : 0}
+        onToggle={onToggleCall}
+        onOpen={onOpenCall}
+      />
+    );
+  }
   if (item.kind === 'group') {
     const left = 12 + depth * 8;
     return (
       <>
-        <div className="dd-seq-box" data-off={item.off || undefined} data-lifted={lift !== null || undefined} style={{ ...place(y + 6), left, width: width - left * 2, height: row.boxHeight! - 12 + (lift === null ? shiftEnd - shift : 0) }} />
+        <div className="dd-seq-box" data-frame={frame?.kind} data-pointed={pointed || undefined} data-off={item.off || undefined} data-lifted={lift !== null || undefined} style={{ ...place(y + 6), left, width: width - left * 2, height: row.boxHeight! - 12 + (lift === null ? shiftEnd - shift : 0) }}>
+          {frame?.kind === 'loop' && !item.off && <i className="dd-seq-back-line" />}
+        </div>
         <div {...common} className="dd-seq-row dd-seq-group" data-off={item.off || undefined} style={{ ...place(y), height, paddingLeft: left + 12, paddingRight: left + 8 }}>
           <span className="dd-seq-grab">
             <GripVertical size={12} />
             {label}
           </span>
-          <button
-            type="button"
-            aria-label={item.off ? `${item.label} 다시 넣기` : `${item.label} 빼고 보기`}
-            title={item.off ? '다시 넣기' : '빼고 보기'}
-            onPointerDown={(event) => event.stopPropagation()}
-            onDoubleClick={(event) => event.stopPropagation()}
-            onClick={onToggle}
-          >
-            {item.off ? <EyeOff size={14} /> : <Eye size={14} />}
-          </button>
+          {!inside && (
+            <button
+              type="button"
+              aria-label={item.off ? `${item.label} 다시 넣기` : `${item.label} 빼고 보기`}
+              title={item.off ? '다시 넣기' : '빼고 보기'}
+              onPointerDown={(event) => event.stopPropagation()}
+              onDoubleClick={(event) => event.stopPropagation()}
+              onClick={onToggle}
+            >
+              {item.off ? <EyeOff size={14} /> : <Eye size={14} />}
+            </button>
+          )}
         </div>
       </>
     );

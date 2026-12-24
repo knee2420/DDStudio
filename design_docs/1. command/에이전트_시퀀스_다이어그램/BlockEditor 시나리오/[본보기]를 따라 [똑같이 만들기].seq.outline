@@ -1,0 +1,2006 @@
+{
+  "version": "1.0.0",
+  "id": "m16fdk3JusqX",
+  "title": "[본보기]를 따라 [똑같이 만들기]",
+  "rootNodes": [
+    {
+      "id": "jkO2GFkOhBxk",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "jrI26a0AR9OF",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "mKoCnyalKNSB",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "VQJR1zC31Z7Y",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "wK8C0q7xx8R5",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        }
+      ],
+      "createdAt": 1798099634717,
+      "updatedAt": 1798099634717
+    },
+    {
+      "id": "Kkq8Ns7ZCanW",
+      "text": "순서",
+      "children": [
+        {
+          "id": "UhOYFLZZHD3A",
+          "text": "[본보기를 붙이고 시키기]",
+          "note": "한 번만 한다",
+          "children": [
+            {
+              "id": "bNPSoDETl7QX",
+              "text": "사람 → 화면 : 본보기 붙이기 `command.composer.addContext`",
+              "note": "PDF, PPT, 그림이나 캡처, 웹 주소, 다른 BlockNote 문서, md 파일. 여러 개를 붙여도 된다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "lJVLAt5tv3yU",
+              "text": "화면 → 화면 : 무엇으로 쓸지 정해 보이기",
+              "note": "붙인 것마다 작은 그림과 「본보기」 표시를 보인다. 누르면 「고칠 곳 · 재료」로 바꿀 수 있다\n처음 값 : 다른 문서, 파일, 주소는 본보기. 지금 문서의 블록은 고칠 곳\n새로 더할 것 : 붙인 것의 쓰임",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "ZXjsgjXXSGAv",
+              "text": "[일부만 따라 하려면]",
+              "note": "고르지 않으면 전체다",
+              "children": [
+                {
+                  "id": "YVeR09GL5yAp",
+                  "text": "사람 → 화면 : 따라 할 부분 고르기",
+                  "note": "PDF의 쪽, PPT의 슬라이드, 문서의 블록, 그림의 한 부분\n새로 만들 것 : 이 command",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "SVc3e0p2py0E",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "note": "「다음을 참조해서 똑같이 만들어줘」. 내용으로 쓸 것을 함께 말하거나 붙일 수 있다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "xI4PR3GCjpzk",
+              "text": "화면 → 화면 : 만들어 넣을 자리 표시하기",
+              "note": "고칠 곳을 붙였으면 그 블록을 바꾼다. 없으면 커서가 있던 자리에 새로 넣는다\n빈 자리 표시를 두어 어디에 생길지 보인다. 사람이 앞뒤에 글을 써도 자리가 밀리지 않는다\n본보기는 잠그지 않는다. 고칠 일이 없기 때문이다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "NVesK8zZHWvg",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "note": "지금 저장하면 사라지는 것 : 글자색, 배경색, 글 맞춤, 이미지와 영상의 너비. 닮은 정도를 크게 가른다. 저장 표기를 먼저 정할 것",
+          "children": [
+            {
+              "id": "oeouFvwHBxTT",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798106477243
+            },
+            {
+              "id": "L6vKVtnTxyyd",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "aXVxQX2wMhfQ",
+              "text": "여기서만 : 고른 곳은 새로 만들어 넣을 자리다. 본보기를 함께 준다. 본보기는 절대 고치지 않는다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "ko9hsyP1RKro",
+              "text": "여기서만 : 「똑같이」는 먼저 시각적으로 닮은 것으로 본다. 시킨 말에 말투나 구조가 있으면 그쪽을 따른다. 여러 뜻이 섞여도 된다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "jSCkONUrEBos",
+              "text": "여기서만 : 고치기 전에 「본보기 살펴보기」를 꼭 한다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "RewNJUq6LzcL",
+              "text": "여기서만 : 내용은 시킨 말, 붙인 재료, 지금 문서, Vault의 차례로 찾는다. 없으면 지어내지 않고 빈칸으로 둔다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "ndxkSdysPxX8",
+              "text": "여기서만 : 우리 문서가 본보기면 템플릿이다. 블록과 옵션은 그대로 두고 채울 자리만 바꾼다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "k69Zfx8DFY5C",
+              "text": "여기서만 : 다른 본보기면 BlockEditor의 블록으로 다시 짓는다. 그림 한 장으로 붙이지 않는다. 딱 맞는 블록이 없으면 가장 가까운 것을 쓰고 끝에 알린다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "nAumMlFLrKbG",
+              "text": "여기서만 : 열과 제목 같은 큰 틀부터 넣고 안을 채운다. 만들어지는 모습이 보인다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "AVoHM95dBXVL",
+              "text": "여기서만 : 끝내기 전에 「눈으로 보기」를 꼭 한다. 본보기의 이름, 날짜, 숫자가 남아 있지 않은지도 본다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "XttTqf9JfN4Z",
+              "text": "여기서만 : 이 요청의 평가는 아래 「무엇을 똑같이 해 달라고 했나」에서 고른다",
+              "children": [],
+              "createdAt": 1798106477243,
+              "updatedAt": 1798106477243
+            },
+            {
+              "id": "cdPWV4eQFy5R",
+              "text": "여기서만 : 만들 때 블록마다 본보기의 어느 구역을 보고 만들었는지 번호를 붙여 둔다. 평가할 때 이 번호로 두 캡처의 짝을 짓는다",
+              "children": [],
+              "createdAt": 1798106829695,
+              "updatedAt": 1798106829695
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798106829695
+        },
+        {
+          "id": "IiG2oPxqDDy3",
+          "text": "[이 요청의 평가 : 본보기와 견주기]",
+          "note": "위아래는 차례가 아니다. 「에이전트에게 일 시키기」의 평가 자리에 끼운다\n기준은 만들기 전에 세우고, 견주기는 결과가 나올 때마다 한다. 덜 된 점은 할 일로 돌아간다\n여기 적은 것은 자주 나오는 요청이다. 시킨 말이 다르면 에이전트가 그 말에 맞게 새로 짠다. 뜻이 섞였으면 여럿을 함께 쓴다\n일부러 다르게 한 것은 덜 된 점이 아니다. 내용, 이름, 날짜, 사람이 빼 달라고 한 것",
+          "children": [
+            {
+              "id": "fMfLUuP305hF",
+              "text": "[고르기 : 무엇을 똑같이 해 달라고 했나]",
+              "note": "시킨 말에 없으면 모양으로 본다",
+              "children": [
+                {
+                  "id": "S0yUqMrGYfcd",
+                  "text": "[모양을 똑같이]",
+                  "note": "「이 제안서처럼 만들어 줘」",
+                  "children": [
+                    {
+                      "id": "sOjoddOaMd4a",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "note": "본보기 정리에서 뽑는다. 구역의 차례와 비율, 강조한 곳, 색의 쓰임, 글자 단계, 간격, 든 요소",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "uNAZUM2uZ76A",
+                      "text": "agent 본체 → 화면 : 본보기 위에 볼 자리 짚기 `contract.agent.view.mark`",
+                      "note": "본보기 그림에 네모 9개. 「1 제목 띠 · 2 세 단 · 3 요약 상자」. 이 번호로 끝까지 견준다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "iusx53zDz21a",
+                      "text": "[본보기 캡처 꺼내기]",
+                      "note": "평가가 처음일 때 한 번만 한다. 다음부터는 같은 캡처를 쓴다",
+                      "children": [
+                        {
+                          "id": "BYMKNfTXKfeq",
+                          "text": "agent 본체 → 화면 : 본보기 캡처를 꺼낸다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「처음에 고정해 둔 본보기 캡처를 꺼냅니다」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "8WkpxDrdicAI",
+                          "text": "agent 본체 → workbench 본체 : 본보기의 캡처 부탁하기 `contract.host.executeCommand`",
+                          "note": "본보기 사본의 번호와 볼 구역의 번호. 새로 만들 것 : 사본의 캡처를 달라는 command",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "uIyw46hT9TyU",
+                          "text": "workbench 본체 → workbench 본체 : 고정해 둔 캡처 찾기",
+                          "note": "PDF, PPT : 그 쪽의 그림. 그림이나 사람이 붙인 캡처 : 그 파일 그대로\n웹 : 처음에 찍어 둔 넓은 화면의 모습. 지금 페이지를 다시 열지 않는다. 그사이 바뀌었을 수 있다\n우리 문서 : 고정할 때 그려서 찍어 둔 모습\n작은 그림이 아니라 또렷한 것으로 준다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "Ms4L1XrjYf9h",
+                          "text": "workbench 본체 → 화면 : 꺼낸 캡처 알리기 `contract.workbench.agent.activity`",
+                          "note": "「본보기 캡처 · 제안서.pdf 3쪽 · 구역 9곳」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "8jpgAImeQY2d",
+                          "text": "workbench 본체 → agent 본체 : 본보기 캡처 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 전체 한 장과 구역마다 잘라 낸 그림",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    },
+                    {
+                      "id": "4NDIVS7BnFcg",
+                      "text": "[만든 것 캡처하기]",
+                      "note": "평가할 때마다 새로 찍는다. 앞에서 찍은 것을 다시 쓰지 않는다",
+                      "children": [
+                        {
+                          "id": "sH0NJ4O3UGaW",
+                          "text": "agent 본체 → 화면 : 만든 것을 찍는다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「만든 것을 찍어 봅니다 · 1번째」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "5IlTFGyqAeb0",
+                          "text": "agent 본체 → workbench 본체 : 만든 것의 캡처 부탁하기 `contract.host.executeCommand`",
+                          "note": "만든 블록의 자리와 평가 번호. 「눈으로 보기」와 같은 command를 쓴다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "V0eojCBo2Jhp",
+                          "text": "workbench 본체 → workbench 본체 : 사본을 보이지 않는 창에 그려서 찍기",
+                          "note": "승인 대기인 새 글이 든 사본을 그린다. 잠금, 승인 대기, 짚은 표시는 빼고 글과 모양만 찍는다\n너비는 사람이 보는 문서의 너비. 그림과 글꼴이 다 뜬 뒤에 찍는다\n길면 맨 위부터 끝까지 찍고, 블록마다 자리를 함께 적는다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "3nS2MQSlxefH",
+                          "text": "workbench 본체 → 화면 : 찍은 것 알리기 `contract.workbench.agent.activity`",
+                          "note": "「만든 것 캡처 · 1번째」. 펼치면 찍은 그림이 보인다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "y2tfyPRa8347",
+                          "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                          "children": [
+                            {
+                              "id": "IShVtb3QqvRd",
+                              "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            },
+                            {
+                              "id": "hEwGZKOp4XZc",
+                              "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            },
+                            {
+                              "id": "QvS6pEU30BvA",
+                              "text": "여기서만 : 두 캡처는 앱의 보관 폴더에 평가 번호로 둔다. 승인이나 거절을 모두 마치면 치운다",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            },
+                            {
+                              "id": "InM6D8JAYlvC",
+                              "text": "여기서만 : 파일 목록에는 표시하지 않는다. 평가 기록에서 번호마다 열어 볼 수 있다",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            }
+                          ],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "DQY0hGEstah8",
+                          "text": "workbench 본체 → agent 본체 : 만든 것의 캡처 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 전체 한 장, 블록마다의 자리",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    },
+                    {
+                      "id": "AdNdcBzqQMQW",
+                      "text": "[캡처하지 못하면]",
+                      "note": "본보기든 만든 것이든 한쪽이라도 없으면",
+                      "children": [
+                        {
+                          "id": "f3bI1Q7nbCyQ",
+                          "text": "workbench 본체 → 화면 : 까닭 알리기 `contract.workbench.agent.activity`",
+                          "note": "「캡처 못 함 · 까닭」. 한 번은 다시 해 본다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "zagcqAsRiBvv",
+                          "text": "agent 본체 → 화면 : 눈으로 견주지 못했다고 밝히기 `contract.agent.handleProgress`",
+                          "note": "「모양은 견주지 못함 · 구역의 차례와 요소의 수만 봄」. 정리나 기억으로 본 척하지 않는다. 모양 기준은 「볼 수 없음」이고 됨이 아니다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    },
+                    {
+                      "id": "Ecv5ciTbfcNQ",
+                      "text": "[두 캡처 견주기]",
+                      "note": "글로 적은 설명이 아니라 그림 두 장을 함께 놓고 본다",
+                      "children": [
+                        {
+                          "id": "HrSG02RgMUCV",
+                          "text": "agent 본체 → workbench 본체 : 두 캡처를 짝지어 달라고 하기 `contract.host.executeCommand`",
+                          "note": "본보기 캡처와 만든 것 캡처의 번호. 새로 만들 것 : 이 command",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "iWNahyxNV5DD",
+                          "text": "workbench 본체 → workbench 본체 : 구역끼리 짝짓고 크기를 맞춰 재기",
+                          "note": "만들 때 붙여 둔 구역 번호로 짝을 짓는다. 짝이 없으면 「빠짐」 또는 「더 있음」\n너비를 같게 맞춘 뒤 잰다. 비율, 간격, 색, 요소의 수, 넘친 곳\n내용이 다르므로 점 하나하나를 겹쳐 다른 정도를 세지 않는다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "9jSjTWyXVPRJ",
+                          "text": "workbench 본체 → 화면 : 구역마다 잰 값 알리기 `contract.workbench.agent.activity`",
+                          "note": "「제목 띠 24% ↔ 15% · 표 2 ↔ 1 · 넘친 곳 1」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "Irz6lyTDUyui",
+                          "text": "화면 → 화면 : 두 캡처를 나란히, 또는 겹쳐 보이기 `event.agent.acted`",
+                          "note": "왼쪽 본보기 캡처, 오른쪽 만든 것 캡처. 가운데 막대를 밀면 번갈아 보인다. 스크롤이 함께 움직인다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "2nYsE4647v3T",
+                          "text": "workbench 본체 → agent 본체 : 짝지은 그림과 잰 값 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 구역마다 그림 두 장이 한 벌이다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "M2d0CP7rtz6x",
+                          "text": "agent 본체 → 화면 : 전체부터 견준다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「두 그림을 전체로 먼저 봅니다」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "S6RXml8VdOEb",
+                          "text": "agent 본체 → agent 본체 : 전체 두 장을 함께 보기",
+                          "note": "첫눈에 같은 것으로 보이는지. 구역의 차례, 무게가 쏠린 곳, 빈 곳, 전체의 색\n틀이 틀렸으면 구역까지 가지 않고 틀부터 돌려준다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "6U1sFOLI72xX",
+                          "text": "[반복 : 구역마다]",
+                          "children": [
+                            {
+                              "id": "3FVe5vRlRCbV",
+                              "text": "agent 본체 → 화면 : 어느 구역을 견주는지 보이기 `contract.agent.view.mark`",
+                              "note": "두 캡처의 같은 구역에 테두리. 「3/9 · 요약 상자 견주는 중」",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            },
+                            {
+                              "id": "ECQAqEzg0R4t",
+                              "text": "agent 본체 → agent 본체 : 그 구역의 그림 두 장을 함께 보기",
+                              "note": "잰 값이 같아도 눈에 달라 보이면 덜 된 것이다. 정리에 없던 것이 보이면 그것도 적는다\n우리 블록으로 못 하는 것은 「고칠 수 없음」으로 가린다",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            },
+                            {
+                              "id": "psc23TOHQioR",
+                              "text": "[작아서 안 보이면]",
+                              "children": [
+                                {
+                                  "id": "uy8BuYDa6ZTP",
+                                  "text": "agent 본체 → workbench 본체 : 그 구역을 양쪽 다 크게 부탁하기 `contract.host.executeCommand`",
+                                  "note": "한쪽만 크게 보지 않는다",
+                                  "children": [],
+                                  "createdAt": 1798106829695,
+                                  "updatedAt": 1798106829695
+                                },
+                                {
+                                  "id": "WWr2kjPyQ2Rn",
+                                  "text": "workbench 본체 → 화면 : 크게 본 곳 알리기 `contract.workbench.agent.activity`",
+                                  "note": "「3 요약 상자 · 두 그림 크게」",
+                                  "children": [],
+                                  "createdAt": 1798106829695,
+                                  "updatedAt": 1798106829695
+                                },
+                                {
+                                  "id": "PWfG1e8Jfykm",
+                                  "text": "workbench 본체 → agent 본체 : 크게 만든 두 장 돌려주기 `contract.host.executeCommand`",
+                                  "note": "부탁의 답이다",
+                                  "children": [],
+                                  "createdAt": 1798106829695,
+                                  "updatedAt": 1798106829695
+                                }
+                              ],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            },
+                            {
+                              "id": "KlAEdBSvW2Vm",
+                              "text": "agent 본체 → 화면 : 덜 닮은 자리를 두 캡처에 짚기 `contract.agent.view.mark`",
+                              "note": "같은 번호의 네모끼리 선으로 이어진다. 「3 · 테두리가 없음 · 안쪽 여백이 좁음」. 닮았으면 「닮음」",
+                              "children": [],
+                              "createdAt": 1798106829695,
+                              "updatedAt": 1798106829695
+                            }
+                          ],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    },
+                    {
+                      "id": "scTON1A5N22D",
+                      "text": "[두 번째 평가부터 : 앞의 캡처와도 견주기]",
+                      "children": [
+                        {
+                          "id": "nt67bGBG5kop",
+                          "text": "화면 → 화면 : 세 장을 나란히 보이기 `event.agent.acted`",
+                          "note": "「본보기 | 1번째 | 2번째」. 고친 구역에만 테두리가 있다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "Rbph9bEQtBpN",
+                          "text": "agent 본체 → agent 본체 : 더 닮아졌는지 보기",
+                          "note": "고친 구역이 본보기에 가까워졌는지, 닮았던 구역이 틀어지지 않았는지. 앞보다 멀어졌으면 물린다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "aDVx0BW9itsc",
+                          "text": "agent 본체 → 화면 : 나아진 것 말하기 `contract.agent.handleProgress`",
+                          "note": "「덜 닮은 곳 5 → 2 · 요약 상자는 닮음, 제목 띠는 아직」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106829695
+                },
+                {
+                  "id": "CEx52rATfE6M",
+                  "text": "[말투를 똑같이]",
+                  "note": "「이 글처럼 써 줘」",
+                  "children": [
+                    {
+                      "id": "fQI6fjJB5nfE",
+                      "text": "[본보기 원문 꺼내기]",
+                      "note": "정리에 적힌 말이 아니라 본보기의 글 그대로다. 처음에 한 번만 한다",
+                      "children": [
+                        {
+                          "id": "MpkbnzqQVaex",
+                          "text": "agent 본체 → 화면 : 본보기 원문을 연다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「본보기의 원문을 다시 엽니다」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "23UBPnfaKS2p",
+                          "text": "agent 본체 → workbench 본체 : 고정해 둔 원문 부탁하기 `contract.host.executeCommand`",
+                          "note": "본보기 사본의 번호. 말투가 드러나는 본문을 달라고 한다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "qVAIgjiUFF6U",
+                          "text": "workbench 본체 → 화면 : 연 원문 알리기 `contract.workbench.agent.activity`",
+                          "note": "「본보기.md · 본문 32문장」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "PjvQPe4AGaKy",
+                          "text": "workbench 본체 → agent 본체 : 원문 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 문장마다 번호가 붙어 있다. 이 번호로 만든 글의 문장과 짝을 짓는다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    },
+                    {
+                      "id": "NhPUq83pC0qo",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "note": "본보기의 문장에서 뽑는다. 높임, 맺는 말, 문장 길이, 자주 쓰는 낱말, 쓰지 않는 말, 독자를 부르는 법",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "bdnKt11gdhBo",
+                      "text": "agent 본체 → 화면 : 본보기의 말투가 드러난 문장 짚기 `contract.agent.view.mark`",
+                      "note": "문장에 색과 이름표가 붙는다. 「짧게 끊음」, 「~합니다로 맺음」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "isMVoG3zaG0X",
+                      "text": "agent 본체 → workbench 본체 : 두 글의 말투를 세어 달라고 하기 `contract.host.executeCommand`",
+                      "note": "새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "g6Vhb5o2bmfj",
+                      "text": "workbench 본체 → workbench 본체 : 문장 길이와 맺는 말 세기",
+                      "note": "평균 길이, 맺는 말의 섞임, 본보기에 없는 낱말, 본보기를 그대로 베낀 문장",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "R1QA9PMLQeOt",
+                      "text": "workbench 본체 → 화면 : 말투가 튀는 문장 알리기 `contract.workbench.agent.activity`",
+                      "note": "「문장 길이 18자 ↔ 41자 · 맺는 말 다른 문장 3」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "pX5I3HVK16KG",
+                      "text": "화면 → 화면 : 두 글을 문장으로 나란히 보이기 `event.agent.acted`",
+                      "note": "본보기의 비슷한 문장과 짝지어 보인다. 그림으로 겹치지 않는다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "oZ7Yl0xQbViD",
+                      "text": "workbench 본체 → agent 본체 : 센 값과 많이 다른 문장 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "upsx2Hfz2HK6",
+                      "text": "agent 본체 → agent 본체 : 같은 사람이 쓴 것 같은지 읽기",
+                      "note": "센 값이 맞아도 읽어서 어색하면 덜 된 것이다. 내용까지 베꼈으면 고친다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "q03cYUqIES7z",
+                      "text": "agent 본체 → 화면 : 튀는 문장 짚기 `contract.agent.view.mark`",
+                      "note": "내 글의 문장 위에. 「길다 · 둘로 나누기」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106829695
+                },
+                {
+                  "id": "hW91dGwcRo6V",
+                  "text": "[구조를 똑같이]",
+                  "note": "「이 보고서 틀로 채워 줘」",
+                  "children": [
+                    {
+                      "id": "ZD5siEN5bwsg",
+                      "text": "[본보기 원문 꺼내기]",
+                      "note": "정리에 적힌 말이 아니라 본보기의 글 그대로다. 처음에 한 번만 한다",
+                      "children": [
+                        {
+                          "id": "bCKR1xRaymwJ",
+                          "text": "agent 본체 → 화면 : 본보기 원문을 연다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「본보기의 원문을 다시 엽니다」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "TAUUoC9Etm5W",
+                          "text": "agent 본체 → workbench 본체 : 고정해 둔 원문 부탁하기 `contract.host.executeCommand`",
+                          "note": "본보기 사본의 번호. 제목, 단계, 표의 칸을 모두 달라고 한다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "WeWRA84CAKXI",
+                          "text": "workbench 본체 → 화면 : 연 원문 알리기 `contract.workbench.agent.activity`",
+                          "note": "「보고서 틀.pdf · 제목 12, 표 3」",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        },
+                        {
+                          "id": "eSVJRlGO4pkD",
+                          "text": "workbench 본체 → agent 본체 : 원문 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 항목마다 번호와 원문의 자리. 이 번호로 만든 글의 항목과 짝을 짓는다",
+                          "children": [],
+                          "createdAt": 1798106829695,
+                          "updatedAt": 1798106829695
+                        }
+                      ],
+                      "createdAt": 1798106829695,
+                      "updatedAt": 1798106829695
+                    },
+                    {
+                      "id": "y2iel1wTePn1",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "note": "항목의 차례와 깊이, 항목마다 하는 일, 꼭 있어야 하는 칸, 항목마다의 분량",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "GbZD4fNIJOpw",
+                      "text": "agent 본체 → 화면 : 본보기의 뼈대 보이기 `contract.agent.handleProgress`",
+                      "note": "「배경 → 문제 → 방법 3 → 일정표」. 목차처럼 접고 펼친다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "icT1Ehyw65pn",
+                      "text": "agent 본체 → workbench 본체 : 두 글의 뼈대를 짝지어 달라고 하기 `contract.host.executeCommand`",
+                      "note": "새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "yo8zlz0mm1U6",
+                      "text": "workbench 본체 → workbench 본체 : 뼈대를 뽑아 짝짓기",
+                      "note": "제목, 단계, 표의 칸. 빠진 항목, 더 있는 항목, 차례가 바뀐 곳, 빈 칸",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "tP8EFJamg6j2",
+                      "text": "workbench 본체 → 화면 : 짝이 없는 항목 알리기 `contract.workbench.agent.activity`",
+                      "note": "「빠진 항목 1 · 비어 있는 칸 2」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "yRCRyG0FjFLC",
+                      "text": "화면 → 화면 : 두 뼈대를 선으로 이어 보이기 `event.agent.acted`",
+                      "note": "왼쪽 본보기, 오른쪽 만든 것. 짝이 없으면 선이 끊겨 있다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "s4JzRGstFbD4",
+                      "text": "workbench 본체 → agent 본체 : 짝지은 것과 짝 없는 것 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "9OpoIp0XtXod",
+                      "text": "agent 본체 → agent 본체 : 항목이 제 할 일을 하는지 보기",
+                      "note": "제목만 같고 내용이 다른 말을 하면 덜 된 것이다\n재료가 없어 비운 칸은 지어내지 않고 「재료 없음」으로 둔다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "62oMz92ArBlO",
+                      "text": "agent 본체 → 화면 : 덜 채운 항목 짚기 `contract.agent.view.mark`",
+                      "note": "빈 칸과 엇나간 항목 위에. 「일정표 · 끝나는 날 없음」",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106829695
+                }
+              ],
+              "createdAt": 1798106477243,
+              "updatedAt": 1798106829695
+            }
+          ],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243
+        },
+        {
+          "id": "Q2yibMYMuTif",
+          "text": "[실험 : 뜻을 좁혀 가기]",
+          "note": "위아래는 차례가 아니다. 「에이전트에게 일 시키기」의 「보여 주고 답 듣기」 자리에 끼운다\n빼도 이어진다. 빼면 시각적으로 닮게 만드는 것을 기본으로 알고 바로 만든다\n한 번에 하나만 켜고 견준다. 함께 켜면 무엇 덕분인지 모른다\n재 볼 것 : 처음 결과가 보일 때까지 걸린 시간, 다시 시킨 횟수, 거절한 비율, 사람이 실제로 손댄 비율\n모두 지킬 것 : 사람이 답하지 않아도 일은 멈추지 않는다",
+          "children": [
+            {
+              "id": "gRPVM88Y1rpJ",
+              "text": "[고르기 : 실험마다 하나]",
+              "note": "처음 값은 1번. 해 보고 바꾼다",
+              "children": [
+                {
+                  "id": "Tka1SeClpEMy",
+                  "text": "[실험 1 : 알아들은 뜻 한 줄]",
+                  "note": "기대하는 것 : 한 줄이면 충분할 수도 있다. 가장 가벼워 다른 실험의 기준으로 쓴다",
+                  "children": [
+                    {
+                      "id": "PR5V8gGjdbtU",
+                      "text": "agent 본체 → 화면 : 어떻게 알아들었는지 보이기 `contract.agent.handleProgress`",
+                      "note": "「제안서 3쪽의 레이아웃을 따라, 내용은 이 문서의 글로 채웁니다」",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "G1m80XTsduwX",
+                      "text": "사람 → 화면 : 다르면 한마디",
+                      "note": "「레이아웃 말고 말투만」. 일하는 중에 말 더하기와 같은 길로 간다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "kRGTsPTNtWva",
+                  "text": "[실험 2 : 번역표]",
+                  "note": "기대하는 것 : 무엇이 어떤 블록이 되는지 먼저 보면, 다 만든 뒤에 고칠 일이 준다",
+                  "children": [
+                    {
+                      "id": "mdgVvPqHCmKS",
+                      "text": "agent 본체 → 화면 : 무엇을 어떤 블록으로 바꿀지 보이기 `contract.agent.view.mark`",
+                      "note": "본보기 그림 위의 자리마다 바꿀 블록을 붙인다. 「회색 상자 → 콜아웃」\n똑같이 못 하는 것은 가장 가까운 블록과 무엇이 다른지 함께 보인다\n바꿔 볼 값 : 본보기 그림 위에 / 표로 / 못 하는 것만\n새로 더할 것 : 문서가 아니라 본보기 그림 위에도 표시하기",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "d99BhDNNeVC0",
+                      "text": "사람 → 화면 : 다른 블록으로 바꾸거나 빼기",
+                      "note": "자리를 누르면 쓸 수 있는 다른 블록이 보인다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "0bjx5d7p90mg",
+                      "text": "화면 → agent 본체 : 사람의 답 전하기 `contract.agent.view.answerMark`",
+                      "note": "이미 만든 자리면 그 자리만 다시 만든다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "dqLuw3d0M0jC",
+                  "text": "[실험 3 : 한 부분만 먼저]",
+                  "note": "기대하는 것 : 말이나 표보다 실물을 보는 쪽이 빠르다",
+                  "children": [
+                    {
+                      "id": "WiiJzDNCgXCE",
+                      "text": "agent 본체 → 화면 : 한 부분을 임시로 만들어 보이기 `contract.agent.edit.apply`",
+                      "note": "본보기의 특징이 가장 잘 드러나는 한 구역. 나머지는 빈 틀로 둔다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "7eoDeRQW8ShN",
+                      "text": "사람 → 화면 : 이대로, 또는 한마디",
+                      "note": "「더 촘촘하게」, 「색은 빼고」. 답이 없으면 그대로 이어 만든다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "umDkuwDMvUfC",
+                  "text": "[실험 4 : 닮은 정도 고르기]",
+                  "note": "기대하는 것 : 「똑같이」가 사람마다 달라서 어긋난다",
+                  "children": [
+                    {
+                      "id": "nXr1qPrwYVeV",
+                      "text": "agent 본체 → 화면 : 정도가 다른 모습 보이기",
+                      "note": "틀만 / 틀과 꾸밈 / 거의 똑같이. 작은 그림으로 보인다\n새로 만들 것 : 고르게 하는 물음의 contract",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "OAYJVFp6ANud",
+                      "text": "사람 → 화면 : 하나 고르기",
+                      "note": "고른 것은 다음에 비슷하게 시킬 때 처음 값으로 쓴다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "dQaVrGpzPAfL",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "epC3TVIFHyga",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "ojCRl1D9icbS",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "iL5naIpM6XIZ",
+              "text": "여기서만 : 새로 만든 것은 한 덩어리로 승인하거나 거절한다. 거절하면 빈 자리 표시까지 지운다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "URHyJrrCDBdS",
+              "text": "여기서만 : 덩어리 안의 블록 하나만 거절할 수도 있다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "UZK5ylbrWvmC",
+          "text": "[언제든 : 본보기와 견주고 싶으면]",
+          "note": "만드는 동안에도, 승인하기 전에도 된다",
+          "children": [
+            {
+              "id": "jSQ0blBpQzUs",
+              "text": "사람 → 화면 : 본보기와 나란히 보기",
+              "note": "왼쪽에 본보기, 오른쪽에 만든 것. 고정해 둔 본보기의 사본을 보인다\n새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        }
+      ],
+      "createdAt": 1798099634717,
+      "updatedAt": 1798106829695
+    },
+    {
+      "id": "dLcuNZ2pmF2B",
+      "text": "history",
+      "children": [
+        {
+          "id": "obnS33HqXsIU",
+          "text": "v4 : 본보기 캡처와 만든 것 캡처를 꺼내고, 찍고, 구역마다 견주는 단계를 그림",
+          "children": [],
+          "createdAt": 1798106829695,
+          "updatedAt": 1798106829695,
+          "base": [
+            {
+              "id": "jkO2GFkOhBxk",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "jrI26a0AR9OF",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "mKoCnyalKNSB",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "VQJR1zC31Z7Y",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "wK8C0q7xx8R5",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "Kkq8Ns7ZCanW",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "UhOYFLZZHD3A",
+                  "text": "[본보기를 붙이고 시키기]",
+                  "note": "한 번만 한다",
+                  "children": [
+                    {
+                      "id": "bNPSoDETl7QX",
+                      "text": "사람 → 화면 : 본보기 붙이기 `command.composer.addContext`",
+                      "note": "PDF, PPT, 그림이나 캡처, 웹 주소, 다른 BlockNote 문서, md 파일. 여러 개를 붙여도 된다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "lJVLAt5tv3yU",
+                      "text": "화면 → 화면 : 무엇으로 쓸지 정해 보이기",
+                      "note": "붙인 것마다 작은 그림과 「본보기」 표시를 보인다. 누르면 「고칠 곳 · 재료」로 바꿀 수 있다\n처음 값 : 다른 문서, 파일, 주소는 본보기. 지금 문서의 블록은 고칠 곳\n새로 더할 것 : 붙인 것의 쓰임",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "ZXjsgjXXSGAv",
+                      "text": "[일부만 따라 하려면]",
+                      "note": "고르지 않으면 전체다",
+                      "children": [
+                        {
+                          "id": "YVeR09GL5yAp",
+                          "text": "사람 → 화면 : 따라 할 부분 고르기",
+                          "note": "PDF의 쪽, PPT의 슬라이드, 문서의 블록, 그림의 한 부분\n새로 만들 것 : 이 command",
+                          "children": [],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099634717
+                        }
+                      ],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "SVc3e0p2py0E",
+                      "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+                      "note": "「다음을 참조해서 똑같이 만들어줘」. 내용으로 쓸 것을 함께 말하거나 붙일 수 있다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "xI4PR3GCjpzk",
+                      "text": "화면 → 화면 : 만들어 넣을 자리 표시하기",
+                      "note": "고칠 곳을 붙였으면 그 블록을 바꾼다. 없으면 커서가 있던 자리에 새로 넣는다\n빈 자리 표시를 두어 어디에 생길지 보인다. 사람이 앞뒤에 글을 써도 자리가 밀리지 않는다\n본보기는 잠그지 않는다. 고칠 일이 없기 때문이다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "NVesK8zZHWvg",
+                  "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+                  "note": "지금 저장하면 사라지는 것 : 글자색, 배경색, 글 맞춤, 이미지와 영상의 너비. 닮은 정도를 크게 가른다. 저장 표기를 먼저 정할 것",
+                  "children": [
+                    {
+                      "id": "oeouFvwHBxTT",
+                      "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "L6vKVtnTxyyd",
+                      "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "aXVxQX2wMhfQ",
+                      "text": "여기서만 : 고른 곳은 새로 만들어 넣을 자리다. 본보기를 함께 준다. 본보기는 절대 고치지 않는다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "ko9hsyP1RKro",
+                      "text": "여기서만 : 「똑같이」는 먼저 시각적으로 닮은 것으로 본다. 시킨 말에 말투나 구조가 있으면 그쪽을 따른다. 여러 뜻이 섞여도 된다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "jSCkONUrEBos",
+                      "text": "여기서만 : 고치기 전에 「본보기 살펴보기」를 꼭 한다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "RewNJUq6LzcL",
+                      "text": "여기서만 : 내용은 시킨 말, 붙인 재료, 지금 문서, Vault의 차례로 찾는다. 없으면 지어내지 않고 빈칸으로 둔다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "ndxkSdysPxX8",
+                      "text": "여기서만 : 우리 문서가 본보기면 템플릿이다. 블록과 옵션은 그대로 두고 채울 자리만 바꾼다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "k69Zfx8DFY5C",
+                      "text": "여기서만 : 다른 본보기면 BlockEditor의 블록으로 다시 짓는다. 그림 한 장으로 붙이지 않는다. 딱 맞는 블록이 없으면 가장 가까운 것을 쓰고 끝에 알린다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "nAumMlFLrKbG",
+                      "text": "여기서만 : 열과 제목 같은 큰 틀부터 넣고 안을 채운다. 만들어지는 모습이 보인다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "AVoHM95dBXVL",
+                      "text": "여기서만 : 끝내기 전에 「눈으로 보기」를 꼭 한다. 본보기의 이름, 날짜, 숫자가 남아 있지 않은지도 본다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "XttTqf9JfN4Z",
+                      "text": "여기서만 : 이 요청의 평가는 아래 「무엇을 똑같이 해 달라고 했나」에서 고른다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "IiG2oPxqDDy3",
+                  "text": "[이 요청의 평가 : 본보기와 견주기]",
+                  "note": "위아래는 차례가 아니다. 「에이전트에게 일 시키기」의 평가 자리에 끼운다\n기준은 만들기 전에 세우고, 견주기는 결과가 나올 때마다 한다. 덜 된 점은 할 일로 돌아간다\n여기 적은 것은 자주 나오는 요청이다. 시킨 말이 다르면 에이전트가 그 말에 맞게 새로 짠다. 뜻이 섞였으면 여럿을 함께 쓴다\n일부러 다르게 한 것은 덜 된 점이 아니다. 내용, 이름, 날짜, 사람이 빼 달라고 한 것",
+                  "children": [
+                    {
+                      "id": "fMfLUuP305hF",
+                      "text": "[고르기 : 무엇을 똑같이 해 달라고 했나]",
+                      "note": "시킨 말에 없으면 모양으로 본다",
+                      "children": [
+                        {
+                          "id": "S0yUqMrGYfcd",
+                          "text": "[모양을 똑같이]",
+                          "note": "「이 제안서처럼 만들어 줘」",
+                          "children": [
+                            {
+                              "id": "sOjoddOaMd4a",
+                              "text": "agent 본체 → agent 본체 : 기준 세우기",
+                              "note": "본보기 정리에서 뽑는다. 구역의 차례와 비율, 강조한 곳, 색의 쓰임, 글자 단계, 간격, 든 요소",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "uNAZUM2uZ76A",
+                              "text": "agent 본체 → 화면 : 본보기 위에 볼 자리 짚기 `contract.agent.view.mark`",
+                              "note": "본보기 그림에 네모 9개. 「1 제목 띠 · 2 세 단 · 3 요약 상자」. 이 번호로 끝까지 견준다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "PtpCVNlWsuOD",
+                              "text": "agent 본체 → workbench 본체 : 만든 것을 그려 본보기와 겹쳐 달라고 하기 `contract.host.executeCommand`",
+                              "note": "구역의 번호를 함께 준다. 새로 만들 것 : 이 command",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "5jhJ8ZIBmsgK",
+                              "text": "workbench 본체 → workbench 본체 : 같은 크기로 그리고 구역마다 재기",
+                              "note": "비율, 간격, 색, 요소의 수, 넘친 곳",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "FFBHTOlLQTWY",
+                              "text": "workbench 본체 → 화면 : 구역마다 잰 값 알리기 `contract.workbench.agent.activity`",
+                              "note": "「제목 띠 24% ↔ 15% · 표 2 ↔ 1 · 넘친 곳 1」",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "gOh8MSyKpbyW",
+                              "text": "화면 → 화면 : 나란히, 또는 겹쳐 보이기 `event.agent.acted`",
+                              "note": "가운데 막대를 밀면 본보기와 만든 것이 번갈아 보인다. 스크롤이 함께 움직인다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "1b7ZJs1gzyPR",
+                              "text": "workbench 본체 → agent 본체 : 겹친 그림과 잰 값 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "5H2TNuVRU5JW",
+                              "text": "agent 본체 → agent 본체 : 구역마다 얼마나 닮았는지 보기",
+                              "note": "큰 틀부터 본다. 틀이 틀렸으면 색과 간격은 아직 보지 않는다\n우리 블록으로 못 하는 것은 「고칠 수 없음」으로 가린다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "30xyXPznqja2",
+                              "text": "agent 본체 → 화면 : 덜 닮은 자리를 양쪽에 짚기 `contract.agent.view.mark`",
+                              "note": "같은 번호의 네모끼리 선으로 이어진다. 「1 · 띠가 좁음」. 그 구역만 다시 만든다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            }
+                          ],
+                          "createdAt": 1798106477243,
+                          "updatedAt": 1798106477243
+                        },
+                        {
+                          "id": "CEx52rATfE6M",
+                          "text": "[말투를 똑같이]",
+                          "note": "「이 글처럼 써 줘」",
+                          "children": [
+                            {
+                              "id": "NhPUq83pC0qo",
+                              "text": "agent 본체 → agent 본체 : 기준 세우기",
+                              "note": "본보기의 문장에서 뽑는다. 높임, 맺는 말, 문장 길이, 자주 쓰는 낱말, 쓰지 않는 말, 독자를 부르는 법",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "bdnKt11gdhBo",
+                              "text": "agent 본체 → 화면 : 본보기의 말투가 드러난 문장 짚기 `contract.agent.view.mark`",
+                              "note": "문장에 색과 이름표가 붙는다. 「짧게 끊음」, 「~합니다로 맺음」",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "isMVoG3zaG0X",
+                              "text": "agent 본체 → workbench 본체 : 두 글의 말투를 세어 달라고 하기 `contract.host.executeCommand`",
+                              "note": "새로 만들 것 : 이 command",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "g6Vhb5o2bmfj",
+                              "text": "workbench 본체 → workbench 본체 : 문장 길이와 맺는 말 세기",
+                              "note": "평균 길이, 맺는 말의 섞임, 본보기에 없는 낱말, 본보기를 그대로 베낀 문장",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "R1QA9PMLQeOt",
+                              "text": "workbench 본체 → 화면 : 말투가 튀는 문장 알리기 `contract.workbench.agent.activity`",
+                              "note": "「문장 길이 18자 ↔ 41자 · 맺는 말 다른 문장 3」",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "pX5I3HVK16KG",
+                              "text": "화면 → 화면 : 두 글을 문장으로 나란히 보이기 `event.agent.acted`",
+                              "note": "본보기의 비슷한 문장과 짝지어 보인다. 그림으로 겹치지 않는다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "oZ7Yl0xQbViD",
+                              "text": "workbench 본체 → agent 본체 : 센 값과 많이 다른 문장 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "upsx2Hfz2HK6",
+                              "text": "agent 본체 → agent 본체 : 같은 사람이 쓴 것 같은지 읽기",
+                              "note": "센 값이 맞아도 읽어서 어색하면 덜 된 것이다. 내용까지 베꼈으면 고친다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "q03cYUqIES7z",
+                              "text": "agent 본체 → 화면 : 튀는 문장 짚기 `contract.agent.view.mark`",
+                              "note": "내 글의 문장 위에. 「길다 · 둘로 나누기」",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            }
+                          ],
+                          "createdAt": 1798106477243,
+                          "updatedAt": 1798106477243
+                        },
+                        {
+                          "id": "hW91dGwcRo6V",
+                          "text": "[구조를 똑같이]",
+                          "note": "「이 보고서 틀로 채워 줘」",
+                          "children": [
+                            {
+                              "id": "y2iel1wTePn1",
+                              "text": "agent 본체 → agent 본체 : 기준 세우기",
+                              "note": "항목의 차례와 깊이, 항목마다 하는 일, 꼭 있어야 하는 칸, 항목마다의 분량",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "GbZD4fNIJOpw",
+                              "text": "agent 본체 → 화면 : 본보기의 뼈대 보이기 `contract.agent.handleProgress`",
+                              "note": "「배경 → 문제 → 방법 3 → 일정표」. 목차처럼 접고 펼친다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "icT1Ehyw65pn",
+                              "text": "agent 본체 → workbench 본체 : 두 글의 뼈대를 짝지어 달라고 하기 `contract.host.executeCommand`",
+                              "note": "새로 만들 것 : 이 command",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "yo8zlz0mm1U6",
+                              "text": "workbench 본체 → workbench 본체 : 뼈대를 뽑아 짝짓기",
+                              "note": "제목, 단계, 표의 칸. 빠진 항목, 더 있는 항목, 차례가 바뀐 곳, 빈 칸",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "tP8EFJamg6j2",
+                              "text": "workbench 본체 → 화면 : 짝이 없는 항목 알리기 `contract.workbench.agent.activity`",
+                              "note": "「빠진 항목 1 · 비어 있는 칸 2」",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "yRCRyG0FjFLC",
+                              "text": "화면 → 화면 : 두 뼈대를 선으로 이어 보이기 `event.agent.acted`",
+                              "note": "왼쪽 본보기, 오른쪽 만든 것. 짝이 없으면 선이 끊겨 있다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "s4JzRGstFbD4",
+                              "text": "workbench 본체 → agent 본체 : 짝지은 것과 짝 없는 것 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "9OpoIp0XtXod",
+                              "text": "agent 본체 → agent 본체 : 항목이 제 할 일을 하는지 보기",
+                              "note": "제목만 같고 내용이 다른 말을 하면 덜 된 것이다\n재료가 없어 비운 칸은 지어내지 않고 「재료 없음」으로 둔다",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            },
+                            {
+                              "id": "62oMz92ArBlO",
+                              "text": "agent 본체 → 화면 : 덜 채운 항목 짚기 `contract.agent.view.mark`",
+                              "note": "빈 칸과 엇나간 항목 위에. 「일정표 · 끝나는 날 없음」",
+                              "children": [],
+                              "createdAt": 1798106477243,
+                              "updatedAt": 1798106477243
+                            }
+                          ],
+                          "createdAt": 1798106477243,
+                          "updatedAt": 1798106477243
+                        }
+                      ],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "Q2yibMYMuTif",
+                  "text": "[실험 : 뜻을 좁혀 가기]",
+                  "note": "위아래는 차례가 아니다. 「에이전트에게 일 시키기」의 「보여 주고 답 듣기」 자리에 끼운다\n빼도 이어진다. 빼면 시각적으로 닮게 만드는 것을 기본으로 알고 바로 만든다\n한 번에 하나만 켜고 견준다. 함께 켜면 무엇 덕분인지 모른다\n재 볼 것 : 처음 결과가 보일 때까지 걸린 시간, 다시 시킨 횟수, 거절한 비율, 사람이 실제로 손댄 비율\n모두 지킬 것 : 사람이 답하지 않아도 일은 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "gRPVM88Y1rpJ",
+                      "text": "[고르기 : 실험마다 하나]",
+                      "note": "처음 값은 1번. 해 보고 바꾼다",
+                      "children": [
+                        {
+                          "id": "Tka1SeClpEMy",
+                          "text": "[실험 1 : 알아들은 뜻 한 줄]",
+                          "note": "기대하는 것 : 한 줄이면 충분할 수도 있다. 가장 가벼워 다른 실험의 기준으로 쓴다",
+                          "children": [
+                            {
+                              "id": "PR5V8gGjdbtU",
+                              "text": "agent 본체 → 화면 : 어떻게 알아들었는지 보이기 `contract.agent.handleProgress`",
+                              "note": "「제안서 3쪽의 레이아웃을 따라, 내용은 이 문서의 글로 채웁니다」",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            },
+                            {
+                              "id": "G1m80XTsduwX",
+                              "text": "사람 → 화면 : 다르면 한마디",
+                              "note": "「레이아웃 말고 말투만」. 일하는 중에 말 더하기와 같은 길로 간다",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            }
+                          ],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099634717
+                        },
+                        {
+                          "id": "kRGTsPTNtWva",
+                          "text": "[실험 2 : 번역표]",
+                          "note": "기대하는 것 : 무엇이 어떤 블록이 되는지 먼저 보면, 다 만든 뒤에 고칠 일이 준다",
+                          "children": [
+                            {
+                              "id": "mdgVvPqHCmKS",
+                              "text": "agent 본체 → 화면 : 무엇을 어떤 블록으로 바꿀지 보이기 `contract.agent.view.mark`",
+                              "note": "본보기 그림 위의 자리마다 바꿀 블록을 붙인다. 「회색 상자 → 콜아웃」\n똑같이 못 하는 것은 가장 가까운 블록과 무엇이 다른지 함께 보인다\n바꿔 볼 값 : 본보기 그림 위에 / 표로 / 못 하는 것만\n새로 더할 것 : 문서가 아니라 본보기 그림 위에도 표시하기",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            },
+                            {
+                              "id": "d99BhDNNeVC0",
+                              "text": "사람 → 화면 : 다른 블록으로 바꾸거나 빼기",
+                              "note": "자리를 누르면 쓸 수 있는 다른 블록이 보인다",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            },
+                            {
+                              "id": "0bjx5d7p90mg",
+                              "text": "화면 → agent 본체 : 사람의 답 전하기 `contract.agent.view.answerMark`",
+                              "note": "이미 만든 자리면 그 자리만 다시 만든다",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            }
+                          ],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099634717
+                        },
+                        {
+                          "id": "dqLuw3d0M0jC",
+                          "text": "[실험 3 : 한 부분만 먼저]",
+                          "note": "기대하는 것 : 말이나 표보다 실물을 보는 쪽이 빠르다",
+                          "children": [
+                            {
+                              "id": "WiiJzDNCgXCE",
+                              "text": "agent 본체 → 화면 : 한 부분을 임시로 만들어 보이기 `contract.agent.edit.apply`",
+                              "note": "본보기의 특징이 가장 잘 드러나는 한 구역. 나머지는 빈 틀로 둔다",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            },
+                            {
+                              "id": "7eoDeRQW8ShN",
+                              "text": "사람 → 화면 : 이대로, 또는 한마디",
+                              "note": "「더 촘촘하게」, 「색은 빼고」. 답이 없으면 그대로 이어 만든다",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            }
+                          ],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099634717
+                        },
+                        {
+                          "id": "umDkuwDMvUfC",
+                          "text": "[실험 4 : 닮은 정도 고르기]",
+                          "note": "기대하는 것 : 「똑같이」가 사람마다 달라서 어긋난다",
+                          "children": [
+                            {
+                              "id": "nXr1qPrwYVeV",
+                              "text": "agent 본체 → 화면 : 정도가 다른 모습 보이기",
+                              "note": "틀만 / 틀과 꾸밈 / 거의 똑같이. 작은 그림으로 보인다\n새로 만들 것 : 고르게 하는 물음의 contract",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            },
+                            {
+                              "id": "OAYJVFp6ANud",
+                              "text": "사람 → 화면 : 하나 고르기",
+                              "note": "고른 것은 다음에 비슷하게 시킬 때 처음 값으로 쓴다",
+                              "children": [],
+                              "createdAt": 1798099634717,
+                              "updatedAt": 1798099634717
+                            }
+                          ],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099634717
+                        }
+                      ],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "dQaVrGpzPAfL",
+                  "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+                  "children": [
+                    {
+                      "id": "epC3TVIFHyga",
+                      "text": "주는 것 : 승인 대기인 고친 곳",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "ojCRl1D9icbS",
+                      "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "iL5naIpM6XIZ",
+                      "text": "여기서만 : 새로 만든 것은 한 덩어리로 승인하거나 거절한다. 거절하면 빈 자리 표시까지 지운다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "URHyJrrCDBdS",
+                      "text": "여기서만 : 덩어리 안의 블록 하나만 거절할 수도 있다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "UZK5ylbrWvmC",
+                  "text": "[언제든 : 본보기와 견주고 싶으면]",
+                  "note": "만드는 동안에도, 승인하기 전에도 된다",
+                  "children": [
+                    {
+                      "id": "jSQ0blBpQzUs",
+                      "text": "사람 → 화면 : 본보기와 나란히 보기",
+                      "note": "왼쪽에 본보기, 오른쪽에 만든 것. 고정해 둔 본보기의 사본을 보인다\n새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798106477243
+            }
+          ]
+        },
+        {
+          "id": "kXGwQ0QLgnNi",
+          "text": "v3 : 모양, 말투, 구조마다 다르게 평가하게 함",
+          "children": [
+            {
+              "id": "qekxCJF4KVrZ",
+              "text": "고침 : 주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [
+                {
+                  "id": "QViYGSxwRRFW",
+                  "text": "이름 : 「주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한」 → 「주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가」",
+                  "children": [],
+                  "createdAt": 1798106845874,
+                  "updatedAt": 1798106845874
+                }
+              ],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "mN67EfJU4aPi",
+              "text": "뺌 : 여기서만 : 평가는 본보기와 만든 것을 같은 크기로 나란히 놓고 구역마다 한다. 기준은 본보기 정리에서 뽑는다. 구역의 차례와 비율, 강조한 곳, 색의 쓰임, 글자 단계, 간격, 든 요소, 글의 길이",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "CJvpvtAVKX5d",
+              "text": "뺌 : 여기서만 : 덜 닮은 점을 목록으로 뽑아 할 일에 더하고, 그 구역만 다시 만든다. 다시 견주어 더 닮아졌는지 본다. 큰 틀부터 맞추고 색과 간격은 뒤에 한다",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "2iNnyvLVKV4H",
+              "text": "뺌 : 여기서만 : 일부러 다르게 한 것은 덜 된 점이 아니다. 내용, 이름, 날짜, 사람이 빼 달라고 한 것. 우리 블록으로 못 하는 것은 「고칠 수 없음」으로 밝힌다",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "Xbsc5rvuTVVt",
+              "text": "새로 : 여기서만 : 이 요청의 평가는 아래 「무엇을 똑같이 해 달라고 했나」에서 고른다",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "cQ98XKpp7Nhp",
+              "text": "새로 : [이 요청의 평가 : 본보기와 견주기]",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "G3zsZPpFgQyP",
+              "text": "새로 : [고르기 : 무엇을 똑같이 해 달라고 했나]",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "mocCJ7dIejkM",
+              "text": "새로 : [모양을 똑같이]",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "NBqI1z8DnxBP",
+              "text": "새로 : agent 본체 → agent 본체 : 기준 세우기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "cLOLZ74lrujv",
+              "text": "새로 : agent 본체 → 화면 : 본보기 위에 볼 자리 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "OY9Am1mLWZxy",
+              "text": "새로 : agent 본체 → workbench 본체 : 만든 것을 그려 본보기와 겹쳐 달라고 하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "t2q8dz8j6ssN",
+              "text": "새로 : workbench 본체 → workbench 본체 : 같은 크기로 그리고 구역마다 재기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "114wH9dBfE95",
+              "text": "새로 : workbench 본체 → 화면 : 구역마다 잰 값 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "2nKWZbYEDMAS",
+              "text": "새로 : 화면 → 화면 : 나란히, 또는 겹쳐 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "rK50APBq0l9h",
+              "text": "새로 : workbench 본체 → agent 본체 : 겹친 그림과 잰 값 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "iSS6UBReg3WF",
+              "text": "새로 : agent 본체 → agent 본체 : 구역마다 얼마나 닮았는지 보기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "bhX2Sqa4nHer",
+              "text": "새로 : agent 본체 → 화면 : 덜 닮은 자리를 양쪽에 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "8ddNKsTcBAvR",
+              "text": "새로 : [말투를 똑같이]",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "3f0ePkgtL8TV",
+              "text": "새로 : agent 본체 → agent 본체 : 기준 세우기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "Ira5F0y6lx1k",
+              "text": "새로 : agent 본체 → 화면 : 본보기의 말투가 드러난 문장 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "esf7KN983Bhi",
+              "text": "새로 : agent 본체 → workbench 본체 : 두 글의 말투를 세어 달라고 하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "hoy0fww5ij51",
+              "text": "새로 : workbench 본체 → workbench 본체 : 문장 길이와 맺는 말 세기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "YZaSh5MYc2MN",
+              "text": "새로 : workbench 본체 → 화면 : 말투가 튀는 문장 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "eTsnPULwxBPI",
+              "text": "새로 : 화면 → 화면 : 두 글을 문장으로 나란히 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "y0JLJxb3WK2D",
+              "text": "새로 : workbench 본체 → agent 본체 : 센 값과 많이 다른 문장 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "YSBhPgiwLyPE",
+              "text": "새로 : agent 본체 → agent 본체 : 같은 사람이 쓴 것 같은지 읽기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "khLx0PBzScpO",
+              "text": "새로 : agent 본체 → 화면 : 튀는 문장 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "8r20061xm92D",
+              "text": "새로 : [구조를 똑같이]",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "fkAmnx31Cj9F",
+              "text": "새로 : agent 본체 → agent 본체 : 기준 세우기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "p7ScN3XIyAOd",
+              "text": "새로 : agent 본체 → 화면 : 본보기의 뼈대 보이기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "xA7GjD1VeJM7",
+              "text": "새로 : agent 본체 → workbench 본체 : 두 글의 뼈대를 짝지어 달라고 하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "OIcGL1n737X4",
+              "text": "새로 : workbench 본체 → workbench 본체 : 뼈대를 뽑아 짝짓기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "6gCep3kiys04",
+              "text": "새로 : workbench 본체 → 화면 : 짝이 없는 항목 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "4zA8a0HEJwIU",
+              "text": "새로 : 화면 → 화면 : 두 뼈대를 선으로 이어 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "9BK7krsE8oPs",
+              "text": "새로 : workbench 본체 → agent 본체 : 짝지은 것과 짝 없는 것 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "YbTNqavwbC04",
+              "text": "새로 : agent 본체 → agent 본체 : 항목이 제 할 일을 하는지 보기",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            },
+            {
+              "id": "OrjpZ28CUUt4",
+              "text": "새로 : agent 본체 → 화면 : 덜 채운 항목 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798106845874,
+              "updatedAt": 1798106845874
+            }
+          ],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243,
+          "undo": {
+            "nodes": {
+              "oeouFvwHBxTT": {
+                "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한"
+              },
+              "oPn09ga3ytoj": {
+                "text": "여기서만 : 평가는 본보기와 만든 것을 같은 크기로 나란히 놓고 구역마다 한다. 기준은 본보기 정리에서 뽑는다. 구역의 차례와 비율, 강조한 곳, 색의 쓰임, 글자 단계, 간격, 든 요소, 글의 길이"
+              },
+              "rWhMnJagflGh": {
+                "text": "여기서만 : 덜 닮은 점을 목록으로 뽑아 할 일에 더하고, 그 구역만 다시 만든다. 다시 견주어 더 닮아졌는지 본다. 큰 틀부터 맞추고 색과 간격은 뒤에 한다"
+              },
+              "Mss1Pjitq52r": {
+                "text": "여기서만 : 일부러 다르게 한 것은 덜 된 점이 아니다. 내용, 이름, 날짜, 사람이 빼 달라고 한 것. 우리 블록으로 못 하는 것은 「고칠 수 없음」으로 밝힌다"
+              }
+            },
+            "children": {
+              "Kkq8Ns7ZCanW": [
+                "UhOYFLZZHD3A",
+                "NVesK8zZHWvg",
+                "Q2yibMYMuTif",
+                "dQaVrGpzPAfL",
+                "UZK5ylbrWvmC"
+              ],
+              "NVesK8zZHWvg": [
+                "oeouFvwHBxTT",
+                "L6vKVtnTxyyd",
+                "aXVxQX2wMhfQ",
+                "ko9hsyP1RKro",
+                "jSCkONUrEBos",
+                "RewNJUq6LzcL",
+                "ndxkSdysPxX8",
+                "k69Zfx8DFY5C",
+                "nAumMlFLrKbG",
+                "AVoHM95dBXVL",
+                "oPn09ga3ytoj",
+                "rWhMnJagflGh",
+                "Mss1Pjitq52r"
+              ],
+              "oPn09ga3ytoj": [],
+              "rWhMnJagflGh": [],
+              "Mss1Pjitq52r": []
+            }
+          }
+        },
+        {
+          "id": "scpOWJDzEhpw",
+          "text": "v2 : 본보기와 결과를 견주고 덜 닮은 점을 다시 고치는 루프를 넣음",
+          "children": [
+            {
+              "id": "kiGTLxABZ2Fd",
+              "text": "새로 : 여기서만 : 평가는 본보기와 만든 것을 같은 크기로 나란히 놓고 구역마다 한다. 기준은 본보기 정리에서 뽑는다. 구역의 차례와 비율, 강조한 곳, 색의 쓰임, 글자 단계, 간격, 든 요소, 글의 길이",
+              "children": [],
+              "createdAt": 1798106517669,
+              "updatedAt": 1798106517669
+            },
+            {
+              "id": "6XUBt7VcXhfO",
+              "text": "새로 : 여기서만 : 덜 닮은 점을 목록으로 뽑아 할 일에 더하고, 그 구역만 다시 만든다. 다시 견주어 더 닮아졌는지 본다. 큰 틀부터 맞추고 색과 간격은 뒤에 한다",
+              "children": [],
+              "createdAt": 1798106517669,
+              "updatedAt": 1798106517669
+            },
+            {
+              "id": "SAv0NS630UVG",
+              "text": "새로 : 여기서만 : 일부러 다르게 한 것은 덜 된 점이 아니다. 내용, 이름, 날짜, 사람이 빼 달라고 한 것. 우리 블록으로 못 하는 것은 「고칠 수 없음」으로 밝힌다",
+              "children": [],
+              "createdAt": 1798106517669,
+              "updatedAt": 1798106517669
+            }
+          ],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "NVesK8zZHWvg": [
+                "oeouFvwHBxTT",
+                "L6vKVtnTxyyd",
+                "aXVxQX2wMhfQ",
+                "ko9hsyP1RKro",
+                "jSCkONUrEBos",
+                "RewNJUq6LzcL",
+                "ndxkSdysPxX8",
+                "k69Zfx8DFY5C",
+                "nAumMlFLrKbG",
+                "AVoHM95dBXVL"
+              ]
+            }
+          }
+        },
+        {
+          "id": "6RkoLywUBbjA",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        }
+      ],
+      "createdAt": 1798105995548,
+      "updatedAt": 1798106829695
+    }
+  ],
+  "createdAt": 1798099634717,
+  "updatedAt": 1798106845876
+}

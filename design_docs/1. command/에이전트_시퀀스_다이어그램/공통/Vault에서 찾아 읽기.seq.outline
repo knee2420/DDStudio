@@ -1,0 +1,1111 @@
+{
+  "version": "1.0.0",
+  "id": "D5EoiC0vZ1oA",
+  "title": "Vault에서 찾아 읽기",
+  "rootNodes": [
+    {
+      "id": "sr4mcF7Ywhz6",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "2uoJNIf5n3YO",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798098797038,
+          "updatedAt": 1798098797038
+        },
+        {
+          "id": "vAwZZJvXEMW8",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "P2Y0aeyxBk0F",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "HSxl0L21fsbC",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798098797038
+    },
+    {
+      "id": "fg5krdl56VMm",
+      "text": "순서",
+      "children": [
+        {
+          "id": "9cgTOiNJ5wZX",
+          "text": "[고르기 : 자리를 모르면 찾기부터, 알면 바로 읽기]",
+          "note": "에이전트가 정한다. 몇 번이고 되풀이해도 된다\n화면에 알릴 때 늘 지키는 것\n한 줄 : 부탁 하나가 대화의 한 줄이다. 소식이 올 때마다 줄을 늘리지 않고 그 줄을 고친다\n묶음 : 한꺼번에 여럿을 부탁하면 한 묶음으로 접어 보인다. 「문서 3개 읽음」\n실제 일만 : 에이전트가 한다고 말한 것이 아니라 workbench 본체가 정말 한 일을 알린다. 왜 하는지는 에이전트가 따로 말한다\n글은 빼고 : 찾거나 읽은 글은 싣지 않는다. 찾은 말, 문서 이름, 자리, 개수만 싣는다\n남긴다 : 끝난 뒤에도 대화에 남아서 무엇을 보고 답했는지 나중에 볼 수 있다",
+          "children": [
+            {
+              "id": "77Ep8DwnmPKv",
+              "text": "[자리 찾기]",
+              "children": [
+                {
+                  "id": "9rxve1xisn3b",
+                  "text": "agent 본체 → 화면 : 무엇을 왜 찾는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「출시 일정이 적힌 곳을 찾습니다」. 바로 아래에 workbench 본체가 실제로 넣은 말이 뜬다",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "4pvpav1QI0WD",
+                  "text": "agent 본체 → workbench 본체 : 찾기 부탁하기 `contract.host.executeCommand`",
+                  "note": "폴더 보기, 이름으로 찾기, 본문에서 찾기, 이어진 문서 찾기. 여럿을 한꺼번에 보낸다\n있는 것 : command.files.find\n새로 만들 것 : 본문에서 찾기, 이어진 문서(링크) 찾기",
+                  "children": [],
+                  "createdAt": 1798092807600,
+                  "updatedAt": 1798093360089
+                },
+                {
+                  "id": "hSMq0aR5TiL4",
+                  "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                  "children": [],
+                  "note": "workbench 본체가 안에서 하는 일이라 contract가 없다. 에이전트가 건너뛸 수 없게 command로도 내놓지 않는다",
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "3zhxOpb9c8Np",
+                  "text": "[막히면]",
+                  "note": "볼 수 있는 범위 밖이거나 허락되지 않은 곳일 때. 여기서 끝나고 아래로 가지 않는다",
+                  "children": [
+                    {
+                      "id": "2HfO0HUSX5Rb",
+                      "text": "workbench 본체 → 화면 : 막혔다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「막힘 · 인사 폴더 · 볼 수 있는 범위 밖」. 까닭까지 보인다",
+                      "children": [],
+                      "createdAt": 1798098797038,
+                      "updatedAt": 1798098797038
+                    },
+                    {
+                      "id": "6HbMExPfmo7C",
+                      "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 에이전트는 다른 길을 찾는다",
+                      "children": [],
+                      "createdAt": 1798098797038,
+                      "updatedAt": 1798098797038
+                    }
+                  ],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "5nBYW3NWIz2Z",
+                  "text": "workbench 본체 → 화면 : 무엇을 찾는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "실제로 넣은 말과 찾는 곳. 「\"출시 일정\" 찾는 중 · 회의록 폴더」\n폴더 보기 : 「폴더 보는 중 · 기획」\n새로 더할 것 : 부탁마다 다른 번호. 뒤에 오는 소식이 어느 줄의 것인지 안다. 찾은 말도 담는다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "z2gU7cPLAIdI",
+                  "text": "화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+                  "note": "도는 표시와 함께 보인다. 찾는 폴더는 파일 목록에도 표시한다. 접힌 폴더를 펼치지는 않는다",
+                  "children": [],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "Uk5Lt575mjOP",
+                  "text": "[반복 : 다 찾거나 한도에 닿을 때까지]",
+                  "children": [
+                    {
+                      "id": "BBNvi0AFgvU1",
+                      "text": "workbench 본체 → workbench 본체 : 사본과 디스크에서 찾기",
+                      "note": "맡아 둔 사본이 있는 문서는 사본에서, 나머지는 디스크에서 찾는다. 그래서 화면에 다시 묻지 않는다\n개수와 시간에 한도를 둔다. 사람이 멈추면 찾기도 멈춘다",
+                      "children": [],
+                      "createdAt": 1798093360089,
+                      "updatedAt": 1798094867023
+                    },
+                    {
+                      "id": "bvBZL0TtruPG",
+                      "text": "[1초가 넘게 걸리면]",
+                      "note": "금방 끝나면 건너뛴다. 줄이 깜빡이기만 하기 때문이다",
+                      "children": [
+                        {
+                          "id": "MVMLAg7MbQKF",
+                          "text": "workbench 본체 → 화면 : 어디까지 찾았는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "같은 줄을 고친다. 「문서 1,200개 가운데 340개 봄 · 3곳 찾음」\n1초에 한 번까지만 보낸다. 숫자는 써 보고 정할 것\n새로 더할 것 : 시작과 끝 사이의 「하는 중」",
+                          "children": [],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        }
+                      ],
+                      "createdAt": 1798098797038,
+                      "updatedAt": 1798098797038
+                    }
+                  ],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "7FTQlXksYW1C",
+                  "text": "workbench 본체 → 화면 : 무엇을 찾았는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「\"출시 일정\" · 문서 3개에서 7곳」\n없으면 : 「\"출시 일정\" · 찾은 것 없음」. 헛걸음도 숨기지 않는다\n다 못 봤으면 : 「많아서 앞의 50곳만」, 「시간이 다 되어 멈춤」\n새로 더할 것 : 찾은 곳의 수, 문서 이름과 자리의 목록",
+                  "children": [],
+                  "createdAt": 1798092807600,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "8jFZh0YYU9WL",
+                  "text": "화면 → 화면 : 그 줄에 찾은 문서 목록 붙이기 `event.agent.acted`",
+                  "note": "접어 둔다. 펼치면 문서 이름과 자리(제목)가 보인다. 파일 목록의 그 문서에도 표시한다",
+                  "children": [],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "cHBkolp5siKB",
+                  "text": "workbench 본체 → agent 본체 : 찾은 자리 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 문서, 자리, 앞뒤 몇 줄, 모두 몇 곳인지\n많으면 : 잘랐다고 알리고 이어 볼 방법을 준다\n없으면 : 없다고 답하고 비슷한 이름을 준다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798098797038
+                }
+              ],
+              "note": "글이 아니라 자리를 받는다. 못 찾으면 다른 낱말로 다시 찾는다",
+              "createdAt": 1798092807600,
+              "updatedAt": 1798100949305
+            },
+            {
+              "id": "pBmblKlym640",
+              "text": "[필요한 부분만 읽기]",
+              "note": "문서 전체가 아니라 찾은 자리의 둘레부터 읽는다. 열린 문서와 닫힌 문서를 가르지 않는다",
+              "children": [
+                {
+                  "id": "ijXUb7han112",
+                  "text": "agent 본체 → 화면 : 무엇을 왜 읽는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「회의록의 결정한 것을 봅니다 · 날짜가 여기 있을 것 같아서」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "4b0li9zL2IaD",
+                  "text": "agent 본체 → workbench 본체 : 읽기 부탁하기 `contract.host.executeCommand`",
+                  "note": "command.document.read",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798093360089
+                },
+                {
+                  "id": "3EqgCthayw3p",
+                  "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                  "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "eJTdwMKMcFiB",
+                  "text": "[막히면]",
+                  "note": "볼 수 있는 범위 밖이거나 허락되지 않은 곳일 때. 여기서 끝나고 아래로 가지 않는다",
+                  "children": [
+                    {
+                      "id": "EGQwxSAC7MZv",
+                      "text": "workbench 본체 → 화면 : 막혔다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「막힘 · 인사 폴더 · 볼 수 있는 범위 밖」. 까닭까지 보인다",
+                      "children": [],
+                      "createdAt": 1798098797038,
+                      "updatedAt": 1798098797038
+                    },
+                    {
+                      "id": "LxKban94qDh9",
+                      "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 에이전트는 다른 길을 찾는다",
+                      "children": [],
+                      "createdAt": 1798098797038,
+                      "updatedAt": 1798098797038
+                    }
+                  ],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "nF9YtOcE27yI",
+                  "text": "workbench 본체 → 화면 : 무엇을 읽는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「문서 읽는 중 · 회의록 · 결정한 것」. 문서 이름에 읽는 자리(제목)까지 붙인다\n새로 더할 것 : 읽는 자리",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "BS9uNbWJE8L8",
+                  "text": "화면 → 화면 : 대화의 줄과 문서에 보이기 `event.agent.acted`",
+                  "note": "열린 문서면 : 읽는 자리에 옅게 「훑는 중」을 표시한다(실험). 글, 커서, 스크롤은 그대로다\n닫힌 문서면 : 열지 않는다. 대화의 줄과 파일 목록의 표시만 보인다",
+                  "children": [],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "DSnLfpMkKYfc",
+                  "text": "workbench 본체 → workbench 본체 : 처음 읽은 모습 고정하기",
+                  "note": "사본이 있는 문서는 사본을 읽는다. 없으면 디스크에서 읽고 그 모습을 사본으로 둔다. 다음에 읽어도 같은 글이다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798094867023
+                },
+                {
+                  "id": "HjjYPJd2PqYQ",
+                  "text": "[글이 없는 쪽이면 : 인식하고 돌아온다]",
+                  "note": "스캔한 PDF나 글이 든 그림일 때",
+                  "children": [
+                    {
+                      "id": "aldfeViT2WGy",
+                      "text": "[부르기 : 글자 인식하기 (OCR)] `iKEwEE3X5huf`",
+                      "children": [
+                        {
+                          "id": "0ya9qINK9UZC",
+                          "text": "주는 것 : 글이 없는 쪽, 빠르게 할지 꼼꼼히 할지",
+                          "children": [],
+                          "createdAt": 1798100499225,
+                          "updatedAt": 1798100499225
+                        },
+                        {
+                          "id": "Ef7q6Oc2Ipiw",
+                          "text": "받는 것 : 글, 글자의 자리, 확실한 정도, 못 읽은 곳",
+                          "children": [],
+                          "createdAt": 1798100499225,
+                          "updatedAt": 1798100499225
+                        },
+                        {
+                          "id": "XaL2ckbCivWo",
+                          "text": "여기서만 : 꼼꼼히 한다. 읽을 쪽만 한다",
+                          "children": [],
+                          "createdAt": 1798100499225,
+                          "updatedAt": 1798100499225
+                        },
+                        {
+                          "id": "WNxee1l4c2hB",
+                          "text": "여기서만 : 돌려줄 때 「인식한 글」이라고 함께 알린다",
+                          "children": [],
+                          "createdAt": 1798100499225,
+                          "updatedAt": 1798100499225
+                        }
+                      ],
+                      "createdAt": 1798100499225,
+                      "updatedAt": 1798100499225
+                    }
+                  ],
+                  "createdAt": 1798100499225,
+                  "updatedAt": 1798100499225
+                },
+                {
+                  "id": "qVwenG4IdE08",
+                  "text": "workbench 본체 → 화면 : 어디를 읽었는지 알리기 `contract.workbench.agent.activity`",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798098797038,
+                  "note": "「회의록 · 결정한 것 읽음」. 부탁한 자리가 아니라 정말 돌려준 자리다\n일부만 읽었으면 : 「회의록 · 일부만 읽음」. 다 읽은 것처럼 보이지 않게 한다\n없는 문서면 : 「찾을 수 없음 · 회의록」"
+                },
+                {
+                  "id": "r0wRgvCHU0El",
+                  "text": "workbench 본체 → agent 본체 : 글 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 글, 블록 번호, 이어 읽을 자리\n너무 크면 : 제목만 주고 필요한 부분을 고르게 한다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798094867023
+                }
+              ],
+              "createdAt": 1798092807600,
+              "updatedAt": 1798100949305
+            }
+          ],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798098797038
+        },
+        {
+          "id": "kTiegZMwZlwu",
+          "text": "[언제든 : 사람이 그 줄을 누르면]",
+          "note": "찾는 동안에도, 다 끝난 뒤에도 된다. 에이전트의 일은 멈추지 않는다",
+          "children": [
+            {
+              "id": "4DYuoHgFv1Id",
+              "text": "사람 → 화면 : 찾은 곳이나 읽은 문서 열기 `command.document.open`",
+              "note": "그 자리로 가서 잠깐 밝힌다\n에이전트는 맡긴 때의 글을 읽었다. 그 뒤에 바뀐 문서면 「에이전트가 읽은 뒤에 바뀜」이라고 알린다",
+              "children": [],
+              "createdAt": 1798098797038,
+              "updatedAt": 1798098797038
+            }
+          ],
+          "createdAt": 1798098797038,
+          "updatedAt": 1798098797038
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798098797038
+    },
+    {
+      "id": "oTHyvgHooEKf",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "b0uc73uMlgO7",
+          "text": "주는 것 : 찾을 말이나 문서, 볼 수 있는 범위",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "tXWjh27GLF4H",
+          "text": "받는 것 : 글, 블록 번호, 문서의 자리",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798096188752
+    },
+    {
+      "id": "BnFLnTRh18NN",
+      "text": "history",
+      "children": [
+        {
+          "id": "DQJlD60WwOKP",
+          "text": "v4 : 말없이 일하던 단계마다 화면에 뜰 말을 넣음",
+          "children": [],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305,
+          "base": [
+            {
+              "id": "sr4mcF7Ywhz6",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "2uoJNIf5n3YO",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "vAwZZJvXEMW8",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "P2Y0aeyxBk0F",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "HSxl0L21fsbC",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798098797038
+            },
+            {
+              "id": "fg5krdl56VMm",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "9cgTOiNJ5wZX",
+                  "text": "[고르기 : 자리를 모르면 찾기부터, 알면 바로 읽기]",
+                  "note": "에이전트가 정한다. 몇 번이고 되풀이해도 된다\n화면에 알릴 때 늘 지키는 것\n한 줄 : 부탁 하나가 대화의 한 줄이다. 소식이 올 때마다 줄을 늘리지 않고 그 줄을 고친다\n묶음 : 한꺼번에 여럿을 부탁하면 한 묶음으로 접어 보인다. 「문서 3개 읽음」\n실제 일만 : 에이전트가 한다고 말한 것이 아니라 workbench 본체가 정말 한 일을 알린다. 왜 하는지는 에이전트가 따로 말한다\n글은 빼고 : 찾거나 읽은 글은 싣지 않는다. 찾은 말, 문서 이름, 자리, 개수만 싣는다\n남긴다 : 끝난 뒤에도 대화에 남아서 무엇을 보고 답했는지 나중에 볼 수 있다",
+                  "children": [
+                    {
+                      "id": "77Ep8DwnmPKv",
+                      "text": "[자리 찾기]",
+                      "children": [
+                        {
+                          "id": "4pvpav1QI0WD",
+                          "text": "agent 본체 → workbench 본체 : 찾기 부탁하기 `contract.host.executeCommand`",
+                          "note": "폴더 보기, 이름으로 찾기, 본문에서 찾기, 이어진 문서 찾기. 여럿을 한꺼번에 보낸다\n있는 것 : command.files.find\n새로 만들 것 : 본문에서 찾기, 이어진 문서(링크) 찾기",
+                          "children": [],
+                          "createdAt": 1798092807600,
+                          "updatedAt": 1798093360089
+                        },
+                        {
+                          "id": "hSMq0aR5TiL4",
+                          "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                          "children": [],
+                          "note": "workbench 본체가 안에서 하는 일이라 contract가 없다. 에이전트가 건너뛸 수 없게 command로도 내놓지 않는다",
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "3zhxOpb9c8Np",
+                          "text": "[막히면]",
+                          "note": "볼 수 있는 범위 밖이거나 허락되지 않은 곳일 때. 여기서 끝나고 아래로 가지 않는다",
+                          "children": [
+                            {
+                              "id": "2HfO0HUSX5Rb",
+                              "text": "workbench 본체 → 화면 : 막혔다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「막힘 · 인사 폴더 · 볼 수 있는 범위 밖」. 까닭까지 보인다",
+                              "children": [],
+                              "createdAt": 1798098797038,
+                              "updatedAt": 1798098797038
+                            },
+                            {
+                              "id": "6HbMExPfmo7C",
+                              "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다. 에이전트는 다른 길을 찾는다",
+                              "children": [],
+                              "createdAt": 1798098797038,
+                              "updatedAt": 1798098797038
+                            }
+                          ],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "5nBYW3NWIz2Z",
+                          "text": "workbench 본체 → 화면 : 무엇을 찾는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "실제로 넣은 말과 찾는 곳. 「\"출시 일정\" 찾는 중 · 회의록 폴더」\n폴더 보기 : 「폴더 보는 중 · 기획」\n새로 더할 것 : 부탁마다 다른 번호. 뒤에 오는 소식이 어느 줄의 것인지 안다. 찾은 말도 담는다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "z2gU7cPLAIdI",
+                          "text": "화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+                          "note": "도는 표시와 함께 보인다. 찾는 폴더는 파일 목록에도 표시한다. 접힌 폴더를 펼치지는 않는다",
+                          "children": [],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "Uk5Lt575mjOP",
+                          "text": "[반복 : 다 찾거나 한도에 닿을 때까지]",
+                          "children": [
+                            {
+                              "id": "BBNvi0AFgvU1",
+                              "text": "workbench 본체 → workbench 본체 : 사본과 디스크에서 찾기",
+                              "note": "맡아 둔 사본이 있는 문서는 사본에서, 나머지는 디스크에서 찾는다. 그래서 화면에 다시 묻지 않는다\n개수와 시간에 한도를 둔다. 사람이 멈추면 찾기도 멈춘다",
+                              "children": [],
+                              "createdAt": 1798093360089,
+                              "updatedAt": 1798094867023
+                            },
+                            {
+                              "id": "bvBZL0TtruPG",
+                              "text": "[1초가 넘게 걸리면]",
+                              "note": "금방 끝나면 건너뛴다. 줄이 깜빡이기만 하기 때문이다",
+                              "children": [
+                                {
+                                  "id": "MVMLAg7MbQKF",
+                                  "text": "workbench 본체 → 화면 : 어디까지 찾았는지 알리기 `contract.workbench.agent.activity`",
+                                  "note": "같은 줄을 고친다. 「문서 1,200개 가운데 340개 봄 · 3곳 찾음」\n1초에 한 번까지만 보낸다. 숫자는 써 보고 정할 것\n새로 더할 것 : 시작과 끝 사이의 「하는 중」",
+                                  "children": [],
+                                  "createdAt": 1798098797038,
+                                  "updatedAt": 1798098797038
+                                }
+                              ],
+                              "createdAt": 1798098797038,
+                              "updatedAt": 1798098797038
+                            }
+                          ],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "7FTQlXksYW1C",
+                          "text": "workbench 본체 → 화면 : 무엇을 찾았는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「\"출시 일정\" · 문서 3개에서 7곳」\n없으면 : 「\"출시 일정\" · 찾은 것 없음」. 헛걸음도 숨기지 않는다\n다 못 봤으면 : 「많아서 앞의 50곳만」, 「시간이 다 되어 멈춤」\n새로 더할 것 : 찾은 곳의 수, 문서 이름과 자리의 목록",
+                          "children": [],
+                          "createdAt": 1798092807600,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "8jFZh0YYU9WL",
+                          "text": "화면 → 화면 : 그 줄에 찾은 문서 목록 붙이기 `event.agent.acted`",
+                          "note": "접어 둔다. 펼치면 문서 이름과 자리(제목)가 보인다. 파일 목록의 그 문서에도 표시한다",
+                          "children": [],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "cHBkolp5siKB",
+                          "text": "workbench 본체 → agent 본체 : 찾은 자리 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 문서, 자리, 앞뒤 몇 줄, 모두 몇 곳인지\n많으면 : 잘랐다고 알리고 이어 볼 방법을 준다\n없으면 : 없다고 답하고 비슷한 이름을 준다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798098797038
+                        }
+                      ],
+                      "note": "글이 아니라 자리를 받는다. 못 찾으면 다른 낱말로 다시 찾는다",
+                      "createdAt": 1798092807600,
+                      "updatedAt": 1798098797038
+                    },
+                    {
+                      "id": "pBmblKlym640",
+                      "text": "[필요한 부분만 읽기]",
+                      "note": "문서 전체가 아니라 찾은 자리의 둘레부터 읽는다. 열린 문서와 닫힌 문서를 가르지 않는다",
+                      "children": [
+                        {
+                          "id": "4b0li9zL2IaD",
+                          "text": "agent 본체 → workbench 본체 : 읽기 부탁하기 `contract.host.executeCommand`",
+                          "note": "command.document.read",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798093360089
+                        },
+                        {
+                          "id": "3EqgCthayw3p",
+                          "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                          "note": "workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "eJTdwMKMcFiB",
+                          "text": "[막히면]",
+                          "note": "볼 수 있는 범위 밖이거나 허락되지 않은 곳일 때. 여기서 끝나고 아래로 가지 않는다",
+                          "children": [
+                            {
+                              "id": "EGQwxSAC7MZv",
+                              "text": "workbench 본체 → 화면 : 막혔다고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「막힘 · 인사 폴더 · 볼 수 있는 범위 밖」. 까닭까지 보인다",
+                              "children": [],
+                              "createdAt": 1798098797038,
+                              "updatedAt": 1798098797038
+                            },
+                            {
+                              "id": "LxKban94qDh9",
+                              "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다. 에이전트는 다른 길을 찾는다",
+                              "children": [],
+                              "createdAt": 1798098797038,
+                              "updatedAt": 1798098797038
+                            }
+                          ],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "nF9YtOcE27yI",
+                          "text": "workbench 본체 → 화면 : 무엇을 읽는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「문서 읽는 중 · 회의록 · 결정한 것」. 문서 이름에 읽는 자리(제목)까지 붙인다\n새로 더할 것 : 읽는 자리",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "BS9uNbWJE8L8",
+                          "text": "화면 → 화면 : 대화의 줄과 문서에 보이기 `event.agent.acted`",
+                          "note": "열린 문서면 : 읽는 자리에 옅게 「훑는 중」을 표시한다(실험). 글, 커서, 스크롤은 그대로다\n닫힌 문서면 : 열지 않는다. 대화의 줄과 파일 목록의 표시만 보인다",
+                          "children": [],
+                          "createdAt": 1798098797038,
+                          "updatedAt": 1798098797038
+                        },
+                        {
+                          "id": "DSnLfpMkKYfc",
+                          "text": "workbench 본체 → workbench 본체 : 처음 읽은 모습 고정하기",
+                          "note": "사본이 있는 문서는 사본을 읽는다. 없으면 디스크에서 읽고 그 모습을 사본으로 둔다. 다음에 읽어도 같은 글이다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798094867023
+                        },
+                        {
+                          "id": "HjjYPJd2PqYQ",
+                          "text": "[글이 없는 쪽이면 : 인식하고 돌아온다]",
+                          "note": "스캔한 PDF나 글이 든 그림일 때",
+                          "children": [
+                            {
+                              "id": "aldfeViT2WGy",
+                              "text": "[부르기 : 글자 인식하기 (OCR)] `iKEwEE3X5huf`",
+                              "children": [
+                                {
+                                  "id": "0ya9qINK9UZC",
+                                  "text": "주는 것 : 글이 없는 쪽, 빠르게 할지 꼼꼼히 할지",
+                                  "children": [],
+                                  "createdAt": 1798100499225,
+                                  "updatedAt": 1798100499225
+                                },
+                                {
+                                  "id": "Ef7q6Oc2Ipiw",
+                                  "text": "받는 것 : 글, 글자의 자리, 확실한 정도, 못 읽은 곳",
+                                  "children": [],
+                                  "createdAt": 1798100499225,
+                                  "updatedAt": 1798100499225
+                                },
+                                {
+                                  "id": "XaL2ckbCivWo",
+                                  "text": "여기서만 : 꼼꼼히 한다. 읽을 쪽만 한다",
+                                  "children": [],
+                                  "createdAt": 1798100499225,
+                                  "updatedAt": 1798100499225
+                                },
+                                {
+                                  "id": "WNxee1l4c2hB",
+                                  "text": "여기서만 : 돌려줄 때 「인식한 글」이라고 함께 알린다",
+                                  "children": [],
+                                  "createdAt": 1798100499225,
+                                  "updatedAt": 1798100499225
+                                }
+                              ],
+                              "createdAt": 1798100499225,
+                              "updatedAt": 1798100499225
+                            }
+                          ],
+                          "createdAt": 1798100499225,
+                          "updatedAt": 1798100499225
+                        },
+                        {
+                          "id": "qVwenG4IdE08",
+                          "text": "workbench 본체 → 화면 : 어디를 읽었는지 알리기 `contract.workbench.agent.activity`",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798098797038,
+                          "note": "「회의록 · 결정한 것 읽음」. 부탁한 자리가 아니라 정말 돌려준 자리다\n일부만 읽었으면 : 「회의록 · 일부만 읽음」. 다 읽은 것처럼 보이지 않게 한다\n없는 문서면 : 「찾을 수 없음 · 회의록」"
+                        },
+                        {
+                          "id": "r0wRgvCHU0El",
+                          "text": "workbench 본체 → agent 본체 : 글 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 글, 블록 번호, 이어 읽을 자리\n너무 크면 : 제목만 주고 필요한 부분을 고르게 한다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798094867023
+                        }
+                      ],
+                      "createdAt": 1798092807600,
+                      "updatedAt": 1798100499225
+                    }
+                  ],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798098797038
+                },
+                {
+                  "id": "kTiegZMwZlwu",
+                  "text": "[언제든 : 사람이 그 줄을 누르면]",
+                  "note": "찾는 동안에도, 다 끝난 뒤에도 된다. 에이전트의 일은 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "4DYuoHgFv1Id",
+                      "text": "사람 → 화면 : 찾은 곳이나 읽은 문서 열기 `command.document.open`",
+                      "note": "그 자리로 가서 잠깐 밝힌다\n에이전트는 맡긴 때의 글을 읽었다. 그 뒤에 바뀐 문서면 「에이전트가 읽은 뒤에 바뀜」이라고 알린다",
+                      "children": [],
+                      "createdAt": 1798098797038,
+                      "updatedAt": 1798098797038
+                    }
+                  ],
+                  "createdAt": 1798098797038,
+                  "updatedAt": 1798098797038
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798098797038
+            },
+            {
+              "id": "oTHyvgHooEKf",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "b0uc73uMlgO7",
+                  "text": "주는 것 : 찾을 말이나 문서, 볼 수 있는 범위",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "tXWjh27GLF4H",
+                  "text": "받는 것 : 글, 블록 번호, 문서의 자리",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798096188752
+            }
+          ]
+        },
+        {
+          "id": "qnXGClMMPFaU",
+          "text": "v3 : 스캔한 문서는 글자 인식을 돌아오게 함",
+          "children": [
+            {
+              "id": "Jf3imXHNEeBq",
+              "text": "새로 : [글이 없는 쪽이면 : 인식하고 돌아온다]",
+              "children": [],
+              "createdAt": 1798100972865,
+              "updatedAt": 1798100972865
+            },
+            {
+              "id": "GXijV6Cxq3fQ",
+              "text": "새로 : [부르기 : 글자 인식하기 (OCR)] `iKEwEE3X5huf`",
+              "children": [],
+              "createdAt": 1798100972865,
+              "updatedAt": 1798100972865
+            }
+          ],
+          "createdAt": 1798100499225,
+          "updatedAt": 1798100499225,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "pBmblKlym640": [
+                "4b0li9zL2IaD",
+                "3EqgCthayw3p",
+                "eJTdwMKMcFiB",
+                "nF9YtOcE27yI",
+                "BS9uNbWJE8L8",
+                "DSnLfpMkKYfc",
+                "qVwenG4IdE08",
+                "r0wRgvCHU0El"
+              ]
+            }
+          }
+        },
+        {
+          "id": "0LZAkGkGuVca",
+          "text": "v2 : 찾고 읽는 동안 화면에 남길 말과 보이는 자리를 정함",
+          "children": [
+            {
+              "id": "6il7fGAovYeW",
+              "text": "새로 : 사람",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "1mT9AtK61Sj6",
+              "text": "고침 : 고르기 : 자리를 모르면 찾기부터, 알면 바로 읽기",
+              "children": [
+                {
+                  "id": "dl2YaKQ6BrzD",
+                  "text": "메모 : 「에이전트가 정한다. 몇 번이고 되풀이해도 된다」 → 「에이전트가 정한다. 몇 번이고 되풀이해도 된다 화면에 알릴 때 늘 지키는 것 한 줄 : 부탁 하나가 대화의 한 줄이다. 소식이 올 때마다 줄을 늘리지 않고 그 줄을 고친다 묶음 : 한꺼번에 여럿을 부탁하면 한 묶음으로 접어 보인다. 「문서 3개 읽음」 실제 일만 : 에이전트가 한다고 말한 것이 아니라 workbench 본체가 정말 한 일을 알린다. 왜 하는지는 에이전트가 따로 말한다 글은 빼고 : 찾거나 읽은 글은 싣지 않는다. 찾은 말, 문서 이름, 자리, 개수만 싣는다 남긴다 : 끝난 뒤에도 대화에 남아서 무엇을 보고 답했는지 나중에 볼 수 있다」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "qx2uMFXKzvwS",
+              "text": "고침 : 범위와 권한 확인하기",
+              "children": [
+                {
+                  "id": "kgGDdG5WV0nA",
+                  "text": "메모 : 「workbench 본체가 안에서 하는 일이라 contract가 없다. 에이전트가 건너뛸 수 없게 command로도 내놓지 않는다 막히면 : 까닭을 결과로 돌려주고, 막혔다고 화면에 알린다」 → 「workbench 본체가 안에서 하는 일이라 contract가 없다. 에이전트가 건너뛸 수 없게 command로도 내놓지 않는다」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "wkLzPKOOCLkK",
+              "text": "새로 : [막히면]",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "Z2fHFUFOk7Bb",
+              "text": "새로 : workbench 본체 → 화면 : 막혔다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "3l8z5z8CxJt2",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "8krxdcwsj0aV",
+              "text": "고침 : 무엇을 찾는지 알리기",
+              "children": [
+                {
+                  "id": "OjAPFi0zbpgg",
+                  "text": "이름 : 「시작 알리기」 → 「무엇을 찾는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                },
+                {
+                  "id": "4UaWtDFM5SlB",
+                  "text": "메모 : 「어디에서 무엇을 찾는지」 → 「실제로 넣은 말과 찾는 곳. 「\"출시 일정\" 찾는 중 · 회의록 폴더」 폴더 보기 : 「폴더 보는 중 · 기획」 새로 더할 것 : 부탁마다 다른 번호. 뒤에 오는 소식이 어느 줄의 것인지 안다. 찾은 말도 담는다」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "b5eQDbg557GG",
+              "text": "새로 : 화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "PTKUG4fFdpYM",
+              "text": "새로 : [반복 : 다 찾거나 한도에 닿을 때까지]",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "dIdWh6AbAmmc",
+              "text": "옮김 : 사본과 디스크에서 찾기",
+              "children": [
+                {
+                  "id": "X0KDMsTNO27W",
+                  "text": "자리 : 「[자리 찾기] 안, 시작 알리기 다음」 → 「[반복 : 다 찾거나 한도에 닿을 때까지] 안, 맨 앞」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "Ak4BvdH9buPr",
+              "text": "새로 : [1초가 넘게 걸리면]",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "sg4XwocMs2Tj",
+              "text": "새로 : workbench 본체 → 화면 : 어디까지 찾았는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "9ebjQHbhmL3z",
+              "text": "고침 : 무엇을 찾았는지 알리기",
+              "children": [
+                {
+                  "id": "994K62zixf2a",
+                  "text": "이름 : 「끝 알리기」 → 「무엇을 찾았는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                },
+                {
+                  "id": "Mq8wbIzOf1M1",
+                  "text": "메모 : 「몇 곳을 찾았는지, 막힘, 시간 넘김. 찾은 글은 담지 않는다」 → 「「\"출시 일정\" · 문서 3개에서 7곳」 없으면 : 「\"출시 일정\" · 찾은 것 없음」. 헛걸음도 숨기지 않는다 다 못 봤으면 : 「많아서 앞의 50곳만」, 「시간이 다 되어 멈춤」 새로 더할 것 : 찾은 곳의 수, 문서 이름과 자리의 목록」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "g485zEqEA14p",
+              "text": "새로 : 화면 → 화면 : 그 줄에 찾은 문서 목록 붙이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "vt3zolx4ew65",
+              "text": "고침 : 범위와 권한 확인하기",
+              "children": [
+                {
+                  "id": "3vHUlhRZQeI5",
+                  "text": "메모 : 「막히면 : 까닭을 결과로 돌려주고, 막혔다고 화면에 알린다」 → 「workbench 본체가 안에서 하는 일이다. 에이전트가 건너뛸 수 없다」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "GQSxNAe2oKCV",
+              "text": "새로 : [막히면]",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "6r63XYOrico4",
+              "text": "새로 : workbench 본체 → 화면 : 막혔다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "trRfRypKpp6T",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "AtuUiyatt5sY",
+              "text": "고침 : 무엇을 읽는지 알리기",
+              "children": [
+                {
+                  "id": "nxpv2gajYQ6A",
+                  "text": "이름 : 「시작 알리기」 → 「무엇을 읽는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                },
+                {
+                  "id": "Kk3ihL4zxDQu",
+                  "text": "메모 : 「어느 문서를 읽는지. 보고 있는 문서면 그 자리를 옅게 보인다」 → 「「문서 읽는 중 · 회의록 · 결정한 것」. 문서 이름에 읽는 자리(제목)까지 붙인다 새로 더할 것 : 읽는 자리」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "jG7CcVAcmE8K",
+              "text": "새로 : 화면 → 화면 : 대화의 줄과 문서에 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "T2hr1oW6DHpS",
+              "text": "고침 : 어디를 읽었는지 알리기",
+              "children": [
+                {
+                  "id": "pLlJzvhP5Bzs",
+                  "text": "이름 : 「끝 알리기」 → 「어디를 읽었는지 알리기」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                },
+                {
+                  "id": "jLdY0NrWG5w2",
+                  "text": "메모 : 「없음」 → 「「회의록 · 결정한 것 읽음」. 부탁한 자리가 아니라 정말 돌려준 자리다 일부만 읽었으면 : 「회의록 · 일부만 읽음」. 다 읽은 것처럼 보이지 않게 한다 없는 문서면 : 「찾을 수 없음 · 회의록」」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                },
+                {
+                  "id": "555ZI1Mse6x9",
+                  "text": "자리 : 「[필요한 부분만 읽기] 안, 글 돌려주기 다음」 → 「[필요한 부분만 읽기] 안, 처음 읽은 모습 고정하기 다음」",
+                  "children": [],
+                  "createdAt": 1798100505389,
+                  "updatedAt": 1798100505389
+                }
+              ],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "VdWc5cWkSU5s",
+              "text": "새로 : [언제든 : 사람이 그 줄을 누르면]",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            },
+            {
+              "id": "Vs9Ta0GX4HTT",
+              "text": "새로 : 사람 → 화면 : 찾은 곳이나 읽은 문서 열기 `command.document.open`",
+              "children": [],
+              "createdAt": 1798100505389,
+              "updatedAt": 1798100505389
+            }
+          ],
+          "createdAt": 1798098797038,
+          "updatedAt": 1798098797038,
+          "undo": {
+            "nodes": {
+              "9cgTOiNJ5wZX": {
+                "text": "[고르기 : 자리를 모르면 찾기부터, 알면 바로 읽기]",
+                "note": "에이전트가 정한다. 몇 번이고 되풀이해도 된다"
+              },
+              "hSMq0aR5TiL4": {
+                "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                "note": "workbench 본체가 안에서 하는 일이라 contract가 없다. 에이전트가 건너뛸 수 없게 command로도 내놓지 않는다\n막히면 : 까닭을 결과로 돌려주고, 막혔다고 화면에 알린다"
+              },
+              "5nBYW3NWIz2Z": {
+                "text": "workbench 본체 → 화면 : 시작 알리기 `contract.workbench.agent.activity`",
+                "note": "어디에서 무엇을 찾는지"
+              },
+              "7FTQlXksYW1C": {
+                "text": "workbench 본체 → 화면 : 끝 알리기 `contract.workbench.agent.activity`",
+                "note": "몇 곳을 찾았는지, 막힘, 시간 넘김. 찾은 글은 담지 않는다"
+              },
+              "3EqgCthayw3p": {
+                "text": "workbench 본체 → workbench 본체 : 범위와 권한 확인하기",
+                "note": "막히면 : 까닭을 결과로 돌려주고, 막혔다고 화면에 알린다"
+              },
+              "nF9YtOcE27yI": {
+                "text": "workbench 본체 → 화면 : 시작 알리기 `contract.workbench.agent.activity`",
+                "note": "어느 문서를 읽는지. 보고 있는 문서면 그 자리를 옅게 보인다"
+              },
+              "qVwenG4IdE08": {
+                "text": "workbench 본체 → 화면 : 끝 알리기 `contract.workbench.agent.activity`"
+              }
+            },
+            "children": {
+              "sr4mcF7Ywhz6": [
+                "vAwZZJvXEMW8",
+                "P2Y0aeyxBk0F",
+                "HSxl0L21fsbC"
+              ],
+              "fg5krdl56VMm": [
+                "9cgTOiNJ5wZX"
+              ],
+              "77Ep8DwnmPKv": [
+                "4pvpav1QI0WD",
+                "hSMq0aR5TiL4",
+                "5nBYW3NWIz2Z",
+                "BBNvi0AFgvU1",
+                "7FTQlXksYW1C",
+                "cHBkolp5siKB"
+              ],
+              "pBmblKlym640": [
+                "4b0li9zL2IaD",
+                "3EqgCthayw3p",
+                "nF9YtOcE27yI",
+                "DSnLfpMkKYfc",
+                "r0wRgvCHU0El",
+                "qVwenG4IdE08"
+              ]
+            }
+          }
+        },
+        {
+          "id": "4YvS60jorcZf",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798098797038,
+          "updatedAt": 1798098797038
+        }
+      ],
+      "createdAt": 1798098797038,
+      "updatedAt": 1798100949305
+    }
+  ],
+  "createdAt": 1798096188752,
+  "updatedAt": 1798100972867
+}

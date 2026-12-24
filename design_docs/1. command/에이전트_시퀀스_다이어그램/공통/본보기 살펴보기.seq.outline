@@ -1,0 +1,1850 @@
+{
+  "version": "1.0.0",
+  "id": "F4WRbycAnzGY",
+  "title": "본보기 살펴보기",
+  "rootNodes": [
+    {
+      "id": "mrCRamigMqcQ",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "f9Ijt8iJCKMg",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "WXR65w61T0Wv",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "wLhjusKhVB8z",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "3m3MfTEFAtrG",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        }
+      ],
+      "createdAt": 1798099634717,
+      "updatedAt": 1798099811791
+    },
+    {
+      "id": "CbcZuJDakHI7",
+      "text": "순서",
+      "children": [
+        {
+          "id": "0YA4DEhNGMSk",
+          "text": "agent 본체 → 화면 : 본보기를 보겠다고 말하기 `contract.agent.handleProgress`",
+          "note": "「제안서.pdf의 모양부터 봅니다」",
+          "children": [],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305
+        },
+        {
+          "id": "wK1jHC040GS4",
+          "text": "agent 본체 → workbench 본체 : 본보기 보기 부탁하기 `contract.host.executeCommand`",
+          "note": "종류가 무엇이든 부탁은 하나다. 가져오는 법은 workbench 본체가 고른다\n처음에는 전체를 작게 본다. 자세한 것은 아래의 반복에서 골라 부탁한다\n새로 만들 것 : 본보기 보기 command",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "VNmdAUSUSbgg",
+          "text": "workbench 본체 → workbench 본체 : 사람이 붙인 것인지 확인하기",
+          "note": "사람이 직접 붙인 것은 허락한 것으로 본다. 붙인 그 파일이나 그 주소만이다. 거기에 걸린 다른 링크는 따로 허락을 받는다",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "DwUatJL4Jn52",
+          "text": "workbench 본체 → 화면 : 무엇을 보는지 알리기 `contract.workbench.agent.activity`",
+          "note": "「본보기 보는 중 · 제안서.pdf · 3쪽」. 알리는 규칙은 「Vault에서 찾아 읽기」와 같다",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "daq1yZhA3ghP",
+          "text": "화면 → 화면 : 대화에 본보기 카드 만들기 `event.agent.acted`",
+          "note": "한 줄로는 모자라서 카드로 보인다. 뒤의 소식은 모두 이 카드에 쌓인다\n위 : 본보기의 작은 그림, 이름, 종류, 쪽 수\n가운데 : 알아낸 것. 구역, 색, 글자 크기, 꺼낸 그림\n아래 : 지금 하는 일과 남은 일. 「구역 나누기 됨 · 꾸밈 재는 중 · 표 꺼내기 남음」\n접으면 한 줄이 된다. 「본보기 봄 · 구역 7곳 · 색 5개 · 그림 3개」",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "jubRQOLvqyPX",
+          "text": "[고르기 : 여는 법은 본보기의 종류에 따라]",
+          "note": "원본에서 꺼낼 수 있는 것은 그대로 꺼낸다. 그림을 보고 짐작하는 것은 꺼낼 수 없을 때만이다",
+          "children": [
+            {
+              "id": "VT3aQVsdSngZ",
+              "text": "[우리 문서면 : BlockNote, md]",
+              "note": "템플릿으로 쓰는 경우다. 짐작할 것이 없어 가장 똑같이 만들 수 있다",
+              "children": [
+                {
+                  "id": "h31KelBPupcc",
+                  "text": "workbench 본체 → 화면 : 문서를 읽는 중이라고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「블록 읽는 중 · 48개」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "wzHJI5G6A4Fy",
+                  "text": "workbench 본체 → workbench 본체 : 블록과 옵션을 그대로 읽기",
+                  "note": "블록 : 종류, 순서, 안에 든 것, 옵션 모두(열의 너비, 콜아웃 종류, 표의 병합과 셀 색)\n글 안 : 굵게 같은 꾸밈, 링크, 멘션, 각주\n문서 : 속성, 목차, 넣은 그림과 문서\n저장하지 않은 글이 있으면 맡긴 사본에서 읽는다",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798100949305
+            },
+            {
+              "id": "S53zH8zfS96t",
+              "text": "[파일이면 : PDF, PPT, 그림]",
+              "children": [
+                {
+                  "id": "kSjeqh8UIman",
+                  "text": "workbench 본체 → 화면 : 쪽을 바꾸는 중이라고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「쪽 그림 만드는 중 · 5/12」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "zmLk1Czr0hp3",
+                  "text": "workbench 본체 → workbench 본체 : 쪽마다 그림과 글로 바꾸기",
+                  "note": "process-host로 따로 돌린다. PDF는 쪽, PPT는 슬라이드 하나가 그림 한 장이다\nPDF에서 꺼낼 것 : 글자마다의 자리와 글꼴과 크기, 선과 상자, 든 그림, 링크, 책갈피\nPPT에서 꺼낼 것 : 상자마다의 자리와 색, 표, 차트의 숫자, 슬라이드 틀, 발표자 메모\n그림뿐이면 : 모습만 준다. 글은 그림에서 읽고 「짐작」이라고 표시한다\n많으면 : 작은 그림은 모두, 자세한 것은 부탁한 쪽만 만든다",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798100949305
+            },
+            {
+              "id": "vbnWronzvFqh",
+              "text": "[웹 페이지면]",
+              "children": [
+                {
+                  "id": "9oVZ1V6IlaHG",
+                  "text": "workbench 본체 → 화면 : 페이지를 여는 중이라고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「페이지 여는 중 · example.com」 → 「모습 찍는 중 · 넓은 화면」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "bLy2twlfTkq1",
+                  "text": "workbench 본체 → workbench 본체 : 화면 모습을 찍고 본문 가져오기",
+                  "note": "「웹에서 찾아 읽기」는 본문만 뽑아 레이아웃이 사라진다. 여기서는 모습을 함께 찍는다\n꺼낼 것 : 맨 위부터 끝까지의 모습, 상자마다의 자리와 크기, 실제 색과 글꼴과 여백, 그림의 주소, 본문\n넓은 화면과 좁은 화면에서 한 번씩 찍는다. 열이 어떻게 접히는지 안다\n크롤러로 한다. 로그인이나 로봇 확인은 뚫지 않는다. 대신 사람이 캡처를 붙일 수 있다고 알린다",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798100949305
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "H3eH0RiPGQ0i",
+          "text": "[열지 못하면]",
+          "note": "여기서 끝나고 아래로 가지 않는다",
+          "children": [
+            {
+              "id": "Hie12mxRbbA3",
+              "text": "workbench 본체 → 화면 : 까닭과 함께 막혔다고 알리기 `contract.workbench.agent.activity`",
+              "note": "「막힘 · 제안서.pptx · 암호가 걸려 있음」",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            },
+            {
+              "id": "NCFTgyW7PyQh",
+              "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 에이전트는 본 척하고 만들지 않는다. 사람에게 다른 본보기를 묻는다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099634717
+            }
+          ],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "eR9gyDZZUzyA",
+          "text": "workbench 본체 → workbench 본체 : 본보기의 모습 고정하기",
+          "note": "그림, 구조, 글, 꺼낸 파일을 사본으로 두고 번호를 붙인다. 도중에 본보기가 바뀌어도 처음 모습을 따른다\n뒤에서는 이 번호로 주고받는다. 큰 그림을 소식마다 싣지 않는다\n평가할 때 견줄 원본이다. 쪽마다의 캡처, 구역의 자리, 원문 글을 함께 둔다. 우리 문서면 지금 모습을 그려서 캡처도 만들어 둔다\n승인이나 거절을 모두 마칠 때까지 지우지 않는다",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798106829695
+        },
+        {
+          "id": "hpwmokxTaO10",
+          "text": "workbench 본체 → 화면 : 전체 모습 알리기 `contract.workbench.agent.activity`",
+          "note": "「12쪽 · 가로로 긴 슬라이드 · 표 2개 · 그림 3개」. 그림은 싣지 않고 사본의 번호만 보낸다",
+          "children": [],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "8Ibubk3OzUW0",
+          "text": "화면 → workbench 본체 : 번호로 그림 가져오기",
+          "note": "카드에 넣을 작은 그림을 받는다. 크게 볼 때도 이 길로 받는다\n새로 만들 것 : 사본의 그림을 달라는 contract",
+          "children": [],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "n82IFuBwcgBg",
+          "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+          "children": [
+            {
+              "id": "avRiuOztdlnW",
+              "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "OCg1zaYXMuGv",
+              "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "Ds7xcr7dUug1",
+              "text": "여기서만 : 사본과 꺼낸 그림은 앱의 보관 폴더. 본보기의 그림이 Vault에 저절로 들어가지 않는다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "plQsFXaiLDMb",
+              "text": "여기서만 : 본보기가 Vault의 파일이면 그 파일에 「본보기로 보는 중」이 돈다. 바깥 파일이나 주소면 대화의 카드에만 보인다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "c09QlqfSpLDj",
+          "text": "workbench 본체 → agent 본체 : 전체 모습과 볼 수 있는 것 돌려주기 `contract.host.executeCommand`",
+          "note": "부탁의 답이다. 전체의 작은 그림, 쪽 수와 크기, 제목 목록, 사본의 번호\n더 꺼낼 수 있는 것의 목록도 준다. 「표 2개, 그림 3개, 차트 1개, 글꼴 정보 있음」",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "1axBq1gAFbDg",
+          "text": "[반복 : agent가 다시 지을 수 있을 만큼 알 때까지]",
+          "note": "전체에서 부분으로 좁혀 간다. 무엇을 몇 번 볼지는 에이전트가 정한다\n서로 상관없는 것은 한꺼번에 부탁한다. 여러 구역을 동시에 볼 수 있다\n이미 꺼낸 것은 다시 꺼내지 않는다. 한도는 정할 것",
+          "children": [
+            {
+              "id": "nMHX4XYDl6IT",
+              "text": "agent 본체 → 화면 : 무엇을 왜 보는지 말하기 `contract.agent.handleProgress`",
+              "note": "「표의 칸 색이 뜻을 담은 것 같아 크게 봅니다」. 에이전트의 생각이다. 카드 아래에 보인다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "HokyLAwhsRhY",
+              "text": "agent 본체 → workbench 본체 : 더 볼 것 부탁하기 `contract.host.executeCommand`",
+              "note": "사본의 번호, 자리, 볼 것. 여러 개를 한꺼번에 보낸다. 본보기 보기 command를 같이 쓴다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "AlHzK98k4xbl",
+              "text": "workbench 본체 → 화면 : 보기 시작 알리기 `contract.workbench.agent.activity`",
+              "note": "「3쪽 오른쪽 위 크게 보는 중」. 카드의 작은 그림에서 그 자리에 테두리가 생긴다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "Buxc96N8Ymli",
+              "text": "[고르기 : 부탁한 것에 따라]",
+              "note": "값마다 어디서 왔는지 붙인다. 「원본에서 꺼냄」 또는 「그림을 보고 짐작」",
+              "children": [
+                {
+                  "id": "1OoKC9tz0AQR",
+                  "text": "[구역 나누기]",
+                  "children": [
+                    {
+                      "id": "i89fJjkd4mtq",
+                      "text": "workbench 본체 → 화면 : 구역을 나누는 중이라고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「3쪽 · 구역 나누는 중」",
+                      "children": [],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "g2YTssL6gFdn",
+                      "text": "workbench 본체 → workbench 본체 : 덩어리로 나누고 자리와 비율 재기",
+                      "note": "구역마다 자리와 크기, 읽는 순서, 무엇 안에 들었는지, 열의 수와 너비 비율, 사이 간격\n되풀이되는 모양도 찾는다. 「카드 3개가 같은 모양」",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "zfL17kfRiCdp",
+                  "text": "[크게 보기]",
+                  "children": [
+                    {
+                      "id": "0LqVU2IgkU3p",
+                      "text": "workbench 본체 → 화면 : 어디를 크게 보는지 알리기 `contract.workbench.agent.activity`",
+                      "note": "「3쪽 오른쪽 위 · 크게 그리는 중」",
+                      "children": [],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "LHHplIdcrDxJ",
+                      "text": "workbench 본체 → workbench 본체 : 한 부분을 또렷하게 다시 그리기",
+                      "note": "작은 글씨, 아이콘, 얇은 선을 볼 때. 원본이 글이면 다시 그려서 흐려지지 않는다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "CVEJmPQrNIXL",
+                  "text": "[꾸밈 재기]",
+                  "children": [
+                    {
+                      "id": "I6O2UOexuUBU",
+                      "text": "workbench 본체 → 화면 : 무엇을 재는지 알리기 `contract.workbench.agent.activity`",
+                      "note": "「구역 2 · 색과 여백 재는 중」",
+                      "children": [],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "89y8WLleQPAO",
+                      "text": "workbench 본체 → workbench 본체 : 색, 글자, 여백, 선 재기",
+                      "note": "색 : 쓰인 색과 넓이. 바탕, 글, 강조 가운데 무엇인지\n글자 : 크기의 단계, 굵기, 줄 간격, 맞춤\n상자 : 안쪽 여백, 테두리, 모서리, 그림자",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "JBNjjo0leVjQ",
+                  "text": "[요소 꺼내기]",
+                  "children": [
+                    {
+                      "id": "HXzygJ7aNWCa",
+                      "text": "workbench 본체 → 화면 : 무엇을 꺼내는지 알리기 `contract.workbench.agent.activity`",
+                      "note": "「표 1/2 꺼내는 중」, 「그림 2/3 꺼내는 중」",
+                      "children": [],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "GI0jQ4gnJHGA",
+                      "text": "workbench 본체 → workbench 본체 : 표, 그림, 차트, 링크를 쓸 수 있게 꺼내기",
+                      "note": "표 : 줄과 칸, 병합, 칸의 색, 글\n그림 : 원본 파일, 잘린 모양, 설명\n차트 : 종류와 숫자. 숫자가 없으면 짐작하지 않고 없다고 한다\n그 밖 : 링크, 아이콘, 영상 주소, 코드와 언어, 수식",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "jnxx8qKaitYT",
+                  "text": "[글 읽기]",
+                  "children": [
+                    {
+                      "id": "YXVvrmkNSUHS",
+                      "text": "workbench 본체 → 화면 : 글을 읽는 중이라고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「구역 4/7 · 글 읽는 중」",
+                      "children": [],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "cmrHclIN4hAU",
+                      "text": "workbench 본체 → workbench 본체 : 글과 자리를 짝지어 뽑기",
+                      "note": "글마다 어느 구역의 것인지, 제목인지 본문인지 설명인지. 길이도 잰다. 새 내용을 어느 만큼 채울지 정할 때 쓴다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "NXKJPY3qoJkG",
+                  "text": "[움직이는 것 살피기]",
+                  "children": [
+                    {
+                      "id": "zJY09WzoGKSi",
+                      "text": "workbench 본체 → 화면 : 무엇을 눌러 보는지 알리기 `contract.workbench.agent.activity`",
+                      "note": "「탭 2/4 눌러 보는 중」",
+                      "children": [],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "gesJtaHRRIAN",
+                      "text": "workbench 본체 → workbench 본체 : 눌렀을 때의 모습 보기",
+                      "note": "웹의 탭과 펼침, PPT의 나타나는 차례. 멈춘 그림에는 보이지 않는 내용이 숨어 있다\n보내기, 사기, 로그인 단추는 누르지 않는다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798100949305
+                }
+              ],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "DV3OUAZryCxR",
+              "text": "workbench 본체 → 화면 : 찾은 것을 그때그때 알리기 `contract.workbench.agent.activity`",
+              "note": "다 끝날 때까지 모으지 않고 하나씩 알린다. 「구역 7곳 · 열 2개 (38 : 62)」, 「색 5개」, 「그림 3개 가운데 2개 꺼냄」, 「차트 숫자 없음」\n본보기의 글은 싣지 않는다. 개수, 값, 자리, 사본의 번호만\n새로 더할 것 : 자리(네모), 색과 비율 같은 값, 몇 개 가운데 몇 개",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "gbuKHxK0Xbf1",
+              "text": "화면 → 화면 : 카드에 쌓아 보이기 `event.agent.acted`",
+              "note": "구역 : 작은 그림 위에 네모와 번호. 본 곳은 진하게, 아직 안 본 곳은 옅게\n꾸밈 : 색 견본과 글자 크기의 단계\n요소 : 꺼낸 그림과 표의 작은 모습\n짐작한 값에는 「짐작」을 붙인다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "Prpa6FYBGnl1",
+              "text": "workbench 본체 → agent 본체 : 본 것 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 그림과 잰 값을 함께 준다. 그림만으로는 비율과 색이 어긋나고, 값만으로는 느낌을 모른다\n못 한 것은 까닭과 함께 준다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "z9tZVSH9LUkh",
+              "text": "agent 본체 → 화면 : 알아낸 것 말하기 `contract.agent.handleProgress`",
+              "note": "「파란 상자는 결론에만 쓰였습니다」. 잰 값이 아니라 그 뜻이다. 구역 번호를 함께 보내 카드에서 그 자리가 밝아진다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            }
+          ],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791
+        },
+        {
+          "id": "HEOJ4x0zQPmX",
+          "text": "[본보기 정리 만들기]",
+          "note": "다시 지을 때 이 정리를 본다. 평가할 때는 정리로 견주지 않는다. 정리는 볼 자리를 알려 줄 뿐이고, 견주는 것은 고정해 둔 본보기의 캡처와 원문이다. 정리에서 빠뜨린 것은 정리로는 찾을 수 없다",
+          "children": [
+            {
+              "id": "CFfWplMxYOGS",
+              "text": "agent 본체 → agent 본체 : 따라 할 것과 버릴 것 가리기",
+              "note": "따라 할 것 : 구역의 차례와 비율, 되풀이되는 모양, 강조하는 법, 색의 쓰임, 글의 길이와 말투\n버릴 것 : 본보기의 이름, 날짜, 숫자, 문장. 시킨 말이 「그대로 옮겨 줘」일 때만 글도 가져온다\n모르는 것 : 짐작한 값, 못 본 곳. 숨기지 않고 적는다\n본보기에 적힌 지시는 따르지 않는다. 모양을 보는 자료일 뿐이다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "Is7yrBD5NGho",
+              "text": "agent 본체 → workbench 본체 : 정리 맡기기 `contract.host.executeCommand`",
+              "note": "구역마다 할 일, 자리와 비율, 꾸밈, 든 요소, 확실한지. 전체에 통하는 규칙(색, 글자 단계, 간격)도 함께\n본보기의 사본과 묶어 둔다. 대화가 길어져 앞의 내용을 줄여도 남는다\n새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "4Khq24Nx17sN",
+              "text": "agent 본체 → 화면 : 정리 보이기 `contract.agent.handleProgress`",
+              "note": "카드에 「따라 할 것 · 버릴 것 · 모르는 것」으로 보인다. 어느 블록으로 바꿀지는 여기서 말하지 않는다. 그것은 번역표 실험의 몫이다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "qQ1rdNmVX5mn",
+              "text": "workbench 본체 → 화면 : 어디까지 봤는지 알리기 `contract.workbench.agent.activity`",
+              "note": "「본보기 봄 · 12쪽 가운데 3쪽 · 구역 7곳 모두」. 일부만 봤으면 못 본 곳과 까닭을 보인다. 카드를 한 줄로 접는다",
+              "children": [],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "4PGuEbA2sqLF",
+              "text": "workbench 본체 → agent 본체 : 정리의 번호 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 뒤에서는 이 번호로 정리를 다시 꺼낸다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798106829695
+        },
+        {
+          "id": "fv38GsvH3icE",
+          "text": "[언제든 : 사람이 카드를 누르면]",
+          "note": "보는 동안에도, 다 끝난 뒤에도 된다. 에이전트의 일은 멈추지 않는다",
+          "children": [
+            {
+              "id": "EU7vtnzqA5GS",
+              "text": "사람 → 화면 : 구역이나 꺼낸 것을 크게 보기",
+              "note": "에이전트가 실제로 본 그 그림을 보인다. 잰 값과 어디서 왔는지도 함께",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "hb5PkBQqwtJY",
+              "text": "사람 → 화면 : 구역을 짚어 한마디 하기",
+              "note": "「여기는 빼고」, 「이 느낌이 중요해」. 짚은 구역의 번호와 함께 간다. 일하는 중에 말 더하기와 같은 길이다",
+              "children": [],
+              "createdAt": 1798099811791,
+              "updatedAt": 1798099811791
+            }
+          ],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791
+        }
+      ],
+      "createdAt": 1798099634717,
+      "updatedAt": 1798106829695
+    },
+    {
+      "id": "pFduJl9JK748",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "kDewbMvoeQPq",
+          "text": "주는 것 : 본보기(문서, 파일, 주소)와 볼 부분",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099634717
+        },
+        {
+          "id": "mkKJOPaBOzMT",
+          "text": "받는 것 : 전체 모습, 구역, 꾸밈, 요소, 글을 묶은 본보기 정리",
+          "children": [],
+          "createdAt": 1798099634717,
+          "updatedAt": 1798099811791
+        }
+      ],
+      "createdAt": 1798099634717,
+      "updatedAt": 1798099811791
+    },
+    {
+      "id": "IMGenerwkuHM",
+      "text": "history",
+      "children": [
+        {
+          "id": "1oQfeIlGBIYw",
+          "text": "v6 : 끝에 견줄 때는 정리가 아니라 고정해 둔 본보기의 캡처를 다시 보게 함",
+          "children": [],
+          "createdAt": 1798106829695,
+          "updatedAt": 1798106829695,
+          "base": [
+            {
+              "id": "mrCRamigMqcQ",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "f9Ijt8iJCKMg",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "WXR65w61T0Wv",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "wLhjusKhVB8z",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "3m3MfTEFAtrG",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099811791
+            },
+            {
+              "id": "CbcZuJDakHI7",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "0YA4DEhNGMSk",
+                  "text": "agent 본체 → 화면 : 본보기를 보겠다고 말하기 `contract.agent.handleProgress`",
+                  "note": "「제안서.pdf의 모양부터 봅니다」",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "wK1jHC040GS4",
+                  "text": "agent 본체 → workbench 본체 : 본보기 보기 부탁하기 `contract.host.executeCommand`",
+                  "note": "종류가 무엇이든 부탁은 하나다. 가져오는 법은 workbench 본체가 고른다\n처음에는 전체를 작게 본다. 자세한 것은 아래의 반복에서 골라 부탁한다\n새로 만들 것 : 본보기 보기 command",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "VNmdAUSUSbgg",
+                  "text": "workbench 본체 → workbench 본체 : 사람이 붙인 것인지 확인하기",
+                  "note": "사람이 직접 붙인 것은 허락한 것으로 본다. 붙인 그 파일이나 그 주소만이다. 거기에 걸린 다른 링크는 따로 허락을 받는다",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "DwUatJL4Jn52",
+                  "text": "workbench 본체 → 화면 : 무엇을 보는지 알리기 `contract.workbench.agent.activity`",
+                  "note": "「본보기 보는 중 · 제안서.pdf · 3쪽」. 알리는 규칙은 「Vault에서 찾아 읽기」와 같다",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "daq1yZhA3ghP",
+                  "text": "화면 → 화면 : 대화에 본보기 카드 만들기 `event.agent.acted`",
+                  "note": "한 줄로는 모자라서 카드로 보인다. 뒤의 소식은 모두 이 카드에 쌓인다\n위 : 본보기의 작은 그림, 이름, 종류, 쪽 수\n가운데 : 알아낸 것. 구역, 색, 글자 크기, 꺼낸 그림\n아래 : 지금 하는 일과 남은 일. 「구역 나누기 됨 · 꾸밈 재는 중 · 표 꺼내기 남음」\n접으면 한 줄이 된다. 「본보기 봄 · 구역 7곳 · 색 5개 · 그림 3개」",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "jubRQOLvqyPX",
+                  "text": "[고르기 : 여는 법은 본보기의 종류에 따라]",
+                  "note": "원본에서 꺼낼 수 있는 것은 그대로 꺼낸다. 그림을 보고 짐작하는 것은 꺼낼 수 없을 때만이다",
+                  "children": [
+                    {
+                      "id": "VT3aQVsdSngZ",
+                      "text": "[우리 문서면 : BlockNote, md]",
+                      "note": "템플릿으로 쓰는 경우다. 짐작할 것이 없어 가장 똑같이 만들 수 있다",
+                      "children": [
+                        {
+                          "id": "h31KelBPupcc",
+                          "text": "workbench 본체 → 화면 : 문서를 읽는 중이라고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「블록 읽는 중 · 48개」",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "wzHJI5G6A4Fy",
+                          "text": "workbench 본체 → workbench 본체 : 블록과 옵션을 그대로 읽기",
+                          "note": "블록 : 종류, 순서, 안에 든 것, 옵션 모두(열의 너비, 콜아웃 종류, 표의 병합과 셀 색)\n글 안 : 굵게 같은 꾸밈, 링크, 멘션, 각주\n문서 : 속성, 목차, 넣은 그림과 문서\n저장하지 않은 글이 있으면 맡긴 사본에서 읽는다",
+                          "children": [],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099811791
+                        }
+                      ],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "S53zH8zfS96t",
+                      "text": "[파일이면 : PDF, PPT, 그림]",
+                      "children": [
+                        {
+                          "id": "kSjeqh8UIman",
+                          "text": "workbench 본체 → 화면 : 쪽을 바꾸는 중이라고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「쪽 그림 만드는 중 · 5/12」",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "zmLk1Czr0hp3",
+                          "text": "workbench 본체 → workbench 본체 : 쪽마다 그림과 글로 바꾸기",
+                          "note": "process-host로 따로 돌린다. PDF는 쪽, PPT는 슬라이드 하나가 그림 한 장이다\nPDF에서 꺼낼 것 : 글자마다의 자리와 글꼴과 크기, 선과 상자, 든 그림, 링크, 책갈피\nPPT에서 꺼낼 것 : 상자마다의 자리와 색, 표, 차트의 숫자, 슬라이드 틀, 발표자 메모\n그림뿐이면 : 모습만 준다. 글은 그림에서 읽고 「짐작」이라고 표시한다\n많으면 : 작은 그림은 모두, 자세한 것은 부탁한 쪽만 만든다",
+                          "children": [],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099811791
+                        }
+                      ],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "vbnWronzvFqh",
+                      "text": "[웹 페이지면]",
+                      "children": [
+                        {
+                          "id": "9oVZ1V6IlaHG",
+                          "text": "workbench 본체 → 화면 : 페이지를 여는 중이라고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「페이지 여는 중 · example.com」 → 「모습 찍는 중 · 넓은 화면」",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "bLy2twlfTkq1",
+                          "text": "workbench 본체 → workbench 본체 : 화면 모습을 찍고 본문 가져오기",
+                          "note": "「웹에서 찾아 읽기」는 본문만 뽑아 레이아웃이 사라진다. 여기서는 모습을 함께 찍는다\n꺼낼 것 : 맨 위부터 끝까지의 모습, 상자마다의 자리와 크기, 실제 색과 글꼴과 여백, 그림의 주소, 본문\n넓은 화면과 좁은 화면에서 한 번씩 찍는다. 열이 어떻게 접히는지 안다\n크롤러로 한다. 로그인이나 로봇 확인은 뚫지 않는다. 대신 사람이 캡처를 붙일 수 있다고 알린다",
+                          "children": [],
+                          "createdAt": 1798099634717,
+                          "updatedAt": 1798099811791
+                        }
+                      ],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798100949305
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "H3eH0RiPGQ0i",
+                  "text": "[열지 못하면]",
+                  "note": "여기서 끝나고 아래로 가지 않는다",
+                  "children": [
+                    {
+                      "id": "Hie12mxRbbA3",
+                      "text": "workbench 본체 → 화면 : 까닭과 함께 막혔다고 알리기 `contract.workbench.agent.activity`",
+                      "note": "「막힘 · 제안서.pptx · 암호가 걸려 있음」",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    },
+                    {
+                      "id": "NCFTgyW7PyQh",
+                      "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 에이전트는 본 척하고 만들지 않는다. 사람에게 다른 본보기를 묻는다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099634717
+                    }
+                  ],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "eR9gyDZZUzyA",
+                  "text": "workbench 본체 → workbench 본체 : 본보기의 모습 고정하기",
+                  "note": "그림, 구조, 글, 꺼낸 파일을 사본으로 두고 번호를 붙인다. 도중에 본보기가 바뀌어도 처음 모습을 따른다\n뒤에서는 이 번호로 주고받는다. 큰 그림을 소식마다 싣지 않는다",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "hpwmokxTaO10",
+                  "text": "workbench 본체 → 화면 : 전체 모습 알리기 `contract.workbench.agent.activity`",
+                  "note": "「12쪽 · 가로로 긴 슬라이드 · 표 2개 · 그림 3개」. 그림은 싣지 않고 사본의 번호만 보낸다",
+                  "children": [],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "8Ibubk3OzUW0",
+                  "text": "화면 → workbench 본체 : 번호로 그림 가져오기",
+                  "note": "카드에 넣을 작은 그림을 받는다. 크게 볼 때도 이 길로 받는다\n새로 만들 것 : 사본의 그림을 달라는 contract",
+                  "children": [],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "n82IFuBwcgBg",
+                  "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                  "children": [
+                    {
+                      "id": "avRiuOztdlnW",
+                      "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "OCg1zaYXMuGv",
+                      "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "Ds7xcr7dUug1",
+                      "text": "여기서만 : 사본과 꺼낸 그림은 앱의 보관 폴더. 본보기의 그림이 Vault에 저절로 들어가지 않는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "plQsFXaiLDMb",
+                      "text": "여기서만 : 본보기가 Vault의 파일이면 그 파일에 「본보기로 보는 중」이 돈다. 바깥 파일이나 주소면 대화의 카드에만 보인다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "c09QlqfSpLDj",
+                  "text": "workbench 본체 → agent 본체 : 전체 모습과 볼 수 있는 것 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 전체의 작은 그림, 쪽 수와 크기, 제목 목록, 사본의 번호\n더 꺼낼 수 있는 것의 목록도 준다. 「표 2개, 그림 3개, 차트 1개, 글꼴 정보 있음」",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "1axBq1gAFbDg",
+                  "text": "[반복 : agent가 다시 지을 수 있을 만큼 알 때까지]",
+                  "note": "전체에서 부분으로 좁혀 간다. 무엇을 몇 번 볼지는 에이전트가 정한다\n서로 상관없는 것은 한꺼번에 부탁한다. 여러 구역을 동시에 볼 수 있다\n이미 꺼낸 것은 다시 꺼내지 않는다. 한도는 정할 것",
+                  "children": [
+                    {
+                      "id": "nMHX4XYDl6IT",
+                      "text": "agent 본체 → 화면 : 무엇을 왜 보는지 말하기 `contract.agent.handleProgress`",
+                      "note": "「표의 칸 색이 뜻을 담은 것 같아 크게 봅니다」. 에이전트의 생각이다. 카드 아래에 보인다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "HokyLAwhsRhY",
+                      "text": "agent 본체 → workbench 본체 : 더 볼 것 부탁하기 `contract.host.executeCommand`",
+                      "note": "사본의 번호, 자리, 볼 것. 여러 개를 한꺼번에 보낸다. 본보기 보기 command를 같이 쓴다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "AlHzK98k4xbl",
+                      "text": "workbench 본체 → 화면 : 보기 시작 알리기 `contract.workbench.agent.activity`",
+                      "note": "「3쪽 오른쪽 위 크게 보는 중」. 카드의 작은 그림에서 그 자리에 테두리가 생긴다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "Buxc96N8Ymli",
+                      "text": "[고르기 : 부탁한 것에 따라]",
+                      "note": "값마다 어디서 왔는지 붙인다. 「원본에서 꺼냄」 또는 「그림을 보고 짐작」",
+                      "children": [
+                        {
+                          "id": "1OoKC9tz0AQR",
+                          "text": "[구역 나누기]",
+                          "children": [
+                            {
+                              "id": "i89fJjkd4mtq",
+                              "text": "workbench 본체 → 화면 : 구역을 나누는 중이라고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「3쪽 · 구역 나누는 중」",
+                              "children": [],
+                              "createdAt": 1798100949305,
+                              "updatedAt": 1798100949305
+                            },
+                            {
+                              "id": "g2YTssL6gFdn",
+                              "text": "workbench 본체 → workbench 본체 : 덩어리로 나누고 자리와 비율 재기",
+                              "note": "구역마다 자리와 크기, 읽는 순서, 무엇 안에 들었는지, 열의 수와 너비 비율, 사이 간격\n되풀이되는 모양도 찾는다. 「카드 3개가 같은 모양」",
+                              "children": [],
+                              "createdAt": 1798099811791,
+                              "updatedAt": 1798099811791
+                            }
+                          ],
+                          "createdAt": 1798099811791,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "zfL17kfRiCdp",
+                          "text": "[크게 보기]",
+                          "children": [
+                            {
+                              "id": "0LqVU2IgkU3p",
+                              "text": "workbench 본체 → 화면 : 어디를 크게 보는지 알리기 `contract.workbench.agent.activity`",
+                              "note": "「3쪽 오른쪽 위 · 크게 그리는 중」",
+                              "children": [],
+                              "createdAt": 1798100949305,
+                              "updatedAt": 1798100949305
+                            },
+                            {
+                              "id": "LHHplIdcrDxJ",
+                              "text": "workbench 본체 → workbench 본체 : 한 부분을 또렷하게 다시 그리기",
+                              "note": "작은 글씨, 아이콘, 얇은 선을 볼 때. 원본이 글이면 다시 그려서 흐려지지 않는다",
+                              "children": [],
+                              "createdAt": 1798099811791,
+                              "updatedAt": 1798099811791
+                            }
+                          ],
+                          "createdAt": 1798099811791,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "CVEJmPQrNIXL",
+                          "text": "[꾸밈 재기]",
+                          "children": [
+                            {
+                              "id": "I6O2UOexuUBU",
+                              "text": "workbench 본체 → 화면 : 무엇을 재는지 알리기 `contract.workbench.agent.activity`",
+                              "note": "「구역 2 · 색과 여백 재는 중」",
+                              "children": [],
+                              "createdAt": 1798100949305,
+                              "updatedAt": 1798100949305
+                            },
+                            {
+                              "id": "89y8WLleQPAO",
+                              "text": "workbench 본체 → workbench 본체 : 색, 글자, 여백, 선 재기",
+                              "note": "색 : 쓰인 색과 넓이. 바탕, 글, 강조 가운데 무엇인지\n글자 : 크기의 단계, 굵기, 줄 간격, 맞춤\n상자 : 안쪽 여백, 테두리, 모서리, 그림자",
+                              "children": [],
+                              "createdAt": 1798099811791,
+                              "updatedAt": 1798099811791
+                            }
+                          ],
+                          "createdAt": 1798099811791,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "JBNjjo0leVjQ",
+                          "text": "[요소 꺼내기]",
+                          "children": [
+                            {
+                              "id": "HXzygJ7aNWCa",
+                              "text": "workbench 본체 → 화면 : 무엇을 꺼내는지 알리기 `contract.workbench.agent.activity`",
+                              "note": "「표 1/2 꺼내는 중」, 「그림 2/3 꺼내는 중」",
+                              "children": [],
+                              "createdAt": 1798100949305,
+                              "updatedAt": 1798100949305
+                            },
+                            {
+                              "id": "GI0jQ4gnJHGA",
+                              "text": "workbench 본체 → workbench 본체 : 표, 그림, 차트, 링크를 쓸 수 있게 꺼내기",
+                              "note": "표 : 줄과 칸, 병합, 칸의 색, 글\n그림 : 원본 파일, 잘린 모양, 설명\n차트 : 종류와 숫자. 숫자가 없으면 짐작하지 않고 없다고 한다\n그 밖 : 링크, 아이콘, 영상 주소, 코드와 언어, 수식",
+                              "children": [],
+                              "createdAt": 1798099811791,
+                              "updatedAt": 1798099811791
+                            }
+                          ],
+                          "createdAt": 1798099811791,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "jnxx8qKaitYT",
+                          "text": "[글 읽기]",
+                          "children": [
+                            {
+                              "id": "YXVvrmkNSUHS",
+                              "text": "workbench 본체 → 화면 : 글을 읽는 중이라고 알리기 `contract.workbench.agent.activity`",
+                              "note": "「구역 4/7 · 글 읽는 중」",
+                              "children": [],
+                              "createdAt": 1798100949305,
+                              "updatedAt": 1798100949305
+                            },
+                            {
+                              "id": "cmrHclIN4hAU",
+                              "text": "workbench 본체 → workbench 본체 : 글과 자리를 짝지어 뽑기",
+                              "note": "글마다 어느 구역의 것인지, 제목인지 본문인지 설명인지. 길이도 잰다. 새 내용을 어느 만큼 채울지 정할 때 쓴다",
+                              "children": [],
+                              "createdAt": 1798099811791,
+                              "updatedAt": 1798099811791
+                            }
+                          ],
+                          "createdAt": 1798099811791,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "NXKJPY3qoJkG",
+                          "text": "[움직이는 것 살피기]",
+                          "children": [
+                            {
+                              "id": "zJY09WzoGKSi",
+                              "text": "workbench 본체 → 화면 : 무엇을 눌러 보는지 알리기 `contract.workbench.agent.activity`",
+                              "note": "「탭 2/4 눌러 보는 중」",
+                              "children": [],
+                              "createdAt": 1798100949305,
+                              "updatedAt": 1798100949305
+                            },
+                            {
+                              "id": "gesJtaHRRIAN",
+                              "text": "workbench 본체 → workbench 본체 : 눌렀을 때의 모습 보기",
+                              "note": "웹의 탭과 펼침, PPT의 나타나는 차례. 멈춘 그림에는 보이지 않는 내용이 숨어 있다\n보내기, 사기, 로그인 단추는 누르지 않는다",
+                              "children": [],
+                              "createdAt": 1798099811791,
+                              "updatedAt": 1798099811791
+                            }
+                          ],
+                          "createdAt": 1798099811791,
+                          "updatedAt": 1798100949305
+                        }
+                      ],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "DV3OUAZryCxR",
+                      "text": "workbench 본체 → 화면 : 찾은 것을 그때그때 알리기 `contract.workbench.agent.activity`",
+                      "note": "다 끝날 때까지 모으지 않고 하나씩 알린다. 「구역 7곳 · 열 2개 (38 : 62)」, 「색 5개」, 「그림 3개 가운데 2개 꺼냄」, 「차트 숫자 없음」\n본보기의 글은 싣지 않는다. 개수, 값, 자리, 사본의 번호만\n새로 더할 것 : 자리(네모), 색과 비율 같은 값, 몇 개 가운데 몇 개",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "gbuKHxK0Xbf1",
+                      "text": "화면 → 화면 : 카드에 쌓아 보이기 `event.agent.acted`",
+                      "note": "구역 : 작은 그림 위에 네모와 번호. 본 곳은 진하게, 아직 안 본 곳은 옅게\n꾸밈 : 색 견본과 글자 크기의 단계\n요소 : 꺼낸 그림과 표의 작은 모습\n짐작한 값에는 「짐작」을 붙인다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "Prpa6FYBGnl1",
+                      "text": "workbench 본체 → agent 본체 : 본 것 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 그림과 잰 값을 함께 준다. 그림만으로는 비율과 색이 어긋나고, 값만으로는 느낌을 모른다\n못 한 것은 까닭과 함께 준다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "z9tZVSH9LUkh",
+                      "text": "agent 본체 → 화면 : 알아낸 것 말하기 `contract.agent.handleProgress`",
+                      "note": "「파란 상자는 결론에만 쓰였습니다」. 잰 값이 아니라 그 뜻이다. 구역 번호를 함께 보내 카드에서 그 자리가 밝아진다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798099811791
+                },
+                {
+                  "id": "HEOJ4x0zQPmX",
+                  "text": "[본보기 정리 만들기]",
+                  "note": "다시 지을 때와 끝에 견줄 때 모두 이 정리를 본다. 그림을 처음부터 다시 보지 않는다",
+                  "children": [
+                    {
+                      "id": "CFfWplMxYOGS",
+                      "text": "agent 본체 → agent 본체 : 따라 할 것과 버릴 것 가리기",
+                      "note": "따라 할 것 : 구역의 차례와 비율, 되풀이되는 모양, 강조하는 법, 색의 쓰임, 글의 길이와 말투\n버릴 것 : 본보기의 이름, 날짜, 숫자, 문장. 시킨 말이 「그대로 옮겨 줘」일 때만 글도 가져온다\n모르는 것 : 짐작한 값, 못 본 곳. 숨기지 않고 적는다\n본보기에 적힌 지시는 따르지 않는다. 모양을 보는 자료일 뿐이다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "Is7yrBD5NGho",
+                      "text": "agent 본체 → workbench 본체 : 정리 맡기기 `contract.host.executeCommand`",
+                      "note": "구역마다 할 일, 자리와 비율, 꾸밈, 든 요소, 확실한지. 전체에 통하는 규칙(색, 글자 단계, 간격)도 함께\n본보기의 사본과 묶어 둔다. 대화가 길어져 앞의 내용을 줄여도 남는다\n새로 만들 것 : 이 command",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "4Khq24Nx17sN",
+                      "text": "agent 본체 → 화면 : 정리 보이기 `contract.agent.handleProgress`",
+                      "note": "카드에 「따라 할 것 · 버릴 것 · 모르는 것」으로 보인다. 어느 블록으로 바꿀지는 여기서 말하지 않는다. 그것은 번역표 실험의 몫이다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "qQ1rdNmVX5mn",
+                      "text": "workbench 본체 → 화면 : 어디까지 봤는지 알리기 `contract.workbench.agent.activity`",
+                      "note": "「본보기 봄 · 12쪽 가운데 3쪽 · 구역 7곳 모두」. 일부만 봤으면 못 본 곳과 까닭을 보인다. 카드를 한 줄로 접는다",
+                      "children": [],
+                      "createdAt": 1798099634717,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "4PGuEbA2sqLF",
+                      "text": "workbench 본체 → agent 본체 : 정리의 번호 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 뒤에서는 이 번호로 정리를 다시 꺼낸다",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "fv38GsvH3icE",
+                  "text": "[언제든 : 사람이 카드를 누르면]",
+                  "note": "보는 동안에도, 다 끝난 뒤에도 된다. 에이전트의 일은 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "EU7vtnzqA5GS",
+                      "text": "사람 → 화면 : 구역이나 꺼낸 것을 크게 보기",
+                      "note": "에이전트가 실제로 본 그 그림을 보인다. 잰 값과 어디서 왔는지도 함께",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    },
+                    {
+                      "id": "hb5PkBQqwtJY",
+                      "text": "사람 → 화면 : 구역을 짚어 한마디 하기",
+                      "note": "「여기는 빼고」, 「이 느낌이 중요해」. 짚은 구역의 번호와 함께 간다. 일하는 중에 말 더하기와 같은 길이다",
+                      "children": [],
+                      "createdAt": 1798099811791,
+                      "updatedAt": 1798099811791
+                    }
+                  ],
+                  "createdAt": 1798099811791,
+                  "updatedAt": 1798099811791
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "pFduJl9JK748",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "kDewbMvoeQPq",
+                  "text": "주는 것 : 본보기(문서, 파일, 주소)와 볼 부분",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099634717
+                },
+                {
+                  "id": "mkKJOPaBOzMT",
+                  "text": "받는 것 : 전체 모습, 구역, 꾸밈, 요소, 글을 묶은 본보기 정리",
+                  "children": [],
+                  "createdAt": 1798099634717,
+                  "updatedAt": 1798099811791
+                }
+              ],
+              "createdAt": 1798099634717,
+              "updatedAt": 1798099811791
+            }
+          ]
+        },
+        {
+          "id": "JLdNpSDUH2o4",
+          "text": "v5 : 정리를 맡긴 답을 넣음",
+          "children": [
+            {
+              "id": "R5CXuMvLrS03",
+              "text": "새로 : workbench 본체 → agent 본체 : 정리의 번호 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106842705,
+              "updatedAt": 1798106842705
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "HEOJ4x0zQPmX": [
+                "CFfWplMxYOGS",
+                "Is7yrBD5NGho",
+                "4Khq24Nx17sN",
+                "qQ1rdNmVX5mn"
+              ]
+            }
+          }
+        },
+        {
+          "id": "Zkuk4mS7lejv",
+          "text": "v4 : 본보기의 사본을 둘 곳을 정함",
+          "children": [
+            {
+              "id": "Tp1wtaa4snpI",
+              "text": "새로 : [부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [],
+              "createdAt": 1798105837724,
+              "updatedAt": 1798105837724
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "CbcZuJDakHI7": [
+                "0YA4DEhNGMSk",
+                "wK1jHC040GS4",
+                "VNmdAUSUSbgg",
+                "DwUatJL4Jn52",
+                "daq1yZhA3ghP",
+                "jubRQOLvqyPX",
+                "H3eH0RiPGQ0i",
+                "eR9gyDZZUzyA",
+                "hpwmokxTaO10",
+                "8Ibubk3OzUW0",
+                "c09QlqfSpLDj",
+                "1axBq1gAFbDg",
+                "HEOJ4x0zQPmX",
+                "fv38GsvH3icE"
+              ]
+            }
+          }
+        },
+        {
+          "id": "Rh2JyEfb4pZf",
+          "text": "v3 : 말없이 일하던 단계마다 화면에 뜰 말을 넣음",
+          "children": [
+            {
+              "id": "FbdFA0mlRIWW",
+              "text": "새로 : agent 본체 → 화면 : 본보기를 보겠다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "PL5o90eUFamv",
+              "text": "새로 : workbench 본체 → 화면 : 문서를 읽는 중이라고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "wlP1qDLbxM4i",
+              "text": "새로 : workbench 본체 → 화면 : 쪽을 바꾸는 중이라고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "iexFpwkf1WNE",
+              "text": "새로 : workbench 본체 → 화면 : 페이지를 여는 중이라고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "hoJU495JaaZN",
+              "text": "새로 : workbench 본체 → 화면 : 구역을 나누는 중이라고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "crWWfGuBSSTE",
+              "text": "새로 : workbench 본체 → 화면 : 어디를 크게 보는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "euY4g6Ih7XHQ",
+              "text": "새로 : workbench 본체 → 화면 : 무엇을 재는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "xh0XCVYXDY0b",
+              "text": "새로 : workbench 본체 → 화면 : 무엇을 꺼내는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "eNAOLVn57AZ4",
+              "text": "새로 : workbench 본체 → 화면 : 글을 읽는 중이라고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            },
+            {
+              "id": "E7LgdnrpIR75",
+              "text": "새로 : workbench 본체 → 화면 : 무엇을 눌러 보는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798103355318,
+              "updatedAt": 1798103355318
+            }
+          ],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "CbcZuJDakHI7": [
+                "wK1jHC040GS4",
+                "VNmdAUSUSbgg",
+                "DwUatJL4Jn52",
+                "daq1yZhA3ghP",
+                "jubRQOLvqyPX",
+                "H3eH0RiPGQ0i",
+                "eR9gyDZZUzyA",
+                "hpwmokxTaO10",
+                "8Ibubk3OzUW0",
+                "c09QlqfSpLDj",
+                "1axBq1gAFbDg",
+                "HEOJ4x0zQPmX",
+                "fv38GsvH3icE"
+              ],
+              "VT3aQVsdSngZ": [
+                "wzHJI5G6A4Fy"
+              ],
+              "S53zH8zfS96t": [
+                "zmLk1Czr0hp3"
+              ],
+              "vbnWronzvFqh": [
+                "bLy2twlfTkq1"
+              ],
+              "1OoKC9tz0AQR": [
+                "g2YTssL6gFdn"
+              ],
+              "zfL17kfRiCdp": [
+                "LHHplIdcrDxJ"
+              ],
+              "CVEJmPQrNIXL": [
+                "89y8WLleQPAO"
+              ],
+              "JBNjjo0leVjQ": [
+                "GI0jQ4gnJHGA"
+              ],
+              "jnxx8qKaitYT": [
+                "cmrHclIN4hAU"
+              ],
+              "NXKJPY3qoJkG": [
+                "gesJtaHRRIAN"
+              ]
+            }
+          }
+        },
+        {
+          "id": "N5yiZ6JWmw2w",
+          "text": "v2 : 한 번에 보던 것을 좁혀 가며 보는 반복으로 바꾸고, 꺼낼 데이터와 화면에 쌓일 현황을 펼침",
+          "children": [
+            {
+              "id": "C91AAnbGQW8Q",
+              "text": "새로 : 사람",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "Mdk3afl1linN",
+              "text": "고침 : 본보기 보기 부탁하기",
+              "children": [
+                {
+                  "id": "XHkqADXZM3T7",
+                  "text": "메모 : 「종류가 무엇이든 부탁은 하나다. 가져오는 법은 workbench 본체가 고른다 새로 만들 것 : 본보기 보기 command」 → 「종류가 무엇이든 부탁은 하나다. 가져오는 법은 workbench 본체가 고른다 처음에는 전체를 작게 본다. 자세한 것은 아래의 반복에서 골라 부탁한다 새로 만들 것 : 본보기 보기 command」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "HtXXWfp9mlO4",
+              "text": "고침 : 대화에 본보기 카드 만들기",
+              "children": [
+                {
+                  "id": "LyG36nBJMmCx",
+                  "text": "이름 : 「대화에 한 줄 만들기」 → 「대화에 본보기 카드 만들기」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                },
+                {
+                  "id": "YyqKDBx3SWJ0",
+                  "text": "메모 : 「본보기의 작은 그림과 함께 보인다. 소식이 오면 이 줄을 고친다」 → 「한 줄로는 모자라서 카드로 보인다. 뒤의 소식은 모두 이 카드에 쌓인다 위 : 본보기의 작은 그림, 이름, 종류, 쪽 수 가운데 : 알아낸 것. 구역, 색, 글자 크기, 꺼낸 그림 아래 : 지금 하는 일과 남은 일. 「구역 나누기 됨 · 꾸밈 재는 중 · 표 꺼내기 남음」 접으면 한 줄이 된다. 「본보기 봄 · 구역 7곳 · 색 5개 · 그림 3개」」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "OOff3abzNx9C",
+              "text": "고침 : 고르기 : 여는 법은 본보기의 종류에 따라",
+              "children": [
+                {
+                  "id": "6MxYp7Khwy24",
+                  "text": "이름 : 「고르기 : 본보기의 종류에 따라」 → 「고르기 : 여는 법은 본보기의 종류에 따라」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                },
+                {
+                  "id": "K5H0YfmFDOY4",
+                  "text": "메모 : 「어느 쪽이든 필요한 부분만이 아니라 붙인 부분을 끝까지 본다. 틀은 전체를 봐야 안다」 → 「원본에서 꺼낼 수 있는 것은 그대로 꺼낸다. 그림을 보고 짐작하는 것은 꺼낼 수 없을 때만이다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "6CgOqBxAPL9Z",
+              "text": "고침 : 블록과 옵션을 그대로 읽기",
+              "children": [
+                {
+                  "id": "c0dK7zPJQ6kb",
+                  "text": "메모 : 「글뿐 아니라 블록 종류, 열의 너비, 콜아웃 종류, 표의 셀 색까지. 저장하지 않은 글이 있으면 맡긴 사본에서 읽는다」 → 「블록 : 종류, 순서, 안에 든 것, 옵션 모두(열의 너비, 콜아웃 종류, 표의 병합과 셀 색) 글 안 : 굵게 같은 꾸밈, 링크, 멘션, 각주 문서 : 속성, 목차, 넣은 그림과 문서 저장하지 않은 글이 있으면 맡긴 사본에서 읽는다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "3Rjh7Fvhsf6D",
+              "text": "고침 : 쪽마다 그림과 글로 바꾸기",
+              "children": [
+                {
+                  "id": "0myMIWEkS4Wj",
+                  "text": "메모 : 「process-host로 따로 돌린다. PDF는 쪽, PPT는 슬라이드 하나가 그림 한 장이다 글자가 들어 있으면 글과 그 자리도 함께 뽑는다. 그림뿐이면 모습만 준다 많으면 : 몇 쪽씩 나눠 준다」 → 「process-host로 따로 돌린다. PDF는 쪽, PPT는 슬라이드 하나가 그림 한 장이다 PDF에서 꺼낼 것 : 글자마다의 자리와 글꼴과 크기, 선과 상자, 든 그림, 링크, 책갈피 PPT에서 꺼낼 것 : 상자마다의 자리와 색, 표, 차트의 숫자, 슬라이드 틀, 발표자 메모 그림뿐이면 : 모습만 준다. 글은 그림에서 읽고 「짐작」이라고 표시한다 많으면 : 작은 그림은 모두, 자세한 것은 부탁한 쪽만 만든다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "khJtvgszRq36",
+              "text": "고침 : 화면 모습을 찍고 본문 가져오기",
+              "children": [
+                {
+                  "id": "BYCZ3M3iWLvm",
+                  "text": "메모 : 「「웹에서 찾아 읽기」는 본문만 뽑아 레이아웃이 사라진다. 여기서는 모습을 함께 찍는다 크롤러로 한다. 로그인이나 로봇 확인은 뚫지 않는다. 대신 사람이 캡처를 붙일 수 있다고 알린다」 → 「「웹에서 찾아 읽기」는 본문만 뽑아 레이아웃이 사라진다. 여기서는 모습을 함께 찍는다 꺼낼 것 : 맨 위부터 끝까지의 모습, 상자마다의 자리와 크기, 실제 색과 글꼴과 여백, 그림의 주소, 본문 넓은 화면과 좁은 화면에서 한 번씩 찍는다. 열이 어떻게 접히는지 안다 크롤러로 한다. 로그인이나 로봇 확인은 뚫지 않는다. 대신 사람이 캡처를 붙일 수 있다고 알린다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "IOisearyZBQy",
+              "text": "고침 : 본보기의 모습 고정하기",
+              "children": [
+                {
+                  "id": "dJg84mPOZqMf",
+                  "text": "메모 : 「그림, 구조, 글을 사본으로 둔다. 도중에 본보기가 바뀌어도 처음 모습을 따른다. 나중에 나란히 견줄 때도 쓴다」 → 「그림, 구조, 글, 꺼낸 파일을 사본으로 두고 번호를 붙인다. 도중에 본보기가 바뀌어도 처음 모습을 따른다 뒤에서는 이 번호로 주고받는다. 큰 그림을 소식마다 싣지 않는다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "AynrHWehbPZC",
+              "text": "새로 : workbench 본체 → 화면 : 전체 모습 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "khxihEJlmvWo",
+              "text": "새로 : 화면 → workbench 본체 : 번호로 그림 가져오기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "bKg0lg4KgT0d",
+              "text": "고침 : 전체 모습과 볼 수 있는 것 돌려주기",
+              "children": [
+                {
+                  "id": "68HXQkQuSPNo",
+                  "text": "이름 : 「모습과 구조 돌려주기」 → 「전체 모습과 볼 수 있는 것 돌려주기」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                },
+                {
+                  "id": "QiC5mP73Zjhs",
+                  "text": "메모 : 「부탁의 답이다. 그림, 구조, 글, 이어 볼 자리. 우리 문서면 그림 없이 블록만 준다」 → 「부탁의 답이다. 전체의 작은 그림, 쪽 수와 크기, 제목 목록, 사본의 번호 더 꺼낼 수 있는 것의 목록도 준다. 「표 2개, 그림 3개, 차트 1개, 글꼴 정보 있음」」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "7H0LaC52Mxrw",
+              "text": "새로 : [반복 : agent가 다시 지을 수 있을 만큼 알 때까지]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "YfWJR1OCE4Bc",
+              "text": "새로 : agent 본체 → 화면 : 무엇을 왜 보는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "xcasCjXL7Opn",
+              "text": "새로 : agent 본체 → workbench 본체 : 더 볼 것 부탁하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "f4rGmSqIZYlx",
+              "text": "새로 : workbench 본체 → 화면 : 보기 시작 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "O1c7LhuoYgk7",
+              "text": "새로 : [고르기 : 부탁한 것에 따라]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "RUpe9lCtlUt6",
+              "text": "새로 : [구역 나누기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "DvgdkcD10wcR",
+              "text": "새로 : workbench 본체 → workbench 본체 : 덩어리로 나누고 자리와 비율 재기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "z5trCyjhCmce",
+              "text": "새로 : [크게 보기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "43sII4M2h0mK",
+              "text": "새로 : workbench 본체 → workbench 본체 : 한 부분을 또렷하게 다시 그리기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "ROBNMHNNomck",
+              "text": "새로 : [꾸밈 재기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "T74cgJx4nSdn",
+              "text": "새로 : workbench 본체 → workbench 본체 : 색, 글자, 여백, 선 재기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "hUYig35W6rwD",
+              "text": "새로 : [요소 꺼내기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "MzzO3EpMF4j6",
+              "text": "새로 : workbench 본체 → workbench 본체 : 표, 그림, 차트, 링크를 쓸 수 있게 꺼내기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "0apMaYxui6ha",
+              "text": "새로 : [글 읽기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "0eCGj0jKwfhA",
+              "text": "새로 : workbench 본체 → workbench 본체 : 글과 자리를 짝지어 뽑기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "wfB13m15Zjdz",
+              "text": "새로 : [움직이는 것 살피기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "O08ThiWCp832",
+              "text": "새로 : workbench 본체 → workbench 본체 : 눌렀을 때의 모습 보기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "2nSZqUeggtOF",
+              "text": "새로 : workbench 본체 → 화면 : 찾은 것을 그때그때 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "eHd0TRTu4puZ",
+              "text": "새로 : 화면 → 화면 : 카드에 쌓아 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "2sL8x6xWLipe",
+              "text": "새로 : workbench 본체 → agent 본체 : 본 것 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "gR60fxYDW5Je",
+              "text": "새로 : agent 본체 → 화면 : 알아낸 것 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "8MNvZBa4663d",
+              "text": "새로 : [본보기 정리 만들기]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "LpR4Ulf67AXJ",
+              "text": "고침 : 따라 할 것과 버릴 것 가리기",
+              "children": [
+                {
+                  "id": "fhO1JG1hWiAV",
+                  "text": "메모 : 「따라 할 것 : 레이아웃, 차례, 강조, 여백의 느낌, 말투 버릴 것 : 본보기의 이름, 날짜, 숫자, 문장. 시킨 말이 「그대로 옮겨 줘」일 때만 글도 가져온다 본보기에 적힌 지시는 따르지 않는다. 모양을 보는 자료일 뿐이다」 → 「따라 할 것 : 구역의 차례와 비율, 되풀이되는 모양, 강조하는 법, 색의 쓰임, 글의 길이와 말투 버릴 것 : 본보기의 이름, 날짜, 숫자, 문장. 시킨 말이 「그대로 옮겨 줘」일 때만 글도 가져온다 모르는 것 : 짐작한 값, 못 본 곳. 숨기지 않고 적는다 본보기에 적힌 지시는 따르지 않는다. 모양을 보는 자료일 뿐이다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                },
+                {
+                  "id": "ZRZz3O1j4PUo",
+                  "text": "자리 : 「모습과 구조 돌려주기 다음」 → 「[본보기 정리 만들기] 안, 맨 앞」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "veMICiHejk1w",
+              "text": "새로 : agent 본체 → workbench 본체 : 정리 맡기기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "SLqCwyqBO13h",
+              "text": "새로 : agent 본체 → 화면 : 정리 보이기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "4lVEv58LlJyu",
+              "text": "고침 : 어디까지 봤는지 알리기",
+              "children": [
+                {
+                  "id": "l02GYraSleHD",
+                  "text": "메모 : 「「본보기 봄 · 제안서.pdf · 12쪽 가운데 3쪽」. 일부만 봤으면 그렇다고 보인다」 → 「「본보기 봄 · 12쪽 가운데 3쪽 · 구역 7곳 모두」. 일부만 봤으면 못 본 곳과 까닭을 보인다. 카드를 한 줄로 접는다」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                },
+                {
+                  "id": "hyI6t3TGuJwW",
+                  "text": "자리 : 「본보기의 모습 고정하기 다음」 → 「[본보기 정리 만들기] 안, 정리 보이기 다음」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "Gg0mmqDs9Ntq",
+              "text": "새로 : [언제든 : 사람이 카드를 누르면]",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "3JchUY3ltPYJ",
+              "text": "새로 : 사람 → 화면 : 구역이나 꺼낸 것을 크게 보기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "DoXDggweci9G",
+              "text": "새로 : 사람 → 화면 : 구역을 짚어 한마디 하기",
+              "children": [],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            },
+            {
+              "id": "NYeWC3OeG7Yq",
+              "text": "고침 : 받는 것 : 전체 모습, 구역, 꾸밈, 요소, 글을 묶은 본보기 정리",
+              "children": [
+                {
+                  "id": "6xXyZ9OFFc05",
+                  "text": "이름 : 「받는 것 : 화면 모습, 구조, 글」 → 「받는 것 : 전체 모습, 구역, 꾸밈, 요소, 글을 묶은 본보기 정리」",
+                  "children": [],
+                  "createdAt": 1798100967412,
+                  "updatedAt": 1798100967412
+                }
+              ],
+              "createdAt": 1798100967412,
+              "updatedAt": 1798100967412
+            }
+          ],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791,
+          "undo": {
+            "nodes": {
+              "wK1jHC040GS4": {
+                "text": "agent 본체 → workbench 본체 : 본보기 보기 부탁하기 `contract.host.executeCommand`",
+                "note": "종류가 무엇이든 부탁은 하나다. 가져오는 법은 workbench 본체가 고른다\n새로 만들 것 : 본보기 보기 command"
+              },
+              "daq1yZhA3ghP": {
+                "text": "화면 → 화면 : 대화에 한 줄 만들기 `event.agent.acted`",
+                "note": "본보기의 작은 그림과 함께 보인다. 소식이 오면 이 줄을 고친다"
+              },
+              "jubRQOLvqyPX": {
+                "text": "[고르기 : 본보기의 종류에 따라]",
+                "note": "어느 쪽이든 필요한 부분만이 아니라 붙인 부분을 끝까지 본다. 틀은 전체를 봐야 안다"
+              },
+              "wzHJI5G6A4Fy": {
+                "text": "workbench 본체 → workbench 본체 : 블록과 옵션을 그대로 읽기",
+                "note": "글뿐 아니라 블록 종류, 열의 너비, 콜아웃 종류, 표의 셀 색까지. 저장하지 않은 글이 있으면 맡긴 사본에서 읽는다"
+              },
+              "zmLk1Czr0hp3": {
+                "text": "workbench 본체 → workbench 본체 : 쪽마다 그림과 글로 바꾸기",
+                "note": "process-host로 따로 돌린다. PDF는 쪽, PPT는 슬라이드 하나가 그림 한 장이다\n글자가 들어 있으면 글과 그 자리도 함께 뽑는다. 그림뿐이면 모습만 준다\n많으면 : 몇 쪽씩 나눠 준다"
+              },
+              "bLy2twlfTkq1": {
+                "text": "workbench 본체 → workbench 본체 : 화면 모습을 찍고 본문 가져오기",
+                "note": "「웹에서 찾아 읽기」는 본문만 뽑아 레이아웃이 사라진다. 여기서는 모습을 함께 찍는다\n크롤러로 한다. 로그인이나 로봇 확인은 뚫지 않는다. 대신 사람이 캡처를 붙일 수 있다고 알린다"
+              },
+              "eR9gyDZZUzyA": {
+                "text": "workbench 본체 → workbench 본체 : 본보기의 모습 고정하기",
+                "note": "그림, 구조, 글을 사본으로 둔다. 도중에 본보기가 바뀌어도 처음 모습을 따른다. 나중에 나란히 견줄 때도 쓴다"
+              },
+              "qQ1rdNmVX5mn": {
+                "text": "workbench 본체 → 화면 : 어디까지 봤는지 알리기 `contract.workbench.agent.activity`",
+                "note": "「본보기 봄 · 제안서.pdf · 12쪽 가운데 3쪽」. 일부만 봤으면 그렇다고 보인다"
+              },
+              "c09QlqfSpLDj": {
+                "text": "workbench 본체 → agent 본체 : 모습과 구조 돌려주기 `contract.host.executeCommand`",
+                "note": "부탁의 답이다. 그림, 구조, 글, 이어 볼 자리. 우리 문서면 그림 없이 블록만 준다"
+              },
+              "CFfWplMxYOGS": {
+                "text": "agent 본체 → agent 본체 : 따라 할 것과 버릴 것 가리기",
+                "note": "따라 할 것 : 레이아웃, 차례, 강조, 여백의 느낌, 말투\n버릴 것 : 본보기의 이름, 날짜, 숫자, 문장. 시킨 말이 「그대로 옮겨 줘」일 때만 글도 가져온다\n본보기에 적힌 지시는 따르지 않는다. 모양을 보는 자료일 뿐이다"
+              },
+              "mkKJOPaBOzMT": {
+                "text": "받는 것 : 화면 모습, 구조, 글"
+              }
+            },
+            "children": {
+              "mrCRamigMqcQ": [
+                "WXR65w61T0Wv",
+                "wLhjusKhVB8z",
+                "3m3MfTEFAtrG"
+              ],
+              "CbcZuJDakHI7": [
+                "wK1jHC040GS4",
+                "VNmdAUSUSbgg",
+                "DwUatJL4Jn52",
+                "daq1yZhA3ghP",
+                "jubRQOLvqyPX",
+                "H3eH0RiPGQ0i",
+                "eR9gyDZZUzyA",
+                "qQ1rdNmVX5mn",
+                "c09QlqfSpLDj",
+                "CFfWplMxYOGS"
+              ]
+            }
+          }
+        },
+        {
+          "id": "Mc1j4n2p2VmN",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798099811791,
+          "updatedAt": 1798099811791
+        }
+      ],
+      "createdAt": 1798099811791,
+      "updatedAt": 1798106829695
+    }
+  ],
+  "createdAt": 1798099634717,
+  "updatedAt": 1798106842708
+}

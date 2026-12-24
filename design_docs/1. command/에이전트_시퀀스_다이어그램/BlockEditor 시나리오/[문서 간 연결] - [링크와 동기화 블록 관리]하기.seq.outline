@@ -1,0 +1,441 @@
+{
+  "version": "1.0.0",
+  "id": "LMQJf5kiXYIt",
+  "title": "[문서 간 연결] - [링크와 동기화 블록 관리]하기",
+  "rootNodes": [
+    {
+      "id": "wQPDhv6qc7WN",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "4coP6ATymZPJ",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "CJ9uFG92FAQ1",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "Ib9luhzWNDkF",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "jDND03d6yBtI",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        }
+      ],
+      "createdAt": 1798106737043,
+      "updatedAt": 1798106737043
+    },
+    {
+      "id": "ZP6h3jXyjW88",
+      "text": "순서",
+      "children": [
+        {
+          "id": "B29d5UtKEOV5",
+          "text": "[연결하거나 동기화할 범위 시키기]",
+          "children": [
+            {
+              "id": "u0n4TCcKM44O",
+              "text": "사람 → 화면 : 문서나 공지 블록 붙이기 `command.composer.addContext`",
+              "children": [],
+              "note": "연결할 현재 문서, 또는 동기화 원본으로 만들 블록. 필요하면 대상 폴더도 붙인다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "l9usldsjoLre",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "children": [],
+              "note": "「언급된 문서에 [[위키링크]] 달아줘」, 「깨진 링크 고쳐줘」, 「이 블록 동기화 원본으로 감싸고 다른 문서에도 넣어줘」, 「각주 짝 맞춰줘」",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "pXifZGV5ebSe",
+              "text": "화면 → 화면 : 다중 문서 작업 범위 배지 띄우기",
+              "children": [],
+              "note": "「영향 문서 스캔 중 · Vault 범위」. 아직 다른 문서는 잠그거나 열지 않는다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            }
+          ],
+          "note": "한 번만 한다",
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "Qi5xRBQmvbtd",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "02jWhr4vd9ss",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "XvfJIhy9d1SZ",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "Q12kk0dcBuya",
+              "text": "여기서만 : 이름이 같은 문서나 유사한 제목 후보가 2개 이상이면 자동으로 연결하지 않고 사람에게 묻는다",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "VgcrHf9TDKlE",
+              "text": "여기서만 : syncedSource 원본을 고치거나 다른 문서에 syncedBlock을 넣을 때는 영향받는 모든 문서를 먼저 보여 준다",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "Du9rTwHA1YEB",
+              "text": "여기서만 : 다른 문서는 몰래 저장하지 않는다. 문서마다 따로 승인 대기로 둔다",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "XVbCZ7KywlO7",
+              "text": "여기서만 : 이 요청의 평가는 아래 「모든 링크와 참조가 실제로 열리는지」에서 고른다",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            }
+          ],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "kABUFuEZAFUo",
+          "text": "[이 요청만의 특수 흐름 : 다중 문서 영향 지도 · 깨진 링크 · 각주 짝 검사]",
+          "children": [
+            {
+              "id": "o14HmhcHZZYH",
+              "text": "[부르기 : Vault에서 찾아 읽기] `D5EoiC0vZ1oA`",
+              "children": [
+                {
+                  "id": "1YGxqIB94o4A",
+                  "text": "주는 것 : 찾을 말이나 문서, 볼 수 있는 범위",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "rxMs6MeDqtE8",
+                  "text": "받는 것 : 글, 블록 번호, 문서의 자리",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "0m916xWBazCn",
+                  "text": "여기서만 : 현재 문서의 wikilink, documentEmbed, syncedSource/syncedBlock, footnote와 맞춰 볼 대상 문서·제목(#heading)을 찾는다",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "XRBzHBuJ7KeI",
+                  "text": "여기서만 : searchDocuments / readDocument 서비스로 후보 문서와 실제 제목 목록을 확인한다",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                }
+              ],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "02j9jZ3BloBb",
+              "text": "agent 본체 → workbench 본체 : 링크·동기화·각주 그래프 맞추기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "없는 문서, 없는 #제목, 중복/고아 각주([^3] 정의 없음, [^5] 참조 없음), syncedBlock이 참조하는 sourceId를 대조한다\n새로 만들 것 : 이 command",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "fWFZSX5ljG9T",
+              "text": "workbench 본체 → 화면 : 영향 문서 지도와 깨진 곳 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "note": "「연결 후보 5 · 깨진 링크 2(제목 변경 1, 삭제됨 1) · 모호한 후보 1 · 각주 불일치 2 · 영향 문서 4개」",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "M1jtDNUz9Kgw",
+              "text": "workbench 본체 → agent 본체 : 그래프와 영향 목록 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "부탁의 답이다. 각 문서의 열림/닫힘 상태도 포함한다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "2jCEWRdycGCo",
+              "text": "agent 본체 → 화면 : 현재 문서의 링크·각주 상태 색으로 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "note": "초록 : 새로 이을 [[위키링크]] · 빨강 : 깨진 링크/고아 각주 · 주황 : 후보 2개 이상(선택 필요) · 파랑 : 동기화 영향 블록\n사이드 패널에 「영향 문서 4개(열림 1 · 닫힘 3)」 영향 지도가 뜬다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "f5Rh2CThq2cO",
+              "text": "[모호한 문서 후보가 있으면]",
+              "children": [
+                {
+                  "id": "5uP5rfkmuimm",
+                  "text": "agent 본체 → 화면 : 후보 문서 고르게 묻기 `contract.agent.requestApproval`",
+                  "children": [],
+                  "note": "「\"출시 체크리스트\" 후보 2개 · v1/체크리스트.md vs v2/출시_체크리스트.md」",
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "xBrN4S1Di85v",
+                  "text": "사람 → 화면 : 연결할 문서 고르기 `command.agent.answerApproval`",
+                  "children": [],
+                  "note": "건너뛰면 연결하지 않고 회색 보류로 남긴다",
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "GgtgDlc6Poql",
+                  "text": "화면 → agent 본체 : 고른 문서 전하기 `contract.agent.requestApproval`",
+                  "children": [],
+                  "note": "선택한 정확한 target과 #heading을 전한다",
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                }
+              ],
+              "note": "틀린 문서로 링크를 걸면 그래프가 망가지므로 반드시 묻는다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "iz0vLElyjji0",
+              "text": "agent 본체 → 화면 : 문서별 임시 반영 보내기 `contract.agent.edit.apply`",
+              "children": [],
+              "note": "현재 문서 : wikilink/footnote/syncedSource 적용\n닫힌 대상 문서는 「따라가기」 탭으로 열어 승인 대기로만 둔다. 사람이 쓰던 탭은 그대로 둔다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "q3MXgBYzLOYA",
+              "text": "화면 → workbench 본체 : 문서별 승인 대기 보관하기 `contract.workbench.review.save`",
+              "children": [],
+              "note": "타 문서 syncedBlock 추가·수정 내용도 문서별로 따로 묶어 보관한다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "AwBb9chxzf41",
+              "text": "화면 → agent 본체 : 문서별 반영 결과 돌려주기 `contract.agent.edit.answer`",
+              "children": [],
+              "note": "문서마다 성공/충돌/건너뜀을 돌려준다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "Aeh5aPYHt251",
+              "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [
+                {
+                  "id": "3QqqISB7k6cm",
+                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "mL9mAbD1sCAB",
+                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                },
+                {
+                  "id": "Bp3Kif0dyjC9",
+                  "text": "여기서만 : 파일 목록에서 영향받은 문서 4개 모두에 「승인 대기」가 붙는다. 접힌 폴더에는 점이 찍힌다",
+                  "children": [],
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                }
+              ],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            }
+          ],
+          "note": "여러 문서가 얽히는 작업이므로 영향 문서 목록과 깨진 참조를 한눈에 드러낸다",
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "BKH7qKE8rCWo",
+          "text": "[이 요청의 평가 : 모든 링크와 참조가 실제로 열리는지]",
+          "children": [
+            {
+              "id": "VW0rvdKVC0hl",
+              "text": "[고르기 : 어떤 연결 작업을 시켰나]",
+              "children": [
+                {
+                  "id": "5zCvz5HgPpR3",
+                  "text": "[링크 연결 · 수리 · 동기화 · 각주 정리]",
+                  "children": [
+                    {
+                      "id": "nZBrYC7BtUpe",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "children": [],
+                      "note": "새로 걸거나 고친 [[위키링크]]·documentEmbed가 실제 문서/제목으로 열리는지, syncedBlock id가 중복 없이 이어졌는지, 각주 번호와 정의가 1:1인지",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    },
+                    {
+                      "id": "uKAX2WRlc4S6",
+                      "text": "agent 본체 → workbench 본체 : 대상 실존과 각주 쌍 재검사 부탁하기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "Vault 전체 대상 문서 존재 확인 + sourceId 유일성 + footnoteReference↔footnote 짝 검사. 새로 만들 것 : 이 command",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    },
+                    {
+                      "id": "M8GkSrJpuvnq",
+                      "text": "workbench 본체 → workbench 본체 : 링크 해석 시뮬레이션",
+                      "children": [],
+                      "note": "삭제된 문서가 있으면 지어내지 않고 「원본 없음」으로 남긴다",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    },
+                    {
+                      "id": "S5CgWvxir2ZP",
+                      "text": "workbench 본체 → 화면 : 연결 검사 결과 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「유효 링크 7/7 · 원본 없음 1(보류) · 동기화 짝 3/3 · 각주 불일치 0」",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    },
+                    {
+                      "id": "kqgkM0FdIIWe",
+                      "text": "화면 → 화면 : 영향 지도의 문서별 상태 배지 갱신하기 `event.agent.acted`",
+                      "children": [],
+                      "note": "문서마다 초록(정상)/빨강(원본 없음)/주황(승인 대기)으로 보인다",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    },
+                    {
+                      "id": "JZwyqhZooP8X",
+                      "text": "workbench 본체 → agent 본체 : 검사 값 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    },
+                    {
+                      "id": "ahe8hVcmk48n",
+                      "text": "agent 본체 → 화면 : 못 고친 링크와 까닭 짚기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "「[[구_배포절차]] · 파일 삭제됨 · 사람 확인 필요」",
+                      "createdAt": 1798106737043,
+                      "updatedAt": 1798106737043
+                    }
+                  ],
+                  "note": "「위키링크 달아줘」, 「깨진 링크 고쳐줘」, 「동기화 블록」, 「각주 짝」",
+                  "createdAt": 1798106737043,
+                  "updatedAt": 1798106737043
+                }
+              ],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            }
+          ],
+          "note": "「에이전트에게 일 시키기」의 평가 자리에 끼운다",
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "2RbGpgABgytT",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "children": [
+            {
+              "id": "uqykJ9T7FKzp",
+              "text": "사람 → 화면 : 영향 지도에서 문서 눌러 미리보기 `command.document.open`",
+              "children": [],
+              "note": "동기화 블록이 들어간 모든 문서를 탭 이동 없이 나란히 확인할 수 있다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "T3XvUEzLn6Vw",
+              "text": "사람 → 화면 : 깨진 링크에서 새 문서 만들기 또는 링크 풀기 고르기",
+              "children": [],
+              "note": "원본 없는 링크의 후속 처리를 바로 끝낸다",
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            }
+          ],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        },
+        {
+          "id": "yLicL5fkzVky",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "mpSQlaumF7WC",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "EyT45sw2CejW",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "pgbfgM234auS",
+              "text": "여기서만 : 문서마다 따로 승인하거나 거절한다. 타 문서 1개를 거절해도 현재 문서의 변경은 그대로 유지할 수 있다",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            },
+            {
+              "id": "vBfd33j6CnNN",
+              "text": "여기서만 : syncedSource를 거절하면 그것을 가리키게 된 syncedBlock 추가도 함께 되돌릴지 묻는다",
+              "children": [],
+              "createdAt": 1798106737043,
+              "updatedAt": 1798106737043
+            }
+          ],
+          "createdAt": 1798106737043,
+          "updatedAt": 1798106737043
+        }
+      ],
+      "createdAt": 1798106737043,
+      "updatedAt": 1798106737043
+    }
+  ],
+  "createdAt": 1798106737043,
+  "updatedAt": 1798106737043
+}

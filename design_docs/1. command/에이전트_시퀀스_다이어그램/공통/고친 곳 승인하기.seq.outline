@@ -1,0 +1,565 @@
+{
+  "version": "1.0.0",
+  "id": "k5vCitHJiO5z",
+  "title": "고친 곳 승인하기",
+  "rootNodes": [
+    {
+      "id": "uKbLWYRZyuvv",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "IOMsBvFzMJHX",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "lqC9TYPNJVTr",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "6bhWk7MJpTzA",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798096188752
+    },
+    {
+      "id": "AWWA28vu30cp",
+      "text": "순서",
+      "children": [
+        {
+          "id": "KsfIlqt9cT07",
+          "text": "[고르기 : 사람이 고친 곳마다 정한다]",
+          "note": "에이전트의 일이 끝난 뒤에도, 앱을 껐다 켠 뒤에도 할 수 있다",
+          "children": [
+            {
+              "id": "a2U1GSnyq9Zp",
+              "text": "[승인하면]",
+              "children": [
+                {
+                  "id": "6ka123W2IFgq",
+                  "text": "사람 → 화면 : 승인하기 `command.edit.keep`",
+                  "children": [],
+                  "createdAt": 1798092807600,
+                  "updatedAt": 1798093360089
+                },
+                {
+                  "id": "PdKvNdwo8A03",
+                  "text": "화면 → 화면 : 저장하는 중이라고 보이기",
+                  "note": "단추를 누르자마자 바뀐다. 누른 것이 먹혔는지 알 수 있다",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "bJj5g2QpkcwN",
+                  "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                  "children": [
+                    {
+                      "id": "oe56wn7dBUGo",
+                      "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "BzIYybCMDKpr",
+                      "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "SpsJ1Kb0RdSM",
+                      "text": "여기서만 : 고친 글에 그림이 있으면 문서보다 먼저 첨부 폴더에 넣고 글의 그림 주소를 그것으로 바꾼다. 거꾸로 하면 그림 없는 문서가 생긴다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "mvDbx6ZTqOJG",
+                      "text": "여기서만 : 그림을 넣지 못하면 문서도 저장하지 않는다. 승인 대기로 그대로 둔다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "pDXoDFFMdHkV",
+                      "text": "여기서만 : 문서의 「승인 대기」가 「바뀜」으로, 「이미지」 폴더에는 새 그림이 나타난다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "4k5RED9NmOx5",
+                  "text": "화면 → workbench 본체 : 문서에 저장하기 `contract.workbench.files.write`",
+                  "note": "이때 처음으로 문서 파일이 바뀐다",
+                  "children": [],
+                  "createdAt": 1798092807600,
+                  "updatedAt": 1798092807600
+                },
+                {
+                  "id": "10M5JpOdRmNN",
+                  "text": "화면 → workbench 본체 : 보관한 글 버리기 `contract.workbench.review.save`",
+                  "note": "문서에 다 쓴 뒤에만 버린다",
+                  "children": [],
+                  "createdAt": 1798092807600,
+                  "updatedAt": 1798092807600
+                },
+                {
+                  "id": "4PJAp9VhhdbB",
+                  "text": "화면 → 화면 : 저장했는지 보이기",
+                  "note": "「회의록에 저장함」\n못 했으면 : 「저장 못 함 · 다른 프로그램이 쓰는 중」. 승인 대기로 그대로 두고 다시 누를 수 있게 한다",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                }
+              ],
+              "createdAt": 1798093360089,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "OXxdcMfDT3g2",
+              "text": "[거절하면]",
+              "children": [
+                {
+                  "id": "5PCc5jF0xsSc",
+                  "text": "사람 → 화면 : 거절하기 `command.edit.revert`",
+                  "note": "고치기 전 글로 되돌린다. 문서 파일은 처음부터 그대로다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798093360089
+                },
+                {
+                  "id": "CU9lC3k7eDVf",
+                  "text": "화면 → workbench 본체 : 보관한 글 버리기 `contract.workbench.review.save`",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798093360089
+                },
+                {
+                  "id": "u4GWbdVZA6rr",
+                  "text": "화면 → 화면 : 되돌렸다고 보이기",
+                  "note": "「고치기 전으로 되돌림」. 잘못 눌렀을 때를 위해 잠깐 되살리기 단추를 둔다",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                },
+                {
+                  "id": "uzdCqbDWWNXo",
+                  "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                  "children": [
+                    {
+                      "id": "lFopOKOEBU6K",
+                      "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "CV6oLnFsvWA3",
+                      "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "twkbvhY2E6ZS",
+                      "text": "여기서만 : 보관해 둔 그림을 치운다. 다른 곳에서도 쓰면 남긴다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "EdvV7yvblIOt",
+                      "text": "여기서만 : 「승인 대기」가 사라진다. 남은 곳이 있으면 수만 준다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798093360089,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "Qd3SnggebKNm",
+              "text": "[제안으로 남았으면]",
+              "note": "에이전트가 일하는 동안 사람이 먼저 고친 곳",
+              "children": [
+                {
+                  "id": "5vwP0erWrMEA",
+                  "text": "사람 → 화면 : 내 글과 제안 가운데 고르기",
+                  "note": "제안을 고르면 승인과 같고, 내 글을 고르면 거절과 같다. 둘을 섞어 직접 고쳐도 된다",
+                  "children": [],
+                  "createdAt": 1798094867023,
+                  "updatedAt": 1798094867023
+                }
+              ],
+              "createdAt": 1798094867023,
+              "updatedAt": 1798094867023
+            },
+            {
+              "id": "pbrW8UnGbLfR",
+              "text": "[다시 시키면]",
+              "children": [
+                {
+                  "id": "OVmQRaDOUX5Y",
+                  "text": "사람 → 화면 : 이어서 시키기 `command.agent.send`",
+                  "note": "같은 대화로 간다. 맡기기부터 다시 하므로 그때의 모습을 새로 고정한다\n무엇을 승인하고 거절했는지도 함께 보내서 같은 실수를 되풀이하지 않게 한다",
+                  "children": [],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798094867023
+                }
+              ],
+              "createdAt": 1798093360089,
+              "updatedAt": 1798093360089
+            },
+            {
+              "id": "cJQGRDh62Yvm",
+              "text": "[남은 것이 있으면]",
+              "children": [
+                {
+                  "id": "47HrR8SXrdT9",
+                  "text": "화면 → 화면 : 몇 곳이 남았는지 보이기",
+                  "note": "「승인 대기 2곳 · 회의록 1, 기획서 1」. 문서 탭과 파일 목록에도 보인다. 앱을 껐다 켜도 남는다",
+                  "children": [],
+                  "createdAt": 1798100949305,
+                  "updatedAt": 1798100949305
+                }
+              ],
+              "createdAt": 1798100949305,
+              "updatedAt": 1798100949305
+            }
+          ],
+          "createdAt": 1798093360089,
+          "updatedAt": 1798103355082
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798096188752
+    },
+    {
+      "id": "KbI4m7AnfQiT",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "MdmdbCMjSTtn",
+          "text": "주는 것 : 승인 대기인 고친 곳",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        },
+        {
+          "id": "T2BjGpRY2iRN",
+          "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+          "children": [],
+          "createdAt": 1798096188752,
+          "updatedAt": 1798096188752
+        }
+      ],
+      "createdAt": 1798096188752,
+      "updatedAt": 1798096188752
+    },
+    {
+      "id": "1JpXy2on5Zhi",
+      "text": "history",
+      "children": [
+        {
+          "id": "HZlIZ14jFPlS",
+          "text": "v3 : 승인하면 그림도 Vault에 들어가고, 거절하면 남지 않게 함",
+          "children": [],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082,
+          "base": [
+            {
+              "id": "uKbLWYRZyuvv",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "IOMsBvFzMJHX",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "lqC9TYPNJVTr",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "6bhWk7MJpTzA",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798096188752
+            },
+            {
+              "id": "AWWA28vu30cp",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "KsfIlqt9cT07",
+                  "text": "[고르기 : 사람이 고친 곳마다 정한다]",
+                  "note": "에이전트의 일이 끝난 뒤에도, 앱을 껐다 켠 뒤에도 할 수 있다",
+                  "children": [
+                    {
+                      "id": "a2U1GSnyq9Zp",
+                      "text": "[승인하면]",
+                      "children": [
+                        {
+                          "id": "6ka123W2IFgq",
+                          "text": "사람 → 화면 : 승인하기 `command.edit.keep`",
+                          "children": [],
+                          "createdAt": 1798092807600,
+                          "updatedAt": 1798093360089
+                        },
+                        {
+                          "id": "PdKvNdwo8A03",
+                          "text": "화면 → 화면 : 저장하는 중이라고 보이기",
+                          "note": "단추를 누르자마자 바뀐다. 누른 것이 먹혔는지 알 수 있다",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        },
+                        {
+                          "id": "4k5RED9NmOx5",
+                          "text": "화면 → workbench 본체 : 문서에 저장하기 `contract.workbench.files.write`",
+                          "note": "이때 처음으로 문서 파일이 바뀐다",
+                          "children": [],
+                          "createdAt": 1798092807600,
+                          "updatedAt": 1798092807600
+                        },
+                        {
+                          "id": "10M5JpOdRmNN",
+                          "text": "화면 → workbench 본체 : 보관한 글 버리기 `contract.workbench.review.save`",
+                          "note": "문서에 다 쓴 뒤에만 버린다",
+                          "children": [],
+                          "createdAt": 1798092807600,
+                          "updatedAt": 1798092807600
+                        },
+                        {
+                          "id": "4PJAp9VhhdbB",
+                          "text": "화면 → 화면 : 저장했는지 보이기",
+                          "note": "「회의록에 저장함」\n못 했으면 : 「저장 못 함 · 다른 프로그램이 쓰는 중」. 승인 대기로 그대로 두고 다시 누를 수 있게 한다",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        }
+                      ],
+                      "createdAt": 1798093360089,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "OXxdcMfDT3g2",
+                      "text": "[거절하면]",
+                      "children": [
+                        {
+                          "id": "5PCc5jF0xsSc",
+                          "text": "사람 → 화면 : 거절하기 `command.edit.revert`",
+                          "note": "고치기 전 글로 되돌린다. 문서 파일은 처음부터 그대로다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798093360089
+                        },
+                        {
+                          "id": "CU9lC3k7eDVf",
+                          "text": "화면 → workbench 본체 : 보관한 글 버리기 `contract.workbench.review.save`",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798093360089
+                        },
+                        {
+                          "id": "u4GWbdVZA6rr",
+                          "text": "화면 → 화면 : 되돌렸다고 보이기",
+                          "note": "「고치기 전으로 되돌림」. 잘못 눌렀을 때를 위해 잠깐 되살리기 단추를 둔다",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        }
+                      ],
+                      "createdAt": 1798093360089,
+                      "updatedAt": 1798100949305
+                    },
+                    {
+                      "id": "Qd3SnggebKNm",
+                      "text": "[제안으로 남았으면]",
+                      "note": "에이전트가 일하는 동안 사람이 먼저 고친 곳",
+                      "children": [
+                        {
+                          "id": "5vwP0erWrMEA",
+                          "text": "사람 → 화면 : 내 글과 제안 가운데 고르기",
+                          "note": "제안을 고르면 승인과 같고, 내 글을 고르면 거절과 같다. 둘을 섞어 직접 고쳐도 된다",
+                          "children": [],
+                          "createdAt": 1798094867023,
+                          "updatedAt": 1798094867023
+                        }
+                      ],
+                      "createdAt": 1798094867023,
+                      "updatedAt": 1798094867023
+                    },
+                    {
+                      "id": "pbrW8UnGbLfR",
+                      "text": "[다시 시키면]",
+                      "children": [
+                        {
+                          "id": "OVmQRaDOUX5Y",
+                          "text": "사람 → 화면 : 이어서 시키기 `command.agent.send`",
+                          "note": "같은 대화로 간다. 맡기기부터 다시 하므로 그때의 모습을 새로 고정한다\n무엇을 승인하고 거절했는지도 함께 보내서 같은 실수를 되풀이하지 않게 한다",
+                          "children": [],
+                          "createdAt": 1798093360089,
+                          "updatedAt": 1798094867023
+                        }
+                      ],
+                      "createdAt": 1798093360089,
+                      "updatedAt": 1798093360089
+                    },
+                    {
+                      "id": "cJQGRDh62Yvm",
+                      "text": "[남은 것이 있으면]",
+                      "children": [
+                        {
+                          "id": "47HrR8SXrdT9",
+                          "text": "화면 → 화면 : 몇 곳이 남았는지 보이기",
+                          "note": "「승인 대기 2곳 · 회의록 1, 기획서 1」. 문서 탭과 파일 목록에도 보인다. 앱을 껐다 켜도 남는다",
+                          "children": [],
+                          "createdAt": 1798100949305,
+                          "updatedAt": 1798100949305
+                        }
+                      ],
+                      "createdAt": 1798100949305,
+                      "updatedAt": 1798100949305
+                    }
+                  ],
+                  "createdAt": 1798093360089,
+                  "updatedAt": 1798100949305
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798096188752
+            },
+            {
+              "id": "KbI4m7AnfQiT",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "MdmdbCMjSTtn",
+                  "text": "주는 것 : 승인 대기인 고친 곳",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                },
+                {
+                  "id": "T2BjGpRY2iRN",
+                  "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+                  "children": [],
+                  "createdAt": 1798096188752,
+                  "updatedAt": 1798096188752
+                }
+              ],
+              "createdAt": 1798096188752,
+              "updatedAt": 1798096188752
+            }
+          ]
+        },
+        {
+          "id": "Nu6UcBDw0bbz",
+          "text": "v2 : 저장과 되돌리기가 됐는지, 몇 곳이 남았는지 보이게 함",
+          "children": [
+            {
+              "id": "SOpJoQbmKzcX",
+              "text": "새로 : 화면 → 화면 : 저장하는 중이라고 보이기",
+              "children": [],
+              "createdAt": 1798103366477,
+              "updatedAt": 1798103366477
+            },
+            {
+              "id": "WRYrYGnEoRyY",
+              "text": "새로 : 화면 → 화면 : 저장했는지 보이기",
+              "children": [],
+              "createdAt": 1798103366477,
+              "updatedAt": 1798103366477
+            },
+            {
+              "id": "zv7rfSMcKwES",
+              "text": "새로 : 화면 → 화면 : 되돌렸다고 보이기",
+              "children": [],
+              "createdAt": 1798103366477,
+              "updatedAt": 1798103366477
+            },
+            {
+              "id": "EY5d3TN4co5S",
+              "text": "새로 : [남은 것이 있으면]",
+              "children": [],
+              "createdAt": 1798103366477,
+              "updatedAt": 1798103366477
+            },
+            {
+              "id": "iG7JwDocAdvj",
+              "text": "새로 : 화면 → 화면 : 몇 곳이 남았는지 보이기",
+              "children": [],
+              "createdAt": 1798103366477,
+              "updatedAt": 1798103366477
+            }
+          ],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "KsfIlqt9cT07": [
+                "a2U1GSnyq9Zp",
+                "OXxdcMfDT3g2",
+                "Qd3SnggebKNm",
+                "pbrW8UnGbLfR"
+              ],
+              "a2U1GSnyq9Zp": [
+                "6ka123W2IFgq",
+                "4k5RED9NmOx5",
+                "10M5JpOdRmNN"
+              ],
+              "OXxdcMfDT3g2": [
+                "5PCc5jF0xsSc",
+                "CU9lC3k7eDVf"
+              ]
+            }
+          }
+        },
+        {
+          "id": "g5jYy8aru1S6",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305
+        }
+      ],
+      "createdAt": 1798100949305,
+      "updatedAt": 1798103355082
+    }
+  ],
+  "createdAt": 1798096188752,
+  "updatedAt": 1798103366478
+}

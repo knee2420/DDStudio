@@ -1,0 +1,403 @@
+{
+  "version": "1.0.0",
+  "id": "fv8vBtW19SGq",
+  "title": "[표와 체크리스트] - [뽑아 정리하고 갱신]하기",
+  "rootNodes": [
+    {
+      "id": "qr5NIe84C5uA",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "8v4Rbhi9u4PK",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "2SPJ5NNO0CP7",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "94gHKeoET38Z",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "3tOxnsVA2Ik8",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        }
+      ],
+      "createdAt": 1798106737036,
+      "updatedAt": 1798106737036
+    },
+    {
+      "id": "utjNgr7M2sGt",
+      "text": "순서",
+      "children": [
+        {
+          "id": "jWH43vYW2iq0",
+          "text": "[정리할 글과 대상을 시키기]",
+          "children": [
+            {
+              "id": "U7Le22tX39dC",
+              "text": "사람 → 화면 : 회의록·표·코드 블록 붙이기 `command.composer.addContext`",
+              "children": [],
+              "note": "회의록 문단, 표, 또는 코드 블록이 든 범위. 쓰임은 「고칠 곳」이다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "zpDhQbwAE9Gs",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "children": [],
+              "note": "「액션 아이템을 할 일로 뽑고 담당자·마감일 붙여줘」, 「표 열 추가·합계 재계산」, 「코드 언어 채워줘」",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "DH9XtlRycfPH",
+              "text": "화면 → 화면 : 대상 블록 잠그고 기준일 표시하기",
+              "children": [],
+              "note": "「액션 아이템 추출 중 · 날짜 기준 : 2026-12-24(목)」\n상대 날짜(\"다음 주 금요일\") 계산 기준을 먼저 보여 오해를 막는다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            }
+          ],
+          "note": "한 번만 한다",
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "uc0E7D2GM1F8",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "X0W8k14DYjFA",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "NsPNUi8WQOhE",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "JgViMoks4Lke",
+              "text": "여기서만 : 원문에 없는 담당자·마감일·숫자를 지어내지 않는다. 모호한 값은 「후보」로 표시하고 사람에게 고르게 한다",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "wZbxmmbVyvoB",
+              "text": "여기서만 : 사람 목록(@멘션 후보)은 workbench 본체의 서비스로 먼저 조회해 정확한 id로 잇는다",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "JJiHXGK9lPhr",
+              "text": "여기서만 : 표 합계·비율 재계산은 언어 모델 어림셈이 아니라 workbench 본체에서 직접 계산한다",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "7bL2LO6tkVA7",
+              "text": "여기서만 : 이 요청의 평가는 아래 「원문과 숫자가 맞는지」에서 고른다",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            }
+          ],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "yG2T4nVqh42y",
+          "text": "[이 요청만의 특수 흐름 : 출처 연결선 · 모호한 멘션/날짜 · 정확한 계산]",
+          "children": [
+            {
+              "id": "3KNVIusz3v4a",
+              "text": "agent 본체 → workbench 본체 : 멘션 후보와 현재 블록 읽기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "searchMentions(이름 검색) + command.document.read(table, taskList, codeBlock 포함)",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "UVj7Egu1RrIK",
+              "text": "workbench 본체 → 화면 : 조회 현황 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "note": "「할 일 후보 6 · 멘션 후보 동명이인 1 · 코드 블록 5(언어 비어 있음 3)」",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "ItYIhzLaF63g",
+              "text": "workbench 본체 → agent 본체 : 멘션 후보와 블록 내용 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "부탁의 답이다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "uw3GiSU7gHSD",
+              "text": "agent 본체 → workbench 본체 : 표 숫자 합계·비율 계산 부탁하기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "행/열 값과 병합 범위(colspan, rowspan)를 넘겨 프로그램으로 계산한다. 새로 만들 것 : 이 command",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "aYPzfgn1nHmf",
+              "text": "workbench 본체 → 화면 : 계산 결과 차이 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "note": "「합계 계산됨 · 기존 1,190 → 정확 1,240 (+50 차이) · 병합 셀 2개 확인」",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "zKp36dwf3rhB",
+              "text": "workbench 본체 → agent 본체 : 계산 값과 차이 위치 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "부탁의 답이다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "ebBTWB798yZY",
+              "text": "agent 본체 → 화면 : 원문↔결과 1:1 연결과 모호한 항목 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "note": "원문 문장과 새 할 일 줄이 번호로 이어진다(「#3 → 원문 2문단」)\n모호한 항목 : 「\"김 대리\" 후보 2명(김민수/김지훈)」, 「\"다음 주\" → 2026-12-31 추정」, 「코드 언어 ts 95%」",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "3X0lB1UqrHHM",
+              "text": "agent 본체 → 화면 : 임시로 할 일·표·코드 언어 넣기 `contract.agent.edit.apply`",
+              "children": [],
+              "note": "command.document.applyBlocks. taskList, mention, dateMention, table(colspan/rowspan/color/align), codeBlock(language) 반영",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "iS1f2ZhU91CO",
+              "text": "화면 → workbench 본체 : 승인 대기 내용 보관하기 `contract.workbench.review.save`",
+              "children": [],
+              "note": "기존 표 셀 값·병합 전 내용·기존 코드 언어도 함께 보관한다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "Ll9yFPuSg7gR",
+              "text": "화면 → agent 본체 : 반영 결과 돌려주기 `contract.agent.edit.answer`",
+              "children": [],
+              "note": "성공 수와 미확정 항목 수를 돌려준다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "R9DqG6y5Z7PO",
+              "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [
+                {
+                  "id": "n0qtE7SLt8WD",
+                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                  "children": [],
+                  "createdAt": 1798106737036,
+                  "updatedAt": 1798106737036
+                },
+                {
+                  "id": "8OGXcytA7FPT",
+                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                  "children": [],
+                  "createdAt": 1798106737036,
+                  "updatedAt": 1798106737036
+                },
+                {
+                  "id": "3JqTsa1n0USa",
+                  "text": "여기서만 : 문서에 「승인 대기 · 확인 필요 2(@멘션 1, 날짜 1)」 표시가 붙는다",
+                  "children": [],
+                  "createdAt": 1798106737036,
+                  "updatedAt": 1798106737036
+                },
+                {
+                  "id": "FUKt6jUeQuag",
+                  "text": "여기서만 : 표에서 바뀐 셀은 연한 초록, 합계 불일치가 고쳐진 셀은 숫자 diff로 보인다",
+                  "children": [],
+                  "createdAt": 1798106737036,
+                  "updatedAt": 1798106737036
+                }
+              ],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            }
+          ],
+          "note": "사람이 숫자를 다시 더하거나 원문을 되짚지 않아도 신뢰할 수 있게 근거와 불확실성을 함께 표시한다",
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "ILZdtFwGnC2H",
+          "text": "[이 요청의 평가 : 원문과 숫자가 맞는지]",
+          "children": [
+            {
+              "id": "Ma5aFqloJkxx",
+              "text": "[고르기 : 어떤 정리를 시켰나]",
+              "children": [
+                {
+                  "id": "WUp81xz13f4o",
+                  "text": "[할 일 추출 · 표 갱신 · 코드 언어 보완]",
+                  "children": [
+                    {
+                      "id": "nNqLg02xNPcl",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "children": [],
+                      "note": "원문 액션 아이템 누락 0, 존재하지 않는 @멘션 id 0, 날짜 형식 YYYY-MM-DD HH:mm 일치, 표 합계 오차 0",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    },
+                    {
+                      "id": "kSo1N2Hc8o52",
+                      "text": "agent 본체 → workbench 본체 : 정합성과 계산 재검증 부탁하기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "표 행/열 수, 병합 후 셀 손실, 멘션 id 실존 여부, 날짜 파싱 검사. 새로 만들 것 : 이 command",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    },
+                    {
+                      "id": "UXmzk6Sn6LcY",
+                      "text": "workbench 본체 → workbench 본체 : 숫자 재검산과 스키마 검사",
+                      "children": [],
+                      "note": "원문에서 추출된 항목과 결과 행 수를 맞대어 본다",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    },
+                    {
+                      "id": "ILbBBiljgEQK",
+                      "text": "workbench 본체 → 화면 : 검증 결과 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「할 일 6/6 연결됨 · 미확정 멘션 1 · 합계 오차 0 · 코드 언어 3개 채움」",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    },
+                    {
+                      "id": "D6Q0cxfSgiav",
+                      "text": "화면 → 화면 : 미확정 배지와 계산 근거 칩 갱신하기 `event.agent.acted`",
+                      "children": [],
+                      "note": "확인 필요한 칸만 주황 테두리로 모아 바로 눌러 고칠 수 있게 한다",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    },
+                    {
+                      "id": "LsVbHYLnALQx",
+                      "text": "workbench 본체 → agent 본체 : 검증 리포트 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    },
+                    {
+                      "id": "Eii4g4tv36zg",
+                      "text": "agent 본체 → 화면 : 확인 안 된 곳만 짚기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "「#2 담당자 미확정 · #4 코드 언어 SQL/PLSQL 구분 필요」",
+                      "createdAt": 1798106737036,
+                      "updatedAt": 1798106737036
+                    }
+                  ],
+                  "note": "「할 일 뽑아줘」, 「표 정리·합계」, 「코드 언어 채워줘」",
+                  "createdAt": 1798106737036,
+                  "updatedAt": 1798106737036
+                }
+              ],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            }
+          ],
+          "note": "「에이전트에게 일 시키기」의 평가 자리에 끼운다",
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "Qc05SMbn9ESd",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "children": [
+            {
+              "id": "Pb1UlcE9ipcz",
+              "text": "사람 → 화면 : 할 일 줄을 눌러 원문 문장으로 이동하거나 후보 멘션 고르기",
+              "children": [],
+              "note": "모호한 담당자 드롭다운에서 클릭 한 번으로 확정한다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "qRpRs4yBy7Me",
+              "text": "사람 → 화면 : 계산된 합계 셀에 올려 계산식 보기",
+              "children": [],
+              "note": "「= B2+B3+B4 (1,240)」처럼 더한 셀이 함께 밝아진다",
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            }
+          ],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        },
+        {
+          "id": "N1oj7NjKclPf",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "USuguv9forjM",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "OaMloj5eHTGL",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "Rg8NUZWWA212",
+              "text": "여기서만 : 「할 일 목록」, 「표 수정」, 「코드 언어」 단위로 나눠 승인할 수 있다",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            },
+            {
+              "id": "3kSuDPKxaWZE",
+              "text": "여기서만 : 미확정 멘션/날짜가 남아 있으면 승인 전 「빈칸/추정치 1곳 있음」을 알린다",
+              "children": [],
+              "createdAt": 1798106737036,
+              "updatedAt": 1798106737036
+            }
+          ],
+          "createdAt": 1798106737036,
+          "updatedAt": 1798106737036
+        }
+      ],
+      "createdAt": 1798106737036,
+      "updatedAt": 1798106737036
+    }
+  ],
+  "createdAt": 1798106737036,
+  "updatedAt": 1798106737036
+}

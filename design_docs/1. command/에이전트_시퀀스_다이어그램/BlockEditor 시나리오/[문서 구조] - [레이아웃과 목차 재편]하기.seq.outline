@@ -1,0 +1,380 @@
+{
+  "version": "1.0.0",
+  "id": "aE6XVNQ3pZMd",
+  "title": "[문서 구조] - [레이아웃과 목차 재편]하기",
+  "rootNodes": [
+    {
+      "id": "8JbjTHg0aM6x",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "RLe5cSXBnw3Y",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "uISJ9z46qY2a",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "m7vzjJE2d8Pz",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "uGX8y0L1S175",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        }
+      ],
+      "createdAt": 1798106737034,
+      "updatedAt": 1798106737034
+    },
+    {
+      "id": "muJllyc20wDC",
+      "text": "순서",
+      "children": [
+        {
+          "id": "dZncqKfDakj0",
+          "text": "[재편할 범위와 구성을 정해 시키기]",
+          "children": [
+            {
+              "id": "jbkIPjmezACG",
+              "text": "사람 → 화면 : 문서나 섹션 붙이기 `command.composer.addContext`",
+              "children": [],
+              "note": "문서 전체 또는 여러 블록. 쓰임은 「고칠 곳」이다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "GgeZY5ekSWTA",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "children": [],
+              "note": "「제목 단계 다시 잡고 목차 넣어줘」, 「장단점 2열로」, 「요청·응답·에러 탭 3개로 묶어줘」",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "n3YeyG60c3kL",
+              "text": "화면 → 화면 : 재편 대상 큰 틀 표시하기",
+              "children": [],
+              "note": "「구조 재편 예정 · 아웃라인 비교 창 준비」. 아직 잠그지는 않는다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            }
+          ],
+          "note": "한 번만 한다",
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "ogiVp3H0VIqL",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "kYZM4rU0TfBf",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "lFEgFZKDIGiN",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "9rU5pHUfn0Zt",
+              "text": "여기서만 : 블록을 옮기거나 열·탭으로 감싸기 전에 숨은 내용(접힌 탭, 좁은 열 안의 블록, 하위 블록)을 전부 펼쳐 읽는다",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "LYjYk675UVz1",
+              "text": "여기서만 : 저장 표기로 적을 수 없는 속성(글자색·배경색·글 맞춤·이미지/영상 너비·들여쓰기)이 들어 있으면 바꾸기 전에 먼저 경고한다",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "iNjed3nLnR4O",
+              "text": "여기서만 : 이 요청의 평가는 아래 「구조가 깨지지 않았는지」에서 고른다",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            }
+          ],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "HHpHL9Kc5NTF",
+          "text": "[이 요청만의 특수 흐름 : 아웃라인 비교 · 숨은 블록 · 유실 경고]",
+          "children": [
+            {
+              "id": "mFGYIIzU38GN",
+              "text": "agent 본체 → workbench 본체 : 현재 문서 뼈대와 미지원 속성 읽기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "command.document.read. heading, toc, columns, tabs, callout, divider 트리와 저장 유실 위험 속성을 함께 읽는다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "vttKQYVJ7UvS",
+              "text": "workbench 본체 → 화면 : 구조 현황과 유실 위험 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "note": "「제목 14개(단계 건너뜀 2) · 탭 2개(안의 블록 11) · 저장 시 유실 위험 3곳」",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "WxeGUcoegH8W",
+              "text": "workbench 본체 → agent 본체 : 뼈대 트리와 위험 목록 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "부탁의 답이다. 블록 id, 부모 체인(tabs > tab, columns > column), 유실 속성 목록을 담는다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "6pfk3nzIrDMi",
+              "text": "agent 본체 → 화면 : 개편 전→후 아웃라인 트리 나란히 보이기 `contract.agent.view.mark`",
+              "children": [],
+              "note": "「H1→H3 건너뜀 2곳 수정 · 2열(40:60) 신설 · 탭 3개(요청/응답/에러)로 이동 예정」\n유실 위험 블록에는 주황 「저장 시 색·너비 사라짐」 배지를 붙인다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "5d5apuCPtwP7",
+              "text": "agent 본체 → 화면 : 임시 구조 변경 적용하기 `contract.agent.edit.apply`",
+              "children": [],
+              "note": "command.document.applyBlocks. 큰 틀(columns, tabs, toc, heading)부터 잡고 기존 블록을 id 유지로 옮긴다\n「열 나누는 중 · 탭 3개로 블록 12개 옮김 · 본문 내용 수정 없음」",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "9I2MCCw7FqMa",
+              "text": "화면 → 화면 : 옮겨진 블록의 원래 자리→새 자리 연결선 보이기",
+              "children": [],
+              "note": "내용이 지워진 게 아니라 이동했다는 사실을 바로 확인하게 한다. 접혀 있던 탭도 변경 표시 점으로 보인다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "zFmj3SoZlMia",
+              "text": "화면 → workbench 본체 : 승인 대기 구조 보관하기 `contract.workbench.review.save`",
+              "children": [],
+              "note": "이동 전 부모 체인과 원래 제목 단계를 함께 보관한다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "jgdpkeWqcBsL",
+              "text": "화면 → agent 본체 : 구조 변경 결과 돌려주기 `contract.agent.edit.answer`",
+              "children": [],
+              "note": "성공 여부, 충돌 블록, 유지된 블록 수를 돌려준다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "kVJlya65S0aO",
+              "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [
+                {
+                  "id": "D1GwoEiwuCz1",
+                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                  "children": [],
+                  "createdAt": 1798106737034,
+                  "updatedAt": 1798106737034
+                },
+                {
+                  "id": "ZXqGTSKR1ZxM",
+                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                  "children": [],
+                  "createdAt": 1798106737034,
+                  "updatedAt": 1798106737034
+                },
+                {
+                  "id": "Uv8FguHI4cOb",
+                  "text": "여기서만 : 문서에 「승인 대기 · 구조 변경」 표시가 붙는다",
+                  "children": [],
+                  "createdAt": 1798106737034,
+                  "updatedAt": 1798106737034
+                },
+                {
+                  "id": "1Wzhlfco66Er",
+                  "text": "여기서만 : 목차(toc) 블록이 새로 들어갔으면 오른쪽 목차 패널도 미리보기 상태로 갱신된다",
+                  "children": [],
+                  "createdAt": 1798106737034,
+                  "updatedAt": 1798106737034
+                }
+              ],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            }
+          ],
+          "note": "구조 개편은 내용 손실 여부와 화면 깨짐을 눈으로 바로 확인시키는 것이 핵심이다",
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "LeAAGtH8yOFn",
+          "text": "[이 요청의 평가 : 구조가 깨지지 않았는지]",
+          "children": [
+            {
+              "id": "MVILcByjKYZF",
+              "text": "[고르기 : 어떤 구조 재편을 시켰나]",
+              "children": [
+                {
+                  "id": "N02mAaD4GhjO",
+                  "text": "[제목 계층 · 목차 · 열 · 탭 · 콜아웃 재편]",
+                  "children": [
+                    {
+                      "id": "P8KeGVhu4UHw",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "children": [],
+                      "note": "원래 블록이 100% 보존됐는지, 제목 단계가 건너뛰지 않는지, 열 너비와 탭 안에 넘침/잘림이 없는지",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    },
+                    {
+                      "id": "N9PLF7X9I1c5",
+                      "text": "agent 본체 → workbench 본체 : 블록 보존 대조와 레이아웃 찍기 부탁하기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "변경 전/후 블록 id 집합 대조 + 보이지 않는 창에 렌더링해 열 무너짐·표 넘침 측정. 새로 만들 것 : 이 command",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    },
+                    {
+                      "id": "U8C0HYLPa90V",
+                      "text": "workbench 본체 → workbench 본체 : 누락 블록·빈 제목·유실 속성·넘침 검사",
+                      "children": [],
+                      "note": "숨겨진 탭 내부까지 모두 펼쳐 확인한다",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    },
+                    {
+                      "id": "vlptHqkDQ5qY",
+                      "text": "workbench 본체 → 화면 : 구조·시각 검사 결과 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「블록 48/48 보존 · 제목 건너뜀 0 · 열 넘침 0 · 저장 유실 경고 1」",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    },
+                    {
+                      "id": "Q0iu92vvTaq2",
+                      "text": "화면 → 화면 : 재편 전→후 화면 나란히 보기 `event.agent.acted`",
+                      "children": [],
+                      "note": "탭을 하나씩 눌러 내용 넘침과 목차 이동이 맞는지 바로 본다",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    },
+                    {
+                      "id": "fRNfx7cJ2GLV",
+                      "text": "workbench 본체 → agent 본체 : 검사 값과 찍은 그림 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    },
+                    {
+                      "id": "5qwOC9UgfLh3",
+                      "text": "agent 본체 → 화면 : 넘치거나 유실될 자리 짚기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "「2열 오른쪽 표가 좁아 가로 스크롤 생김 · 비율 35:65 권장」",
+                      "createdAt": 1798106737034,
+                      "updatedAt": 1798106737034
+                    }
+                  ],
+                  "note": "「목차 넣어줘」, 「2열로」, 「탭으로 묶어줘」",
+                  "createdAt": 1798106737034,
+                  "updatedAt": 1798106737034
+                }
+              ],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            }
+          ],
+          "note": "「에이전트에게 일 시키기」의 평가 자리에 끼운다",
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "xkiUDEH2lGbO",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "children": [
+            {
+              "id": "MBZUcq471pt9",
+              "text": "사람 → 화면 : 아웃라인 항목 눌러 이동하거나 탭 펼쳐 확인하기",
+              "children": [],
+              "note": "바뀐 탭에는 「새로」 또는 「옮김」 배지가 붙어 있어 하나도 안 빠뜨리고 본다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "2XT54AD5AzIN",
+              "text": "사람 → 화면 : 열 비율 직접 조절하거나 콜아웃 종류 바꾸기",
+              "children": [],
+              "note": "조절 즉시 유실 위험 경고 여부를 다시 보여 준다",
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            }
+          ],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        },
+        {
+          "id": "ty42LvBT78QT",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "RN44jicvnhrf",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "Nk7pv4zAoxl5",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "49IvVgwLdksx",
+              "text": "여기서만 : 「제목 계층」, 「2열 배치」, 「탭 묶음」, 「목차 삽입」처럼 구조 묶음별로 승인하거나 거절할 수 있다",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            },
+            {
+              "id": "A3Ci3nfVE8s0",
+              "text": "여기서만 : 저장 시 유실될 속성이 남아 있으면 승인 창에 한 번 더 체크를 보여 준다",
+              "children": [],
+              "createdAt": 1798106737034,
+              "updatedAt": 1798106737034
+            }
+          ],
+          "createdAt": 1798106737034,
+          "updatedAt": 1798106737034
+        }
+      ],
+      "createdAt": 1798106737034,
+      "updatedAt": 1798106737034
+    }
+  ],
+  "createdAt": 1798106737034,
+  "updatedAt": 1798106737034
+}

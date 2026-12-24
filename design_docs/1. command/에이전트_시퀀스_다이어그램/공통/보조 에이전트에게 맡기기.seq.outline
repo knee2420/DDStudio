@@ -1,0 +1,343 @@
+{
+  "version": "1.0.0",
+  "id": "w5ZVU4FoROKQ",
+  "title": "보조 에이전트에게 맡기기",
+  "rootNodes": [
+    {
+      "id": "n5WIkaBNlItv",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "VowkGlLc8QUJ",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "yAucNxvWOgDX",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "pD5BqnT0wzKH",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "z52SP5sryIyA",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    },
+    {
+      "id": "xLjoRLPIpMbZ",
+      "text": "순서",
+      "children": [
+        {
+          "id": "GyjPP396Z6Jp",
+          "text": "[나눠 맡기기]",
+          "note": "읽을 것이 많거나, 앞의 생각을 모르는 눈이 필요할 때 쓴다. 한두 번이면 되는 일은 스스로 한다",
+          "children": [
+            {
+              "id": "tnKA3vgXg0iN",
+              "text": "agent 본체 → agent 본체 : 겹치지 않게 나누기",
+              "note": "서로 기다리지 않아도 되는 것끼리 나눈다. 같은 자료를 둘이 맡지 않는다\n한꺼번에 몇이나 돌릴지는 정할 것. 넘치면 줄을 선다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "eSlNPmt8je0X",
+              "text": "agent 본체 → 화면 : 어떻게 나눴는지 말하기 `contract.agent.handleProgress`",
+              "note": "「자료 20개를 보조 4명이 나눠 읽습니다」",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "qSEyIHFh2Qap",
+              "text": "agent 본체 → workbench 본체 : 보조 등록하기 `contract.host.executeCommand`",
+              "note": "맡길 말 한 장 : 무엇을 알아 올지, 볼 것, 언제 끝나는지, 돌려줄 모양, 이미 아는 것\n보조는 이것만 알고 시작한다. 맡긴 쪽의 대화는 보지 못한다. 그래서 빠진 것 없이 적는다\n새로 만들 것 : 이 command",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "rhkjlUkf7IYv",
+              "text": "workbench 본체 → workbench 본체 : 보조의 권한과 한도 정하기",
+              "note": "맡긴 쪽보다 넓을 수 없다. 웹은 맡긴 쪽이 이미 허락받은 만큼만\n내 문서는 고치지 못한다. 마킹, 카드, 판정은 자기 번호를 달아 맡길 수 있다\n한도는 맡긴 쪽에 남은 것에서 떼어 준다. 새로 늘어나지 않는다\n보조는 다른 보조를 부르지 못한다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "SKRQGMdn5YHL",
+              "text": "workbench 본체 → 화면 : 보조가 생겼다고 알리기 `contract.workbench.agent.activity`",
+              "note": "「보조 1 · 시장보고서.pdf 외 4개 · 시작」",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "qip6FqYO47u6",
+              "text": "화면 → 화면 : 현황판에 보조마다 한 줄 만들기 `event.agent.acted`",
+              "note": "누르면 그 보조가 하는 일만 따로 보인다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "POTbtTk3yDE8",
+              "text": "workbench 본체 → agent 본체 : 보조 번호 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 도구를 부를 때마다 이 번호가 붙어서 누가 했는지 남는다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "12VFsQAodoua",
+          "text": "[반복 : 보조가 맡은 것을 마칠 때까지]",
+          "note": "「에이전트에게 일 시키기」의 반복과 같은 루프다. 보고하기, 기억 줄이기, 멈추기도 똑같이 한다. 기억은 보조마다 따로다\n맡긴 쪽은 기다리지 않는다. 다른 일을 하거나, 할 일이 없으면 기다림으로 간다",
+          "children": [
+            {
+              "id": "sU2J6f3V6W23",
+              "text": "agent 본체 → agent 본체 : 보조가 다음에 할 일 정하기",
+              "note": "맡길 말에 적힌 것만 한다. 더 해야 할 것이 보이면 하지 않고 적어 둔다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "sgltEtmwxl5d",
+              "text": "agent 본체 → 화면 : 보조가 무엇을 하는지 말하기 `contract.agent.handleProgress`",
+              "note": "「보조 1 · 3장부터 읽습니다」\n새로 더할 것 : 어느 보조의 말인지",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "fP0UXoVhnfdI",
+              "text": "agent 본체 → workbench 본체 : 보조가 도구 부르기 `contract.host.executeCommand`",
+              "note": "보조 번호와 함께 보낸다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "imSeHX1KHRmI",
+              "text": "workbench 본체 → 화면 : 보조가 한 일 알리기 `contract.workbench.agent.activity`",
+              "note": "「보조 1 · 시장보고서.pdf · 41~46쪽」",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "Kc9BNEk4vKDc",
+              "text": "workbench 본체 → agent 본체 : 보조에게 결과 돌려주기 `contract.host.executeCommand`",
+              "note": "부탁의 답이다. 맡긴 쪽의 기억에는 쌓이지 않는다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "C1q1gr6Ehusk",
+              "text": "[보조가 정할 수 없는 것이 나오면]",
+              "note": "사람에게 바로 묻지 않는다. 여러 보조가 저마다 물으면 사람이 헷갈린다",
+              "children": [
+                {
+                  "id": "wGvvQv2UFYp0",
+                  "text": "agent 본체 → agent 본체 : 맡긴 쪽에 묻기",
+                  "note": "맡긴 쪽이 답하거나, 답할 수 없으면 모아서 사람에게 묻는다. 그동안 보조는 다른 것을 이어 간다",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "YzYUk2h6Bdgs",
+                  "text": "agent 본체 → 화면 : 무엇을 물었는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「보조 2 · 새 종류 \"자동 연장\"을 더할지 물음」",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "4Y6EaHENyqQw",
+          "text": "[고르기 : 보조가 어떻게 끝났는지에 따라]",
+          "children": [
+            {
+              "id": "1QyIj74sHqQP",
+              "text": "[마쳤으면]",
+              "children": [
+                {
+                  "id": "SXbJEE7CQoR6",
+                  "text": "agent 본체 → agent 본체 : 결론과 번호만 돌려주기",
+                  "note": "읽은 글은 넘기지 않는다. 결론, 카드와 마킹의 번호, 하지 못한 것, 쓴 한도",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "jD9czENajPIm",
+                  "text": "agent 본체 → 화면 : 보조가 마쳤다고 말하기 `contract.agent.handleProgress`",
+                  "note": "「보조 2 · 다 함 · 카드 3장 · 못 읽은 쪽 1」",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "3MFjyYw69OMo",
+              "text": "[실패하거나 답이 없으면]",
+              "children": [
+                {
+                  "id": "JMSQwScimBnO",
+                  "text": "workbench 본체 → 화면 : 보조가 멈췄다고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「보조 3 · 응답 없음 · 4개 가운데 2개까지 함」",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "75tzYJT9IGxN",
+                  "text": "agent 본체 → agent 본체 : 남은 것만 새 보조에게 맡기기",
+                  "note": "저장된 카드와 마킹은 그대로 쓴다. 한 번만 다시 한다. 또 실패하면 하지 못한 것으로 적는다",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "fvfMimzWcwHt",
+                  "text": "agent 본체 → 화면 : 다시 맡겼는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「남은 2개를 보조 5에게 다시 맡김」",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "ZTszwy2AEYCG",
+              "text": "[나눠 준 한도를 다 썼으면]",
+              "children": [
+                {
+                  "id": "ZWrkIE1uAOBy",
+                  "text": "agent 본체 → agent 본체 : 한 데까지 돌려주기",
+                  "note": "맡긴 쪽이 더 줄지, 그칠지 정한다",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "asEeIx5G9Bni",
+                  "text": "agent 본체 → 화면 : 어디까지 했는지 말하기 `contract.agent.handleProgress`",
+                  "note": "「보조 1 · 한도까지 함 · 5개 가운데 4개」",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "a4SmgvXHXotp",
+          "text": "[언제든 : 사람이 말을 더하거나 멈추면]",
+          "note": "사람은 맡긴 쪽에만 말한다. 보조를 가려서 말하지 않아도 된다",
+          "children": [
+            {
+              "id": "Z1vjHdkIzgW8",
+              "text": "agent 본체 → agent 본체 : 그 말에 걸리는 보조에게 전하기",
+              "note": "모두에게 걸리면 모두에게. 보조는 하던 도구 하나를 마치고 받는다\n멈추면 모두 함께 멈춘다. 앱이 꺼졌으면 보조를 되살리지 않고, 남은 것을 새로 맡긴다",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            },
+            {
+              "id": "h0OUuWCGlRfm",
+              "text": "agent 본체 → 화면 : 전했다고 말하기 `contract.agent.handleProgress`",
+              "note": "「작년 자료는 빼라는 말 · 보조 2, 3에게 전함」",
+              "children": [],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "1WevQdFmrAn8",
+          "text": "agent 본체 → agent 본체 : 결과 모으기",
+          "note": "보조끼리 말이 다르면 하나로 덮지 않고 둘 다 남긴다. 빠진 자료가 없는지 맡긴 목록과 견준다",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "RhXjahyrydiv",
+          "text": "agent 본체 → 화면 : 모은 것 말하기 `contract.agent.handleProgress`",
+          "note": "「보조 4명 마침 · 자료 20개 가운데 19개 · 카드 23장」",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    },
+    {
+      "id": "4zhzOZBbSkry",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "pFAQl8W9RFOU",
+          "text": "주는 것 : 맡길 일, 볼 자료, 나눠 줄 한도",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "jnliCMpny2Tp",
+          "text": "받는 것 : 결론과 근거의 번호, 하지 못한 것, 쓴 한도",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    }
+  ],
+  "createdAt": 1798105795168,
+  "updatedAt": 1798105795168
+}

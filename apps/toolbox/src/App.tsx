@@ -1,17 +1,25 @@
 import { Button } from 'design-kit/core/inputs/button';
 import { OutlineEditor } from 'editor-outline/react';
+import type { LibraryPort } from 'editor-sequence';
 import { SequenceEditor } from 'editor-sequence/react';
-import { FilePlus, FileText, Folder, FolderInput, FolderOpen, FolderPlus, ListTree, Workflow } from 'lucide-react';
+import { ArrowLeft, FilePlus, FileText, Folder, FolderInput, FolderOpen, FolderPlus, ListTree, Workflow } from 'lucide-react';
 import type { TreeItem, TreeStore } from 'navigator';
 import { TreeView, type TreeMenuEntry } from 'navigator/react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { files } from './files';
+import { createLibrary, type Library } from './library';
 import { createReviewPort } from './review';
 import type { Side } from './merge';
 import { openFile, type FileState, type OpenFile } from './openFile';
 import { createFolder, createSequenceFile, createSequenceTree, duplicateFile, isSequence, parentOf, titleOf } from './tree';
 
 const LAST = 'toolbox.last';
+
+/** 부르기를 따라온 길의 한 곳. 돌아가면 rowId의 줄을 보인다 */
+interface Stop {
+  path: string;
+  rowId?: string;
+}
 const EXPANDED = 'toolbox.expanded';
 const readExpanded = () => JSON.parse(localStorage.getItem(EXPANDED) ?? '[]') as string[];
 const nameOf = (folder: string) => folder.split(/[\\/]/).filter(Boolean).at(-1) ?? folder;
@@ -28,7 +36,12 @@ export function App() {
   /** 트리에 보이는 폴더의 전체 경로 */
   const [root, setRoot] = useState('');
   const [picking, setPicking] = useState(false);
+  const [library, setLibrary] = useState<Library | null>(null);
+  /** 부르기를 따라 여기까지 온 길. 트리에서 열면 비운다 */
+  const [trail, setTrail] = useState<Stop[]>([]);
+  const [reveal, setReveal] = useState<string>();
   const current = useRef<OpenFile | null>(null);
+  const shelf = useRef<Library>(null);
   /** 가장 마지막에 누른 것만 연다 */
   const asked = useRef(0);
   const tree = useRef<TreeStore>(null);
@@ -44,17 +57,25 @@ export function App() {
   }, []);
 
   const open = useCallback(
-    async (target: string) => {
+    async (target: string, rowId?: string, way: Stop[] = []) => {
       const turn = (asked.current += 1);
       if (current.current?.getPath() === target) return;
       setProblem(null);
       try {
         if (!target.endsWith('.outline')) throw new Error(`${titleOf(target)} : 아웃라인 파일만 열 수 있습니다.`);
         if (current.current && !(await current.current.flush())) throw new Error('지금 파일을 저장하지 못해 다른 파일을 열지 않았습니다.');
-        const next = await openFile(files, target, (kept) =>
-          setNotice(`다른 곳에서 고친 것과 합쳤습니다.${kept.length > 0 ? ` 한쪽에서 지웠지만 다른 쪽에서 고쳐서 남긴 줄 : ${kept.join(', ')}` : ''}`),
+        await shelf.current?.ready;
+        const next = await openFile(
+          files,
+          target,
+          (kept) => setNotice(`다른 곳에서 고친 것과 합쳤습니다.${kept.length > 0 ? ` 한쪽에서 지웠지만 다른 쪽에서 고쳐서 남긴 줄 : ${kept.join(', ')}` : ''}`),
+          () => shelf.current?.getFiles() ?? [],
         );
-        if (turn === asked.current) show(next);
+        if (turn === asked.current) {
+          setReveal(rowId);
+          setTrail(way);
+          show(next);
+        }
         else next.dispose();
       } catch (error) {
         if (turn === asked.current) setProblem(messageOf(error));
@@ -66,6 +87,7 @@ export function App() {
   const provider = useMemo(
     () =>
       createSequenceTree(files, (map) => {
+        setTrail((stops) => stops.map((stop) => ({ ...stop, path: map(stop.path) })));
         const opened = current.current;
         if (!opened) return;
         opened.setPath(map(opened.getPath()));
@@ -76,6 +98,9 @@ export function App() {
   );
 
   useEffect(() => {
+    const made = createLibrary(files, (error) => setProblem(`다른 그림을 읽지 못했습니다. ${messageOf(error)}`));
+    shelf.current = made;
+    setLibrary(made);
     const last = localStorage.getItem(LAST);
     if (last) void open(last);
     const loadNames = () => files.specNames().then(setNames, (error: unknown) => setProblem(`스펙의 이름을 읽지 못했습니다. ${messageOf(error)}`));
@@ -93,6 +118,7 @@ export function App() {
     };
     window.addEventListener('beforeunload', leave);
     return () => {
+      made.dispose();
       stop();
       window.removeEventListener('focus', loadNames);
       window.removeEventListener('beforeunload', leave);
@@ -148,6 +174,13 @@ export function App() {
         if (inside) show(null);
       }
     });
+
+  /** 부르기에서 원문으로, 원문에서 부르는 곳으로 */
+  const follow = (from: string): LibraryPort['open'] => (id, at) => {
+    const target = library?.pathOf(id);
+    if (target) void open(target, at?.rowId, [...trail, { path: from, rowId: at?.from }]);
+  };
+  const back = trail.at(-1);
 
   const menu = (items: readonly TreeItem[]): TreeMenuEntry[] => {
     const [item] = items;
@@ -215,7 +248,18 @@ export function App() {
             </Button>
           </p>
         )}
-        {file && path ? <Opened key={path} file={file} path={path} names={names} /> : <p className="tb-empty">왼쪽에서 파일을 고르거나 새 시나리오를 만드세요.</p>}
+        {file && path ? (
+          <Opened
+            key={path}
+            file={file}
+            path={path}
+            names={names}
+            library={library}
+            reveal={reveal}
+            onFollow={follow(path)}
+            back={back && { title: titleOf(back.path), run: () => void open(back.path, back.rowId, trail.slice(0, -1)) }}
+          />
+        ) : <p className="tb-empty">왼쪽에서 파일을 고르거나 새 시나리오를 만드세요.</p>}
       </main>
     </div>
   );
@@ -223,13 +267,30 @@ export function App() {
 
 const STATE_TEXT: Record<FileState['kind'], string> = { saved: '저장됨', changed: '저장 중…', conflict: '저장 멈춤', failed: '저장 안 됨' };
 
-function Opened({ file, path, names }: { file: OpenFile; path: string; names: string[] }) {
+interface OpenedProps {
+  file: OpenFile;
+  path: string;
+  names: string[];
+  library: Library | null;
+  reveal?: string;
+  onFollow: LibraryPort['open'];
+  /** 부르기를 따라왔으면 돌아갈 곳 */
+  back?: { title: string; run: () => void };
+}
+
+function Opened({ file, path, names, library, reveal, onFollow, back }: OpenedProps) {
   const state = useSyncExternalStore(file.subscribe, file.getState);
   const review = useMemo(() => createReviewPort(file.model.getDocument().id), [file]);
+  const links = library ? { own: file.model.getDocument().id, getFiles: library.getFiles, subscribe: library.subscribe, open: onFollow } : undefined;
   const [asOutline, setAsOutline] = useState(!isSequence(path));
   return (
     <>
       <header className="tb-head">
+        {back && (
+          <Button size="sm" variant="ghost" title={`${back.title}(으)로 돌아가기`} onClick={back.run}>
+            <ArrowLeft size={14} /> 돌아가기
+          </Button>
+        )}
         <h1>{titleOf(path)}</h1>
         <span data-testid="state" data-state={state.kind}>
           {STATE_TEXT[state.kind]}
@@ -251,7 +312,7 @@ function Opened({ file, path, names }: { file: OpenFile; path: string; names: st
         </p>
       )}
       <div className="tb-editor">
-        {asOutline ? <OutlineEditor model={file.model} store={file.store} title={titleOf(path)} onTitleChange={() => {}} /> : <SequenceEditor port={file.port} review={review} names={names} />}
+        {asOutline ? <OutlineEditor model={file.model} store={file.store} title={titleOf(path)} onTitleChange={() => {}} /> : <SequenceEditor port={file.port} review={review} names={names} library={links} reveal={reveal} />}
       </div>
     </>
   );

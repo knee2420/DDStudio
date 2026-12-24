@@ -1,0 +1,807 @@
+{
+  "version": "1.0.0",
+  "id": "5vuPp89KMrDj",
+  "title": "결과 스스로 평가하기",
+  "rootNodes": [
+    {
+      "id": "luz3bwbQfyk7",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "AA1dMFIxZIcc",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        },
+        {
+          "id": "Kxy12pGJYpJg",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        },
+        {
+          "id": "JAKnNbD7wOJb",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        },
+        {
+          "id": "o5JjcHTDxVUg",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        }
+      ],
+      "createdAt": 1798105995548,
+      "updatedAt": 1798105995548
+    },
+    {
+      "id": "TFwTUGR1vQKo",
+      "text": "순서",
+      "children": [
+        {
+          "id": "GuFGXQTUqib6",
+          "text": "[고르기 : 어디까지 왔는지에 따라]",
+          "note": "한 일에서 여러 번 부른다. 시작할 때 평가를 짜고, 결과가 나올 때마다 다시 와서 견준다\n여기에는 도는 법만 있다. 무엇을 볼지는 사용자의 요청에 따라 다르다\n여기서는 고치지 않는다. 덜 된 점을 할 일로 돌려주고, 부른 쪽이 고친 뒤 다시 온다",
+          "children": [
+            {
+              "id": "FDunqHeaR1h8",
+              "text": "[아직 정하지 않았으면 : 이 요청의 평가 짜기]",
+              "note": "만들기 전에 짠다. 다 만든 뒤에 짜면 만든 것에 맞추게 된다\n모든 요청에 통하는 기준은 두지 않는다. 「줄여 줘」와 「똑같이 만들어 줘」는 보는 것도, 재는 것도, 보여 줄 화면도 다르다",
+              "children": [
+                {
+                  "id": "rwiEUZUepKSA",
+                  "text": "agent 본체 → agent 본체 : 시킨 말에서 잘된 모습 읽어 내기",
+                  "note": "이 사람이 결과를 받고 무엇부터 볼지. 시킨 말에 없는 욕심은 넣지 않는다\n시나리오에 맞는 평가가 있으면 그것에서 시작해 시킨 말에 맞게 고친다. 없으면 새로 짠다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "XsJ9W4AaHWyG",
+                  "text": "agent 본체 → 화면 : 무엇을 재 볼 수 있는지 알아보는 중이라고 말하기 `contract.agent.handleProgress`",
+                  "note": "「이 요청을 어떻게 살필지 정하는 중」",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "sLNNTQesoH9b",
+                  "text": "agent 본체 → workbench 본체 : 재거나 견줄 수 있는 것 묻기 `contract.host.executeCommand`",
+                  "note": "결과의 종류와 견줄 것을 함께 준다. 새로 만들 것 : 이 command",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "KEyDUnaEZVW8",
+                  "text": "workbench 본체 → 화면 : 잴 수 있는 것 알리기 `contract.workbench.agent.activity`",
+                  "note": "「이 글로 할 수 있는 것 · 글자 세기, 앞뒤 견주기, 그려 보기」",
+                  "children": [],
+                  "createdAt": 1798106494955,
+                  "updatedAt": 1798106494955
+                },
+                {
+                  "id": "lEmgaGiwf7Ge",
+                  "text": "workbench 본체 → agent 본체 : 쓸 수 있는 방법 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다. 그려서 겹치기, 글자 세기, 뼈대 뽑기, 앞뒤 견주기, 마킹 모으기 가운데 이 결과에 되는 것",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "Oi5ikBJRJ50y",
+                  "text": "agent 본체 → agent 본체 : 평가 짜기",
+                  "note": "네 가지를 정한다\n기준 : 무엇이 되면 된 것인지. 꼭인지, 되면 좋은지\n견줄 것 : 본보기, 처음의 글, 질문, 바깥의 사실\n부탁할 것 : workbench 본체가 무엇을 재고 무엇을 만들어 올지\n보일 모습 : 사람이 한눈에 알아볼 화면. 겹쳐 보기, 지운 글 보기, 주장마다의 줄, 뼈대끼리 잇기",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "Th1U58PynQT4",
+                  "text": "agent 본체 → 화면 : 짠 평가 보이기 `contract.agent.handleProgress`",
+                  "note": "「줄여 달라고 하셔서 이렇게 봅니다 · 길이 절반, 숫자 6개 그대로, 뜻이 빠지지 않음」. 묻고 기다리지는 않는다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "3jb9u2kfHz5l",
+                  "text": "agent 본체 → workbench 본체 : 짠 평가 맡기기 `contract.host.executeCommand`",
+                  "note": "새로 만들 것 : 이 command. 뒤에 바꾸면 바꾼 것과 까닭이 남는다. 덜 됐다고 기준을 낮추지 않는다. 사람이 말을 더해 요청이 바뀌면 평가도 다시 짠다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "MdP9INHOHpIO",
+                  "text": "workbench 본체 → 화면 : 평가를 남겨 두었다고 알리기 `contract.workbench.agent.activity`",
+                  "note": "「평가 기준 5개」. 평가할 때마다 이 목록이 채워진다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "KekrCjm8ByHo",
+                  "text": "workbench 본체 → agent 본체 : 평가의 번호 돌려주기 `contract.host.executeCommand`",
+                  "note": "부탁의 답이다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                }
+              ],
+              "createdAt": 1798106477243,
+              "updatedAt": 1798106494955
+            },
+            {
+              "id": "jbZTACtF0iFc",
+              "text": "[결과가 나왔으면 : 짠 대로 견주기]",
+              "note": "칭찬하러 오는 것이 아니라 덜 된 곳을 찾으러 온다",
+              "children": [
+                {
+                  "id": "AiESNdG5Myki",
+                  "text": "agent 본체 → 화면 : 몇 번째 평가인지 말하기 `contract.agent.handleProgress`",
+                  "note": "「1번째 평가 · 길이와 빠진 뜻을 봅니다」. 이 요청에서 보는 것을 적는다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "VbFO0JNUDufZ",
+                  "text": "[부르기 : 보조 에이전트에게 맡기기] `w5ZVU4FoROKQ`",
+                  "children": [
+                    {
+                      "id": "1qlKrcsRv25x",
+                      "text": "주는 것 : 맡길 일, 볼 자료, 나눠 줄 한도",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "fVKLxyYFVTYF",
+                      "text": "받는 것 : 결론과 근거의 번호, 하지 못한 것, 쓴 한도",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "SHStZCQ7wDTP",
+                      "text": "여기서만 : 만든 에이전트가 아니라 다른 눈이 평가한다. 자기가 만든 것은 잘된 것처럼 보인다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "Lo4gwx6F1GYk",
+                      "text": "여기서만 : 시킨 말, 짠 평가, 견줄 것, 결과만 준다. 어떻게 만들었는지와 앞의 평가는 알려 주지 않는다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    },
+                    {
+                      "id": "F3JUHFrj2Hyc",
+                      "text": "여기서만 : 한 문장 고치기처럼 작은 일이거나 이미 보조 안이면 맡기지 않고 스스로 본다",
+                      "children": [],
+                      "createdAt": 1798106477243,
+                      "updatedAt": 1798106477243
+                    }
+                  ],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "A8bXH1kEIhCQ",
+                  "text": "[이 요청의 평가]",
+                  "note": "여기에 끼운다. 부탁할 것, 재는 것, 화면은 모두 부르는 쪽이 정한다. 시나리오의 「이 요청의 평가」에 그려 둔다\n어느 요청이든 지킬 것\n기억이나 요약이 아니라 실물끼리 견준다. 셀 수 있는 것은 프로그램이 센다\n점수 하나로 뭉뚱그리지 않는다. 됨이라고 하려면 어디를 보고 그랬는지 자리가 있어야 한다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "GAeJ0bvNYxoN",
+                  "text": "agent 본체 → agent 본체 : 덜 된 점을 목록으로 만들기",
+                  "note": "하나에 하나씩. 무엇이, 어디가, 어떻게 고칠지. 꼭 해야 하는 것부터\n기준에 없지만 시킨 말에 비추어 걸리는 것도 적는다. 고칠 수 없는 것은 까닭을 적어 가려 둔다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                },
+                {
+                  "id": "fqzs2HzF4d8J",
+                  "text": "agent 본체 → 화면 : 덜 된 점 목록 보이기 `contract.agent.handleProgress`",
+                  "note": "「덜 된 점 5 · 꼭 2, 되면 좋음 2, 고칠 수 없음 1」. 누르면 그 자리로 간다. 두 번째부터는 앞의 목록에 줄이 그어진다",
+                  "children": [],
+                  "createdAt": 1798106477243,
+                  "updatedAt": 1798106477243
+                }
+              ],
+              "createdAt": 1798106477243,
+              "updatedAt": 1798106477243
+            },
+            {
+              "id": "nszXy2dk5Iju",
+              "text": "[평가가 끝났으면 : 더 할지 정하기]",
+              "note": "다시 할 때마다 앞의 평가와 견준다",
+              "children": [
+                {
+                  "id": "FewHUYkKkq2H",
+                  "text": "[고르기 : 하나만]",
+                  "children": [
+                    {
+                      "id": "BWMBUgMTUWio",
+                      "text": "[고칠 것이 남았으면 : 할 일로 돌려준다]",
+                      "children": [
+                        {
+                          "id": "AtT2ZaTxq0tg",
+                          "text": "agent 본체 → workbench 본체 : 덜 된 점을 할 일 목록에 더하기 `contract.host.executeCommand`",
+                          "note": "무거운 것부터. 한 번에 다 고치려 하지 않는다. 새로 만들 것 : 이 command",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "xytceMUxrtHv",
+                          "text": "workbench 본체 → 화면 : 늘어난 할 일 보이기 `contract.workbench.agent.activity`",
+                          "note": "「할 일 2 더함 · 제목 띠 넓히기, 빠진 표 넣기」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "oWGNij6HQzBH",
+                          "text": "workbench 본체 → agent 본체 : 할 일의 번호 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 부른 쪽이 고치고 다시 평가하러 온다\n다음 평가에서는 고친 곳과 함께 앞에서 됐던 곳도 다시 본다. 하나를 고치다 다른 것이 깨진다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    },
+                    {
+                      "id": "ZAd4pec3LVea",
+                      "text": "[앞보다 나빠졌으면]",
+                      "children": [
+                        {
+                          "id": "PLAaVGABvZ9y",
+                          "text": "agent 본체 → agent 본체 : 그 고치기를 물리기로 하기",
+                          "note": "더 나았던 때의 모습으로 돌아간다. 물리는 것도 할 일로 돌려준다. 사람이 승인한 글은 건드리지 않는다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "iuhsNh1uhAYe",
+                          "text": "agent 본체 → 화면 : 물린다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「간격을 줄였더니 표가 넘침 · 앞의 모습으로 되돌립니다」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    },
+                    {
+                      "id": "4Eu2Lv7kIRk8",
+                      "text": "[두 번 이어서 나아지지 않으면]",
+                      "children": [
+                        {
+                          "id": "X8XO627mm2gY",
+                          "text": "agent 본체 → agent 본체 : 다른 방법 찾기",
+                          "note": "같은 방법을 되풀이하지 않는다. 다른 블록, 다른 찾을 말, 다른 자료. 한 번만 더 한다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "O0KN0lF2ahO6",
+                          "text": "agent 본체 → 화면 : 방법을 바꾼다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「콜아웃으로는 띠가 안 나옴 · 한 칸짜리 표로 해 봅니다」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    },
+                    {
+                      "id": "ifGXA9W20L0Y",
+                      "text": "[그칠 때면]",
+                      "note": "꼭 해야 하는 것이 모두 됐거나, 방법을 바꿔도 나아지지 않거나, 한도에 닿았을 때",
+                      "children": [
+                        {
+                          "id": "noVavB2HUCvr",
+                          "text": "agent 본체 → 화면 : 남은 점을 그대로 밝히기 `contract.agent.handleProgress`",
+                          "note": "「기준 8 가운데 7 됨 · 남은 점 1 · 그림자는 넣을 블록이 없음」. 다 됐다고 뭉개지 않는다. 결과의 그 자리에도 표시가 남는다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    }
+                  ],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                }
+              ],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            }
+          ],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798106477243
+        },
+        {
+          "id": "JKdaqvDassHb",
+          "text": "[언제든 : 사람이 평가를 보면]",
+          "note": "보기만 한다. 일은 멈추지 않는다",
+          "children": [
+            {
+              "id": "sAQGuMI6F830",
+              "text": "사람 → 화면 : 평가 기록 펼치기",
+              "note": "첫 번째부터 지금까지. 그때의 모습, 덜 된 점, 무엇을 고쳐 나아졌는지. 새로 만들 것 : 이 화면",
+              "children": [],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            }
+          ],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548
+        }
+      ],
+      "createdAt": 1798105995548,
+      "updatedAt": 1798105995548
+    },
+    {
+      "id": "rVp1mG1pR01W",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "dibJF79YmMQy",
+          "text": "주는 것 : 시킨 말, 이 요청의 평가, 지금 결과",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798106477243
+        },
+        {
+          "id": "Fx5w0UFM2cEC",
+          "text": "받는 것 : 덜 된 점의 목록, 더 할지 그칠지",
+          "children": [],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798106477243
+        }
+      ],
+      "createdAt": 1798105995548,
+      "updatedAt": 1798105995548
+    },
+    {
+      "id": "2RZNns0bqEcv",
+      "text": "history",
+      "children": [
+        {
+          "id": "lSLoVf5Zr4QT",
+          "text": "v2 : 도는 법만 남기고, 무엇을 어떻게 볼지는 요청마다 정하게 함",
+          "children": [],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243,
+          "base": [
+            {
+              "id": "luz3bwbQfyk7",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "AA1dMFIxZIcc",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                },
+                {
+                  "id": "Kxy12pGJYpJg",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                },
+                {
+                  "id": "JAKnNbD7wOJb",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                },
+                {
+                  "id": "o5JjcHTDxVUg",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                }
+              ],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            },
+            {
+              "id": "TFwTUGR1vQKo",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "GuFGXQTUqib6",
+                  "text": "[고르기 : 어디까지 왔는지에 따라]",
+                  "note": "한 일에서 여러 번 부른다. 시작할 때 기준을 정하고, 결과가 나올 때마다 다시 와서 평가한다\n여기서는 고치지 않는다. 덜 된 점을 할 일로 돌려주고, 고치는 것은 부른 쪽이 한다. 그리고 다시 온다\n흐름 안에서 부르면 그 흐름의 몫만 본다. 심층 분석은 자료를 다 찾았는지, 근거 맞대어 보기는 근거가 충분한지, 일 시키기는 시킨 말대로 됐는지. 안에서 이미 됨이라고 한 것은 바깥에서 다시 보지 않는다\n덜 된 점은 부른 흐름의 반복으로 돌아간다. 거기서 풀 수 없으면 바깥의 할 일로 올린다",
+                  "children": [
+                    {
+                      "id": "6CgOSXlg12Rm",
+                      "text": "[아직 기준이 없으면 : 무엇이면 잘된 것인지 정하기]",
+                      "note": "만들기 전에 정한다. 다 만든 뒤에 정하면 만든 것에 맞추게 된다",
+                      "children": [
+                        {
+                          "id": "BAvsmoZUOS5c",
+                          "text": "agent 본체 → agent 본체 : 기준 정하기",
+                          "note": "시킨 말과 견줄 것(본보기, 원문, 알고 싶은 것)에서 뽑는다. 「좋은 글」처럼 재지 못하는 말은 쓰지 않는다\n기준마다 : 어디를 볼지, 무엇과 견줄지, 어떻게 볼지(프로그램으로 재기, 눈으로 보기, 원문 열기), 꼭인지 되면 좋은지\n아직 견줄 것을 보지 못했으면 : 아는 것만 적고, 본 뒤에 채운다\n뒤에 바꾸면 바꾼 것과 까닭이 보인다. 덜 됐다고 기준을 낮추지 않는다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "JYFVLyqsriBP",
+                          "text": "agent 본체 → 화면 : 기준 보이기 `contract.agent.handleProgress`",
+                          "note": "「이렇게 되면 다 된 것입니다 · 꼭 5, 되면 좋음 3」. 펼치면 하나씩 보인다. 묻고 기다리지는 않는다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "cRUi1NwuLdnj",
+                          "text": "agent 본체 → workbench 본체 : 기준 맡기기 `contract.host.executeCommand`",
+                          "note": "새로 만들 것 : 이 command",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "qPxJVbovrfSu",
+                          "text": "workbench 본체 → 화면 : 기준을 남겨 두었다고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「평가 기준 8개」. 평가할 때마다 이 목록이 채워진다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "iohzxlsZeCme",
+                          "text": "workbench 본체 → agent 본체 : 기준의 번호 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    },
+                    {
+                      "id": "UvLay0CG02PL",
+                      "text": "[결과가 나왔으면 : 견주고 덜 된 점 찾기]",
+                      "note": "칭찬하러 오는 것이 아니라 덜 된 곳을 찾으러 온다",
+                      "children": [
+                        {
+                          "id": "lYXTaosToPPn",
+                          "text": "agent 본체 → 화면 : 몇 번째 평가인지 말하기 `contract.agent.handleProgress`",
+                          "note": "「1번째 평가 · 본보기와 만든 것을 견주는 중」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "ecBORkkescR6",
+                          "text": "agent 본체 → workbench 본체 : 견줄 것과 결과를 나란히 부탁하기 `contract.host.executeCommand`",
+                          "note": "기억이나 글로 적은 설명이 아니라 실물끼리 견준다. 새로 만들 것 : 이 command",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "7DyDzIcUwHTr",
+                          "text": "workbench 본체 → workbench 본체 : 같은 조건으로 맞추고 잴 수 있는 것 재기",
+                          "note": "모양이면 : 결과를 그려서 찍고 견줄 것과 같은 크기로 맞춘다. 비율, 간격, 색, 요소의 수, 넘친 곳\n근거면 : 근거 없는 주장, 한 자료에만 기댄 주장, 열리지 않는 출처, 오래된 자료\n글이면 : 빠진 항목, 길이, 본보기의 이름이나 날짜가 남은 곳\n셀 수 있는 것은 에이전트에게 묻지 않고 프로그램이 센다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "IQkDTErfuFP2",
+                          "text": "workbench 본체 → 화면 : 나란히 놓고 잰 값 알리기 `contract.workbench.agent.activity`",
+                          "note": "「본보기 | 만든 것 · 단 3 | 3 · 표 2 | 1 · 넘친 곳 1」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "ABBfAJ5E91rJ",
+                          "text": "화면 → 화면 : 둘을 나란히 보이기 `event.agent.acted`",
+                          "note": "왼쪽에 견줄 것, 오른쪽에 결과. 스크롤이 함께 움직인다. 사람이 보던 화면은 그대로다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "D13xFpfQXJsK",
+                          "text": "workbench 본체 → agent 본체 : 둘의 모습과 잰 값 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "gbiyClXY2pQA",
+                          "text": "[부르기 : 보조 에이전트에게 맡기기] `w5ZVU4FoROKQ`",
+                          "children": [
+                            {
+                              "id": "NuCmz7TijFKZ",
+                              "text": "주는 것 : 맡길 일, 볼 자료, 나눠 줄 한도",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "DG72W7JFjgwt",
+                              "text": "받는 것 : 결론과 근거의 번호, 하지 못한 것, 쓴 한도",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "gAOaaiNgExy6",
+                              "text": "여기서만 : 만든 에이전트가 아니라 다른 눈이 평가한다. 자기가 만든 것은 잘된 것처럼 보인다",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "Pe4rNVBjUfza",
+                              "text": "여기서만 : 기준, 견줄 것, 결과만 준다. 어떻게 만들었는지, 왜 그랬는지, 앞의 평가는 알려 주지 않는다",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "mVTG4EwYRU4j",
+                              "text": "여기서만 : 한 문장 고치기처럼 작은 일이거나 이미 보조 안이면 맡기지 않고 스스로 본다",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            }
+                          ],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "GNJUFoEhwoUq",
+                          "text": "agent 본체 → 화면 : 어느 기준을 보는지 말하기 `contract.agent.handleProgress`",
+                          "note": "「기준 3/8 · 제목 띠의 비율 보는 중」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "2c4lvyDcR0FW",
+                          "text": "agent 본체 → agent 본체 : 기준마다 하나씩 견주기",
+                          "note": "점수 하나로 뭉뚱그리지 않는다. 「80점」으로는 무엇을 고칠지 모른다\n됨 / 덜 됨 / 다름 / 볼 수 없음. 됨이라고 하려면 어디를 보고 그랬는지 자리가 있어야 한다\n덜 됐으면 : 견줄 것의 어디와 결과의 어디가 어떻게 다른지\n기준에 없지만 눈에 띄는 것도 적는다. 애매하면 덜 됨이다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "dfd9IsUNlyDm",
+                          "text": "agent 본체 → 화면 : 덜 된 곳을 양쪽 위에 짚기 `contract.agent.view.mark`",
+                          "note": "두 그림의 같은 자리에 네모와 번호가 생기고 선으로 이어진다. 「1 · 제목 띠가 좁음 · 24% ↔ 15%」\n글이나 근거면 그 문장 위에. 「2 · 한 자료에만 기댐」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "C323Zwe7fAFD",
+                          "text": "agent 본체 → agent 본체 : 덜 된 점을 목록으로 만들기",
+                          "note": "하나에 하나씩. 무엇이 덜 됐는지, 어디인지, 어떻게 고칠지\n차례 : 꼭 해야 하는 것, 눈에 크게 띄는 것, 잔손질\n고칠 수 없는 것은 가려 둔다. 없는 블록, 구할 수 없는 자료. 까닭을 적는다",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        },
+                        {
+                          "id": "kNq4yJbn89cP",
+                          "text": "agent 본체 → 화면 : 덜 된 점 목록 보이기 `contract.agent.handleProgress`",
+                          "note": "「덜 된 점 5 · 꼭 2, 되면 좋음 2, 고칠 수 없음 1」. 누르면 그 자리로 간다\n두 번째부터는 앞의 목록에 줄이 그어진다. 「5 → 2 · 새로 생긴 것 1」",
+                          "children": [],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    },
+                    {
+                      "id": "nszXy2dk5Iju",
+                      "text": "[평가가 끝났으면 : 더 할지 정하기]",
+                      "note": "다시 할 때마다 앞의 평가와 견준다",
+                      "children": [
+                        {
+                          "id": "FewHUYkKkq2H",
+                          "text": "[고르기 : 하나만]",
+                          "children": [
+                            {
+                              "id": "BWMBUgMTUWio",
+                              "text": "[고칠 것이 남았으면 : 할 일로 돌려준다]",
+                              "children": [
+                                {
+                                  "id": "AtT2ZaTxq0tg",
+                                  "text": "agent 본체 → workbench 본체 : 덜 된 점을 할 일 목록에 더하기 `contract.host.executeCommand`",
+                                  "note": "무거운 것부터. 한 번에 다 고치려 하지 않는다. 새로 만들 것 : 이 command",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                },
+                                {
+                                  "id": "xytceMUxrtHv",
+                                  "text": "workbench 본체 → 화면 : 늘어난 할 일 보이기 `contract.workbench.agent.activity`",
+                                  "note": "「할 일 2 더함 · 제목 띠 넓히기, 빠진 표 넣기」",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                },
+                                {
+                                  "id": "oWGNij6HQzBH",
+                                  "text": "workbench 본체 → agent 본체 : 할 일의 번호 돌려주기 `contract.host.executeCommand`",
+                                  "note": "부탁의 답이다. 부른 쪽이 고치고 다시 평가하러 온다\n다음 평가에서는 고친 곳과 함께 앞에서 됐던 곳도 다시 본다. 하나를 고치다 다른 것이 깨진다",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                }
+                              ],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "ZAd4pec3LVea",
+                              "text": "[앞보다 나빠졌으면]",
+                              "children": [
+                                {
+                                  "id": "PLAaVGABvZ9y",
+                                  "text": "agent 본체 → agent 본체 : 그 고치기를 물리기로 하기",
+                                  "note": "더 나았던 때의 모습으로 돌아간다. 물리는 것도 할 일로 돌려준다. 사람이 승인한 글은 건드리지 않는다",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                },
+                                {
+                                  "id": "iuhsNh1uhAYe",
+                                  "text": "agent 본체 → 화면 : 물린다고 말하기 `contract.agent.handleProgress`",
+                                  "note": "「간격을 줄였더니 표가 넘침 · 앞의 모습으로 되돌립니다」",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                }
+                              ],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "4Eu2Lv7kIRk8",
+                              "text": "[두 번 이어서 나아지지 않으면]",
+                              "children": [
+                                {
+                                  "id": "X8XO627mm2gY",
+                                  "text": "agent 본체 → agent 본체 : 다른 방법 찾기",
+                                  "note": "같은 방법을 되풀이하지 않는다. 다른 블록, 다른 찾을 말, 다른 자료. 한 번만 더 한다",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                },
+                                {
+                                  "id": "O0KN0lF2ahO6",
+                                  "text": "agent 본체 → 화면 : 방법을 바꾼다고 말하기 `contract.agent.handleProgress`",
+                                  "note": "「콜아웃으로는 띠가 안 나옴 · 한 칸짜리 표로 해 봅니다」",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                }
+                              ],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "ifGXA9W20L0Y",
+                              "text": "[그칠 때면]",
+                              "note": "꼭 해야 하는 것이 모두 됐거나, 방법을 바꿔도 나아지지 않거나, 한도에 닿았을 때",
+                              "children": [
+                                {
+                                  "id": "noVavB2HUCvr",
+                                  "text": "agent 본체 → 화면 : 남은 점을 그대로 밝히기 `contract.agent.handleProgress`",
+                                  "note": "「기준 8 가운데 7 됨 · 남은 점 1 · 그림자는 넣을 블록이 없음」. 다 됐다고 뭉개지 않는다. 결과의 그 자리에도 표시가 남는다",
+                                  "children": [],
+                                  "createdAt": 1798105995548,
+                                  "updatedAt": 1798105995548
+                                }
+                              ],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            }
+                          ],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    }
+                  ],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                },
+                {
+                  "id": "JKdaqvDassHb",
+                  "text": "[언제든 : 사람이 평가를 보면]",
+                  "note": "보기만 한다. 일은 멈추지 않는다",
+                  "children": [
+                    {
+                      "id": "sAQGuMI6F830",
+                      "text": "사람 → 화면 : 평가 기록 펼치기",
+                      "note": "첫 번째부터 지금까지. 그때의 모습, 덜 된 점, 무엇을 고쳐 나아졌는지. 새로 만들 것 : 이 화면",
+                      "children": [],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    }
+                  ],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                }
+              ],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            },
+            {
+              "id": "rVp1mG1pR01W",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "dibJF79YmMQy",
+                  "text": "주는 것 : 시킨 말, 견줄 것, 지금 결과",
+                  "children": [],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                },
+                {
+                  "id": "Fx5w0UFM2cEC",
+                  "text": "받는 것 : 평가 기준, 덜 된 점의 목록, 더 할지 그칠지",
+                  "children": [],
+                  "createdAt": 1798105995548,
+                  "updatedAt": 1798105995548
+                }
+              ],
+              "createdAt": 1798105995548,
+              "updatedAt": 1798105995548
+            }
+          ]
+        },
+        {
+          "id": "g4fjjlGW9wBp",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243
+        }
+      ],
+      "createdAt": 1798106477243,
+      "updatedAt": 1798106477243
+    }
+  ],
+  "createdAt": 1798105995548,
+  "updatedAt": 1798106494955
+}

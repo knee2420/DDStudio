@@ -1,0 +1,414 @@
+{
+  "version": "1.0.0",
+  "id": "xj1ARoWje4Ul",
+  "title": "[속성(Frontmatter)] - [채우고 정리]하기",
+  "rootNodes": [
+    {
+      "id": "0Hx6Izn3D5y1",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "l0MNsmOEGwXp",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "tLT9q8PhOE53",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "W1H0wiTTwvFz",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "luoWsydOX8vY",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        }
+      ],
+      "createdAt": 1798106737039,
+      "updatedAt": 1798106737039
+    },
+    {
+      "id": "Zw7kA9mvUbfr",
+      "text": "순서",
+      "children": [
+        {
+          "id": "6aG1LCiqmnPi",
+          "text": "[속성 정리를 시키기]",
+          "children": [
+            {
+              "id": "Y7kRWSuBP2v4",
+              "text": "사람 → 화면 : 문서 붙이거나 현재 문서에서 시키기 `command.composer.addContext`",
+              "children": [],
+              "note": "본문은 읽기 전용으로 참고하고, 바꾸는 곳은 상단 속성(properties) 영역이다",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "hiFDep7qBVmz",
+              "text": "사람 → 화면 : 시킬 말 보내기 `command.agent.send`",
+              "children": [],
+              "note": "「본문 기준으로 요약·상태·태그 채워줘」, 「할 일 다 끝났으면 status done으로」, 「깨진 날짜 정리해줘」",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "DYc1QTY31qnP",
+              "text": "화면 → 화면 : 본문은 잠그지 않고 속성 패널만 작업 중 표시하기",
+              "children": [],
+              "note": "「속성 분석 중 · 본문은 그대로 쓸 수 있습니다」\nPropertiesView 상단에 작은 진행 띠를 띄운다",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            }
+          ],
+          "note": "한 번만 한다",
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "x7IJUXo1n7Yh",
+          "text": "[부르기 : 에이전트에게 일 시키기] `PX7sihv6Bq6E`",
+          "children": [
+            {
+              "id": "1jP5QutgwFgr",
+              "text": "주는 것 : 시킨 말, 고른 곳, 볼 수 있는 범위, 권한, 이 요청의 평가",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "oRF0zcgqn5fD",
+              "text": "받는 것 : 승인 대기인 고친 곳, 무엇을 했는지",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "TzF5XGP4MlXh",
+              "text": "여기서만 : 본문 블록은 수정하지 않는다. 오직 frontmatter 키·값만 바꾼다",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "9SiSnCLFmAFh",
+              "text": "여기서만 : YAML이 깨져 있으면(readFrontmatter === null) 절대 덮어쓰지 않고, 깨진 줄을 그대로 보여 준 뒤 멈추거나 사람에게 묻는다",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "Q6G3jZpbbhGf",
+              "text": "여기서만 : 주석과 시키지 않은 기존 속성은 writeFrontmatter로 그대로 지킨다",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "I4UM8PHmkrYI",
+              "text": "여기서만 : 이 요청의 평가는 아래 「속성과 본문이 맞고 안전한지」에서 고른다",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            }
+          ],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "lQgNYVHJoJUn",
+          "text": "[이 요청만의 특수 흐름 : YAML 안전 확인 · 타입 검증 · 본문 근거 연결]",
+          "children": [
+            {
+              "id": "VteiuNtofS0d",
+              "text": "agent 본체 → workbench 본체 : frontmatter와 본문 메타(#태그·할 일·날짜) 읽기 `contract.host.executeCommand`",
+              "children": [],
+              "note": "readFrontmatter + propertyKind + 본문 hashtag/taskList/dateMention 추출. 새로 만들 것 : 속성 메타 읽기 command",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "HNNMjAI99a5s",
+              "text": "workbench 본체 → workbench 본체 : YAML 파싱과 타입 판별",
+              "children": [],
+              "note": "text, list, number, checkbox, date, datetime, tags, null(겹친 객체/미지원) 가르기\n본문 #태그와 frontmatter tags 차이 계산",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "21PxErLiLlpW",
+              "text": "[고르기 : YAML이 정상인지 깨졌는지]",
+              "children": [
+                {
+                  "id": "zEqlHrYJHag3",
+                  "text": "[YAML이 깨져 있으면]",
+                  "children": [
+                    {
+                      "id": "0nRF0sdbseP6",
+                      "text": "workbench 본체 → 화면 : 깨진 줄 빨갛게 짚고 수정 멈추기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「속성 읽기 실패 · 4번째 줄 들여쓰기 오류 · 덮어쓰지 않음」",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "rk5jZR5WP579",
+                      "text": "agent 본체 → 화면 : properties 영역에 오류 Marker 달기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "ViewTarget(view: properties). 원문 줄과 예상 고칠 법을 함께 보여 준다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    }
+                  ],
+                  "createdAt": 1798106737039,
+                  "updatedAt": 1798106737039
+                },
+                {
+                  "id": "bl0T5X0NCDAr",
+                  "text": "[YAML이 정상이면]",
+                  "children": [
+                    {
+                      "id": "ITD4n5U7iHaO",
+                      "text": "workbench 본체 → 화면 : 속성 현황 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「속성 6개 · 본문 태그 4(누락 2) · 할 일 5/5 완료 · 타입 불일치 1(date)」",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "N1bCutfAS44Y",
+                      "text": "workbench 본체 → agent 본체 : 속성 값·타입·근거 메타 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "spB9A7PCoVih",
+                      "text": "agent 본체 → 화면 : PropertiesView에 칸별 변경 예정과 근거 보이기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "ViewTarget(view: properties). 칸마다 「기존 → 새 값」과 근거 칩(「할 일 5/5 완료 → status: done」, 「본문 #배포/점검 추가」)\n타입이 바뀌는 칸은 주황 경고(「\"2026.12.24\" text → \"2026-12-24\" date」)",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "5LE7g7qlKyxn",
+                      "text": "agent 본체 → 화면 : 임시 속성 변경 반영하기 `contract.agent.edit.apply`",
+                      "children": [],
+                      "note": "writeFrontmatter 규칙으로 변경 키만 건드리고 주석·나머지 키는 유지한다. 본문은 건드리지 않는다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "vrDXD9mZsSzG",
+                      "text": "화면 → workbench 본체 : 변경 전/후 frontmatter 보관하기 `contract.workbench.review.save`",
+                      "children": [],
+                      "note": "원문 YAML 문자열을 통째로 남겨 주석까지 되돌릴 수 있게 한다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "w8Ywg0eeraWv",
+                      "text": "화면 → agent 본체 : 반영 결과 돌려주기 `contract.agent.edit.answer`",
+                      "children": [],
+                      "note": "바뀐 키 목록과 유지된 주석/키 수를 돌려준다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "byGOowC0lfXH",
+                      "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                      "children": [
+                        {
+                          "id": "N7zCvaKQ2J0p",
+                          "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                          "children": [],
+                          "createdAt": 1798106737039,
+                          "updatedAt": 1798106737039
+                        },
+                        {
+                          "id": "OnBXVLeq28Kk",
+                          "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                          "children": [],
+                          "createdAt": 1798106737039,
+                          "updatedAt": 1798106737039
+                        },
+                        {
+                          "id": "gGX2JMEUZXE0",
+                          "text": "여기서만 : 문서 탭과 목록에 「승인 대기 · 속성 4칸」이 붙는다. 본문에는 diff 표시가 생기지 않는다",
+                          "children": [],
+                          "createdAt": 1798106737039,
+                          "updatedAt": 1798106737039
+                        }
+                      ],
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    }
+                  ],
+                  "createdAt": 1798106737039,
+                  "updatedAt": 1798106737039
+                }
+              ],
+              "note": "frontmatter 손상은 파일 전체 메타를 망가뜨리므로 파싱 실패 가드를 먼저 둔다",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            }
+          ],
+          "note": "속성 작업은 본문 대신 PropertiesView와 ViewTarget 표시가 중심이다",
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "POwjkZ13fhqe",
+          "text": "[이 요청의 평가 : 속성과 본문이 맞고 안전한지]",
+          "children": [
+            {
+              "id": "qMfE7z6BoTJS",
+              "text": "[고르기 : 어떤 속성 작업을 시켰나]",
+              "children": [
+                {
+                  "id": "ucZth9Es6jkR",
+                  "text": "[속성 채우기 · 태그 동기화 · 타입 정리]",
+                  "children": [
+                    {
+                      "id": "KdwpqmC3tKyq",
+                      "text": "agent 본체 → agent 본체 : 기준 세우기",
+                      "children": [],
+                      "note": "변경 후 YAML이 다시 정상 파싱되는지, 주석과 무관한 키가 그대로인지, propertyKind가 의도와 맞는지, 본문 #태그가 빠지지 않았는지",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "xzvRXzqtMyTh",
+                      "text": "agent 본체 → workbench 본체 : 왕복 파싱과 주석·키 보존 검사 부탁하기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "변경 전/후 YAML 비교 + readFrontmatter 재파싱. 새로 만들 것 : 이 command",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "ICkrYvz6FqTi",
+                      "text": "workbench 본체 → workbench 본체 : diff와 타입 검증",
+                      "children": [],
+                      "note": "겹친 객체(null 타입)를 함부로 문자열화하지 않았는지도 본다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "vL3F0X0bV7mi",
+                      "text": "workbench 본체 → 화면 : 검사 결과 알리기 `contract.workbench.agent.activity`",
+                      "children": [],
+                      "note": "「YAML 정상 · 바뀐 키 4 · 유지된 주석 2 · 본문 변경 0」",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "xMSoyi4tIUDb",
+                      "text": "화면 → 화면 : PropertiesView에서 바뀐 칸만 강조하기 `event.agent.acted`",
+                      "children": [],
+                      "note": "유지된 칸은 흐리게, 바뀐 칸은 초록, 타입 변경 칸은 주황 테두리로 보인다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "0X7QLhHlgDgV",
+                      "text": "workbench 본체 → agent 본체 : 검사 값 돌려주기 `contract.host.executeCommand`",
+                      "children": [],
+                      "note": "부탁의 답이다",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    },
+                    {
+                      "id": "oEHd8nsG65TA",
+                      "text": "agent 본체 → 화면 : 빠진 태그나 모호한 값 짚기 `contract.agent.view.mark`",
+                      "children": [],
+                      "note": "「summary 2문장 초과 · 한 줄 요약으로 줄이는 것 권장」",
+                      "createdAt": 1798106737039,
+                      "updatedAt": 1798106737039
+                    }
+                  ],
+                  "note": "「속성 채워줘」, 「태그 맞춰줘」, 「날짜 정리해줘」",
+                  "createdAt": 1798106737039,
+                  "updatedAt": 1798106737039
+                }
+              ],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            }
+          ],
+          "note": "「에이전트에게 일 시키기」의 평가 자리에 끼운다",
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "ssWgfP7qpDUB",
+          "text": "[언제든 : 결과를 보는 동안]",
+          "children": [
+            {
+              "id": "zS8FlohgTRf7",
+              "text": "사람 → 화면 : 속성 칸의 근거 칩 눌러 본문 위치 보기",
+              "children": [],
+              "note": "예 : status: done의 「할 일 5/5」를 누르면 해당 체크리스트로 스크롤한다",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "ZoA7wx5w39YQ",
+              "text": "사람 → 화면 : 속성 원문 YAML diff 토글하기",
+              "children": [],
+              "note": "주석과 들여쓰기가 그대로 남았는지 한 번에 확인한다",
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            }
+          ],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        },
+        {
+          "id": "SdAPWz5nmc5s",
+          "text": "[부르기 : 고친 곳 승인하기] `k5vCitHJiO5z`",
+          "children": [
+            {
+              "id": "y1tc2Br1OByE",
+              "text": "주는 것 : 승인 대기인 고친 곳",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "Zw5ewAUopGOu",
+              "text": "받는 것 : 문서에 저장한 글, 거절한 곳",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            },
+            {
+              "id": "fq4KZP28Rmkr",
+              "text": "여기서만 : 속성 키 단위로 승인하거나 거절한다. 본문은 처음부터 건드리지 않았으므로 문서의 frontmatter 영역만 갱신된다",
+              "children": [],
+              "createdAt": 1798106737039,
+              "updatedAt": 1798106737039
+            }
+          ],
+          "createdAt": 1798106737039,
+          "updatedAt": 1798106737039
+        }
+      ],
+      "createdAt": 1798106737039,
+      "updatedAt": 1798106737039
+    }
+  ],
+  "createdAt": 1798106737039,
+  "updatedAt": 1798106737039
+}

@@ -1,0 +1,668 @@
+{
+  "version": "1.0.0",
+  "id": "KAouOaiKvcIO",
+  "title": "파일에 표시하기",
+  "rootNodes": [
+    {
+      "id": "1rmUjqr7eZe2",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "UHzGLKVuNnGq",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "ohEW6bcU9MsE",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "pciCujKcunFD",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        }
+      ],
+      "createdAt": 1798103355082,
+      "updatedAt": 1798103355082
+    },
+    {
+      "id": "U27m5Jb7klXj",
+      "text": "순서",
+      "children": [
+        {
+          "id": "oSqqBGmmq8ve",
+          "text": "[저장할 것이 있으면]",
+          "note": "먼저 화면에 자리를 만들고 저장한다. 어디에 둘지는 부르는 쪽이 아니라 여기서 정한다. 그래서 어느 일에서나 같다",
+          "children": [
+            {
+              "id": "jR3Nbk7lE61U",
+              "text": "workbench 본체 → 화면 : 그 파일에 저장하는 중이라고 표시하기",
+              "note": "파일 목록의 그 줄에 「저장하는 중」이 돈다. 문서에 들어갈 그림이면 문서의 그 자리에도 흐린 네모가 먼저 생긴다\n새로 만들 것 : 파일의 표시를 보내는 contract",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "ATNPwuPd932Z",
+              "text": "[고르기 : 무엇을 저장하는지에 따라]",
+              "note": "옵시디언에서도 보여야 하는가, 다시 만들 수 있는가로 가른다",
+              "children": [
+                {
+                  "id": "EmXdGEKI6W1Z",
+                  "text": "[문서에 들어간 그림과 파일 : Vault의 첨부 폴더]",
+                  "children": [
+                    {
+                      "id": "dLz8sl3ATaZj",
+                      "text": "workbench 본체 → workbench 본체 : 첨부 폴더에 쓰기",
+                      "note": "옵시디언의 첨부 폴더 설정을 따른다. 「./이미지」면 그 문서 옆의 「이미지」 폴더다. 설정이 없으면 정할 것\n폴더가 없으면 만든다. 이름은 무엇인지 알 수 있게 짓고, 겹치면 뒤에 번호를 붙인다. 있던 파일을 덮어쓰지 않는다\n내용이 똑같은 그림이 그 폴더에 있으면 새로 만들지 않고 그것을 쓴다\n있는 것 : filesystem의 writeBytes. 편집기의 saveFile과 resolveFile",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "HX8nr1yD1zOz",
+                      "text": "workbench 본체 → 화면 : 새 파일이 생겼다고 알리기",
+                      "note": "「이미지/매출표.png · 새로 생김」. 파일 목록은 있던 길로 다시 읽는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "xeELs0QfdORc",
+                  "text": "[사람이 남기기로 한 스크랩 : Vault의 스크랩 폴더]",
+                  "note": "에이전트가 읽은 페이지를 모두 넣지 않는다. 근거로 쓴 것도 저절로 넣지 않는다",
+                  "children": [
+                    {
+                      "id": "zwek8YT5QvLD",
+                      "text": "workbench 본체 → workbench 본체 : 문서 하나로 쓰기",
+                      "note": "제목, 주소, 가져온 시각, 본문. 페이지의 그림은 첨부 폴더에 함께 둔다\n정할 것 : 스크랩 폴더의 자리, 남기기를 누르는 곳",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "eV1s8Rjx1GfB",
+                      "text": "workbench 본체 → 화면 : 스크랩이 생겼다고 알리기",
+                      "note": "「스크랩/출시 안내.md · 새로 생김」",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "ReMIgPRVtqAS",
+                  "text": "[작고 많은 것 : DB]",
+                  "note": "마킹, 카드, 판정, 인식한 글, 색인. 목록에 줄이 따로 없으므로 그 자료 파일에 붙은 표시로 보인다",
+                  "children": [
+                    {
+                      "id": "SABEBDIG12Nk",
+                      "text": "workbench 본체 → workbench 본체 : 자료의 번호로 묶어 적기",
+                      "note": "주소가 아니라 자료의 번호로 묶는다. 파일을 옮겨도 떨어지지 않는다\n있는 것 : local-store. 이것들을 담을 표는 새로 만들 것\n정할 것 : 마킹의 원본을 DB에 둘지, Vault 안의 파일에 두고 DB는 찾는 데만 쓸지. DB에만 두면 다른 컴퓨터로 옮긴 Vault에 마킹이 따라오지 않는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "5z8cUsu7cE1V",
+                      "text": "workbench 본체 → 화면 : 그 자료의 수가 바뀌었다고 알리기",
+                      "note": "「계약서.pdf · 마킹 2벌」",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "UYGv6eY9fbCA",
+                  "text": "[크거나 잠깐 쓰는 것 : 앱의 보관 폴더]",
+                  "note": "쪽 그림, 웹 페이지의 사본, 화면을 찍은 것, 아직 승인하지 않은 그림. Vault에 넣지 않는다. 100쪽 PDF 20개면 쪽 그림만 2,000장이다",
+                  "children": [
+                    {
+                      "id": "fXGc30Dusupa",
+                      "text": "workbench 본체 → workbench 본체 : 보관 폴더에 쓰기",
+                      "note": "앱의 데이터 폴더 안이다. 자리와 크기는 DB에 적는다\n다시 만들 수 있는 것은 오래된 것부터 치운다. 근거로 쓴 웹 사본과 승인 대기인 그림은 치우지 않는다. 한도는 정할 것",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "dm4QHfVMqHdC",
+                      "text": "workbench 본체 → 화면 : 그 자료의 표시 고치기",
+                      "note": "「서류철.pdf · 쪽 43/100」. 보관 폴더의 파일은 목록에 보이지 않는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "cd4fmzgSOSHK",
+              "text": "[저장하지 못하면]",
+              "note": "디스크가 가득 참, 다른 프로그램이 쓰는 중, 권한 없음",
+              "children": [
+                {
+                  "id": "Btp1ExYLPd0I",
+                  "text": "workbench 본체 → 화면 : 그 파일에 까닭 표시하기",
+                  "note": "빨간 표시. 올려 보면 「저장 못 함 · 디스크가 가득 참」. 문서의 흐린 네모에도 까닭과 「다시 하기」가 보인다\n파일은 썼는데 DB에 못 적었으면 방금 쓴 파일을 치우고 못 한 것으로 한다. 반만 남기지 않는다",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "3GTJ3zwkkfcY",
+          "text": "[파일 목록에 보이기]",
+          "note": "VS Code의 git 파일 목록과 같은 방식이다. 파일 목록은 마킹도 OCR도 모른다. 저마다 「이 파일에 이 표시」라고 알려 줄 뿐이다. 새 기능이 생겨도 목록은 고치지 않는다",
+          "children": [
+            {
+              "id": "Krv1yY05HIKw",
+              "text": "화면 → 화면 : 파일마다 표시 모으기",
+              "note": "모으는 곳은 화면에 하나다. 파일 주소로 찾는다. 파일 목록, 문서 탭, 바뀐 파일 목록이 모두 여기서 읽는다\n알려 주는 쪽 : version-control(새로 생김, 바뀜), 승인 대기(event.review.changed), 에이전트가 하는 일(event.agent.acted), 자료의 상태(마킹, 인식, 실패)\n겹치면 앞의 것이 색과 글자를 갖는다 : 실패, 승인 대기, 하는 중, 새로 생김이나 바뀜, 마킹 있음\n나머지도 버리지 않는다. 올려 보면 모두 보인다. 「승인 대기 2곳 · 마킹 2벌」\n있는 것 : navigator의 marks는 파일 하나에 표시 하나다. 새로 만들 것 : 여럿을 모으는 곳",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "X6I4DhLvwmR9",
+              "text": "화면 → 화면 : 파일 목록의 그 줄 바꾸기 `event.files.changed`",
+              "note": "이름의 색, 줄 끝의 글자나 도는 표시, 올려 보면 설명. 새 파일이면 줄이 나타난다\n접힌 폴더에는 점이 붙는다. 저절로 펼치지 않는다\n있는 것 : navigator의 TreeView, version-control의 changeMarks(A, M, D, R)",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "dFpMweHBkFTt",
+              "text": "[Vault 밖의 자료면]",
+              "note": "웹에서 받은 PDF, 웹 페이지의 사본, 바깥에서 붙인 파일. 파일 목록에 줄이 없다",
+              "children": [
+                {
+                  "id": "ACnVkATmKuYB",
+                  "text": "화면 → 화면 : 「Vault 밖 자료」에 줄 만들기",
+                  "note": "파일 목록 아래에 따로 접히는 칸이다. 「통계청 원자료.pdf · 마킹 1벌」. 색과 글자는 파일 목록과 같다\n읽기만 한 것은 넣지 않는다. 마킹, 카드, 판정이 붙은 것만 넣는다\n누르면 똑같이 열리고 남겨 둔 것이 그 위에 뜬다. Vault에 남기면 파일 목록으로 옮겨지고 표시도 따라간다",
+                  "children": [],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                }
+              ],
+              "createdAt": 1798105795168,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798105795168
+        },
+        {
+          "id": "lyr6r3LGlFvx",
+          "text": "[언제든 : 사람이 그 파일을 누르면]",
+          "note": "목록의 표시는 들어가는 문이다. 누르면 그 내용이 보여야 한다",
+          "children": [
+            {
+              "id": "cQecQKwIw576",
+              "text": "사람 → 화면 : 파일 열기 `command.document.open`",
+              "note": "에이전트가 일하지 않을 때도 된다. 내일 다시 열어도 같다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "Rcuv4YFFqGBV",
+              "text": "화면 → workbench 본체 : 그 파일에 남겨 둔 것 받기",
+              "note": "마킹, 인식한 글, 카드, 판정. 새로 만들 것 : 이 contract",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "O4EoWsepP6P5",
+              "text": "workbench 본체 → 화면 : 남겨 둔 것 돌려주기",
+              "note": "없으면 빈 것을 준다. 원문은 기다리지 않고 먼저 열린다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "r8DXGrt4KXrG",
+              "text": "화면 → 화면 : 내용 위에 다시 그리기",
+              "note": "PDF와 그림 : 마지막에 본 마킹 벌이 원문 위에. 다른 벌로 바꿀 수 있다\n스캔한 쪽 : 인식한 글이 얹혀 고르고 찾을 수 있다\n내 문서 : 넣은 그림과 문장 옆의 「근거」 표시\n바뀐 문서 : 바뀐 곳. 있는 것 : version-control의 ReviewView\n열어 봤다고 표시가 사라지지는 않는다. 새로 생김과 바뀜은 사람이 검토를 마쳤을 때 사라진다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "zsnZFG4aC13y",
+          "text": "[언제든 : 작업 폴더를 열면]",
+          "note": "앱을 껐다 켜도 같은 표시가 보인다",
+          "children": [
+            {
+              "id": "0ain2MNIB1ms",
+              "text": "workbench 본체 → 화면 : 남아 있는 표시 보내기",
+              "note": "표시 자체는 저장하지 않는다. 남겨 둔 마킹, 승인 대기, 실패에서 다시 만든다. 그래서 표시와 실제가 어긋나지 않는다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "JGXP6R5PU4qw",
+          "text": "[언제든 : 파일이 옮겨지거나 바뀌거나 없어지면]",
+          "note": "옵시디언이나 탐색기에서 한 일도 마찬가지다",
+          "children": [
+            {
+              "id": "VrmWrUalSZpZ",
+              "text": "workbench 본체 → workbench 본체 : 남겨 둔 것을 그 파일에 다시 잇기",
+              "note": "옮겼거나 이름을 바꿨으면 : 내용이 같은 파일을 찾아 주소만 고친다\n내용이 바뀌었으면 : 마킹의 자리를 글로 다시 찾는다. 못 찾은 것은 「자리 잃음」이다. 지우지 않는다\n없어졌으면 : 바로 지우지 않는다. 얼마나 둘지는 정할 것",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "yJMoxejcSEWN",
+              "text": "workbench 본체 → 화면 : 바뀐 것 표시하기",
+              "note": "「계약서.pdf · 원본이 바뀜 · 마킹 14개 가운데 2개 자리 잃음」. 없어진 파일은 줄이 없으므로 위 폴더의 점과 설명으로 보인다",
+              "children": [],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        }
+      ],
+      "createdAt": 1798103355082,
+      "updatedAt": 1798103355082
+    },
+    {
+      "id": "S9ZhcvctiWvg",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "pnAGjYP1TNLZ",
+          "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+          "children": [],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        },
+        {
+          "id": "g4fNlJkLGW2s",
+          "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+          "children": [],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082
+        }
+      ],
+      "createdAt": 1798103355082,
+      "updatedAt": 1798103355082
+    },
+    {
+      "id": "ApZGj1kepJgb",
+      "text": "history",
+      "children": [
+        {
+          "id": "TkaIj9MliHJ8",
+          "text": "v2 : Vault 밖의 자료도 목록에서 다시 열 수 있게 함",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "base": [
+            {
+              "id": "1rmUjqr7eZe2",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "UHzGLKVuNnGq",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "ohEW6bcU9MsE",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "pciCujKcunFD",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "U27m5Jb7klXj",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "oSqqBGmmq8ve",
+                  "text": "[저장할 것이 있으면]",
+                  "note": "먼저 화면에 자리를 만들고 저장한다. 어디에 둘지는 부르는 쪽이 아니라 여기서 정한다. 그래서 어느 일에서나 같다",
+                  "children": [
+                    {
+                      "id": "jR3Nbk7lE61U",
+                      "text": "workbench 본체 → 화면 : 그 파일에 저장하는 중이라고 표시하기",
+                      "note": "파일 목록의 그 줄에 「저장하는 중」이 돈다. 문서에 들어갈 그림이면 문서의 그 자리에도 흐린 네모가 먼저 생긴다\n새로 만들 것 : 파일의 표시를 보내는 contract",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "ATNPwuPd932Z",
+                      "text": "[고르기 : 무엇을 저장하는지에 따라]",
+                      "note": "옵시디언에서도 보여야 하는가, 다시 만들 수 있는가로 가른다",
+                      "children": [
+                        {
+                          "id": "EmXdGEKI6W1Z",
+                          "text": "[문서에 들어간 그림과 파일 : Vault의 첨부 폴더]",
+                          "children": [
+                            {
+                              "id": "dLz8sl3ATaZj",
+                              "text": "workbench 본체 → workbench 본체 : 첨부 폴더에 쓰기",
+                              "note": "옵시디언의 첨부 폴더 설정을 따른다. 「./이미지」면 그 문서 옆의 「이미지」 폴더다. 설정이 없으면 정할 것\n폴더가 없으면 만든다. 이름은 무엇인지 알 수 있게 짓고, 겹치면 뒤에 번호를 붙인다. 있던 파일을 덮어쓰지 않는다\n내용이 똑같은 그림이 그 폴더에 있으면 새로 만들지 않고 그것을 쓴다\n있는 것 : filesystem의 writeBytes. 편집기의 saveFile과 resolveFile",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "HX8nr1yD1zOz",
+                              "text": "workbench 본체 → 화면 : 새 파일이 생겼다고 알리기",
+                              "note": "「이미지/매출표.png · 새로 생김」. 파일 목록은 있던 길로 다시 읽는다",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            }
+                          ],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "xeELs0QfdORc",
+                          "text": "[사람이 남기기로 한 스크랩 : Vault의 스크랩 폴더]",
+                          "note": "에이전트가 읽은 페이지를 모두 넣지 않는다. 근거로 쓴 것도 저절로 넣지 않는다",
+                          "children": [
+                            {
+                              "id": "zwek8YT5QvLD",
+                              "text": "workbench 본체 → workbench 본체 : 문서 하나로 쓰기",
+                              "note": "제목, 주소, 가져온 시각, 본문. 페이지의 그림은 첨부 폴더에 함께 둔다\n정할 것 : 스크랩 폴더의 자리, 남기기를 누르는 곳",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "eV1s8Rjx1GfB",
+                              "text": "workbench 본체 → 화면 : 스크랩이 생겼다고 알리기",
+                              "note": "「스크랩/출시 안내.md · 새로 생김」",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            }
+                          ],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "ReMIgPRVtqAS",
+                          "text": "[작고 많은 것 : DB]",
+                          "note": "마킹, 카드, 판정, 인식한 글, 색인. 목록에 줄이 따로 없으므로 그 자료 파일에 붙은 표시로 보인다",
+                          "children": [
+                            {
+                              "id": "SABEBDIG12Nk",
+                              "text": "workbench 본체 → workbench 본체 : 자료의 번호로 묶어 적기",
+                              "note": "주소가 아니라 자료의 번호로 묶는다. 파일을 옮겨도 떨어지지 않는다\n있는 것 : local-store. 이것들을 담을 표는 새로 만들 것\n정할 것 : 마킹의 원본을 DB에 둘지, Vault 안의 파일에 두고 DB는 찾는 데만 쓸지. DB에만 두면 다른 컴퓨터로 옮긴 Vault에 마킹이 따라오지 않는다",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "5z8cUsu7cE1V",
+                              "text": "workbench 본체 → 화면 : 그 자료의 수가 바뀌었다고 알리기",
+                              "note": "「계약서.pdf · 마킹 2벌」",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            }
+                          ],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "UYGv6eY9fbCA",
+                          "text": "[크거나 잠깐 쓰는 것 : 앱의 보관 폴더]",
+                          "note": "쪽 그림, 웹 페이지의 사본, 화면을 찍은 것, 아직 승인하지 않은 그림. Vault에 넣지 않는다. 100쪽 PDF 20개면 쪽 그림만 2,000장이다",
+                          "children": [
+                            {
+                              "id": "fXGc30Dusupa",
+                              "text": "workbench 본체 → workbench 본체 : 보관 폴더에 쓰기",
+                              "note": "앱의 데이터 폴더 안이다. 자리와 크기는 DB에 적는다\n다시 만들 수 있는 것은 오래된 것부터 치운다. 근거로 쓴 웹 사본과 승인 대기인 그림은 치우지 않는다. 한도는 정할 것",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "dm4QHfVMqHdC",
+                              "text": "workbench 본체 → 화면 : 그 자료의 표시 고치기",
+                              "note": "「서류철.pdf · 쪽 43/100」. 보관 폴더의 파일은 목록에 보이지 않는다",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            }
+                          ],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        }
+                      ],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "cd4fmzgSOSHK",
+                      "text": "[저장하지 못하면]",
+                      "note": "디스크가 가득 참, 다른 프로그램이 쓰는 중, 권한 없음",
+                      "children": [
+                        {
+                          "id": "Btp1ExYLPd0I",
+                          "text": "workbench 본체 → 화면 : 그 파일에 까닭 표시하기",
+                          "note": "빨간 표시. 올려 보면 「저장 못 함 · 디스크가 가득 참」. 문서의 흐린 네모에도 까닭과 「다시 하기」가 보인다\n파일은 썼는데 DB에 못 적었으면 방금 쓴 파일을 치우고 못 한 것으로 한다. 반만 남기지 않는다",
+                          "children": [],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        }
+                      ],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "3GTJ3zwkkfcY",
+                  "text": "[파일 목록에 보이기]",
+                  "note": "VS Code의 git 파일 목록과 같은 방식이다. 파일 목록은 마킹도 OCR도 모른다. 저마다 「이 파일에 이 표시」라고 알려 줄 뿐이다. 새 기능이 생겨도 목록은 고치지 않는다",
+                  "children": [
+                    {
+                      "id": "Krv1yY05HIKw",
+                      "text": "화면 → 화면 : 파일마다 표시 모으기",
+                      "note": "모으는 곳은 화면에 하나다. 파일 주소로 찾는다. 파일 목록, 문서 탭, 바뀐 파일 목록이 모두 여기서 읽는다\n알려 주는 쪽 : version-control(새로 생김, 바뀜), 승인 대기(event.review.changed), 에이전트가 하는 일(event.agent.acted), 자료의 상태(마킹, 인식, 실패)\n겹치면 앞의 것이 색과 글자를 갖는다 : 실패, 승인 대기, 하는 중, 새로 생김이나 바뀜, 마킹 있음\n나머지도 버리지 않는다. 올려 보면 모두 보인다. 「승인 대기 2곳 · 마킹 2벌」\n있는 것 : navigator의 marks는 파일 하나에 표시 하나다. 새로 만들 것 : 여럿을 모으는 곳",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "X6I4DhLvwmR9",
+                      "text": "화면 → 화면 : 파일 목록의 그 줄 바꾸기 `event.files.changed`",
+                      "note": "이름의 색, 줄 끝의 글자나 도는 표시, 올려 보면 설명. 새 파일이면 줄이 나타난다\n접힌 폴더에는 점이 붙는다. 저절로 펼치지 않는다\n있는 것 : navigator의 TreeView, version-control의 changeMarks(A, M, D, R)",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "lyr6r3LGlFvx",
+                  "text": "[언제든 : 사람이 그 파일을 누르면]",
+                  "note": "목록의 표시는 들어가는 문이다. 누르면 그 내용이 보여야 한다",
+                  "children": [
+                    {
+                      "id": "cQecQKwIw576",
+                      "text": "사람 → 화면 : 파일 열기 `command.document.open`",
+                      "note": "에이전트가 일하지 않을 때도 된다. 내일 다시 열어도 같다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "Rcuv4YFFqGBV",
+                      "text": "화면 → workbench 본체 : 그 파일에 남겨 둔 것 받기",
+                      "note": "마킹, 인식한 글, 카드, 판정. 새로 만들 것 : 이 contract",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "O4EoWsepP6P5",
+                      "text": "workbench 본체 → 화면 : 남겨 둔 것 돌려주기",
+                      "note": "없으면 빈 것을 준다. 원문은 기다리지 않고 먼저 열린다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "r8DXGrt4KXrG",
+                      "text": "화면 → 화면 : 내용 위에 다시 그리기",
+                      "note": "PDF와 그림 : 마지막에 본 마킹 벌이 원문 위에. 다른 벌로 바꿀 수 있다\n스캔한 쪽 : 인식한 글이 얹혀 고르고 찾을 수 있다\n내 문서 : 넣은 그림과 문장 옆의 「근거」 표시\n바뀐 문서 : 바뀐 곳. 있는 것 : version-control의 ReviewView\n열어 봤다고 표시가 사라지지는 않는다. 새로 생김과 바뀜은 사람이 검토를 마쳤을 때 사라진다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "zsnZFG4aC13y",
+                  "text": "[언제든 : 작업 폴더를 열면]",
+                  "note": "앱을 껐다 켜도 같은 표시가 보인다",
+                  "children": [
+                    {
+                      "id": "0ain2MNIB1ms",
+                      "text": "workbench 본체 → 화면 : 남아 있는 표시 보내기",
+                      "note": "표시 자체는 저장하지 않는다. 남겨 둔 마킹, 승인 대기, 실패에서 다시 만든다. 그래서 표시와 실제가 어긋나지 않는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "JGXP6R5PU4qw",
+                  "text": "[언제든 : 파일이 옮겨지거나 바뀌거나 없어지면]",
+                  "note": "옵시디언이나 탐색기에서 한 일도 마찬가지다",
+                  "children": [
+                    {
+                      "id": "VrmWrUalSZpZ",
+                      "text": "workbench 본체 → workbench 본체 : 남겨 둔 것을 그 파일에 다시 잇기",
+                      "note": "옮겼거나 이름을 바꿨으면 : 내용이 같은 파일을 찾아 주소만 고친다\n내용이 바뀌었으면 : 마킹의 자리를 글로 다시 찾는다. 못 찾은 것은 「자리 잃음」이다. 지우지 않는다\n없어졌으면 : 바로 지우지 않는다. 얼마나 둘지는 정할 것",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "yJMoxejcSEWN",
+                      "text": "workbench 본체 → 화면 : 바뀐 것 표시하기",
+                      "note": "「계약서.pdf · 원본이 바뀜 · 마킹 14개 가운데 2개 자리 잃음」. 없어진 파일은 줄이 없으므로 위 폴더의 점과 설명으로 보인다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            },
+            {
+              "id": "S9ZhcvctiWvg",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "pnAGjYP1TNLZ",
+                  "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "g4fNlJkLGW2s",
+                  "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                  "children": [],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                }
+              ],
+              "createdAt": 1798103355082,
+              "updatedAt": 1798103355082
+            }
+          ]
+        },
+        {
+          "id": "JMyPN4OOtXXr",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168
+        }
+      ],
+      "createdAt": 1798105795168,
+      "updatedAt": 1798105795168
+    }
+  ],
+  "createdAt": 1798103355082,
+  "updatedAt": 1798105795168
+}

@@ -1,0 +1,2910 @@
+{
+  "version": "1.0.0",
+  "id": "PsG9VCsiqROc",
+  "title": "근거 맞대어 보기",
+  "rootNodes": [
+    {
+      "id": "WRlESNGBMtgi",
+      "text": "세로줄",
+      "children": [
+        {
+          "id": "xxT43kTUwVdB",
+          "text": "사람",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "tnDECEuAqNRd",
+          "text": "화면",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "TPALDK2MA8XV",
+          "text": "agent 본체",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "t6lFaV3yPGRW",
+          "text": "workbench 본체",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        }
+      ],
+      "createdAt": 1798100307147,
+      "updatedAt": 1798100307147
+    },
+    {
+      "id": "QbdjIaOm4Wry",
+      "text": "순서",
+      "children": [
+        {
+          "id": "wq7E2DAZYIfH",
+          "text": "[고르기 : 어디까지 왔는지에 따라]",
+          "children": [
+            {
+              "id": "BWyHSOrHhNHh",
+              "text": "[아직 주장을 나누지 않았으면]",
+              "children": [
+                {
+                  "id": "aCRYAjpTVO9G",
+                  "text": "[내 문장 위에 짚기 : 근거가 필요한 것 고르기]",
+                  "children": [
+                    {
+                      "id": "vDI5HlzamCNa",
+                      "text": "agent 본체 → 화면 : 지금 읽는 문장 밝히기 `contract.agent.view.mark`",
+                      "note": "읽는 문장이 밝아지고 다음 문장으로 옮겨 간다. 이름표 「읽는 중」",
+                      "children": [],
+                      "createdAt": 1798101883582,
+                      "updatedAt": 1798101883582
+                    },
+                    {
+                      "id": "H1oQ1cHsq58b",
+                      "text": "agent 본체 → agent 본체 : 글을 주장으로 나누기",
+                      "note": "하나에 하나씩. 「매년 20% 커지고 1위는 A사다」는 주장 둘이다\n앞뒤를 봐서 홀로 읽어도 뜻이 통하게 적는다. 원래 문장의 자리도 함께 둔다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "liUMl8tXFjRv",
+                      "text": "agent 본체 → 화면 : 주장마다 밑줄 긋기 `contract.agent.view.mark`",
+                      "note": "문장 안에서 주장 하나에 밑줄 하나와 번호. 「매년 20% 커지고」에 1, 「1위는 A사다」에 2\n한 문장이 둘로 나뉜 것이 그대로 보인다",
+                      "children": [],
+                      "createdAt": 1798101883582,
+                      "updatedAt": 1798101883582
+                    },
+                    {
+                      "id": "reXdMHHMjYFt",
+                      "text": "agent 본체 → agent 본체 : 근거가 필요한 것 고르기",
+                      "note": "필요함 : 숫자, 사실, 남의 말, 까닭과 결과\n필요 없음 : 의견, 계획, 누구나 아는 것. 뺀 것도 까닭과 함께 보인다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798100307147
+                    },
+                    {
+                      "id": "pl38BSmBlKMq",
+                      "text": "agent 본체 → 화면 : 필요한 곳은 진하게, 아닌 곳은 옅게 `contract.agent.view.mark`",
+                      "note": "필요함 : 까닭이 되는 낱말에만 색이 든다. 「20%」, 「1위」, 「때문에」\n필요 없음 : 밑줄이 옅어지고 이름표가 붙는다. 「의견」, 「계획」, 「누구나 아는 것」\n있는 것 : 편집기의 Marker. 새로 만들 것 : 옅은 밑줄과 낱말 강조",
+                      "children": [],
+                      "createdAt": 1798101883582,
+                      "updatedAt": 1798101883582
+                    }
+                  ],
+                  "note": "설명 글을 띄우지 않는다. 표시만 보고 무엇을 골랐고 왜인지 알 수 있어야 한다",
+                  "createdAt": 1798101883582,
+                  "updatedAt": 1798101883582
+                },
+                {
+                  "id": "gbp4VyD4mtcT",
+                  "text": "[원문 위에 짚기 : 무엇이면 근거가 되는지 정하기]",
+                  "children": [
+                    {
+                      "id": "6CFjCjl26Ryc",
+                      "text": "agent 본체 → agent 본체 : 무엇이면 근거가 되는지 정하기",
+                      "note": "주장마다 채워야 할 빈칸을 정한다. 무엇을 잰 것인지, 언제, 어디서, 숫자와 단위, 누가 잰 것인지. 틀렸다면 무엇이 보일지도 정한다\n자료를 열기 전에 정한다. 찾은 뒤에 정하면 있는 자료에 맞추게 된다. 뒤에 바꾸면 바꾼 것이 보인다",
+                      "children": [],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798101883582
+                    },
+                    {
+                      "id": "95yYcueYtpMO",
+                      "text": "agent 본체 → 화면 : 문장 옆에 빈칸 놓기 `contract.agent.view.mark`",
+                      "note": "주장의 낱말에서 빈칸으로 선이 이어진다\n「20% ← 숫자」, 「매년 ← 언제부터 언제까지」, 「시장 ← 무엇을 잰 것」, 「← 누가 잰 것」\n이 빈칸이 곧 기준이다. 모두 차야 「뒷받침됨」이 된다",
+                      "children": [],
+                      "createdAt": 1798101883582,
+                      "updatedAt": 1798101883582
+                    },
+                    {
+                      "id": "6jD9uCSHYB2Q",
+                      "text": "[고르기 : 지금 가진 자료가 있는지에 따라]",
+                      "children": [
+                        {
+                          "id": "DFQeBhe052GQ",
+                          "text": "[있으면 : 실제 원문을 열어 짚는다]",
+                          "note": "붙인 자료나 앞에서 찾은 자료다. 한두 쪽만 연다. 여기서는 기준을 보이는 것이고 판정은 하지 않는다",
+                          "children": [
+                            {
+                              "id": "kc3mOdtaF8ic",
+                              "text": "agent 본체 → workbench 본체 : 빈칸을 채울 만한 자리 부탁하기 `contract.host.executeCommand`",
+                              "note": "표, 조사 방법을 적은 곳, 남의 말을 옮긴 곳. 있는 것 : renderer의 search, outline, locate",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "i5xczqwrzDuV",
+                              "text": "workbench 본체 → 화면 : 찾은 자리 알리기 `contract.workbench.agent.activity`",
+                              "note": "「조사보고서.pdf · 12쪽 표 3, 40쪽 조사 방법」",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "w9HaW4NmvICy",
+                              "text": "workbench 본체 → agent 본체 : 자리와 그 쪽의 그림 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "XBVNBY0eP8gc",
+                              "text": "agent 본체 → 화면 : renderer로 원문을 열고 될 자리와 안 될 자리 짚기 `contract.agent.view.mark`",
+                              "note": "그 쪽이 열리고 그 자리로 간다. 네모마다 어느 빈칸의 것인지 이름표가 붙는다\n될 자리 : 표의 칸에 「숫자」, 표 제목에 「무엇을 잰 것」, 아래 각주에 「누가 잰 것」\n안 될 자리 : 「남의 말을 옮김」, 「때가 다름」, 「광고 글」\n빈칸을 누르면 원문의 네모가, 네모를 누르면 빈칸이 함께 밝아진다\n있는 것 : renderer의 markers(근거와 경고, 이름표, 묶음), target, activeMarker\n새로 더할 것 : 문서가 아니라 원문의 쪽과 자리에도 짚기",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            }
+                          ],
+                          "createdAt": 1798101883582,
+                          "updatedAt": 1798101883582
+                        },
+                        {
+                          "id": "erWFoRiu5okv",
+                          "text": "[없으면 : 빈칸으로 둔다]",
+                          "note": "있지도 않은 쪽을 예로 지어내지 않는다",
+                          "children": [
+                            {
+                              "id": "evJ2Gy8Hde7f",
+                              "text": "agent 본체 → 화면 : 찾을 자료의 모양을 빈칸에 적기 `contract.agent.view.mark`",
+                              "note": "「통계표 · 2024년 이후 · 직접 잰 곳」. 자료가 들어오면 그때 원문을 열어 짚는다",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            }
+                          ],
+                          "createdAt": 1798101883582,
+                          "updatedAt": 1798101883582
+                        }
+                      ],
+                      "createdAt": 1798101883582,
+                      "updatedAt": 1798101883582
+                    }
+                  ],
+                  "note": "기준을 글로 늘어놓지 않는다. 채울 빈칸과, 그것을 채울 만한 원문의 자리를 보인다",
+                  "createdAt": 1798101883582,
+                  "updatedAt": 1798101883582
+                },
+                {
+                  "id": "57OaMWJTWKGG",
+                  "text": "agent 본체 → 화면 : 주장 목록 보이기 `contract.agent.handleProgress`",
+                  "note": "화면에 : 「1 매년 20% 커짐 · 빈칸 4」처럼 주장마다 한 줄. 누르면 문장의 그 자리로 간다\n문장 위의 표시를 모아 본 것일 뿐이다. 새로운 말을 여기에만 적지 않는다",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798101883582
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798101883582,
+              "note": "말로 보고하지 않고 그 자리에 직접 보인다. 「근거가 필요한 것 5개」라고 적는 대신 그 다섯 곳이 문장 위에 보인다\n두 자리를 쓴다. 내 글은 편집기, 자료는 renderer. 나란히 열린다"
+            },
+            {
+              "id": "LvrZut1Fj1zV",
+              "text": "[맞대어 볼 자료가 모였으면]",
+              "note": "자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다\n발췌 카드는 원문이 어디 있는지 알려 주는 쪽지일 뿐이다. 카드의 글이나 요약, 기억만 보고 판정하지 않는다. 판정하는 에이전트가 원문을 직접 연다",
+              "children": [
+                {
+                  "id": "2XHJN3vOeHRM",
+                  "text": "[부르기 : 마킹 벌 만들기] `cXN6NaWB3u2a`",
+                  "children": [
+                    {
+                      "id": "ZqNDf8xAgFLR",
+                      "text": "주는 것 : 요청과 알고 싶은 것, 볼 자료",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "ukPsQesaE9wR",
+                      "text": "받는 것 : 마킹 벌의 번호와 패턴",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "pJecvRrMwRrW",
+                      "text": "여기서만 : 이번 확인에 한 벌이다. 첫 주장에서 만들고 다음 주장부터는 이어 쓴다. 주장마다 만들지 않는다",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "oBiaSD6VnAJA",
+                      "text": "여기서만 : 패턴은 주장의 빈칸이다. 이름표도 빈칸의 이름이다. 「숫자」, 「누가 잰 것」",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "wzZqcMoc7KwD",
+                      "text": "여기서만 : 심층 분석에서 만든 벌은 있다고만 알고 열어 보지 않는다. 스스로 짚은 뒤에 견준다. 먼저 보면 따라간다",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    }
+                  ],
+                  "createdAt": 1798105795168,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "LWuVW32QNlWG",
+                  "text": "[반복 : 그 주장에 모인 자료를 모두 볼 때까지]",
+                  "note": "같은 쪽을 보는 주장이 여럿이면 한 번 열어 함께 본다\n뒷받침하는 자료만 열지 않는다. 반대되는 자료도 똑같이 연다",
+                  "children": [
+                    {
+                      "id": "1R4eCharmAQC",
+                      "text": "agent 본체 → 화면 : 어느 원문을 볼지 말하기 `contract.agent.handleProgress`",
+                      "note": "「주장 3 · 조사보고서.pdf 12쪽 원문을 봅니다 · 자료 4개 가운데 2」",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "zTaJJ8gabY8m",
+                      "text": "agent 본체 → workbench 본체 : 원문 열기 부탁하기 `contract.host.executeCommand`",
+                      "note": "카드에 적힌 자료, 쪽, 자리로 부탁한다. 다른 에이전트가 앞에서 읽었어도 다시 연다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "at38zlOKEvrx",
+                      "text": "workbench 본체 → workbench 본체 : 원문을 열고 열었다고 적어 두기",
+                      "note": "그 문장만이 아니라 그 절을 통째로. 표의 제목과 단위, 각주, 조사 방법을 적은 곳도 함께\n누가 언제 어느 쪽을 열었는지 본체가 적는다. 에이전트가 봤다고 말하는 것은 증거로 치지 않는다\n웹이면 : 보관한 사본을 연다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "DJZEvKcS6jVv",
+                      "text": "workbench 본체 → 화면 : 연 원문 알리기 `contract.workbench.agent.activity`",
+                      "note": "「조사보고서.pdf 12쪽 · 3.2 시장 규모 · 원문 여는 중」",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "2M9gaZjiUwWp",
+                      "text": "화면 → 화면 : 주장과 원문을 나란히 보이기 `event.agent.acted`",
+                      "note": "왼쪽 편집기에 내 문장과 빈칸, 오른쪽 renderer에 원문의 그 쪽. 원문은 그림이 아니라 진짜 파일이다. 넘겨 보고 찾아볼 수 있다\n사람이 다른 쪽을 보고 있으면 끌고 가지 않는다. 「에이전트는 12쪽을 보는 중」을 누르면 따라간다\n있는 것 : renderer의 RendererView. PDF와 그림만 열린다. 다른 형식은 새로 만들 것",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101883582
+                    },
+                    {
+                      "id": "xz0KqMXQcrfi",
+                      "text": "[열리지 않으면]",
+                      "note": "파일이 없어졌거나, 바뀌었거나, 못 읽는 쪽이다",
+                      "children": [
+                        {
+                          "id": "g0dqMWB877pG",
+                          "text": "workbench 본체 → 화면 : 원문을 못 봤다고 알리기 `contract.workbench.agent.activity`",
+                          "note": "「조사보고서.pdf 12쪽 · 원문 못 봄 · 파일이 없음」",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "CBqCt5vmx8lt",
+                          "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                          "note": "카드에 글이 남아 있어도 그것으로 판정하지 않는다. 다른 자료가 없으면 「원문 못 봄」이다",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        }
+                      ],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "YThZFWj0iImC",
+                      "text": "workbench 본체 → agent 본체 : 원문 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 글과 그 자리의 그림을 함께 준다. 표, 차트, 스캔한 쪽은 그림을 꼭 본다\n열람 번호도 준다. 판정을 맡길 때 이 번호가 있어야 한다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "0B8vspGvPgZn",
+                      "text": "agent 본체 → 화면 : 원문에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+                      "note": "「12쪽에서 시장이 몇 % 커졌다고 하는지 찾는 중」",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "s80guqYX5y6m",
+                      "text": "[부르기 : 자료에 마킹하기] `VUZGzLm35OQC`",
+                      "children": [
+                        {
+                          "id": "Y62Qi9ebrmdw",
+                          "text": "주는 것 : 열어 둔 원문, 마킹 벌",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "o1XJpfrlz9Ga",
+                          "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "Y9UDjo29xEtk",
+                          "text": "여기서만 : 판정보다 먼저 한다. 판정을 정해 놓고 짚으면 맞는 것만 보인다",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "bMyT3ijE26T0",
+                          "text": "여기서만 : 짚은 것이 없으면 이 자료는 근거가 아니다",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102809610
+                        },
+                        {
+                          "id": "cbr0Asf0czim",
+                          "text": "여기서만 : 마킹마다 어느 주장의 어느 빈칸인지 적는다. 「주장 3 · 숫자」",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        }
+                      ],
+                      "createdAt": 1798102676215,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "cg54sMlql8kZ",
+                      "text": "[남의 말을 옮긴 자료면]",
+                      "children": [
+                        {
+                          "id": "Rk8n4sKQDUw2",
+                          "text": "agent 본체 → 화면 : 처음 말한 자료를 찾는다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「이 숫자는 통계청 자료를 옮긴 것 · 처음 자료를 엽니다」. 못 찾으면 「옮긴 말」로 남는다",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "Cxk9gbHHc1Dl",
+                          "text": "agent 본체 → workbench 본체 : 처음 말한 자료 열기 `contract.host.executeCommand`",
+                          "note": "그것도 원문을 열어서 본다. 갖고 있지 않으면 찾기부터 한다",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "ZLWVOOTj0A2r",
+                          "text": "workbench 본체 → 화면 : 처음 말한 자료를 열었는지 알리기 `contract.workbench.agent.activity`",
+                          "note": "「통계청 원자료.pdf 4쪽 · 원문 여는 중」. 갖고 있지 않으면 「없음 · 찾아야 함」",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "BaoqQN5DlqII",
+                          "text": "workbench 본체 → agent 본체 : 처음 말한 자료 돌려주기 `contract.host.executeCommand`",
+                          "note": "부탁의 답이다. 이 자료의 열람 번호도 준다",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        }
+                      ],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "cVKsZ5JfBvHu",
+                      "text": "agent 본체 → agent 본체 : 항목마다 하나씩 견주기",
+                      "note": "누구를, 언제, 어디서, 무엇을 잰 것인지, 숫자와 단위, 말의 세기(일부인지 대부분인지, 함께 일어난 것인지 까닭인지)\n항목마다 주장의 말과 원문의 말을 나란히 적는다. 원문에 없는 항목은 「원문에 없음」이다. 짐작해서 채우지 않는다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "HkKlqPaGalJC",
+                      "text": "agent 본체 → 화면 : 빈칸을 채워 보이기 `contract.agent.view.mark`",
+                      "note": "빈칸에 원문의 말이 들어가고 원문의 네모와 선으로 이어진다\n같음 : 차오른다. 다름 : 두 말이 나란히 남는다. 「2025년 ↔ 2023년」. 원문에 없음 : 빈칸 그대로다\n표를 읽지 않아도 어디가 비었고 어디가 어긋났는지 보인다",
+                      "children": [],
+                      "createdAt": 1798101883582,
+                      "updatedAt": 1798101883582
+                    }
+                  ],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "qEm3j7OPUZ9I",
+                  "text": "agent 본체 → agent 본체 : 판정하기",
+                  "note": "뒷받침됨 : 모든 항목이 맞음 / 일부만 맞음 : 하나라도 다르거나 원문에 없음 / 반대됨 / 자료끼리 다름 / 못 찾음 / 원문 못 봄\n이 자료의 이 글만 보고 이 주장을 말할 수 있는지 본다. 낱말이 같다고 근거가 되지 않는다. 에이전트가 원래 알던 것은 쓰지 않는다\n애매하면 낮은 쪽으로 정한다",
+                  "children": [],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798101748358
+                },
+                {
+                  "id": "GMi27EnaCHmN",
+                  "text": "agent 본체 → 화면 : 판정을 검사 맡긴다고 말하기 `contract.agent.handleProgress`",
+                  "note": "「주장 3 · 일부만 맞음으로 봄 · 검사 맡김」. 검사를 지나기 전에는 옅게 보인다",
+                  "children": [],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798101748358
+                },
+                {
+                  "id": "QZNgWbdzXM8U",
+                  "text": "agent 본체 → workbench 본체 : 판정 맡기기 `contract.host.executeCommand`",
+                  "note": "판정, 열람 번호, 마킹 번호, 견준 항목. 새로 만들 것 : 이 command",
+                  "children": [],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "laEgy4xz85uT",
+                  "text": "workbench 본체 → workbench 본체 : 받아도 되는 판정인지 검사하기",
+                  "note": "프로그램이 한다. 하나라도 어긋나면 받지 않는다\n열었는지 : 판정한 에이전트가 이 일에서 그 쪽을 정말 열었는지. 본체의 기록과 견준다\n마킹 : 마킹 번호가 있는지, 이번에 연 원문에 짚은 것인지. 마킹이 없으면 「뒷받침됨」도 「반대됨」도 될 수 없다\n숫자 : 주장의 숫자와 단위가 짚은 문장에 있는지. 다르게 적혀 있으면 어떻게 셈했는지 적혀 있는지\n항목 : 빈 항목이 없는지. 「뒷받침됨」인데 다른 항목이 있지 않은지\n못 찾음 : 정말 찾아봤는지. 찾은 말과 연 쪽의 기록이 있어야 한다\n뜻이 맞는지는 프로그램이 모른다. 그것은 아래의 「다른 눈」과 사람이 본다",
+                  "children": [],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "9qD8IDgMYc2Y",
+                  "text": "workbench 본체 → 화면 : 검사 결과 알리기 `contract.workbench.agent.activity`",
+                  "note": "「주장 3 · 원문 봄 · 글 있음 · 숫자 맞음」. 떨어지면 「받지 않음 · 원문을 열지 않음」",
+                  "children": [],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798101748358
+                },
+                {
+                  "id": "mXAsj24WQcEV",
+                  "text": "[검사에 떨어지면]",
+                  "children": [
+                    {
+                      "id": "fsy35z5jbL6j",
+                      "text": "workbench 본체 → agent 본체 : 까닭과 함께 돌려보내기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 까닭을 고치는 것이 아니라 원문을 다시 여는 데서 시작한다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "oI2gQZ66M7wg",
+                      "text": "agent 본체 → 화면 : 다시 본다고 말하기 `contract.agent.handleProgress`",
+                      "note": "「12쪽 원문을 다시 봅니다」. 두 번 떨어지면 「판정 못 함」으로 두고 사람에게 보인다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    }
+                  ],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798101748358
+                },
+                {
+                  "id": "oySnzy17I8l6",
+                  "text": "[다른 눈으로 다시 보기 : 뒷받침됨, 반대됨, 숫자가 든 주장]",
+                  "note": "같은 에이전트에게 다시 물으면 자기 말에 맞춘다. 그래서 다른 보조 에이전트가 처음부터 본다\n틀리면 크게 잘못되는 것만 한다. 모두 다 할지는 비용을 보고 정할 것",
+                  "children": [
+                    {
+                      "id": "rul8NjFK4vnt",
+                      "text": "agent 본체 → 화면 : 다른 눈이 본다고 말하기 `contract.agent.handleProgress`",
+                      "note": "「주장 3 · 보조 2가 따로 확인하는 중」",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "ngJfo8Qu7C1e",
+                      "text": "[부르기 : 보조 에이전트에게 맡기기] `w5ZVU4FoROKQ`",
+                      "children": [
+                        {
+                          "id": "uISjMk7ZTAKO",
+                          "text": "주는 것 : 맡길 일, 볼 자료, 나눠 줄 한도",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "odxE7dm4Juq4",
+                          "text": "받는 것 : 결론과 근거의 번호, 하지 못한 것, 쓴 한도",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "RrMknB6A2mpU",
+                          "text": "여기서만 : 주장과 원문의 자리만 준다. 앞의 판정과 까닭, 앞에서 짚은 마킹은 알려 주지 않는다. 알면 따라간다",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "4iNSUDM6EkFI",
+                          "text": "여기서만 : 주장 여럿을 한 보조에게 모아 맡긴다. 앞에서 판정한 보조에게는 맡기지 않는다",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        }
+                      ],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "Tbaot45mrZK1",
+                      "text": "agent 본체 → workbench 본체 : 보조가 원문을 직접 열기 `contract.host.executeCommand`",
+                      "note": "앞에서 연 것을 넘겨받지 않는다. 자기 열람 번호를 받는다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "vb32H4T9APUR",
+                      "text": "workbench 본체 → 화면 : 보조가 연 원문 알리기 `contract.workbench.agent.activity`",
+                      "note": "「보조 2 · 조사보고서.pdf 12쪽 · 원문 여는 중」",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "LF1TpE9rCfjM",
+                      "text": "workbench 본체 → agent 본체 : 보조에게 원문 돌려주기 `contract.host.executeCommand`",
+                      "note": "부탁의 답이다. 보조의 열람 번호도 준다",
+                      "children": [],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "eskTETWG0rxN",
+                      "text": "[부르기 : 자료에 마킹하기] `VUZGzLm35OQC`",
+                      "children": [
+                        {
+                          "id": "VGTYUFhl5tfj",
+                          "text": "주는 것 : 열어 둔 원문, 마킹 벌",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "QslCHTMNKHvP",
+                          "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "RjD6agcbwX5D",
+                          "text": "여기서만 : 같은 벌에 「다른 눈」으로 짚는다. 두 판정이 끝나기 전에는 서로의 마킹이 보이지 않는다",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "m3cynTkG0ZBs",
+                          "text": "여기서만 : 이 마킹의 번호로 판정한다. 앞의 마킹을 빌려 쓰지 않는다",
+                          "children": [],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        }
+                      ],
+                      "createdAt": 1798105795168,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "17xVLHBkCsNP",
+                      "text": "agent 본체 → agent 본체 : 따로 판정하고 앞의 것과 견주기",
+                      "note": "같으면 그대로 둔다. 다르면 어느 항목에서 갈렸는지 찾아 원문의 그 자리를 다시 본다\n그래도 갈리면 낮은 쪽으로 정하고 갈렸다는 것을 남긴다. 다수결로 덮지 않는다",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    },
+                    {
+                      "id": "FaWNWHmTe70h",
+                      "text": "agent 본체 → 화면 : 두 판정이 같은지 말하기 `contract.agent.handleProgress`",
+                      "note": "「둘 다 뒷받침됨」 또는 「판정이 갈림 · 때를 다르게 봄 · 일부만 맞음으로 둠」",
+                      "children": [],
+                      "createdAt": 1798101748358,
+                      "updatedAt": 1798101748358
+                    }
+                  ],
+                  "createdAt": 1798101748358,
+                  "updatedAt": 1798105795168
+                },
+                {
+                  "id": "lM4X0JTvsAMj",
+                  "text": "agent 본체 → 화면 : 판정과 근거를 글 옆에 붙이기 `contract.agent.view.mark`",
+                  "note": "그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」\n있는 것 : 편집기의 「근거」 표시. 문서 파일에는 적지 않는다. 판정은 DB에서 다시 불러온다\n새로 더할 것 : 판정의 종류, 견준 항목",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "gZvDDwPFFOtI",
+                  "text": "agent 본체 → 화면 : 원문의 마킹에도 판정 붙이기 `contract.agent.view.mark`",
+                  "note": "마킹의 이름표가 「주장 3 · 뒷받침함」이 된다. 자료 쪽에서 봐도 내 글의 어느 문장에 쓰였는지 보인다",
+                  "children": [],
+                  "createdAt": 1798102676215,
+                  "updatedAt": 1798102676215
+                },
+                {
+                  "id": "k5WsxSeF8E05",
+                  "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                  "children": [
+                    {
+                      "id": "yEfAEfThCT6A",
+                      "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "dZ5WrdLm2PCu",
+                      "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "VgEICv3w8O5P",
+                      "text": "여기서만 : 판정은 DB. 문서 파일에는 적지 않는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "YdQrFBjb3gK2",
+                      "text": "여기서만 : 내 문서에는 「근거 확인 12 · 일부만 맞음 2」, 근거가 된 자료에는 「이 문서에서 씀」이 붙는다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    },
+                    {
+                      "id": "ZrblyFOXToAT",
+                      "text": "여기서만 : 문서를 다시 열면 문장 옆의 「근거」 표시가 그대로 보인다. 그사이 문장이 바뀌었으면 「다시 확인 필요」다",
+                      "children": [],
+                      "createdAt": 1798103355082,
+                      "updatedAt": 1798103355082
+                    }
+                  ],
+                  "createdAt": 1798103355082,
+                  "updatedAt": 1798103355082
+                },
+                {
+                  "id": "jQcj3Yhp44gc",
+                  "text": "agent 본체 → 화면 : 목록의 그 줄 채우기 `contract.agent.handleProgress`",
+                  "note": "하나씩 채워진다. 「못 찾음」이면 무엇으로 몇 번, 어디까지 찾았는지 보인다",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798105795168
+            }
+          ],
+          "note": "한 일에서 여러 번 부른다. 먼저 주장을 나누고, 그 사이에 자료를 모은 뒤, 다시 와서 맞대어 본다",
+          "createdAt": 1798100307147,
+          "updatedAt": 1798106477243
+        }
+      ],
+      "createdAt": 1798100307147,
+      "updatedAt": 1798100307147
+    },
+    {
+      "id": "EHn1FPtyTDQc",
+      "text": "부르는 법",
+      "children": [
+        {
+          "id": "0P2OfOrxQwkm",
+          "text": "주는 것 : 확인할 글, 모은 자료",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        },
+        {
+          "id": "56KodVvgDwZY",
+          "text": "받는 것 : 주장마다의 판정과 근거",
+          "children": [],
+          "createdAt": 1798100307147,
+          "updatedAt": 1798100307147
+        }
+      ],
+      "createdAt": 1798100307147,
+      "updatedAt": 1798100307147
+    },
+    {
+      "id": "5qBtT956oT0j",
+      "text": "history",
+      "children": [
+        {
+          "id": "5AUlvrxZ62ot",
+          "text": "v9 : 모자란 근거를 보는 일을 부르는 쪽의 평가로 옮김",
+          "children": [],
+          "createdAt": 1798106477243,
+          "updatedAt": 1798106477243,
+          "base": [
+            {
+              "id": "WRlESNGBMtgi",
+              "text": "세로줄",
+              "children": [
+                {
+                  "id": "xxT43kTUwVdB",
+                  "text": "사람",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "tnDECEuAqNRd",
+                  "text": "화면",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "TPALDK2MA8XV",
+                  "text": "agent 본체",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "t6lFaV3yPGRW",
+                  "text": "workbench 본체",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "QbdjIaOm4Wry",
+              "text": "순서",
+              "children": [
+                {
+                  "id": "wq7E2DAZYIfH",
+                  "text": "[고르기 : 어디까지 왔는지에 따라]",
+                  "children": [
+                    {
+                      "id": "BWyHSOrHhNHh",
+                      "text": "[아직 주장을 나누지 않았으면]",
+                      "children": [
+                        {
+                          "id": "aCRYAjpTVO9G",
+                          "text": "[내 문장 위에 짚기 : 근거가 필요한 것 고르기]",
+                          "children": [
+                            {
+                              "id": "vDI5HlzamCNa",
+                              "text": "agent 본체 → 화면 : 지금 읽는 문장 밝히기 `contract.agent.view.mark`",
+                              "note": "읽는 문장이 밝아지고 다음 문장으로 옮겨 간다. 이름표 「읽는 중」",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "H1oQ1cHsq58b",
+                              "text": "agent 본체 → agent 본체 : 글을 주장으로 나누기",
+                              "note": "하나에 하나씩. 「매년 20% 커지고 1위는 A사다」는 주장 둘이다\n앞뒤를 봐서 홀로 읽어도 뜻이 통하게 적는다. 원래 문장의 자리도 함께 둔다",
+                              "children": [],
+                              "createdAt": 1798100307147,
+                              "updatedAt": 1798100307147
+                            },
+                            {
+                              "id": "liUMl8tXFjRv",
+                              "text": "agent 본체 → 화면 : 주장마다 밑줄 긋기 `contract.agent.view.mark`",
+                              "note": "문장 안에서 주장 하나에 밑줄 하나와 번호. 「매년 20% 커지고」에 1, 「1위는 A사다」에 2\n한 문장이 둘로 나뉜 것이 그대로 보인다",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "reXdMHHMjYFt",
+                              "text": "agent 본체 → agent 본체 : 근거가 필요한 것 고르기",
+                              "note": "필요함 : 숫자, 사실, 남의 말, 까닭과 결과\n필요 없음 : 의견, 계획, 누구나 아는 것. 뺀 것도 까닭과 함께 보인다",
+                              "children": [],
+                              "createdAt": 1798100307147,
+                              "updatedAt": 1798100307147
+                            },
+                            {
+                              "id": "pl38BSmBlKMq",
+                              "text": "agent 본체 → 화면 : 필요한 곳은 진하게, 아닌 곳은 옅게 `contract.agent.view.mark`",
+                              "note": "필요함 : 까닭이 되는 낱말에만 색이 든다. 「20%」, 「1위」, 「때문에」\n필요 없음 : 밑줄이 옅어지고 이름표가 붙는다. 「의견」, 「계획」, 「누구나 아는 것」\n있는 것 : 편집기의 Marker. 새로 만들 것 : 옅은 밑줄과 낱말 강조",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            }
+                          ],
+                          "note": "설명 글을 띄우지 않는다. 표시만 보고 무엇을 골랐고 왜인지 알 수 있어야 한다",
+                          "createdAt": 1798101883582,
+                          "updatedAt": 1798101883582
+                        },
+                        {
+                          "id": "gbp4VyD4mtcT",
+                          "text": "[원문 위에 짚기 : 무엇이면 근거가 되는지 정하기]",
+                          "children": [
+                            {
+                              "id": "6CFjCjl26Ryc",
+                              "text": "agent 본체 → agent 본체 : 무엇이면 근거가 되는지 정하기",
+                              "note": "주장마다 채워야 할 빈칸을 정한다. 무엇을 잰 것인지, 언제, 어디서, 숫자와 단위, 누가 잰 것인지. 틀렸다면 무엇이 보일지도 정한다\n자료를 열기 전에 정한다. 찾은 뒤에 정하면 있는 자료에 맞추게 된다. 뒤에 바꾸면 바꾼 것이 보인다",
+                              "children": [],
+                              "createdAt": 1798100307147,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "95yYcueYtpMO",
+                              "text": "agent 본체 → 화면 : 문장 옆에 빈칸 놓기 `contract.agent.view.mark`",
+                              "note": "주장의 낱말에서 빈칸으로 선이 이어진다\n「20% ← 숫자」, 「매년 ← 언제부터 언제까지」, 「시장 ← 무엇을 잰 것」, 「← 누가 잰 것」\n이 빈칸이 곧 기준이다. 모두 차야 「뒷받침됨」이 된다",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "6jD9uCSHYB2Q",
+                              "text": "[고르기 : 지금 가진 자료가 있는지에 따라]",
+                              "children": [
+                                {
+                                  "id": "DFQeBhe052GQ",
+                                  "text": "[있으면 : 실제 원문을 열어 짚는다]",
+                                  "note": "붙인 자료나 앞에서 찾은 자료다. 한두 쪽만 연다. 여기서는 기준을 보이는 것이고 판정은 하지 않는다",
+                                  "children": [
+                                    {
+                                      "id": "kc3mOdtaF8ic",
+                                      "text": "agent 본체 → workbench 본체 : 빈칸을 채울 만한 자리 부탁하기 `contract.host.executeCommand`",
+                                      "note": "표, 조사 방법을 적은 곳, 남의 말을 옮긴 곳. 있는 것 : renderer의 search, outline, locate",
+                                      "children": [],
+                                      "createdAt": 1798101883582,
+                                      "updatedAt": 1798101883582
+                                    },
+                                    {
+                                      "id": "i5xczqwrzDuV",
+                                      "text": "workbench 본체 → 화면 : 찾은 자리 알리기 `contract.workbench.agent.activity`",
+                                      "note": "「조사보고서.pdf · 12쪽 표 3, 40쪽 조사 방법」",
+                                      "children": [],
+                                      "createdAt": 1798101883582,
+                                      "updatedAt": 1798101883582
+                                    },
+                                    {
+                                      "id": "w9HaW4NmvICy",
+                                      "text": "workbench 본체 → agent 본체 : 자리와 그 쪽의 그림 돌려주기 `contract.host.executeCommand`",
+                                      "note": "부탁의 답이다",
+                                      "children": [],
+                                      "createdAt": 1798101883582,
+                                      "updatedAt": 1798101883582
+                                    },
+                                    {
+                                      "id": "XBVNBY0eP8gc",
+                                      "text": "agent 본체 → 화면 : renderer로 원문을 열고 될 자리와 안 될 자리 짚기 `contract.agent.view.mark`",
+                                      "note": "그 쪽이 열리고 그 자리로 간다. 네모마다 어느 빈칸의 것인지 이름표가 붙는다\n될 자리 : 표의 칸에 「숫자」, 표 제목에 「무엇을 잰 것」, 아래 각주에 「누가 잰 것」\n안 될 자리 : 「남의 말을 옮김」, 「때가 다름」, 「광고 글」\n빈칸을 누르면 원문의 네모가, 네모를 누르면 빈칸이 함께 밝아진다\n있는 것 : renderer의 markers(근거와 경고, 이름표, 묶음), target, activeMarker\n새로 더할 것 : 문서가 아니라 원문의 쪽과 자리에도 짚기",
+                                      "children": [],
+                                      "createdAt": 1798101883582,
+                                      "updatedAt": 1798101883582
+                                    }
+                                  ],
+                                  "createdAt": 1798101883582,
+                                  "updatedAt": 1798101883582
+                                },
+                                {
+                                  "id": "erWFoRiu5okv",
+                                  "text": "[없으면 : 빈칸으로 둔다]",
+                                  "note": "있지도 않은 쪽을 예로 지어내지 않는다",
+                                  "children": [
+                                    {
+                                      "id": "evJ2Gy8Hde7f",
+                                      "text": "agent 본체 → 화면 : 찾을 자료의 모양을 빈칸에 적기 `contract.agent.view.mark`",
+                                      "note": "「통계표 · 2024년 이후 · 직접 잰 곳」. 자료가 들어오면 그때 원문을 열어 짚는다",
+                                      "children": [],
+                                      "createdAt": 1798101883582,
+                                      "updatedAt": 1798101883582
+                                    }
+                                  ],
+                                  "createdAt": 1798101883582,
+                                  "updatedAt": 1798101883582
+                                }
+                              ],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            }
+                          ],
+                          "note": "기준을 글로 늘어놓지 않는다. 채울 빈칸과, 그것을 채울 만한 원문의 자리를 보인다",
+                          "createdAt": 1798101883582,
+                          "updatedAt": 1798101883582
+                        },
+                        {
+                          "id": "57OaMWJTWKGG",
+                          "text": "agent 본체 → 화면 : 주장 목록 보이기 `contract.agent.handleProgress`",
+                          "note": "화면에 : 「1 매년 20% 커짐 · 빈칸 4」처럼 주장마다 한 줄. 누르면 문장의 그 자리로 간다\n문장 위의 표시를 모아 본 것일 뿐이다. 새로운 말을 여기에만 적지 않는다",
+                          "children": [],
+                          "createdAt": 1798100307147,
+                          "updatedAt": 1798101883582
+                        }
+                      ],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798101883582,
+                      "note": "말로 보고하지 않고 그 자리에 직접 보인다. 「근거가 필요한 것 5개」라고 적는 대신 그 다섯 곳이 문장 위에 보인다\n두 자리를 쓴다. 내 글은 편집기, 자료는 renderer. 나란히 열린다"
+                    },
+                    {
+                      "id": "LvrZut1Fj1zV",
+                      "text": "[맞대어 볼 자료가 모였으면]",
+                      "note": "자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다\n발췌 카드는 원문이 어디 있는지 알려 주는 쪽지일 뿐이다. 카드의 글이나 요약, 기억만 보고 판정하지 않는다. 판정하는 에이전트가 원문을 직접 연다",
+                      "children": [
+                        {
+                          "id": "2XHJN3vOeHRM",
+                          "text": "[부르기 : 마킹 벌 만들기] `cXN6NaWB3u2a`",
+                          "children": [
+                            {
+                              "id": "ZqNDf8xAgFLR",
+                              "text": "주는 것 : 요청과 알고 싶은 것, 볼 자료",
+                              "children": [],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "ukPsQesaE9wR",
+                              "text": "받는 것 : 마킹 벌의 번호와 패턴",
+                              "children": [],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "pJecvRrMwRrW",
+                              "text": "여기서만 : 이번 확인에 한 벌이다. 첫 주장에서 만들고 다음 주장부터는 이어 쓴다. 주장마다 만들지 않는다",
+                              "children": [],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "oBiaSD6VnAJA",
+                              "text": "여기서만 : 패턴은 주장의 빈칸이다. 이름표도 빈칸의 이름이다. 「숫자」, 「누가 잰 것」",
+                              "children": [],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "wzZqcMoc7KwD",
+                              "text": "여기서만 : 심층 분석에서 만든 벌은 있다고만 알고 열어 보지 않는다. 스스로 짚은 뒤에 견준다. 먼저 보면 따라간다",
+                              "children": [],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            }
+                          ],
+                          "createdAt": 1798105795168,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "LWuVW32QNlWG",
+                          "text": "[반복 : 그 주장에 모인 자료를 모두 볼 때까지]",
+                          "note": "같은 쪽을 보는 주장이 여럿이면 한 번 열어 함께 본다\n뒷받침하는 자료만 열지 않는다. 반대되는 자료도 똑같이 연다",
+                          "children": [
+                            {
+                              "id": "1R4eCharmAQC",
+                              "text": "agent 본체 → 화면 : 어느 원문을 볼지 말하기 `contract.agent.handleProgress`",
+                              "note": "「주장 3 · 조사보고서.pdf 12쪽 원문을 봅니다 · 자료 4개 가운데 2」",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "zTaJJ8gabY8m",
+                              "text": "agent 본체 → workbench 본체 : 원문 열기 부탁하기 `contract.host.executeCommand`",
+                              "note": "카드에 적힌 자료, 쪽, 자리로 부탁한다. 다른 에이전트가 앞에서 읽었어도 다시 연다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "at38zlOKEvrx",
+                              "text": "workbench 본체 → workbench 본체 : 원문을 열고 열었다고 적어 두기",
+                              "note": "그 문장만이 아니라 그 절을 통째로. 표의 제목과 단위, 각주, 조사 방법을 적은 곳도 함께\n누가 언제 어느 쪽을 열었는지 본체가 적는다. 에이전트가 봤다고 말하는 것은 증거로 치지 않는다\n웹이면 : 보관한 사본을 연다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "DJZEvKcS6jVv",
+                              "text": "workbench 본체 → 화면 : 연 원문 알리기 `contract.workbench.agent.activity`",
+                              "note": "「조사보고서.pdf 12쪽 · 3.2 시장 규모 · 원문 여는 중」",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "2M9gaZjiUwWp",
+                              "text": "화면 → 화면 : 주장과 원문을 나란히 보이기 `event.agent.acted`",
+                              "note": "왼쪽 편집기에 내 문장과 빈칸, 오른쪽 renderer에 원문의 그 쪽. 원문은 그림이 아니라 진짜 파일이다. 넘겨 보고 찾아볼 수 있다\n사람이 다른 쪽을 보고 있으면 끌고 가지 않는다. 「에이전트는 12쪽을 보는 중」을 누르면 따라간다\n있는 것 : renderer의 RendererView. PDF와 그림만 열린다. 다른 형식은 새로 만들 것",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101883582
+                            },
+                            {
+                              "id": "xz0KqMXQcrfi",
+                              "text": "[열리지 않으면]",
+                              "note": "파일이 없어졌거나, 바뀌었거나, 못 읽는 쪽이다",
+                              "children": [
+                                {
+                                  "id": "g0dqMWB877pG",
+                                  "text": "workbench 본체 → 화면 : 원문을 못 봤다고 알리기 `contract.workbench.agent.activity`",
+                                  "note": "「조사보고서.pdf 12쪽 · 원문 못 봄 · 파일이 없음」",
+                                  "children": [],
+                                  "createdAt": 1798101748358,
+                                  "updatedAt": 1798101748358
+                                },
+                                {
+                                  "id": "CBqCt5vmx8lt",
+                                  "text": "workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+                                  "note": "카드에 글이 남아 있어도 그것으로 판정하지 않는다. 다른 자료가 없으면 「원문 못 봄」이다",
+                                  "children": [],
+                                  "createdAt": 1798101748358,
+                                  "updatedAt": 1798101748358
+                                }
+                              ],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "YThZFWj0iImC",
+                              "text": "workbench 본체 → agent 본체 : 원문 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다. 글과 그 자리의 그림을 함께 준다. 표, 차트, 스캔한 쪽은 그림을 꼭 본다\n열람 번호도 준다. 판정을 맡길 때 이 번호가 있어야 한다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "0B8vspGvPgZn",
+                              "text": "agent 본체 → 화면 : 원문에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+                              "note": "「12쪽에서 시장이 몇 % 커졌다고 하는지 찾는 중」",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "s80guqYX5y6m",
+                              "text": "[부르기 : 자료에 마킹하기] `VUZGzLm35OQC`",
+                              "children": [
+                                {
+                                  "id": "Y62Qi9ebrmdw",
+                                  "text": "주는 것 : 열어 둔 원문, 마킹 벌",
+                                  "children": [],
+                                  "createdAt": 1798102676215,
+                                  "updatedAt": 1798102809610
+                                },
+                                {
+                                  "id": "o1XJpfrlz9Ga",
+                                  "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+                                  "children": [],
+                                  "createdAt": 1798102676215,
+                                  "updatedAt": 1798102809610
+                                },
+                                {
+                                  "id": "Y9UDjo29xEtk",
+                                  "text": "여기서만 : 판정보다 먼저 한다. 판정을 정해 놓고 짚으면 맞는 것만 보인다",
+                                  "children": [],
+                                  "createdAt": 1798102676215,
+                                  "updatedAt": 1798102809610
+                                },
+                                {
+                                  "id": "bMyT3ijE26T0",
+                                  "text": "여기서만 : 짚은 것이 없으면 이 자료는 근거가 아니다",
+                                  "children": [],
+                                  "createdAt": 1798102676215,
+                                  "updatedAt": 1798102809610
+                                },
+                                {
+                                  "id": "cbr0Asf0czim",
+                                  "text": "여기서만 : 마킹마다 어느 주장의 어느 빈칸인지 적는다. 「주장 3 · 숫자」",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                }
+                              ],
+                              "createdAt": 1798102676215,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "cg54sMlql8kZ",
+                              "text": "[남의 말을 옮긴 자료면]",
+                              "children": [
+                                {
+                                  "id": "Rk8n4sKQDUw2",
+                                  "text": "agent 본체 → 화면 : 처음 말한 자료를 찾는다고 말하기 `contract.agent.handleProgress`",
+                                  "note": "「이 숫자는 통계청 자료를 옮긴 것 · 처음 자료를 엽니다」. 못 찾으면 「옮긴 말」로 남는다",
+                                  "children": [],
+                                  "createdAt": 1798101748358,
+                                  "updatedAt": 1798101748358
+                                },
+                                {
+                                  "id": "Cxk9gbHHc1Dl",
+                                  "text": "agent 본체 → workbench 본체 : 처음 말한 자료 열기 `contract.host.executeCommand`",
+                                  "note": "그것도 원문을 열어서 본다. 갖고 있지 않으면 찾기부터 한다",
+                                  "children": [],
+                                  "createdAt": 1798101748358,
+                                  "updatedAt": 1798101748358
+                                },
+                                {
+                                  "id": "ZLWVOOTj0A2r",
+                                  "text": "workbench 본체 → 화면 : 처음 말한 자료를 열었는지 알리기 `contract.workbench.agent.activity`",
+                                  "note": "「통계청 원자료.pdf 4쪽 · 원문 여는 중」. 갖고 있지 않으면 「없음 · 찾아야 함」",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "BaoqQN5DlqII",
+                                  "text": "workbench 본체 → agent 본체 : 처음 말한 자료 돌려주기 `contract.host.executeCommand`",
+                                  "note": "부탁의 답이다. 이 자료의 열람 번호도 준다",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                }
+                              ],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "cVKsZ5JfBvHu",
+                              "text": "agent 본체 → agent 본체 : 항목마다 하나씩 견주기",
+                              "note": "누구를, 언제, 어디서, 무엇을 잰 것인지, 숫자와 단위, 말의 세기(일부인지 대부분인지, 함께 일어난 것인지 까닭인지)\n항목마다 주장의 말과 원문의 말을 나란히 적는다. 원문에 없는 항목은 「원문에 없음」이다. 짐작해서 채우지 않는다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "HkKlqPaGalJC",
+                              "text": "agent 본체 → 화면 : 빈칸을 채워 보이기 `contract.agent.view.mark`",
+                              "note": "빈칸에 원문의 말이 들어가고 원문의 네모와 선으로 이어진다\n같음 : 차오른다. 다름 : 두 말이 나란히 남는다. 「2025년 ↔ 2023년」. 원문에 없음 : 빈칸 그대로다\n표를 읽지 않아도 어디가 비었고 어디가 어긋났는지 보인다",
+                              "children": [],
+                              "createdAt": 1798101883582,
+                              "updatedAt": 1798101883582
+                            }
+                          ],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "qEm3j7OPUZ9I",
+                          "text": "agent 본체 → agent 본체 : 판정하기",
+                          "note": "뒷받침됨 : 모든 항목이 맞음 / 일부만 맞음 : 하나라도 다르거나 원문에 없음 / 반대됨 / 자료끼리 다름 / 못 찾음 / 원문 못 봄\n이 자료의 이 글만 보고 이 주장을 말할 수 있는지 본다. 낱말이 같다고 근거가 되지 않는다. 에이전트가 원래 알던 것은 쓰지 않는다\n애매하면 낮은 쪽으로 정한다",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "GMi27EnaCHmN",
+                          "text": "agent 본체 → 화면 : 판정을 검사 맡긴다고 말하기 `contract.agent.handleProgress`",
+                          "note": "「주장 3 · 일부만 맞음으로 봄 · 검사 맡김」. 검사를 지나기 전에는 옅게 보인다",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "QZNgWbdzXM8U",
+                          "text": "agent 본체 → workbench 본체 : 판정 맡기기 `contract.host.executeCommand`",
+                          "note": "판정, 열람 번호, 마킹 번호, 견준 항목. 새로 만들 것 : 이 command",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798102676215
+                        },
+                        {
+                          "id": "laEgy4xz85uT",
+                          "text": "workbench 본체 → workbench 본체 : 받아도 되는 판정인지 검사하기",
+                          "note": "프로그램이 한다. 하나라도 어긋나면 받지 않는다\n열었는지 : 판정한 에이전트가 이 일에서 그 쪽을 정말 열었는지. 본체의 기록과 견준다\n마킹 : 마킹 번호가 있는지, 이번에 연 원문에 짚은 것인지. 마킹이 없으면 「뒷받침됨」도 「반대됨」도 될 수 없다\n숫자 : 주장의 숫자와 단위가 짚은 문장에 있는지. 다르게 적혀 있으면 어떻게 셈했는지 적혀 있는지\n항목 : 빈 항목이 없는지. 「뒷받침됨」인데 다른 항목이 있지 않은지\n못 찾음 : 정말 찾아봤는지. 찾은 말과 연 쪽의 기록이 있어야 한다\n뜻이 맞는지는 프로그램이 모른다. 그것은 아래의 「다른 눈」과 사람이 본다",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798102676215
+                        },
+                        {
+                          "id": "9qD8IDgMYc2Y",
+                          "text": "workbench 본체 → 화면 : 검사 결과 알리기 `contract.workbench.agent.activity`",
+                          "note": "「주장 3 · 원문 봄 · 글 있음 · 숫자 맞음」. 떨어지면 「받지 않음 · 원문을 열지 않음」",
+                          "children": [],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "mXAsj24WQcEV",
+                          "text": "[검사에 떨어지면]",
+                          "children": [
+                            {
+                              "id": "fsy35z5jbL6j",
+                              "text": "workbench 본체 → agent 본체 : 까닭과 함께 돌려보내기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다. 까닭을 고치는 것이 아니라 원문을 다시 여는 데서 시작한다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "oI2gQZ66M7wg",
+                              "text": "agent 본체 → 화면 : 다시 본다고 말하기 `contract.agent.handleProgress`",
+                              "note": "「12쪽 원문을 다시 봅니다」. 두 번 떨어지면 「판정 못 함」으로 두고 사람에게 보인다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            }
+                          ],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798101748358
+                        },
+                        {
+                          "id": "oySnzy17I8l6",
+                          "text": "[다른 눈으로 다시 보기 : 뒷받침됨, 반대됨, 숫자가 든 주장]",
+                          "note": "같은 에이전트에게 다시 물으면 자기 말에 맞춘다. 그래서 다른 보조 에이전트가 처음부터 본다\n틀리면 크게 잘못되는 것만 한다. 모두 다 할지는 비용을 보고 정할 것",
+                          "children": [
+                            {
+                              "id": "rul8NjFK4vnt",
+                              "text": "agent 본체 → 화면 : 다른 눈이 본다고 말하기 `contract.agent.handleProgress`",
+                              "note": "「주장 3 · 보조 2가 따로 확인하는 중」",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "ngJfo8Qu7C1e",
+                              "text": "[부르기 : 보조 에이전트에게 맡기기] `w5ZVU4FoROKQ`",
+                              "children": [
+                                {
+                                  "id": "uISjMk7ZTAKO",
+                                  "text": "주는 것 : 맡길 일, 볼 자료, 나눠 줄 한도",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "odxE7dm4Juq4",
+                                  "text": "받는 것 : 결론과 근거의 번호, 하지 못한 것, 쓴 한도",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "RrMknB6A2mpU",
+                                  "text": "여기서만 : 주장과 원문의 자리만 준다. 앞의 판정과 까닭, 앞에서 짚은 마킹은 알려 주지 않는다. 알면 따라간다",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "4iNSUDM6EkFI",
+                                  "text": "여기서만 : 주장 여럿을 한 보조에게 모아 맡긴다. 앞에서 판정한 보조에게는 맡기지 않는다",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                }
+                              ],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "Tbaot45mrZK1",
+                              "text": "agent 본체 → workbench 본체 : 보조가 원문을 직접 열기 `contract.host.executeCommand`",
+                              "note": "앞에서 연 것을 넘겨받지 않는다. 자기 열람 번호를 받는다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "vb32H4T9APUR",
+                              "text": "workbench 본체 → 화면 : 보조가 연 원문 알리기 `contract.workbench.agent.activity`",
+                              "note": "「보조 2 · 조사보고서.pdf 12쪽 · 원문 여는 중」",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "LF1TpE9rCfjM",
+                              "text": "workbench 본체 → agent 본체 : 보조에게 원문 돌려주기 `contract.host.executeCommand`",
+                              "note": "부탁의 답이다. 보조의 열람 번호도 준다",
+                              "children": [],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "eskTETWG0rxN",
+                              "text": "[부르기 : 자료에 마킹하기] `VUZGzLm35OQC`",
+                              "children": [
+                                {
+                                  "id": "VGTYUFhl5tfj",
+                                  "text": "주는 것 : 열어 둔 원문, 마킹 벌",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "QslCHTMNKHvP",
+                                  "text": "받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "RjD6agcbwX5D",
+                                  "text": "여기서만 : 같은 벌에 「다른 눈」으로 짚는다. 두 판정이 끝나기 전에는 서로의 마킹이 보이지 않는다",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                },
+                                {
+                                  "id": "m3cynTkG0ZBs",
+                                  "text": "여기서만 : 이 마킹의 번호로 판정한다. 앞의 마킹을 빌려 쓰지 않는다",
+                                  "children": [],
+                                  "createdAt": 1798105795168,
+                                  "updatedAt": 1798105795168
+                                }
+                              ],
+                              "createdAt": 1798105795168,
+                              "updatedAt": 1798105795168
+                            },
+                            {
+                              "id": "17xVLHBkCsNP",
+                              "text": "agent 본체 → agent 본체 : 따로 판정하고 앞의 것과 견주기",
+                              "note": "같으면 그대로 둔다. 다르면 어느 항목에서 갈렸는지 찾아 원문의 그 자리를 다시 본다\n그래도 갈리면 낮은 쪽으로 정하고 갈렸다는 것을 남긴다. 다수결로 덮지 않는다",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            },
+                            {
+                              "id": "FaWNWHmTe70h",
+                              "text": "agent 본체 → 화면 : 두 판정이 같은지 말하기 `contract.agent.handleProgress`",
+                              "note": "「둘 다 뒷받침됨」 또는 「판정이 갈림 · 때를 다르게 봄 · 일부만 맞음으로 둠」",
+                              "children": [],
+                              "createdAt": 1798101748358,
+                              "updatedAt": 1798101748358
+                            }
+                          ],
+                          "createdAt": 1798101748358,
+                          "updatedAt": 1798105795168
+                        },
+                        {
+                          "id": "lM4X0JTvsAMj",
+                          "text": "agent 본체 → 화면 : 판정과 근거를 글 옆에 붙이기 `contract.agent.view.mark`",
+                          "note": "그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」\n있는 것 : 편집기의 「근거」 표시. 문서 파일에는 적지 않는다. 판정은 DB에서 다시 불러온다\n새로 더할 것 : 판정의 종류, 견준 항목",
+                          "children": [],
+                          "createdAt": 1798100307147,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "gZvDDwPFFOtI",
+                          "text": "agent 본체 → 화면 : 원문의 마킹에도 판정 붙이기 `contract.agent.view.mark`",
+                          "note": "마킹의 이름표가 「주장 3 · 뒷받침함」이 된다. 자료 쪽에서 봐도 내 글의 어느 문장에 쓰였는지 보인다",
+                          "children": [],
+                          "createdAt": 1798102676215,
+                          "updatedAt": 1798102676215
+                        },
+                        {
+                          "id": "k5WsxSeF8E05",
+                          "text": "[부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+                          "children": [
+                            {
+                              "id": "yEfAEfThCT6A",
+                              "text": "주는 것 : 어느 파일의 일인지, 무슨 일이 생겼는지, 저장할 것",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "dZ5WrdLm2PCu",
+                              "text": "받는 것 : 저장한 자리, 그 파일의 표시",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "VgEICv3w8O5P",
+                              "text": "여기서만 : 판정은 DB. 문서 파일에는 적지 않는다",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "YdQrFBjb3gK2",
+                              "text": "여기서만 : 내 문서에는 「근거 확인 12 · 일부만 맞음 2」, 근거가 된 자료에는 「이 문서에서 씀」이 붙는다",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            },
+                            {
+                              "id": "ZrblyFOXToAT",
+                              "text": "여기서만 : 문서를 다시 열면 문장 옆의 「근거」 표시가 그대로 보인다. 그사이 문장이 바뀌었으면 「다시 확인 필요」다",
+                              "children": [],
+                              "createdAt": 1798103355082,
+                              "updatedAt": 1798103355082
+                            }
+                          ],
+                          "createdAt": 1798103355082,
+                          "updatedAt": 1798103355082
+                        },
+                        {
+                          "id": "jQcj3Yhp44gc",
+                          "text": "agent 본체 → 화면 : 목록의 그 줄 채우기 `contract.agent.handleProgress`",
+                          "note": "하나씩 채워진다. 「못 찾음」이면 무엇으로 몇 번, 어디까지 찾았는지 보인다",
+                          "children": [],
+                          "createdAt": 1798100307147,
+                          "updatedAt": 1798100307147
+                        }
+                      ],
+                      "createdAt": 1798100307147,
+                      "updatedAt": 1798105795168
+                    },
+                    {
+                      "id": "hlXCb5jiAAi3",
+                      "text": "[모든 주장을 판정했으면 : 모자란 근거 찾기]",
+                      "note": "판정은 「이 자료가 이 주장을 받치는가」를 본다. 여기서는 「이만하면 충분한가, 더 나은 근거가 있는가」를 본다",
+                      "children": [
+                        {
+                          "id": "loMJwd2igkzD",
+                          "text": "[부르기 : 결과 스스로 평가하기] `5vuPp89KMrDj`",
+                          "children": [
+                            {
+                              "id": "uQseiWOog0Wy",
+                              "text": "주는 것 : 시킨 말, 견줄 것, 지금 결과",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "B2Mzey7xl65L",
+                              "text": "받는 것 : 평가 기준, 덜 된 점의 목록, 더 할지 그칠지",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "nuMiBfJ6mqcM",
+                              "text": "여기서만 : 견줄 것은 처음의 글이다. 글을 다시 읽어 빠뜨린 주장이 없는지부터 본다",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "yBFnTw0yVRKo",
+                              "text": "여기서만 : 기준 : 한 자료에만 기댔는지, 옮긴 말뿐이고 처음 자료를 못 봤는지, 오래됐는지, 반대 자료를 찾아봤는지, 짚은 자리가 너무 넓은지",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "x9MLTSSwCVgx",
+                              "text": "여기서만 : 「일부만 맞음」과 「못 찾음」은 더 찾아볼 길이 있는지 본다. 다른 말, 영어, 처음 말한 곳, 아직 안 본 자료",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "JwUsz78WBfhC",
+                              "text": "여기서만 : 덜 된 점은 찾을 거리로 적어 돌려준다. 「주장 3 · 2025년 자료가 없음 · 통계청에서 찾기」. 찾아 오면 그 주장만 다시 판정한다",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            },
+                            {
+                              "id": "asHXFqOGSfJO",
+                              "text": "여기서만 : 판정을 올리려고 기준이나 주장을 바꾸지 않는다. 더 찾아도 없으면 「못 찾음」이 맞는 결과다",
+                              "children": [],
+                              "createdAt": 1798105995548,
+                              "updatedAt": 1798105995548
+                            }
+                          ],
+                          "createdAt": 1798105995548,
+                          "updatedAt": 1798105995548
+                        }
+                      ],
+                      "createdAt": 1798105995548,
+                      "updatedAt": 1798105995548
+                    }
+                  ],
+                  "note": "한 일에서 여러 번 부른다. 먼저 주장을 나누고, 그 사이에 자료를 모은 뒤, 다시 와서 맞대어 본다",
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798105995548
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            },
+            {
+              "id": "EHn1FPtyTDQc",
+              "text": "부르는 법",
+              "children": [
+                {
+                  "id": "0P2OfOrxQwkm",
+                  "text": "주는 것 : 확인할 글, 모은 자료",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                },
+                {
+                  "id": "56KodVvgDwZY",
+                  "text": "받는 것 : 주장마다의 판정과 근거",
+                  "children": [],
+                  "createdAt": 1798100307147,
+                  "updatedAt": 1798100307147
+                }
+              ],
+              "createdAt": 1798100307147,
+              "updatedAt": 1798100307147
+            }
+          ]
+        },
+        {
+          "id": "q96e6JnLFQfS",
+          "text": "v8 : 판정이 끝난 뒤 전체를 평가하고 모자란 근거를 다시 찾게 함",
+          "children": [
+            {
+              "id": "8mR3E3dlJ80k",
+              "text": "새로 : [모든 주장을 판정했으면 : 모자란 근거 찾기]",
+              "children": [],
+              "createdAt": 1798106500742,
+              "updatedAt": 1798106500742
+            },
+            {
+              "id": "RVR2t9ksUMBU",
+              "text": "새로 : [부르기 : 결과 스스로 평가하기] `5vuPp89KMrDj`",
+              "children": [],
+              "createdAt": 1798106500742,
+              "updatedAt": 1798106500742
+            }
+          ],
+          "createdAt": 1798105995548,
+          "updatedAt": 1798105995548,
+          "undo": {
+            "nodes": {},
+            "children": {
+              "wq7E2DAZYIfH": [
+                "BWyHSOrHhNHh",
+                "LvrZut1Fj1zV"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pkpVTt9G2RYi",
+          "text": "v7 : 한 번 확인에 마킹 한 벌만 쓰고, 다른 눈도 스스로 마킹하게 함",
+          "children": [
+            {
+              "id": "TJZo21vqbQ1c",
+              "text": "새로 : [부르기 : 마킹 벌 만들기] `cXN6NaWB3u2a`",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "i48v77PQOxXo",
+              "text": "고침 : 주는 것 : 열어 둔 원문, 마킹 벌",
+              "children": [
+                {
+                  "id": "svJq73ih20d5",
+                  "text": "이름 : 「주는 것 : 열어 둔 원문, 요청과 알고 싶은 것」 → 「주는 것 : 열어 둔 원문, 마킹 벌」",
+                  "children": [],
+                  "createdAt": 1798106000846,
+                  "updatedAt": 1798106000846
+                }
+              ],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "mG2b17mKVLVK",
+              "text": "고침 : 받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳",
+              "children": [
+                {
+                  "id": "HLHvrMSg2zcM",
+                  "text": "이름 : 「받는 것 : 이 요청의 마킹 한 벌, 마킹끼리의 관계, 훑었지만 없던 곳」 → 「받는 것 : 마킹, 마킹끼리의 관계, 훑었지만 없던 곳」",
+                  "children": [],
+                  "createdAt": 1798106000846,
+                  "updatedAt": 1798106000846
+                }
+              ],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "l4vkeixM3YWu",
+              "text": "뺌 : 여기서만 : 패턴은 주장의 빈칸이다. 이름표도 빈칸의 이름이다. 「숫자」, 「누가 잰 것」",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "s5AALxaYiIHA",
+              "text": "뺌 : 여기서만 : 늘 새 벌이다. 심층 분석에서 만든 벌은 주지 않고, 스스로 짚은 뒤에 견준다. 먼저 보면 따라간다",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "FvTr4Wxlmdaf",
+              "text": "새로 : 여기서만 : 마킹마다 어느 주장의 어느 빈칸인지 적는다. 「주장 3 · 숫자」",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "j8EoQ0okHrB3",
+              "text": "새로 : workbench 본체 → 화면 : 처음 말한 자료를 열었는지 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "YTBsB06qv7zY",
+              "text": "새로 : workbench 본체 → agent 본체 : 처음 말한 자료 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "Tz1Dm0hOHoDZ",
+              "text": "뺌 : agent 본체 → agent 본체 : 주장과 원문의 자리만 맡기기",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "NuhmxOeEfE2n",
+              "text": "새로 : [부르기 : 보조 에이전트에게 맡기기] `w5ZVU4FoROKQ`",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "2Agakbmbu0Dk",
+              "text": "새로 : workbench 본체 → agent 본체 : 보조에게 원문 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            },
+            {
+              "id": "OfLQGPhpI7p1",
+              "text": "새로 : [부르기 : 자료에 마킹하기] `VUZGzLm35OQC`",
+              "children": [],
+              "createdAt": 1798106000846,
+              "updatedAt": 1798106000846
+            }
+          ],
+          "createdAt": 1798105795168,
+          "updatedAt": 1798105795168,
+          "undo": {
+            "nodes": {
+              "Y62Qi9ebrmdw": {
+                "text": "주는 것 : 열어 둔 원문, 요청과 알고 싶은 것"
+              },
+              "o1XJpfrlz9Ga": {
+                "text": "받는 것 : 이 요청의 마킹 한 벌, 마킹끼리의 관계, 훑었지만 없던 곳"
+              },
+              "ibLgQ95d9Ojm": {
+                "text": "여기서만 : 패턴은 주장의 빈칸이다. 이름표도 빈칸의 이름이다. 「숫자」, 「누가 잰 것」"
+              },
+              "LTSRMVJePr0a": {
+                "text": "여기서만 : 늘 새 벌이다. 심층 분석에서 만든 벌은 주지 않고, 스스로 짚은 뒤에 견준다. 먼저 보면 따라간다"
+              },
+              "YJFxKDz3FttH": {
+                "text": "agent 본체 → agent 본체 : 주장과 원문의 자리만 맡기기",
+                "note": "앞의 판정과 까닭은 알려 주지 않는다. 알면 따라간다"
+              }
+            },
+            "children": {
+              "LvrZut1Fj1zV": [
+                "LWuVW32QNlWG",
+                "qEm3j7OPUZ9I",
+                "GMi27EnaCHmN",
+                "QZNgWbdzXM8U",
+                "laEgy4xz85uT",
+                "9qD8IDgMYc2Y",
+                "mXAsj24WQcEV",
+                "oySnzy17I8l6",
+                "lM4X0JTvsAMj",
+                "gZvDDwPFFOtI",
+                "k5WsxSeF8E05",
+                "jQcj3Yhp44gc"
+              ],
+              "s80guqYX5y6m": [
+                "Y62Qi9ebrmdw",
+                "o1XJpfrlz9Ga",
+                "ibLgQ95d9Ojm",
+                "Y9UDjo29xEtk",
+                "LTSRMVJePr0a",
+                "bMyT3ijE26T0"
+              ],
+              "ibLgQ95d9Ojm": [],
+              "LTSRMVJePr0a": [],
+              "cg54sMlql8kZ": [
+                "Rk8n4sKQDUw2",
+                "Cxk9gbHHc1Dl"
+              ],
+              "oySnzy17I8l6": [
+                "rul8NjFK4vnt",
+                "YJFxKDz3FttH",
+                "Tbaot45mrZK1",
+                "vb32H4T9APUR",
+                "17xVLHBkCsNP",
+                "FaWNWHmTe70h"
+              ],
+              "YJFxKDz3FttH": []
+            }
+          }
+        },
+        {
+          "id": "byCMkLDv6jRJ",
+          "text": "v6 : 판정을 보관해 문서를 다시 열어도 근거 표시가 보이게 함",
+          "children": [
+            {
+              "id": "NSpKlybPJQi6",
+              "text": "고침 : 판정과 근거를 글 옆에 붙이기",
+              "children": [
+                {
+                  "id": "3PmrVlf41tK7",
+                  "text": "메모 : 「그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」 있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다 새로 더할 것 : 판정의 종류, 견준 항목」 → 「그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」 있는 것 : 편집기의 「근거」 표시. 문서 파일에는 적지 않는다. 판정은 DB에서 다시 불러온다 새로 더할 것 : 판정의 종류, 견준 항목」",
+                  "children": [],
+                  "createdAt": 1798105832092,
+                  "updatedAt": 1798105832092
+                }
+              ],
+              "createdAt": 1798105832092,
+              "updatedAt": 1798105832092
+            },
+            {
+              "id": "z7G3DnCsjmi3",
+              "text": "새로 : [부르기 : 파일에 표시하기] `KAouOaiKvcIO`",
+              "children": [],
+              "createdAt": 1798105832092,
+              "updatedAt": 1798105832092
+            }
+          ],
+          "createdAt": 1798103355082,
+          "updatedAt": 1798103355082,
+          "undo": {
+            "nodes": {
+              "lM4X0JTvsAMj": {
+                "text": "agent 본체 → 화면 : 판정과 근거를 글 옆에 붙이기 `contract.agent.view.mark`",
+                "note": "그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」\n있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다\n새로 더할 것 : 판정의 종류, 견준 항목"
+              }
+            },
+            "children": {
+              "LvrZut1Fj1zV": [
+                "LWuVW32QNlWG",
+                "qEm3j7OPUZ9I",
+                "GMi27EnaCHmN",
+                "QZNgWbdzXM8U",
+                "laEgy4xz85uT",
+                "9qD8IDgMYc2Y",
+                "mXAsj24WQcEV",
+                "oySnzy17I8l6",
+                "lM4X0JTvsAMj",
+                "gZvDDwPFFOtI",
+                "jQcj3Yhp44gc"
+              ]
+            }
+          }
+        },
+        {
+          "id": "YVePL5RTy7HF",
+          "text": "v5 : 원문에 마킹부터 하고, 마킹 없는 판정은 받지 않음",
+          "children": [
+            {
+              "id": "8FCIlMWSXd33",
+              "text": "뺌 : agent 본체 → agent 본체 : 원문에서 근거가 되는 문장 짚기",
+              "children": [],
+              "createdAt": 1798103368668,
+              "updatedAt": 1798103368668
+            },
+            {
+              "id": "HqQJVoY4Z3ds",
+              "text": "뺌 : agent 본체 → 화면 : 짚은 문장을 원문 위에 보이기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798103368668,
+              "updatedAt": 1798103368668
+            },
+            {
+              "id": "SUikigmYReWr",
+              "text": "새로 : [부르기 : 자료에 마킹하기] `VUZGzLm35OQC`",
+              "children": [],
+              "createdAt": 1798103368668,
+              "updatedAt": 1798103368668
+            },
+            {
+              "id": "YzIOMZWwh5Y1",
+              "text": "고침 : 판정 맡기기",
+              "children": [
+                {
+                  "id": "ox8XBau2J5nU",
+                  "text": "메모 : 「판정, 열람 번호, 짚은 문장과 자리, 견준 항목. 새로 만들 것 : 이 command」 → 「판정, 열람 번호, 마킹 번호, 견준 항목. 새로 만들 것 : 이 command」",
+                  "children": [],
+                  "createdAt": 1798103368668,
+                  "updatedAt": 1798103368668
+                }
+              ],
+              "createdAt": 1798103368668,
+              "updatedAt": 1798103368668
+            },
+            {
+              "id": "2IqkrAl5eYYg",
+              "text": "고침 : 받아도 되는 판정인지 검사하기",
+              "children": [
+                {
+                  "id": "oj5DhAbPHpjG",
+                  "text": "메모 : 「프로그램이 한다. 하나라도 어긋나면 받지 않는다 열었는지 : 판정한 에이전트가 이 일에서 그 쪽을 정말 열었는지. 본체의 기록과 견준다 있는지 : 짚은 문장이 그 자리에 있는지. 있는 것 : renderer의 checkEvidence 숫자 : 주장의 숫자와 단위가 짚은 문장에 있는지. 다르게 적혀 있으면 어떻게 셈했는지 적혀 있는지 항목 : 빈 항목이 없는지. 「뒷받침됨」인데 다른 항목이 있지 않은지 못 찾음 : 정말 찾아봤는지. 찾은 말과 연 쪽의 기록이 있어야 한다 뜻이 맞는지는 프로그램이 모른다. 그것은 아래의 「다른 눈」과 사람이 본다」 → 「프로그램이 한다. 하나라도 어긋나면 받지 않는다 열었는지 : 판정한 에이전트가 이 일에서 그 쪽을 정말 열었는지. 본체의 기록과 견준다 마킹 : 마킹 번호가 있는지, 이번에 연 원문에 짚은 것인지. 마킹이 없으면 「뒷받침됨」도 「반대됨」도 될 수 없다 숫자 : 주장의 숫자와 단위가 짚은 문장에 있는지. 다르게 적혀 있으면 어떻게 셈했는지 적혀 있는지 항목 : 빈 항목이 없는지. 「뒷받침됨」인데 다른 항목이 있지 않은지 못 찾음 : 정말 찾아봤는지. 찾은 말과 연 쪽의 기록이 있어야 한다 뜻이 맞는지는 프로그램이 모른다. 그것은 아래의 「다른 눈」과 사람이 본다」",
+                  "children": [],
+                  "createdAt": 1798103368668,
+                  "updatedAt": 1798103368668
+                }
+              ],
+              "createdAt": 1798103368668,
+              "updatedAt": 1798103368668
+            },
+            {
+              "id": "nsaXqlqwKI8y",
+              "text": "새로 : agent 본체 → 화면 : 원문의 마킹에도 판정 붙이기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798103368668,
+              "updatedAt": 1798103368668
+            }
+          ],
+          "createdAt": 1798102676215,
+          "updatedAt": 1798102676215,
+          "undo": {
+            "nodes": {
+              "4QQaMbXYl4IF": {
+                "text": "agent 본체 → agent 본체 : 원문에서 근거가 되는 문장 짚기",
+                "note": "판정보다 먼저 한다. 판정을 정해 놓고 문장을 고르면 맞는 것만 보인다\n글자 그대로 옮기고 자리를 적는다. 짚을 문장이 없으면 이 자료는 근거가 아니다"
+              },
+              "hNEXsXtCIxps": {
+                "text": "agent 본체 → 화면 : 짚은 문장을 원문 위에 보이기 `contract.agent.view.mark`",
+                "note": "원문의 그 글에 네모와 이름표가 생긴다. 「20.3%」에 「숫자」. 짚을 문장이 없으면 「이 쪽에는 없음」"
+              },
+              "QZNgWbdzXM8U": {
+                "text": "agent 본체 → workbench 본체 : 판정 맡기기 `contract.host.executeCommand`",
+                "note": "판정, 열람 번호, 짚은 문장과 자리, 견준 항목. 새로 만들 것 : 이 command"
+              },
+              "laEgy4xz85uT": {
+                "text": "workbench 본체 → workbench 본체 : 받아도 되는 판정인지 검사하기",
+                "note": "프로그램이 한다. 하나라도 어긋나면 받지 않는다\n열었는지 : 판정한 에이전트가 이 일에서 그 쪽을 정말 열었는지. 본체의 기록과 견준다\n있는지 : 짚은 문장이 그 자리에 있는지. 있는 것 : renderer의 checkEvidence\n숫자 : 주장의 숫자와 단위가 짚은 문장에 있는지. 다르게 적혀 있으면 어떻게 셈했는지 적혀 있는지\n항목 : 빈 항목이 없는지. 「뒷받침됨」인데 다른 항목이 있지 않은지\n못 찾음 : 정말 찾아봤는지. 찾은 말과 연 쪽의 기록이 있어야 한다\n뜻이 맞는지는 프로그램이 모른다. 그것은 아래의 「다른 눈」과 사람이 본다"
+              }
+            },
+            "children": {
+              "LvrZut1Fj1zV": [
+                "LWuVW32QNlWG",
+                "qEm3j7OPUZ9I",
+                "GMi27EnaCHmN",
+                "QZNgWbdzXM8U",
+                "laEgy4xz85uT",
+                "9qD8IDgMYc2Y",
+                "mXAsj24WQcEV",
+                "oySnzy17I8l6",
+                "lM4X0JTvsAMj",
+                "jQcj3Yhp44gc"
+              ],
+              "LWuVW32QNlWG": [
+                "1R4eCharmAQC",
+                "zTaJJ8gabY8m",
+                "at38zlOKEvrx",
+                "DJZEvKcS6jVv",
+                "2M9gaZjiUwWp",
+                "xz0KqMXQcrfi",
+                "YThZFWj0iImC",
+                "0B8vspGvPgZn",
+                "4QQaMbXYl4IF",
+                "hNEXsXtCIxps",
+                "cg54sMlql8kZ",
+                "cVKsZ5JfBvHu",
+                "HkKlqPaGalJC"
+              ],
+              "4QQaMbXYl4IF": [],
+              "hNEXsXtCIxps": []
+            }
+          }
+        },
+        {
+          "id": "7b80bEKgriDw",
+          "text": "v4 : 기준과 고른 것을 말로 알리지 않고 내 문장과 원문(renderer) 위에 직접 짚음",
+          "children": [
+            {
+              "id": "wB6ciWpJAsV0",
+              "text": "고침 : 아직 주장을 나누지 않았으면",
+              "children": [
+                {
+                  "id": "uw4uyPXDWPMe",
+                  "text": "메모 : 「없음」 → 「말로 보고하지 않고 그 자리에 직접 보인다. 「근거가 필요한 것 5개」라고 적는 대신 그 다섯 곳이 문장 위에 보인다 두 자리를 쓴다. 내 글은 편집기, 자료는 renderer. 나란히 열린다」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                }
+              ],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "gc11ftyyfG5Q",
+              "text": "뺌 : agent 본체 → 화면 : 글을 나누는 중이라고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "J0Muf4pR1fWd",
+              "text": "뺌 : agent 본체 → 화면 : 몇 개로 나눴는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "TYhZ3IKogVJp",
+              "text": "새로 : [내 문장 위에 짚기 : 근거가 필요한 것 고르기]",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "8wL09AsgsHYp",
+              "text": "새로 : agent 본체 → 화면 : 지금 읽는 문장 밝히기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "n7z20XR7cMMe",
+              "text": "옮김 : 글을 주장으로 나누기",
+              "children": [
+                {
+                  "id": "7B5WlgMZt9on",
+                  "text": "자리 : 「[아직 주장을 나누지 않았으면] 안, 글을 나누는 중이라고 말하기 다음」 → 「[내 문장 위에 짚기 : 근거가 필요한 것 고르기] 안, 지금 읽는 문장 밝히기 다음」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                }
+              ],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "1lz21mgnMFog",
+              "text": "새로 : agent 본체 → 화면 : 주장마다 밑줄 긋기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "iRAFZrqFWuOo",
+              "text": "옮김 : 근거가 필요한 것 고르기",
+              "children": [
+                {
+                  "id": "J5btWTBhKHTm",
+                  "text": "자리 : 「[아직 주장을 나누지 않았으면] 안, 몇 개로 나눴는지 말하기 다음」 → 「[내 문장 위에 짚기 : 근거가 필요한 것 고르기] 안, 주장마다 밑줄 긋기 다음」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                }
+              ],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "7cgStkFSSAaY",
+              "text": "새로 : agent 본체 → 화면 : 필요한 곳은 진하게, 아닌 곳은 옅게 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "j3cyt0EF36tI",
+              "text": "새로 : [원문 위에 짚기 : 무엇이면 근거가 되는지 정하기]",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "OWUvxyLgsUO6",
+              "text": "고침 : 무엇이면 근거가 되는지 정하기",
+              "children": [
+                {
+                  "id": "jhGsgQcbQZb8",
+                  "text": "메모 : 「주장마다 어떤 자료여야 하는지, 언제 것이어야 하는지, 틀렸다면 무엇이 보일지 찾기 전에 정한다. 찾은 뒤에 정하면 있는 자료에 맞추게 된다」 → 「주장마다 채워야 할 빈칸을 정한다. 무엇을 잰 것인지, 언제, 어디서, 숫자와 단위, 누가 잰 것인지. 틀렸다면 무엇이 보일지도 정한다 자료를 열기 전에 정한다. 찾은 뒤에 정하면 있는 자료에 맞추게 된다. 뒤에 바꾸면 바꾼 것이 보인다」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                },
+                {
+                  "id": "1euMU3cirCcI",
+                  "text": "자리 : 「[아직 주장을 나누지 않았으면] 안, 근거가 필요한 것 고르기 다음」 → 「[원문 위에 짚기 : 무엇이면 근거가 되는지 정하기] 안, 맨 앞」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                }
+              ],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "9TVm82gbaI2F",
+              "text": "새로 : agent 본체 → 화면 : 문장 옆에 빈칸 놓기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "oc3wjjIXhBkj",
+              "text": "새로 : [고르기 : 지금 가진 자료가 있는지에 따라]",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "AaN95xcjAA21",
+              "text": "새로 : [있으면 : 실제 원문을 열어 짚는다]",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "75EFVp3fbohO",
+              "text": "새로 : agent 본체 → workbench 본체 : 빈칸을 채울 만한 자리 부탁하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "5KZWCA2THS5U",
+              "text": "새로 : workbench 본체 → 화면 : 찾은 자리 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "F6sORiysDchH",
+              "text": "새로 : workbench 본체 → agent 본체 : 자리와 그 쪽의 그림 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "w2S7ffadTx19",
+              "text": "새로 : agent 본체 → 화면 : renderer로 원문을 열고 될 자리와 안 될 자리 짚기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "hLw1uYS24z6O",
+              "text": "새로 : [없으면 : 빈칸으로 둔다]",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "vMVt31ZnYUAH",
+              "text": "새로 : agent 본체 → 화면 : 찾을 자료의 모양을 빈칸에 적기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "TWMxyKZYUBCE",
+              "text": "고침 : 주장 목록 보이기",
+              "children": [
+                {
+                  "id": "bkEv3Dl16ups",
+                  "text": "메모 : 「화면에 : 「주장 9개 · 근거가 필요한 것 5개」 주장마다 한 줄. 여기에 판정이 쌓인다. 사람이 주장을 빼거나 고칠 수 있다」 → 「화면에 : 「1 매년 20% 커짐 · 빈칸 4」처럼 주장마다 한 줄. 누르면 문장의 그 자리로 간다 문장 위의 표시를 모아 본 것일 뿐이다. 새로운 말을 여기에만 적지 않는다」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                }
+              ],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "Kp0zJr8K2jKS",
+              "text": "고침 : 주장과 원문을 나란히 보이기",
+              "children": [
+                {
+                  "id": "gS6FkHcEN9BZ",
+                  "text": "메모 : 「왼쪽에 내 문장, 오른쪽에 그 쪽의 그림. 보는 자리에 네모가 있다. 접어 두고 누르면 펼쳐진다」 → 「왼쪽 편집기에 내 문장과 빈칸, 오른쪽 renderer에 원문의 그 쪽. 원문은 그림이 아니라 진짜 파일이다. 넘겨 보고 찾아볼 수 있다 사람이 다른 쪽을 보고 있으면 끌고 가지 않는다. 「에이전트는 12쪽을 보는 중」을 누르면 따라간다 있는 것 : renderer의 RendererView. PDF와 그림만 열린다. 다른 형식은 새로 만들 것」",
+                  "children": [],
+                  "createdAt": 1798102690454,
+                  "updatedAt": 1798102690454
+                }
+              ],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "L4sxItXeoRCb",
+              "text": "새로 : agent 본체 → 화면 : 짚은 문장을 원문 위에 보이기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "iWSF4HW6gjLd",
+              "text": "뺌 : agent 본체 → 화면 : 견준 것 보이기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            },
+            {
+              "id": "aGbe1x8K45Dr",
+              "text": "새로 : agent 본체 → 화면 : 빈칸을 채워 보이기 `contract.agent.view.mark`",
+              "children": [],
+              "createdAt": 1798102690454,
+              "updatedAt": 1798102690454
+            }
+          ],
+          "createdAt": 1798101883582,
+          "updatedAt": 1798101883582,
+          "undo": {
+            "nodes": {
+              "BWyHSOrHhNHh": {
+                "text": "[아직 주장을 나누지 않았으면]"
+              },
+              "lNV6ePU681hy": {
+                "text": "agent 본체 → 화면 : 글을 나누는 중이라고 말하기 `contract.agent.handleProgress`",
+                "note": "「글을 주장으로 나누는 중 · 4문단 가운데 2」"
+              },
+              "eppcJfmio4NA": {
+                "text": "agent 본체 → 화면 : 몇 개로 나눴는지 말하기 `contract.agent.handleProgress`",
+                "note": "「주장 9개 · 근거가 필요한 것 고르는 중」"
+              },
+              "6CFjCjl26Ryc": {
+                "text": "agent 본체 → agent 본체 : 무엇이면 근거가 되는지 정하기",
+                "note": "주장마다 어떤 자료여야 하는지, 언제 것이어야 하는지, 틀렸다면 무엇이 보일지\n찾기 전에 정한다. 찾은 뒤에 정하면 있는 자료에 맞추게 된다"
+              },
+              "57OaMWJTWKGG": {
+                "text": "agent 본체 → 화면 : 주장 목록 보이기 `contract.agent.handleProgress`",
+                "note": "화면에 : 「주장 9개 · 근거가 필요한 것 5개」\n주장마다 한 줄. 여기에 판정이 쌓인다. 사람이 주장을 빼거나 고칠 수 있다"
+              },
+              "2M9gaZjiUwWp": {
+                "text": "화면 → 화면 : 주장과 원문을 나란히 보이기 `event.agent.acted`",
+                "note": "왼쪽에 내 문장, 오른쪽에 그 쪽의 그림. 보는 자리에 네모가 있다. 접어 두고 누르면 펼쳐진다"
+              },
+              "jh8m3Akduna2": {
+                "text": "agent 본체 → 화면 : 견준 것 보이기 `contract.agent.handleProgress`",
+                "note": "「숫자 같음 · 단위 같음 · 때 다름 (주장 2025년, 원문 2023년)」. 이 표가 판정의 까닭이다"
+              }
+            },
+            "children": {
+              "BWyHSOrHhNHh": [
+                "lNV6ePU681hy",
+                "H1oQ1cHsq58b",
+                "eppcJfmio4NA",
+                "reXdMHHMjYFt",
+                "6CFjCjl26Ryc",
+                "57OaMWJTWKGG"
+              ],
+              "lNV6ePU681hy": [],
+              "eppcJfmio4NA": [],
+              "LWuVW32QNlWG": [
+                "1R4eCharmAQC",
+                "zTaJJ8gabY8m",
+                "at38zlOKEvrx",
+                "DJZEvKcS6jVv",
+                "2M9gaZjiUwWp",
+                "xz0KqMXQcrfi",
+                "YThZFWj0iImC",
+                "0B8vspGvPgZn",
+                "4QQaMbXYl4IF",
+                "cg54sMlql8kZ",
+                "cVKsZ5JfBvHu",
+                "jh8m3Akduna2"
+              ],
+              "jh8m3Akduna2": []
+            }
+          }
+        },
+        {
+          "id": "IC5IfTkrnLRh",
+          "text": "v3 : 원문을 직접 열어 항목마다 견주고, 열지 않은 판정은 받지 않게 함. 다른 눈으로 한 번 더 봄",
+          "children": [
+            {
+              "id": "Yw06HtMT4TXL",
+              "text": "고침 : 맞대어 볼 자료가 모였으면",
+              "children": [
+                {
+                  "id": "dovtEZTvTsct",
+                  "text": "메모 : 「자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다」 → 「자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다 발췌 카드는 원문이 어디 있는지 알려 주는 쪽지일 뿐이다. 카드의 글이나 요약, 기억만 보고 판정하지 않는다. 판정하는 에이전트가 원문을 직접 연다」",
+                  "children": [],
+                  "createdAt": 1798101883778,
+                  "updatedAt": 1798101883778
+                }
+              ],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "t70k8RwXOhGz",
+              "text": "뺌 : agent 본체 → agent 본체 : 원래 자료까지 거슬러 갔는지 보기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "5XYvV3YiZkx0",
+              "text": "뺌 : agent 본체 → 화면 : 무엇과 무엇을 맞대는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "dukf1igfcaBe",
+              "text": "뺌 : agent 본체 → agent 본체 : 주장과 자료의 글 맞대어 보기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "Y23av8HvmZ6N",
+              "text": "뺌 : agent 본체 → agent 본체 : 판정하기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "bunipo1fqlih",
+              "text": "새로 : [반복 : 그 주장에 모인 자료를 모두 볼 때까지]",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "txVnAEgGsbxP",
+              "text": "새로 : agent 본체 → 화면 : 어느 원문을 볼지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "ux7Qq2DX0UGm",
+              "text": "새로 : agent 본체 → workbench 본체 : 원문 열기 부탁하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "ypfVrTgkLj5W",
+              "text": "새로 : workbench 본체 → workbench 본체 : 원문을 열고 열었다고 적어 두기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "aFrOteEQwo0r",
+              "text": "새로 : workbench 본체 → 화면 : 연 원문 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "hfd6GyKkTPSZ",
+              "text": "새로 : 화면 → 화면 : 주장과 원문을 나란히 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "ukgGBRbrSa4K",
+              "text": "새로 : [열리지 않으면]",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "r1gLA4O14l81",
+              "text": "새로 : workbench 본체 → 화면 : 원문을 못 봤다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "qLpPpq2jJPun",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "oRRPKNWJKadN",
+              "text": "새로 : workbench 본체 → agent 본체 : 원문 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "2czSz94UBZqI",
+              "text": "새로 : agent 본체 → 화면 : 원문에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "INJP6BWDRTei",
+              "text": "새로 : agent 본체 → agent 본체 : 원문에서 근거가 되는 문장 짚기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "KhISphLwlU1W",
+              "text": "새로 : [남의 말을 옮긴 자료면]",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "lm25hgheZlZ1",
+              "text": "새로 : agent 본체 → 화면 : 처음 말한 자료를 찾는다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "qutj9NlMyRTz",
+              "text": "새로 : agent 본체 → workbench 본체 : 처음 말한 자료 열기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "stPLYsSmnMvc",
+              "text": "새로 : agent 본체 → agent 본체 : 항목마다 하나씩 견주기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "4wQp5RzErzPO",
+              "text": "새로 : agent 본체 → 화면 : 견준 것 보이기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "4S0vzRZt8T1W",
+              "text": "새로 : agent 본체 → agent 본체 : 판정하기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "bcJuXq6v2ezp",
+              "text": "새로 : agent 본체 → 화면 : 판정을 검사 맡긴다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "4Fr0iqnC1bag",
+              "text": "새로 : agent 본체 → workbench 본체 : 판정 맡기기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "B34GcQ0dmChG",
+              "text": "새로 : workbench 본체 → workbench 본체 : 받아도 되는 판정인지 검사하기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "vYgtiQex1HVh",
+              "text": "새로 : workbench 본체 → 화면 : 검사 결과 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "7GEqhhH3v7Up",
+              "text": "새로 : [검사에 떨어지면]",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "EpCiZ7IjAA1f",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭과 함께 돌려보내기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "m0x2WRZ9qZoh",
+              "text": "새로 : agent 본체 → 화면 : 다시 본다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "HXLqGl0zBLvr",
+              "text": "새로 : [다른 눈으로 다시 보기 : 뒷받침됨, 반대됨, 숫자가 든 주장]",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "uCIxclsw5zOb",
+              "text": "새로 : agent 본체 → 화면 : 다른 눈이 본다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "HP2B7kzeJEZv",
+              "text": "새로 : agent 본체 → agent 본체 : 주장과 원문의 자리만 맡기기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "aa0OygJa1JY2",
+              "text": "새로 : agent 본체 → workbench 본체 : 보조가 원문을 직접 열기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "7fyIPRiiNv7V",
+              "text": "새로 : workbench 본체 → 화면 : 보조가 연 원문 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "aDsvQQLMmdB0",
+              "text": "새로 : agent 본체 → agent 본체 : 따로 판정하고 앞의 것과 견주기",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "yszUuGLee4Xj",
+              "text": "새로 : agent 본체 → 화면 : 두 판정이 같은지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "YkkC62Jqd1kU",
+              "text": "고침 : 판정과 근거를 글 옆에 붙이기",
+              "children": [
+                {
+                  "id": "4wE345oRXYOR",
+                  "text": "메모 : 「그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글, 한 줄 까닭 있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다 새로 더할 것 : 판정의 종류」 → 「그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」 있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다 새로 더할 것 : 판정의 종류, 견준 항목」",
+                  "children": [],
+                  "createdAt": 1798101883778,
+                  "updatedAt": 1798101883778
+                }
+              ],
+              "createdAt": 1798101883778,
+              "updatedAt": 1798101883778
+            },
+            {
+              "id": "g7Bn4JRhCCEQ",
+              "text": "고침 : 맞대어 볼 자료가 모였으면",
+              "children": [
+                {
+                  "id": "sxn63DTLlWO6",
+                  "text": "메모 : 「자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다」 → 「자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다 발췌 카드는 원문이 어디 있는지 알려 주는 쪽지일 뿐이다. 카드의 글이나 요약, 기억만 보고 판정하지 않는다. 판정하는 에이전트가 원문을 직접 연다」",
+                  "children": [],
+                  "createdAt": 1798101883788,
+                  "updatedAt": 1798101883788
+                }
+              ],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "SbhIv5woD4F4",
+              "text": "뺌 : agent 본체 → agent 본체 : 원래 자료까지 거슬러 갔는지 보기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "v0TMY9rSEHKs",
+              "text": "뺌 : agent 본체 → 화면 : 무엇과 무엇을 맞대는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "UEO973PFl3Ys",
+              "text": "뺌 : agent 본체 → agent 본체 : 주장과 자료의 글 맞대어 보기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "tMLD5OUOmbMt",
+              "text": "뺌 : agent 본체 → agent 본체 : 판정하기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "utgDgf7yWiWy",
+              "text": "새로 : [반복 : 그 주장에 모인 자료를 모두 볼 때까지]",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "8kp1cBarIJZb",
+              "text": "새로 : agent 본체 → 화면 : 어느 원문을 볼지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "5ozY0YXyJMxs",
+              "text": "새로 : agent 본체 → workbench 본체 : 원문 열기 부탁하기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "hzkj8Ry3zdqy",
+              "text": "새로 : workbench 본체 → workbench 본체 : 원문을 열고 열었다고 적어 두기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "0o3fJnR5uYKi",
+              "text": "새로 : workbench 본체 → 화면 : 연 원문 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "ZLiwdxFBumhW",
+              "text": "새로 : 화면 → 화면 : 주장과 원문을 나란히 보이기 `event.agent.acted`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "6xwk0R33fy3Q",
+              "text": "새로 : [열리지 않으면]",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "2vRD0wG3dwiw",
+              "text": "새로 : workbench 본체 → 화면 : 원문을 못 봤다고 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "furb96FpGIpC",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "csfVB7Z2qAUo",
+              "text": "새로 : workbench 본체 → agent 본체 : 원문 돌려주기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "tSLWeS1uqVqN",
+              "text": "새로 : agent 본체 → 화면 : 원문에서 무엇을 찾는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "QnHvNr7LARei",
+              "text": "새로 : agent 본체 → agent 본체 : 원문에서 근거가 되는 문장 짚기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "E2eR46Gcja0v",
+              "text": "새로 : [남의 말을 옮긴 자료면]",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "Hw9zr6p8Pfu3",
+              "text": "새로 : agent 본체 → 화면 : 처음 말한 자료를 찾는다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "P5ZDsk5klbKo",
+              "text": "새로 : agent 본체 → workbench 본체 : 처음 말한 자료 열기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "qkq7wl1DbQ2p",
+              "text": "새로 : agent 본체 → agent 본체 : 항목마다 하나씩 견주기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "Lu96DsEIgNsM",
+              "text": "새로 : agent 본체 → 화면 : 견준 것 보이기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "M8iC3zuZxvBo",
+              "text": "새로 : agent 본체 → agent 본체 : 판정하기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "Mz0KgiPHGmCR",
+              "text": "새로 : agent 본체 → 화면 : 판정을 검사 맡긴다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "aONS9YXMkRud",
+              "text": "새로 : agent 본체 → workbench 본체 : 판정 맡기기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "59F5S0I86VAP",
+              "text": "새로 : workbench 본체 → workbench 본체 : 받아도 되는 판정인지 검사하기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "5hSOURVgHa7p",
+              "text": "새로 : workbench 본체 → 화면 : 검사 결과 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "DSXC7E37TR59",
+              "text": "새로 : [검사에 떨어지면]",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "VaeoiidywTN0",
+              "text": "새로 : workbench 본체 → agent 본체 : 까닭과 함께 돌려보내기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "H82YmzDOUOXF",
+              "text": "새로 : agent 본체 → 화면 : 다시 본다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "1zu30hrrQ21P",
+              "text": "새로 : [다른 눈으로 다시 보기 : 뒷받침됨, 반대됨, 숫자가 든 주장]",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "h6EyAUIdGnVY",
+              "text": "새로 : agent 본체 → 화면 : 다른 눈이 본다고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "QottD2O8gA5A",
+              "text": "새로 : agent 본체 → agent 본체 : 주장과 원문의 자리만 맡기기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "kgZsvYcgJnSr",
+              "text": "새로 : agent 본체 → workbench 본체 : 보조가 원문을 직접 열기 `contract.host.executeCommand`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "5UydWqRmbsEm",
+              "text": "새로 : workbench 본체 → 화면 : 보조가 연 원문 알리기 `contract.workbench.agent.activity`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "ywnOzuQYSXiT",
+              "text": "새로 : agent 본체 → agent 본체 : 따로 판정하고 앞의 것과 견주기",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "0SMNuT7sfKBr",
+              "text": "새로 : agent 본체 → 화면 : 두 판정이 같은지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            },
+            {
+              "id": "4uC0ZYBkX27j",
+              "text": "고침 : 판정과 근거를 글 옆에 붙이기",
+              "children": [
+                {
+                  "id": "thtRS3Smb0pE",
+                  "text": "메모 : 「그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글, 한 줄 까닭 있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다 새로 더할 것 : 판정의 종류」 → 「그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글과 그 자리의 그림, 한 줄 까닭. 「뒷받침됨 · 조사보고서.pdf 12쪽 · 원문 봄 · 두 번 확인」 있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다 새로 더할 것 : 판정의 종류, 견준 항목」",
+                  "children": [],
+                  "createdAt": 1798101883788,
+                  "updatedAt": 1798101883788
+                }
+              ],
+              "createdAt": 1798101883788,
+              "updatedAt": 1798101883788
+            }
+          ],
+          "createdAt": 1798101748358,
+          "updatedAt": 1798101748358,
+          "undo": {
+            "nodes": {
+              "LvrZut1Fj1zV": {
+                "text": "[맞대어 볼 자료가 모였으면]",
+                "note": "자료가 모인 주장부터 한다. 모두 모일 때까지 기다리지 않는다"
+              },
+              "bcSZrSqbfLPj": {
+                "text": "agent 본체 → agent 본체 : 원래 자료까지 거슬러 갔는지 보기",
+                "note": "남의 말을 옮긴 자료면 처음 말한 자료를 찾는다. 못 찾으면 「옮긴 말」이라고 밝힌다"
+              },
+              "y6baYt8agokf": {
+                "text": "agent 본체 → 화면 : 무엇과 무엇을 맞대는지 말하기 `contract.agent.handleProgress`",
+                "note": "「주장 3 · 조사보고서.pdf 12쪽과 맞대어 보는 중 · 자료 4개 가운데 2」"
+              },
+              "JzZ0BTQq7CY8": {
+                "text": "agent 본체 → agent 본체 : 주장과 자료의 글 맞대어 보기",
+                "note": "자료의 이 글만 보고 이 주장을 말할 수 있는지 본다. 낱말이 같다고 근거가 되지 않는다\n범위, 때, 단위, 세기가 같은지. 「일부」를 「대부분」으로 적지 않았는지\n반대되는 자료를 찾아봤는지도 확인한다"
+              },
+              "86aPkKkltkSJ": {
+                "text": "agent 본체 → agent 본체 : 판정하기",
+                "note": "뒷받침됨 / 일부만 맞음 / 반대됨 / 자료끼리 다름 / 못 찾음\n앞의 넷은 원문 검사를 통과한 글이 있어야 한다. 없으면 「못 찾음」이다\n애매하면 낮은 쪽으로 정한다"
+              },
+              "lM4X0JTvsAMj": {
+                "text": "agent 본체 → 화면 : 판정과 근거를 글 옆에 붙이기 `contract.agent.view.mark`",
+                "note": "그 문장에 「근거」 표시를 단다. 판정, 자료 이름과 쪽, 원문의 글, 한 줄 까닭\n있는 것 : 편집기의 「근거」 표시. 화면에만 있고 파일에는 남지 않는다\n새로 더할 것 : 판정의 종류"
+              }
+            },
+            "children": {
+              "LvrZut1Fj1zV": [
+                "bcSZrSqbfLPj",
+                "y6baYt8agokf",
+                "JzZ0BTQq7CY8",
+                "86aPkKkltkSJ",
+                "lM4X0JTvsAMj",
+                "jQcj3Yhp44gc"
+              ],
+              "bcSZrSqbfLPj": [],
+              "y6baYt8agokf": [],
+              "JzZ0BTQq7CY8": [],
+              "86aPkKkltkSJ": []
+            }
+          }
+        },
+        {
+          "id": "fWSpu3ESSEqn",
+          "text": "v2 : 말없이 일하던 단계마다 화면에 뜰 말을 넣음",
+          "children": [
+            {
+              "id": "9YOe2Lw9vD7C",
+              "text": "새로 : agent 본체 → 화면 : 글을 나누는 중이라고 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101748567,
+              "updatedAt": 1798101748567
+            },
+            {
+              "id": "qO059xvf506T",
+              "text": "새로 : agent 본체 → 화면 : 몇 개로 나눴는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101748567,
+              "updatedAt": 1798101748567
+            },
+            {
+              "id": "xEu49ayaOeRr",
+              "text": "고침 : 주장 목록 보이기",
+              "children": [
+                {
+                  "id": "HZxFEh4nzZkk",
+                  "text": "메모 : 「주장마다 한 줄. 여기에 판정이 쌓인다. 사람이 주장을 빼거나 고칠 수 있다」 → 「화면에 : 「주장 9개 · 근거가 필요한 것 5개」 주장마다 한 줄. 여기에 판정이 쌓인다. 사람이 주장을 빼거나 고칠 수 있다」",
+                  "children": [],
+                  "createdAt": 1798101748567,
+                  "updatedAt": 1798101748567
+                }
+              ],
+              "createdAt": 1798101748567,
+              "updatedAt": 1798101748567
+            },
+            {
+              "id": "r456H2TCNtqZ",
+              "text": "새로 : agent 본체 → 화면 : 무엇과 무엇을 맞대는지 말하기 `contract.agent.handleProgress`",
+              "children": [],
+              "createdAt": 1798101748567,
+              "updatedAt": 1798101748567
+            }
+          ],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305,
+          "undo": {
+            "nodes": {
+              "57OaMWJTWKGG": {
+                "text": "agent 본체 → 화면 : 주장 목록 보이기 `contract.agent.handleProgress`",
+                "note": "주장마다 한 줄. 여기에 판정이 쌓인다. 사람이 주장을 빼거나 고칠 수 있다"
+              }
+            },
+            "children": {
+              "BWyHSOrHhNHh": [
+                "H1oQ1cHsq58b",
+                "reXdMHHMjYFt",
+                "6CFjCjl26Ryc",
+                "57OaMWJTWKGG"
+              ],
+              "LvrZut1Fj1zV": [
+                "bcSZrSqbfLPj",
+                "JzZ0BTQq7CY8",
+                "86aPkKkltkSJ",
+                "lM4X0JTvsAMj",
+                "jQcj3Yhp44gc"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lZ8KvKZacXzx",
+          "text": "v1 : 처음 작성",
+          "children": [],
+          "createdAt": 1798100949305,
+          "updatedAt": 1798100949305
+        }
+      ],
+      "createdAt": 1798100949305,
+      "updatedAt": 1798106477243
+    }
+  ],
+  "createdAt": 1798100307147,
+  "updatedAt": 1798106500744
+}

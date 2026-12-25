@@ -27,6 +27,7 @@ export class ScriptedLlm extends BaseLlm {
         yield { partial: false, content: { role: 'model', parts: [...(said ? [{ text: said }] : []), { functionCall }] } };
         return;
       }
+      if (!('text' in step)) continue;
       for (const text of step.text) {
         if (step.delayMs) await new Promise((resolve) => setTimeout(resolve, step.delayMs));
         if (signal?.aborted) return;

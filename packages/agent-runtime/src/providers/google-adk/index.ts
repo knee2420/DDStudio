@@ -1,14 +1,20 @@
-import type { BaseLlm, FunctionTool, InMemorySessionService } from '@google/adk';
+import type { BaseLlm, BaseSessionService, FunctionTool, InMemorySessionService } from '@google/adk';
 import type { AgentProvider, BoundTool, ToolResult } from '../../contract/types';
 
 export interface GoogleAdkOptions {
-  /** Gemini 모델 이름, 또는 다른 모델을 잇는 BaseLlm */
+  /** Gemini/Gemma 모델 이름, 또는 다른 모델을 잇는 BaseLlm */
   model: string | BaseLlm;
   /** 모델 이름을 줄 때 필요하다. 저장하거나 기록하지 않는다 */
   apiKey?: string;
+  /** 동적 API 키 조회기 (호출 시점 조회) */
+  resolveApiKey?: () => Promise<string | undefined> | string | undefined;
   instruction?: string;
   /** 한 번 실행에서 모델을 부를 수 있는 횟수. 도구를 끝없이 부르는 것을 막는다 */
   maxModelCalls?: number;
+  /** 커스텀 SessionService 주입 (없으면 InMemorySessionService) */
+  sessionService?: BaseSessionService;
+  /** 추론(thought) 텍스트를 thought 이벤트로 방출할지 여부 (기본: false) */
+  emitThoughts?: boolean;
   id?: string;
 }
 
@@ -16,15 +22,22 @@ const APP_NAME = 'ddstudio';
 const USER_ID = 'local';
 
 export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvider {
-  let sessions: InMemorySessionService | undefined;
+  let sessions: BaseSessionService | InMemorySessionService | undefined = options.sessionService;
 
   return {
     id: options.id ?? 'google-adk',
-    async *run({ sessionId, prompt, tools, signal }) {
+    async *run({ sessionId, prompt, tools, signal, model: modelOverride, instruction: instructionOverride, maxModelCalls }) {
       // 불러오는 데 몇 초가 걸려 처음 실행할 때만 가져온다
       const adk = await import('@google/adk');
       sessions ??= new adk.InMemorySessionService();
-      const { model, apiKey } = options;
+      const apiKey = options.resolveApiKey ? await options.resolveApiKey() : options.apiKey;
+      const effectiveModel =
+        modelOverride && typeof options.model === 'string'
+          ? new adk.Gemini({ model: modelOverride, apiKey })
+          : typeof options.model === 'string'
+            ? new adk.Gemini({ model: options.model, apiKey })
+            : options.model;
+
       const toAdkTool = (tool: BoundTool): FunctionTool =>
         new adk.FunctionTool({
           name: tool.name,
@@ -39,8 +52,8 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
         autoCreateSession: true,
         agent: new adk.LlmAgent({
           name: 'assistant',
-          model: typeof model === 'string' ? new adk.Gemini({ model, apiKey }) : model,
-          instruction: options.instruction ?? '',
+          model: effectiveModel,
+          instruction: instructionOverride ?? options.instruction ?? '',
           tools: tools.map(toAdkTool),
         }),
       });
@@ -51,17 +64,34 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
         userId: USER_ID,
         sessionId,
         newMessage: { role: 'user', parts: [{ text: prompt }] },
-        runConfig: { streamingMode: adk.StreamingMode.SSE, maxLlmCalls: options.maxModelCalls ?? 50 },
+        runConfig: { streamingMode: adk.StreamingMode.SSE, maxLlmCalls: maxModelCalls ?? options.maxModelCalls ?? 50 },
         abortSignal: signal,
       })) {
         if (event.errorCode) throw new Error(event.errorMessage ?? event.errorCode);
-        const text = (event.content?.parts ?? []).map((part) => (part.thought ? '' : (part.text ?? ''))).join('');
+        const parts = event.content?.parts ?? [];
+        if (options.emitThoughts) {
+          const thought = parts.map((part) => (part.thought ? (part.text ?? '') : '')).join('');
+          if (thought) yield { type: 'thought', delta: thought };
+        }
+        const text = parts.map((part) => (part.thought ? '' : (part.text ?? ''))).join('');
         if (text && (event.partial || !streamed)) yield { type: 'text', delta: text };
         if (event.partial) {
           streamed ||= text !== '';
           continue;
         }
         streamed = false;
+        if (event.usageMetadata) {
+          yield {
+            type: 'usage',
+            model: modelOverride ?? (typeof options.model === 'string' ? options.model : undefined),
+            usage: {
+              input: event.usageMetadata.promptTokenCount ?? 0,
+              output: event.usageMetadata.candidatesTokenCount ?? 0,
+              cached: event.usageMetadata.cachedContentTokenCount ?? undefined,
+              reasoning: event.usageMetadata.thoughtsTokenCount ?? undefined,
+            },
+          };
+        }
         for (const call of adk.getFunctionCalls(event)) {
           yield { type: 'tool_call', callId: call.id ?? call.name!, name: call.name!, input: call.args ?? {} };
         }

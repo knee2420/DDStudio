@@ -20,3 +20,49 @@
   margin: 0;
   font-weight: 600;
 }
+
+/* 앱의 편집 영역처럼 높이가 정해져 있고 안에서 구른다 */
+.tm-stage {
+  height: 420px;
+  margin-block: var(--dd-space-3);
+  overflow: auto;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.tm-report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-report :is(th, td) {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-block-end: 1px solid var(--dd-border);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.tm-report th:first-child {
+  text-align: start;
+  font-weight: 500;
+}
+
+.tm-report tfoot {
+  font-weight: 600;
+}
+
+.tm-report small,
+.tm-commits {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 400;
+}
+
+.tm-report {
+  overflow-x: auto;
+}
+
+.tm-report th small {
+  display: block;
+}

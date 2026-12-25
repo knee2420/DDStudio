@@ -52,6 +52,26 @@ describe('EditorView', () => {
     await expect.poll(() => onChange.mock.lastCall).toEqual(['# 제목!\n']);
   });
 
+  test('measure: 여는 일과 고친 뒤의 일을 이름과 함께, 안에서 일어난 것은 안에 놓아 감싼다', async () => {
+    const order: string[] = [];
+    const measure: EditorViewProps['measure'] = (name, work) => {
+      order.push(name);
+      const result = work();
+      order.push(`/${name}`);
+      return result;
+    };
+    render({ markdown: '# 제목\n', measure });
+    await userEvent.click(heading('제목'));
+    const pair = (name: string) => [name, `/${name}`];
+    expect(order).toEqual(['editor.create', ...pair('markdown.prepare'), ...pair('editor.schema'), ...pair('markdown.parse'), '/editor.create', ...pair('editor.mount')]);
+
+    order.length = 0;
+    await userEvent.keyboard('{End}!');
+    await expect.element(heading('제목!')).toBeVisible();
+    // 처음 고칠 때는 견줄 바탕도 한 번 바꾼다
+    expect(order).toEqual([...pair('markdown.serialize'), ...pair('markdown.serialize')]);
+  });
+
   test('extensions: 꽂은 확장이 화면에 그려지고 그 표기로 저장된다', async () => {
     const onChange = vi.fn();
     render({ markdown: '==강조==\n', extensions: [testHighlight], onChange });

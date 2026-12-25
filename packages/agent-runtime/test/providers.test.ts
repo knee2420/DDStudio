@@ -29,7 +29,7 @@ it('google-adk: 같은 세션의 이전 대화를 모델에 함께 보낸다', {
 });
 
 it.skipIf(!process.env['GEMINI_API_KEY'])('실제 Gemini 응답 (GEMINI_API_KEY가 있을 때만)', { timeout: 40_000 }, async () => {
-  const provider = createGoogleAdkProvider({ model: 'gemini-2.5-flash', apiKey: process.env['GEMINI_API_KEY'] });
+  const provider = createGoogleAdkProvider({ model: 'gemini-4-hydrogen', apiKey: process.env['GEMINI_API_KEY'] });
   const types: string[] = [];
   for await (const e of createAgentRuntime({ providers: [provider] }).run({ providerId: 'google-adk', sessionId: 's', prompt: '한 단어로 인사해줘' }).events) types.push(e.type);
   expect(types.at(-1)).toBe('done');

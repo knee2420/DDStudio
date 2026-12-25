@@ -6,6 +6,7 @@ import { hasUnknownContent } from '../common/collaboration';
 import type { CollaborationSession } from '../common/collaborationSession';
 import type { Contribution, DocumentEditor } from '../common/DocumentEditor';
 import { isMarkdownUpdate } from '../common/markdownEditing';
+import { withoutMeasure, type Measure } from '../common/measure';
 import { openDocumentEditor } from '../common/openDocumentEditor';
 import { AddressPanel } from './AddressPanel';
 import { editorDictionary } from './dictionary';
@@ -28,11 +29,14 @@ export interface EditorViewProps {
   onReady?: (editor: DocumentEditor) => void;
   /** false면 읽기 전용으로 보여 준다. 기본 true */
   editable?: boolean;
+  /** 여는 일과 고친 뒤의 일을 잰다. 처음 한 번만 읽는다. 비우면 재지 않는다 */
+  measure?: Measure;
 }
 
 /** 편집 화면 (BlockNote의 화면에 우리 기능의 화면을 더한 것) */
-export function EditorView({ markdown, extensions = [], collaboration, onChange, onReady, editable = true }: EditorViewProps) {
-  const [editor] = useState(() => open({ markdown, extensions, collaboration, editable }));
+export function EditorView({ markdown, extensions = [], collaboration, onChange, onReady, editable = true, measure = withoutMeasure }: EditorViewProps) {
+  const [meter] = useState(() => measure);
+  const [editor] = useState(() => open({ markdown, extensions, collaboration, editable, measure: meter }));
 
   const change = useRef(onChange);
   change.current = onChange;
@@ -42,15 +46,15 @@ export function EditorView({ markdown, extensions = [], collaboration, onChange,
     const onUpdate = ({ transaction }: EditorEvents['update']) => {
       // 모르는 내용이 빠진 채로 저장되지 않게 알리지 않는다
       if (hasUnknownContent(editor)) return;
-      last ??= editor.markdown.serialize(transaction.before.toJSON());
-      const next = editor.getMarkdown();
+      last ??= meter('markdown.serialize', () => editor.markdown.serialize(transaction.before.toJSON()));
+      const next = meter('markdown.serialize', () => editor.getMarkdown());
       if (next === last) return;
       last = next;
       if (!isMarkdownUpdate(transaction)) change.current?.(next);
     };
     editor._tiptapEditor.on('update', onUpdate);
     return () => void editor._tiptapEditor.off('update', onUpdate);
-  }, [editor]);
+  }, [editor, meter]);
 
   const ready = useRef(onReady);
   ready.current = onReady;
@@ -77,9 +81,11 @@ export function EditorView({ markdown, extensions = [], collaboration, onChange,
   );
 }
 
-function open({ editable, ...given }: Required<Pick<EditorViewProps, 'markdown' | 'extensions' | 'editable'>> & Pick<EditorViewProps, 'collaboration'>): DocumentEditor {
+function open({ editable, ...given }: Required<Pick<EditorViewProps, 'markdown' | 'extensions' | 'editable' | 'measure'>> & Pick<EditorViewProps, 'collaboration'>): DocumentEditor {
   const services = given.extensions.find((contribution) => contribution.services)?.services ?? {};
   const editor = openDocumentEditor({ ...given, dictionary: editorDictionary(services), options: { uploadFile: services.saveFile, resolveFileUrl: async (path) => services.resolveFile?.(path) ?? path, pasteHandler } });
   editor.isEditable = editable;
+  const { mount } = editor;
+  editor.mount = (element) => given.measure('editor.mount', () => mount(element));
   return editor;
 }

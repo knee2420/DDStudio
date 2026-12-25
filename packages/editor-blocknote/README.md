@@ -25,6 +25,8 @@ const extensions = contribViewExtensions(services); // 문서를 열 때 한 번
 
 함께 고칠 때는 `EditorView`와 `createEditor`에 `collaboration`을 넘깁니다. 사람은 화면으로, 에이전트는 화면 없이 같은 문서를 고칩니다. 이 버전이 모르는 내용이 있으면 고치기를 멈추고 그 내용을 지킵니다 (`hasUnknownContent`).
 
+느린 곳을 찾을 때는 `EditorView`에 `measure`를 넘깁니다. 만들기, Markdown 읽기, 화면에 붙이기, 고친 뒤 Markdown으로 바꾸기를 이름과 함께 감싸 부릅니다. `telemetry`의 스토리북 「편집기 재기」가 이것을 씁니다.
+
 `MarkerNotes`는 편집기와 함께 `position: relative`인 요소로 감쌉니다.
 
 파일, 문서 목록, 사용자처럼 편집기가 모르는 것은 앱이 `services`(`EditorServices`)로 넣어 줍니다. 문서 사이트의 시작하기 > 코어에 목록이 있습니다.

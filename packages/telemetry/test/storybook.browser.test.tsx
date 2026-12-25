@@ -32,3 +32,29 @@ it('이름별 시간 표가 가운데 값과 가장 느린 것을 보인다', as
   close = openBook(App, 'baseline');
   await expect.element(page.getByRole('row', { name: /document\.open\.render/ })).toMatchTextContent(/20.*900ms/);
 });
+
+it('편집기로 문서를 열고 글자를 넣으며 길이별로 잰다', { timeout: 60_000 }, async () => {
+  close = openBook(App, 'editor');
+  await page.getByLabelText('길이', { exact: true }).selectOptions('quick');
+  await page.getByRole('button', { name: '재기', exact: true }).click();
+  await expect.element(page.getByRole('button', { name: '그만두기' })).toBeVisible();
+  const opening = page.getByRole('table', { name: '문서 열기' });
+  await expect.element(opening, { timeout: 45_000 }).toBeVisible();
+  // 0이 아닌 시간이 두 길이 모두에 있어야 한다. 이름이 바뀌거나 이벤트가 사라지면 0이 된다
+  const measured = /[1-9][\d,.]*ms.*[1-9][\d,.]*ms/;
+  for (const name of ['markdown.parse', 'editor.mount', 'react.render']) await expect.element(opening.getByRole('row', { name: new RegExp(name) })).toMatchTextContent(measured);
+  const typing = page.getByRole('table', { name: '글자 하나 넣기' });
+  for (const name of ['editor.update', 'markdown.serialize']) await expect.element(typing.getByRole('row', { name: new RegExp(name) })).toMatchTextContent(measured);
+  // 글자 하나에 글자 수 칸은 한 번만 다시 그린다. 두 번이면 재는 화면이 두 번 그려지는 것이다
+  await expect.element(page.getByText(/글자 수 1번\(/).nth(1)).toBeVisible();
+  await page.screenshot({ path: '../.vitest/editor.png' });
+});
+
+it('재는 도중에 그만두면 결과 없이 편집기를 치운다', { timeout: 30_000 }, async () => {
+  close = openBook(App, 'editor');
+  await page.getByRole('button', { name: '재기', exact: true }).click();
+  await page.getByRole('button', { name: '그만두기' }).click();
+  await expect.element(page.getByText(/그만두었습니다/), { timeout: 15_000 }).toBeVisible();
+  expect(document.querySelector('.tm-stage .tiptap')).toBeNull();
+  expect(document.querySelector('.tm-report')).toBeNull();
+});

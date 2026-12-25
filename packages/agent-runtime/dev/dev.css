@@ -1,0 +1,198 @@
+.ar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+}
+
+.ar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--dd-space-2);
+}
+
+.ar-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--dd-space-3);
+}
+
+.ar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  flex-wrap: wrap;
+}
+
+.ar-title-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ar-muted {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.ar-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--dd-space-2);
+  margin: 0;
+}
+
+.ar-metrics > div {
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg);
+}
+
+.ar-metrics dt {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.ar-metrics dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* agent-ui 채팅 + TaskPanel 통합 뷰 */
+.ar-chat-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-rows: minmax(0, 1fr);
+  height: 480px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg);
+  overflow: hidden;
+}
+
+.ar-chat-shell > :last-child {
+  border-left: 1px solid var(--dd-border);
+  overflow-y: auto;
+}
+
+/* telemetry TraceView 컨테이너 */
+.ar-trace-stage {
+  height: 380px;
+  overflow: auto;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg);
+}
+
+/* pipeline 거버넌스 단계 흐름 */
+.ar-stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ar-stages li {
+  display: grid;
+  gap: 2px;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+  font-size: var(--dd-ui-size-sm);
+}
+
+.ar-stages li[data-kind='wrap'] {
+  border-style: dashed;
+}
+
+.ar-stages li[data-state='running'] {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent-soft);
+}
+
+.ar-stages li[data-state='done'] {
+  border-color: var(--dd-success);
+}
+
+.ar-stages li[data-state='denied'] {
+  border-color: var(--dd-warning);
+}
+
+.ar-stages li[data-state='failed'] {
+  border-color: var(--dd-danger);
+}
+
+.ar-lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.ar-lane[data-state='running'],
+.ar-lane[data-state='active'] {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent-soft);
+}
+
+.ar-lane[data-state='done'] {
+  border-color: var(--dd-success);
+}
+
+.ar-lane[data-state='waiting_interaction'],
+.ar-lane[data-state='waiting_approval'],
+.ar-lane[data-state='warning'] {
+  border-color: var(--dd-warning);
+}
+
+.ar-lane[data-state='cancelled'],
+.ar-lane[data-state='failed'],
+.ar-lane[data-state='exceeded'] {
+  border-color: var(--dd-danger);
+}
+
+.ar-input,
+.ar-select {
+  padding: 5px 8px;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font: inherit;
+  font-size: var(--dd-ui-size-sm);
+}
+
+.ar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dd-ui-size-xs);
+}
+
+.ar-table th,
+.ar-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--dd-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ar-table th {
+  color: var(--dd-muted);
+  font-weight: 600;
+}
+
+.ar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

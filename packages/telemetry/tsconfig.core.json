@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [],
+    "strict": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": [
+    "src/contract/**/*",
+    "src/core/**/*",
+    "src/sinks/**/*",
+    "src/agent/**/*",
+    "src/index.ts",
+    "src/agent.ts"
+  ]
+}

@@ -1,0 +1,44 @@
+.pl-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-line li {
+  display: grid;
+  gap: 2px;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.pl-line li[data-kind='wrap'] {
+  border-style: dashed;
+}
+
+.pl-line li[data-state='running'] {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent-soft);
+}
+
+.pl-line li[data-state='done'] {
+  border-color: var(--dd-success);
+}
+
+.pl-line li[data-state='denied'] {
+  border-color: var(--dd-warning);
+}
+
+.pl-line li[data-state='failed'] {
+  border-color: var(--dd-danger);
+}
+
+.pl-line small {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}

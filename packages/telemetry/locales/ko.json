@@ -1,0 +1,23 @@
+{
+  "traces": "흐름",
+  "none": "아직 잰 것이 없습니다",
+  "waterfall": "걸린 시간",
+  "details": "자세히",
+  "took": "걸린 시간",
+  "own": "안쪽을 뺀 시간",
+  "started": "시작",
+  "service": "남긴 곳",
+  "scope": "잰 쪽",
+  "error": "실패",
+  "cancelled": "그만둠",
+  "logs": "이 흐름의 로그",
+  "more": "{count}개를 더 보이지 않았습니다",
+  "steps": "{count}개",
+  "name": "이름",
+  "count": "횟수",
+  "median": "가운데 값",
+  "p95": "느린 5%의 경계",
+  "max": "가장 느림",
+  "total": "모두 더함",
+  "errors": "실패"
+}

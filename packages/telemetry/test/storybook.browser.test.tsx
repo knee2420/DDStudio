@@ -1,0 +1,34 @@
+import { openBook, runChecks } from 'dev-book/testing';
+import { afterEach, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
+import { App } from '../dev/App';
+
+let close = () => {};
+afterEach(() => close());
+
+it.each(['feature-measure', 'feature-sinks', 'feature-screen'])('%s: 스토리북 시험이 모두 통과한다', async (slug) => {
+  const { summary, failures } = await runChecks(App, slug);
+  expect(failures).toEqual([]);
+  expect(summary).toMatch(/실패 0$/);
+});
+
+it('화면에서 시킨 일과 다른 프로세스의 ADK가 한 흐름으로 보인다', async () => {
+  close = openBook(App, 'harness');
+  await page.getByRole('button', { name: '에이전트에게 시키기' }).click();
+  const summary = page.getByTestId('summary');
+  await expect.element(summary, { timeout: 15_000 }).toMatchTextContent(/모델\d+ms · 3번/);
+  await expect.element(summary).toMatchTextContent(/토큰1650 → 90/);
+  await expect.element(summary).toMatchTextContent('원문과 견주기 0.9');
+  // 흐름은 하나이고, 맨 위는 화면이 시작한 것이다
+  await expect.element(page.getByRole('list', { name: '흐름' }).getByRole('button')).toMatchTextContent('chat.send');
+  const rows = page.getByRole('list', { name: '걸린 시간' });
+  for (const name of ['agent.task', 'harness.context', 'execute_tool files_find', 'index.search', 'harness.approval']) await expect.element(rows.getByText(name, { exact: true })).toBeVisible();
+  await rows.getByText('execute_tool files_find', { exact: true }).click();
+  await expect.element(page.getByRole('region', { name: '자세히' })).toMatchTextContent('agent 본체');
+  await page.screenshot({ path: '../.vitest/harness.png' });
+});
+
+it('이름별 시간 표가 가운데 값과 가장 느린 것을 보인다', async () => {
+  close = openBook(App, 'baseline');
+  await expect.element(page.getByRole('row', { name: /document\.open\.render/ })).toMatchTextContent(/20.*900ms/);
+});

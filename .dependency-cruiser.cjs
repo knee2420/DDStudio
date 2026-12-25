@@ -34,7 +34,7 @@ module.exports = {
       name: 'engines-have-no-screen',
       comment: '화면이 없는 엔진 패키지는 design-kit도 쓰지 않는다.',
       severity: 'error',
-      from: { path: '^packages/(agent-runtime|contracts|filesystem|local-store|process-host|release-kit)/src/' },
+      from: { path: '^packages/(agent-runtime|contracts|filesystem|local-store|pipeline|process-host|release-kit)/src/' },
       to: { path: '^packages/design-kit/' },
     },
     ...[

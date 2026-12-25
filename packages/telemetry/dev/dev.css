@@ -1,0 +1,22 @@
+.tm-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--dd-space-2);
+  margin: 0;
+}
+
+.tm-figures div {
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.tm-figures dt {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.tm-figures dd {
+  margin: 0;
+  font-weight: 600;
+}

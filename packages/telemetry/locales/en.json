@@ -1,0 +1,23 @@
+{
+  "traces": "Traces",
+  "none": "Nothing measured yet",
+  "waterfall": "Timeline",
+  "details": "Details",
+  "took": "Duration",
+  "own": "Own time",
+  "started": "Started",
+  "service": "Service",
+  "scope": "Scope",
+  "error": "Failed",
+  "cancelled": "Cancelled",
+  "logs": "Logs in this trace",
+  "more": "{count} more not shown",
+  "steps": "{count} spans",
+  "name": "Name",
+  "count": "Count",
+  "median": "Median",
+  "p95": "95th percentile",
+  "max": "Slowest",
+  "total": "Total",
+  "errors": "Failed"
+}

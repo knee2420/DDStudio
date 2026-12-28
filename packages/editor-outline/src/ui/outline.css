@@ -128,7 +128,7 @@
 }
 
 .dd-outline-row[data-selected] {
-  background: var(--dd-accent-soft);
+  background: color-mix(in srgb, var(--dd-accent) 12%, transparent);
 }
 
 .dd-outline-row[data-dragging] {
@@ -394,7 +394,11 @@
 .dd-outline-link[data-kind='tag'] {
   padding: 0 var(--dd-space-1);
   border-radius: var(--dd-radius-xs);
-  background: var(--dd-accent-soft);
+  background: color-mix(in srgb, var(--dd-accent) 14%, transparent);
+}
+
+.dd-outline-link[data-kind='tag']:hover {
+  background: color-mix(in srgb, var(--dd-accent) 24%, transparent);
 }
 
 .dd-outline-chip {

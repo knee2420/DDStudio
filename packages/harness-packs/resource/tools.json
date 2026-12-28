@@ -1,0 +1,23 @@
+[
+  {
+    "name": "resource.search",
+    "description": "마운트된 워크스페이스/외부 리소스 폴더와 지식 덱에서 근거를 검색한다.",
+    "risk": "read",
+    "execution": "server",
+    "parameters": { "query": "string", "folder": "string?" }
+  },
+  {
+    "name": "resource.read",
+    "description": "리소스 파일의 특정 줄/페이지 구간을 읽어 사실 근거로 확보한다.",
+    "risk": "read",
+    "execution": "server",
+    "parameters": { "path": "string", "lines": "tuple<number,number>?" }
+  },
+  {
+    "name": "resource.cite",
+    "description": "읽은 리소스의 발췌 구간을 문서 인용 근거로 연결한다.",
+    "risk": "stage",
+    "execution": "client",
+    "parameters": { "citations": "array" }
+  }
+]

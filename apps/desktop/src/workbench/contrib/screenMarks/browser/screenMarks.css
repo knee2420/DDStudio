@@ -1,0 +1,131 @@
+.app-screen-marks {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2) var(--dd-space-3);
+  padding: var(--dd-space-1) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-panel);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-screen-group,
+.app-screen-picked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-screen-picked {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--dd-space-2);
+}
+.app-screen-picked .dd-input {
+  width: 200px;
+}
+.app-screen-name {
+  padding: 1px var(--dd-space-2);
+  border: 0;
+  border-left: 3px solid var(--screen-color);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.app-screen-field[data-state='empty'],
+.app-screen-field[data-state='absent'] {
+  color: var(--dd-warning);
+}
+.app-screen-field[data-state='different'] {
+  color: var(--dd-danger);
+}
+[data-tone].app-screen-group,
+[data-tone].app-screen-box,
+.app-screen-lines [data-tone] {
+  --screen-color: var(--dd-info);
+}
+[data-tone='success'].app-screen-group,
+[data-tone='success'].app-screen-box,
+.app-screen-lines [data-tone='success'] {
+  --screen-color: var(--dd-success);
+}
+[data-tone='warning'].app-screen-group,
+[data-tone='warning'].app-screen-box,
+.app-screen-lines [data-tone='warning'] {
+  --screen-color: var(--dd-warning);
+}
+[data-tone='danger'].app-screen-group,
+[data-tone='danger'].app-screen-box,
+.app-screen-lines [data-tone='danger'] {
+  --screen-color: var(--dd-danger);
+}
+[data-tone='muted'].app-screen-group,
+[data-tone='muted'].app-screen-box,
+.app-screen-lines [data-tone='muted'] {
+  --screen-color: var(--dd-muted);
+}
+.app-screen-box {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.app-screen-box > span {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding: 0 var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-elevated);
+  color: var(--screen-color);
+  font-size: var(--dd-ui-size-xs);
+  white-space: nowrap;
+}
+.app-screen-box[data-shape='box'] {
+  border: 1.5px solid var(--screen-color);
+  border-radius: var(--dd-radius-xs);
+}
+.app-screen-box[data-shape='blank'] {
+  border: 1.5px dashed var(--screen-color);
+  border-radius: var(--dd-radius-xs);
+}
+.app-screen-box[data-shape='bar'] {
+  border-left: 3px solid var(--screen-color);
+}
+.app-screen-box[data-excluded] {
+  opacity: 0.4;
+}
+.app-screen-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.app-screen-lines path {
+  fill: none;
+  stroke: var(--screen-color);
+  stroke-width: 1.5;
+}
+::highlight(app-screen-highlight-info) { background: color-mix(in srgb, var(--dd-info) 22%, transparent); }
+::highlight(app-screen-highlight-success) { background: color-mix(in srgb, var(--dd-success) 24%, transparent); }
+::highlight(app-screen-highlight-warning) { background: color-mix(in srgb, var(--dd-warning) 26%, transparent); }
+::highlight(app-screen-highlight-danger) { background: color-mix(in srgb, var(--dd-danger) 22%, transparent); }
+::highlight(app-screen-highlight-muted) { background: color-mix(in srgb, var(--dd-muted) 18%, transparent); }
+::highlight(app-screen-underline-info) { text-decoration: underline 2px var(--dd-info); }
+::highlight(app-screen-underline-success) { text-decoration: underline 2px var(--dd-success); }
+::highlight(app-screen-underline-warning) { text-decoration: underline 2px var(--dd-warning); }
+::highlight(app-screen-underline-danger) { text-decoration: underline 2px var(--dd-danger); }
+::highlight(app-screen-underline-muted) { text-decoration: underline 2px var(--dd-muted); }
+::highlight(app-screen-strike-info),
+::highlight(app-screen-strike-success),
+::highlight(app-screen-strike-warning),
+::highlight(app-screen-strike-danger),
+::highlight(app-screen-strike-muted) { text-decoration: line-through 2px var(--dd-danger); }
+::highlight(app-screen-dim-info),
+::highlight(app-screen-dim-success),
+::highlight(app-screen-dim-warning),
+::highlight(app-screen-dim-danger),
+::highlight(app-screen-dim-muted) { color: var(--dd-muted); }
+::highlight(app-screen-active) { background: color-mix(in srgb, var(--dd-accent) 30%, transparent); }

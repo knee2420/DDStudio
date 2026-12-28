@@ -8,6 +8,7 @@ export { EditorError } from './common/editorError';
 export { DocumentEditor } from './common/DocumentEditor';
 export type { Contribution } from './common/DocumentEditor';
 export { parseMarkdown, serializeMarkdown } from './common/markdown/markdown';
+export type { Measure, MeasuredWork } from './common/measure';
 export { findRanges, readMarkdown } from './common/markdownEditing';
 export type { BookmarkInfo, DocumentItem, DocumentLocation, EditorServices, MentionItem } from './common/services';
 export { getProperties, readFrontmatter, writeFrontmatter } from './contrib/frontmatter/common/frontmatter';

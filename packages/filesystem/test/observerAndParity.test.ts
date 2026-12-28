@@ -84,6 +84,8 @@ describe('rename은 두 provider에서 같게 동작한다', () => {
     // 대소문자만 바꾸는 것은 덮어쓰기가 아니다
     await provider.rename('a.md', 'A.md');
     expect((await provider.listDir()).map((entry) => entry.name)).toContain('A.md');
+    expect(await provider.find('A.md')).toMatchObject({ kind: 'file' });
+    expect(await provider.find('a.md')).toBeNull();
     await expect(provider.rename('dir', 'dir/inner')).rejects.toBeInstanceOf(Error);
     expect((await provider.readFile('dir/c.md')).content).toBe('C');
   }

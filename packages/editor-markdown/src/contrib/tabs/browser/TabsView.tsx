@@ -38,7 +38,7 @@ function TabsView({ node, editor, getPos }: NodeViewProps) {
   };
 
   return (
-    <NodeViewWrapper className="dd-tabs">
+    <NodeViewWrapper className="dd-doc-tabs">
       <div className="dd-controls dd-tabs-bar" role="tablist" contentEditable={false}>
         {Array.from({ length: node.childCount }, (_, index) => {
           const title = node.child(index).attrs.title as string;

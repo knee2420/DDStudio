@@ -15,13 +15,15 @@ export interface ActivityBarProps {
   activeId: string;
   open: boolean;
   onSelect: (id: string) => void;
+  headerItems?: ReactNode;
   footerItems?: ReactNode;
 }
 
-export function ActivityBar({ items, activeId, open, onSelect, footerItems }: ActivityBarProps) {
+export function ActivityBar({ items, activeId, open, onSelect, headerItems, footerItems }: ActivityBarProps) {
   return (
     <aside className="dd-ws-activity-bar" aria-label="활동 표시줄">
       <div className="dd-ws-activity-group">
+        {headerItems}
         {items.map((item) => {
           const name = item.count ? `${item.label} (${item.count})` : item.label;
           const isActive = open && item.id === activeId;

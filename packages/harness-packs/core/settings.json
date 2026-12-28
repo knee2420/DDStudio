@@ -1,0 +1,6 @@
+{
+  "defaultPermissionMode": "auto-stage",
+  "defaultMaxSteps": 10,
+  "defaultContextBudgetTokens": 8000,
+  "supportedEditors": ["markdown", "outline"]
+}

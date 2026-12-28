@@ -1,0 +1,22 @@
+.app-chat-trays > .app-ask {
+  border-color: var(--dd-warning);
+  background: var(--dd-warning-soft);
+}
+.app-ask p {
+  margin: var(--dd-space-1) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app-ask small {
+  color: var(--dd-text-secondary);
+}
+.app-ask-choices,
+.app-ask form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1);
+  margin-top: var(--dd-space-2);
+}
+.app-ask form {
+  flex-wrap: nowrap;
+}

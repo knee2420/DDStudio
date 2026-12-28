@@ -1,0 +1,23 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "description": "모든 영역 공통 규칙 · 출력 포맷 · 샌드박스 정책 · 어휘집",
+  "compose": {
+    "composer": [
+      "core:rules/workspace-head.md",
+      "core:rules/composer.md",
+      "markdown:rules/markdown.md",
+      "outline:rules/outline.md",
+      "resource:rules/resource.md",
+      "core:sandbox/rules.md",
+      "core:rules/workspace-tail.md"
+    ],
+    "inline": [
+      "core:rules/workspace-head.md",
+      "core:rules/inline.md",
+      "core:rules/workspace-tail.md"
+    ]
+  },
+  "messages": ["messages.json"],
+  "settings": "settings.json"
+}

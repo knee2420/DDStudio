@@ -251,3 +251,39 @@ describe('대화 목록', () => {
     expect(item('c1')).toBeUndefined();
   });
 });
+
+describe('앱이 잇는 자리', () => {
+  const never = { [Symbol.asyncIterator]: () => ({ next: () => new Promise<never>(() => {}) }) };
+  it('하던 일에 말을 전한다. 전하지 못하면 줄로 돌아간다', async () => {
+    let fail = false;
+    const told: string[] = [];
+    const conversation = createConversation({
+      run: () => ({ events: never, cancel: () => {} }),
+      steer: async ({ text }) => {
+        if (fail) throw new Error('끝남');
+        told.push(text);
+      },
+    });
+    void conversation.send('시작');
+    conversation.submit({ text: '짧게' });
+    conversation.sendQueuedNow(conversation.getState().queue[0]!.id);
+    expect(conversation.getState()).toMatchObject({ phase: 'running', queue: [], messages: [{}, { parts: [{ type: 'addition', text: '짧게' }] }] });
+    expect(told).toEqual(['짧게']);
+    fail = true;
+    conversation.submit({ text: '길게' });
+    conversation.sendQueuedNow(conversation.getState().queue[0]!.id);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(conversation.getState().queue.map(({ text }) => text)).toEqual(['길게']);
+    expect(conversation.getState().messages[1]!.parts).toHaveLength(1);
+  });
+  it('불러오는 동안에는 보내지 못하고, 온 뒤에는 번호가 이어진다', async () => {
+    const saved = { headId: 'assistant-7', tools: [], tree: [{ id: 'user-6', parentId: null, role: 'user' as const, parts: [] }, { id: 'assistant-7', parentId: 'user-6', role: 'assistant' as const, parts: [], end: 'done' as const }] };
+    const conversation = createConversation({ run: () => ({ events: never, cancel: () => {} }) }, Promise.resolve(saved));
+    expect(conversation.getState().loading).toBe(true);
+    expect(await conversation.send('이르다')).toBe(false);
+    expect(conversation.getState().loading).toBe(false);
+    void conversation.send({ text: '이어서', extra: { a: 1 } });
+    expect(conversation.getState().messages.map(({ id }) => id)).toEqual(['user-6', 'assistant-7', 'user-8', 'assistant-9']);
+    expect(conversation.getState().messages[2]!.extra).toEqual({ a: 1 });
+  });
+});

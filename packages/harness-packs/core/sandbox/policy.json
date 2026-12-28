@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "defaultPermissionMode": "auto-stage",
+  "riskPolicies": {
+    "read": { "requireApprovalInModes": [] },
+    "ui": { "requireApprovalInModes": [] },
+    "stage": { "requireApprovalInModes": ["ask"] },
+    "write": { "requireApprovalInModes": ["auto-stage", "ask"] }
+  },
+  "blockedInPlanMode": ["stage", "write"],
+  "denyPathPatterns": ["**/.env*", "**/.git/**", "**/secrets/**"]
+}

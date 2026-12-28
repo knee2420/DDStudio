@@ -20,7 +20,7 @@
 }
 
 /* 셀 색. .dd-swatch는 색을 고르는 버튼 */
-.dd-toolbar .dd-swatch {
+.dd-doc-toolbar .dd-swatch {
   width: 18px;
   height: 18px;
   margin: 2px;

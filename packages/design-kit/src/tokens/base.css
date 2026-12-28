@@ -1,5 +1,9 @@
 @import './tokens.css';
 
+::selection {
+  background: var(--dd-selection);
+}
+
 /* Base UI focus / animation / portal isolation defaults scoped cleanly via .dd-* classes */
 [data-dd-kit] {
   font-family: var(--dd-ui-font);

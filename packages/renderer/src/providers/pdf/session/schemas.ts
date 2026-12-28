@@ -34,6 +34,7 @@ const none = z.strictObject({});
 export const COMMANDS: { [N in PdfCommandName]: CommandSpec<N> } = {
   info: { access: 'read', description: 'PDF의 제목, 쪽 수, 쪽 크기, 글이 없는(스캔한) 쪽을 알려 준다', input: none },
   readText: { access: 'read', description: '쪽별 글을 읽는다. 길면 나눠 주고 이어 읽을 쪽을 nextPage로 알려 준다', input: z.strictObject({ pages: pages.optional(), maxChars: z.int().min(100).max(200_000).optional() }) },
+  readPieces: { access: 'read', description: '쪽의 글을 문장, 제목, 표의 칸으로 나눠 자리와 함께 준다', input: z.strictObject({ pages: pages.max(200) }) },
   outline: { access: 'read', description: 'PDF의 목차와 각 항목의 쪽', input: none },
   pageImage: { access: 'read', description: '쪽을 그림으로 받는다. 표, 차트, 스캔본을 눈으로 볼 때', input: z.strictObject({ page, width: z.int().min(100).max(4000).optional() }) },
   search: { access: 'read', description: '문서 전체에서 글을 찾아 쪽, 앞뒤 글, 자리를 준다', input: z.strictObject({ text: z.string().min(1), regex: z.boolean().optional(), matchCase: z.boolean().optional(), wholeWord: z.boolean().optional(), limit: z.int().min(1).max(1000).optional() }) },

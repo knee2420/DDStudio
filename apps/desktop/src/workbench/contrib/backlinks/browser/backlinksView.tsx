@@ -1,0 +1,115 @@
+import type { Uri } from 'contracts';
+import { useEffect, useState } from 'react';
+import { useObservable } from '../../../../base/browser/useObservable';
+import { parentOf } from '../../../../base/common/path';
+import { documentName } from '../../../../editor/common/linkResolver';
+import { isOutline } from '../../../../editor/common/editorRegistry';
+import { ICommandService } from '../../../../platform/commands/common/commands';
+import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { errorTitle } from '../../../../platform/notification/common/notification';
+import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
+import { ISearchIndexService, type BrokenLinks, type DocumentLinks } from '../../../services/searchIndex/common/searchIndex';
+
+/** 색인에게 묻고, 이어진 것이 달라지면 다시 묻는다 */
+function useAsked<T>(ask: (index: ISearchIndexService) => Promise<T>, key: string): { value: T | null; error: unknown } {
+  const index = useService(ISearchIndexService);
+  const [asked, setAsked] = useState<{ key: string; value: T | null; error: unknown }>({ key, value: null, error: null });
+  useEffect(() => {
+    let turn = 0;
+    const run = () => {
+      const mine = (turn += 1);
+      ask(index).then(
+        (value) => mine === turn && setAsked({ key, value, error: null }),
+        (error: unknown) => mine === turn && setAsked({ key, value: null, error }),
+      );
+    };
+    run();
+    const subscription = index.onDidChangeLinks(run);
+    return () => {
+      turn = -1;
+      subscription.dispose();
+    };
+    // ask는 그릴 때마다 새로 만들어진다. 무엇을 묻는지는 key가 정한다
+  }, [index, key]);
+  return asked.key === key ? asked : { value: null, error: null };
+}
+
+/** 보고 있는 문서를 이은 문서와, 이 문서가 이은 문서 */
+export function BacklinksView() {
+  const uri = useObservable(useService(IEditorService).active)?.uri ?? null;
+  const { phase, done, total } = useObservable(useService(ISearchIndexService).status);
+  return (
+    <div className="app-links">
+      {phase === 'indexing' && <p role="status">폴더를 읽는 중{total > 0 && ` ${done}/${total}`}</p>}
+      {uri === null ? <p className="app-empty">문서를 열면 이어진 문서가 여기에 나옵니다</p> : <LinksOf key={uri} uri={uri} />}
+      <AllBroken />
+    </div>
+  );
+}
+
+function LinksOf({ uri }: { uri: Uri }) {
+  const { value, error } = useAsked((index) => index.linksOf(uri), uri);
+  if (error) return <p className="app-empty">{errorTitle(error)}</p>;
+  return value && <Links links={value} />;
+}
+
+function Links({ links: { from, to } }: { links: DocumentLinks }) {
+  const commands = useService(ICommandService);
+  const found = [...new Set(to.flatMap((link) => link.uri ?? []))];
+  const missing = [...new Set(to.filter((link) => link.uri === null).map((link) => link.target))];
+  return (
+    <>
+      <section aria-label="이 문서를 이은 문서">
+        <h4>이 문서를 이은 문서 <span className="app-count">{from.length}</span></h4>
+        {from.length === 0 && <p>아직 없습니다</p>}
+        {from.map(({ uri, places }) => (
+          <article key={uri}>
+            <OpenButton uri={uri} />
+            {places.map(({ line, text, ranges, heading }) => {
+              const [start, end] = ranges[0]!;
+              const anchor = isOutline(uri) ? null : { kind: 'quote' as const, exact: text.slice(start, end), prefix: text.slice(Math.max(0, start - 24), start), suffix: text.slice(end, end + 24) };
+              return (
+                <button key={line} type="button" onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor } })}>
+                  {heading && <small>{heading}</small>}
+                  {text.slice(0, start)}<mark>{text.slice(start, end)}</mark>{text.slice(end)}
+                </button>
+              );
+            })}
+          </article>
+        ))}
+      </section>
+      <section aria-label="이 문서가 이은 문서">
+        <h4>이 문서가 이은 문서 <span className="app-count">{found.length}</span></h4>
+        {found.length + missing.length === 0 && <p>아직 없습니다</p>}
+        {found.map((each) => <OpenButton key={each} uri={each} />)}
+        {missing.map((target) => <p key={target} data-broken>{target} <small>없는 파일</small></p>)}
+      </section>
+    </>
+  );
+}
+
+function OpenButton({ uri }: { uri: Uri }) {
+  const commands = useService(ICommandService);
+  return (
+    <button type="button" className="app-link-name" title={uri} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
+      {documentName(uri)} <small>{parentOf(uri)}</small>
+    </button>
+  );
+}
+
+/** 작업 폴더 전체의 끊긴 링크 */
+function AllBroken() {
+  const { value } = useAsked<BrokenLinks>((index) => index.brokenLinks(), 'broken');
+  if (!value || value.length === 0) return null;
+  return (
+    <details>
+      <summary>끊긴 링크가 있는 문서 {value.length}</summary>
+      {value.map(({ uri, targets }) => (
+        <article key={uri}>
+          <OpenButton uri={uri} />
+          <p data-broken>{targets.join(', ')}</p>
+        </article>
+      ))}
+    </details>
+  );
+}

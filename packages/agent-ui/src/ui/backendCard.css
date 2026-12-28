@@ -1,0 +1,49 @@
+.agent-backend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-4);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+  color: var(--dd-text);
+  font-size: var(--dd-ui-size-sm);
+}
+.agent-backend[data-selected] {
+  border-color: var(--dd-accent);
+}
+.agent-backend > header {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.agent-backend > header > h3 {
+  margin: 0;
+  font-size: var(--dd-ui-size);
+}
+.agent-backend > header > button {
+  margin-left: auto;
+}
+.agent-quota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agent-quota > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--dd-space-1);
+}
+.agent-quota > li > .dd-meter,
+.agent-quota > li > small {
+  grid-column: 1 / -1;
+}
+.agent-quota > li > small {
+  color: var(--dd-muted);
+}
+.agent-quota > li[data-low] .dd-meter-indicator {
+  background: var(--dd-danger);
+}

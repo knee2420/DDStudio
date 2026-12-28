@@ -1,0 +1,25 @@
+.app-explorer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-explorer > header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: var(--dd-space-1) var(--dd-space-2);
+}
+.app-workspace-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--dd-space-1);
+  color: var(--dd-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-explorer-tree {
+  flex: 1;
+  min-height: 0;
+}

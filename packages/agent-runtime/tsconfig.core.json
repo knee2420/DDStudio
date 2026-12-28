@@ -17,6 +17,11 @@
   "include": [
     "src/core/**/*",
     "src/contract/**/*",
+    "src/harness/**/*",
+    "src/profiles/**/*",
+    "src/context/**/*",
+    "src/interactions/**/*",
+    "src/orchestration/**/*",
     "src/index.ts"
   ]
 }

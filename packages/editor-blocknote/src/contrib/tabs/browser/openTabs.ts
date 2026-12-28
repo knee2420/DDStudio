@@ -24,9 +24,14 @@ export const openTabsPlugin = tiptapExtension(
         state: {
           init: () => ({}),
           apply: (_tr, open, _before, { selection: { $from } }) => {
-            const next = { ...open };
-            for (let depth = $from.depth; depth > 0; depth -= 1) if ($from.node(depth).type.name === 'tab') next[$from.node(depth - 1).attrs.id] = $from.node(depth).attrs.id;
-            return next;
+            let next: Record<string, string> | null = null;
+            for (let depth = $from.depth; depth > 0; depth -= 1) {
+              if ($from.node(depth).type.name !== 'tab') continue;
+              const parentId = $from.node(depth - 1).attrs.id as string;
+              const tabId = $from.node(depth).attrs.id as string;
+              if ((next ?? open)[parentId] !== tabId) (next ??= { ...open })[parentId] = tabId;
+            }
+            return next ?? open;
           },
         },
       }),

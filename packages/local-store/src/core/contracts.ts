@@ -1,4 +1,4 @@
-import type { MessageRole, StoreTable, TaskRunStatus, TaskStatus } from './schemaTypes';
+import type { MessageRole, RecordKey, RecordTable, StoreTable, TaskRunStatus, TaskStatus } from './schemaTypes';
 
 export interface Session {
   id: string;
@@ -19,7 +19,7 @@ export interface Message {
 export interface ConversationRepo {
   createSession(input: { id: string; title: string; workspacePath?: string | null }): Promise<Session>;
   /** 최근에 바뀐 순서 */
-  listSessions(options?: { limit?: number; offset?: number }): Promise<Session[]>;
+  listSessions(options?: { limit?: number; offset?: number; /** 이 작업 폴더의 것만 */ workspacePath?: string }): Promise<Session[]>;
   /** 목록 순서(최근에 바뀐 순서)는 그대로 둔다. 없는 세션이면 false */
   renameSession(id: string, title: string): Promise<boolean>;
   /** 메시지도 함께 지워진다. 없는 세션이면 false */
@@ -115,6 +115,72 @@ export interface WorkspaceRepo {
   saveRecentDocuments(workspaceId: string, documentIds: readonly string[]): Promise<void>;
 }
 
+export interface RecordFilter<T extends RecordTable> {
+  ids?: readonly string[];
+  workspaceId?: string;
+  keys?: Partial<Record<RecordKey<T>, string>>;
+  /** 최근에 넣은 것부터 이만큼. 돌려주는 차례는 넣은 순서 그대로 */
+  latest?: number;
+}
+
+export interface RecordInput<T extends RecordTable> {
+  id: string;
+  workspaceId: string;
+  keys: Record<RecordKey<T>, string | null>;
+  body: unknown;
+}
+
+/** 번호 하나에 내용 하나. 모든 기록 표가 같은 모양이라 표를 더해도 코드가 늘지 않는다 */
+export interface RecordRepo<T extends RecordTable> {
+  /** 있으면 바꾸고 없으면 넣는다. 여럿이면 모두 되거나 모두 안 된다 */
+  put(...records: readonly RecordInput<T>[]): Promise<void>;
+  get(id: string): Promise<unknown | null>;
+  /** 넣은 순서 */
+  list(filter?: RecordFilter<T>): Promise<unknown[]>;
+  /** 지운 수. 아무 조건도 주지 않으면 지우지 않는다 */
+  remove(filter: RecordFilter<T>): Promise<number>;
+}
+export type RecordRepos = { readonly [T in RecordTable]: RecordRepo<T> };
+
+export interface PieceInput {
+  id: string;
+  sourceId: string;
+  page: number | null;
+  text: string;
+  body: unknown;
+}
+
+/** 자료의 글 조각과 찾기 색인 */
+export interface PieceRepo {
+  /** 그 자료의 조각을 바꾼다. pages를 주면 그 쪽의 것만 */
+  replace(sourceId: string, pieces: readonly PieceInput[], pages?: readonly number[]): Promise<void>;
+  put(piece: PieceInput): Promise<void>;
+  get(ids: readonly string[]): Promise<unknown[]>;
+  /** 문서에 나온 순서 */
+  list(sourceId: string, options?: { page?: number }): Promise<unknown[]>;
+  /** 낱말 가운데 하나라도 든 조각 */
+  search(options: { terms: readonly string[]; sourceIds: readonly string[]; limit?: number }): Promise<{ pieces: unknown[]; total: number }>;
+}
+
+export interface IndexEntry {
+  path: string;
+  /** 찾을 때 쓰는 조각. 넣는 쪽이 자른다. 빈칸이 들면 안 된다 */
+  terms: readonly string[];
+  /** 그대로 돌려줄 내용 */
+  body: unknown;
+}
+
+/** 작업 폴더 하나에서 뽑아 둔 색인. 폴더마다 파일이 따로다. 본문은 담지 않는다 */
+export interface IndexStore {
+  load(): Promise<unknown[]>;
+  /** 같은 경로의 것은 바꾼다 */
+  put(entries: readonly IndexEntry[]): Promise<void>;
+  remove(paths: readonly string[]): Promise<void>;
+  /** 조각이 모두 든 파일의 경로 */
+  find(terms: readonly string[]): Promise<string[]>;
+  close(): void;
+}
+
 export interface StoreOverview {
   dbPath: string;
   sqliteVersion: string;
@@ -146,6 +212,8 @@ export interface LocalStore {
   readonly conversations: ConversationRepo;
   readonly tasks: TaskRepo;
   readonly workspaces: WorkspaceRepo;
+  readonly records: RecordRepos;
+  readonly pieces: PieceRepo;
   readonly diagnostics: StoreDiagnostics;
   /** 이번에 열면서 만든 마이그레이션 전 백업 파일. 없으면 null */
   readonly preMigrationBackup: string | null;

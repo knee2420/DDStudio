@@ -6,12 +6,12 @@ import {
   type ThreadMessage,
   type ThreadMessageLike,
 } from '@assistant-ui/react';
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Conversation } from '../headless/conversation';
 import type { ConversationList } from '../headless/conversationList';
-import type { ChatMessage, ConversationState, ToolRecord } from '../headless/types';
+import type { ChatMessage, ConversationState, MessagePart, ToolRecord } from '../headless/types';
 import { createAttachmentAdapter, fromChatAttachment, toDictationAdapter, toDraft, type Dictation } from './adapters';
-import { ConversationContext, ConversationListContext } from './context';
+import { ConversationContext, ConversationListContext, SlotsContext } from './context';
 import { LanguageContext, MESSAGES, type Language } from './messages';
 
 export interface Suggestion {
@@ -36,18 +36,66 @@ export interface AgentUiProviderProps {
   dictation?: Dictation;
   /** 이보다 큰 파일은 붙지 않는다. 기본 20MB */
   maxAttachmentBytes?: number;
+  /** 도구 한 줄을 앱이 그린다. null이면 보이지 않는다 */
+  renderTool?: (tool: ToolRecord) => ReactNode;
+  /** 보낼 때 함께 붙일 것. 메시지의 extra가 된다 */
+  takeExtra?: () => unknown;
+  /** 보낸 메시지 안에 extra를 그린다 */
+  renderExtra?: (extra: unknown) => ReactNode;
+  /** 답변 아래에 덧붙일 것. 끝난 답변에만 부른다 */
+  renderReplyFooter?: (message: ChatMessage) => ReactNode;
   children: ReactNode;
+}
+
+/** 한 구간(text·addition 사이)에 흩어진 생각(reasoning) 조각들을 첫 등장 위치에 하나로 합친다 */
+function coalesceParts(parts: readonly MessagePart[]): MessagePart[] {
+  const result: MessagePart[] = [];
+  let reasoningIndex = -1;
+  let reasoningTexts: string[] = [];
+
+  const flushReasoning = () => {
+    if (reasoningIndex >= 0) {
+      result[reasoningIndex] = { type: 'reasoning', text: reasoningTexts.join('\n\n') };
+    }
+    reasoningIndex = -1;
+    reasoningTexts = [];
+  };
+
+  for (const part of parts) {
+    if (part.type === 'text') {
+      if (part.text.trim() === '') continue;
+      flushReasoning();
+      result.push(part);
+    } else if (part.type === 'addition') {
+      flushReasoning();
+      result.push(part);
+    } else if (part.type === 'reasoning') {
+      if (!part.text) continue;
+      if (reasoningIndex < 0) {
+        reasoningIndex = result.length;
+        result.push(part);
+      }
+      reasoningTexts.push(part.text);
+    } else {
+      result.push(part);
+    }
+  }
+  flushReasoning();
+  return result;
 }
 
 /** 우리 메시지를 assistant-ui 모양으로 바꾼다. 도구 상태는 화면이 callId로 직접 찾는다. */
 function toThreadMessage(message: ChatMessage, tools: readonly ToolRecord[]): ThreadMessageLike {
+  const parts = message.role === 'assistant' ? coalesceParts(message.parts) : message.parts;
   return {
     id: message.id,
     role: message.role,
-    content: message.parts.map((part) =>
+    content: parts.map((part) =>
       part.type === 'tool'
         ? { type: 'tool-call' as const, toolCallId: part.callId, toolName: tools.find((tool) => tool.callId === part.callId)?.name ?? '' }
-        : part,
+        : part.type === 'addition'
+          ? { type: 'tool-call' as const, toolCallId: part.id, toolName: 'user.addition' }
+          : part,
     ),
     metadata: { custom: message.quote ? { quote: message.quote } : {} },
     ...(message.role === 'user' && { attachments: (message.attachments ?? []).map(fromChatAttachment) }),
@@ -83,6 +131,10 @@ export function AgentUiProvider({
   speech = false,
   dictation,
   maxAttachmentBytes = 20 * 1024 * 1024,
+  renderTool,
+  takeExtra,
+  renderExtra,
+  renderReplyFooter,
   children,
 }: AgentUiProviderProps) {
   const list = 'current' in source ? source : null;
@@ -112,18 +164,26 @@ export function AgentUiProvider({
     };
   }, [list, listState]);
   const messageRepository = useMemo(() => toRepository(state), [state.tree, state.headId]);
+  const submit = useCallback(
+    (message: Parameters<typeof toDraft>[0]) => {
+      const extra = takeExtra?.();
+      conversation.submit({ ...toDraft(message), ...(extra !== undefined && { extra }) });
+    },
+    [conversation, takeExtra],
+  );
+  const slots = useMemo(() => ({ renderTool, renderExtra, renderReplyFooter }), [renderTool, renderExtra, renderReplyFooter]);
   const queue = useMemo(
     () => ({
       items: state.queue.map(({ id, text }) => ({ id, prompt: text, parts: [{ type: 'text' as const, text }] })),
       steerItems: [],
-      enqueue: (message: Parameters<typeof toDraft>[0]) => conversation.submit(toDraft(message)),
-      // 하던 답에 끼어들 수 있는 에이전트가 드물어, 실행 중에 보낸 것은 모두 줄을 세운다
-      steer: (message: Parameters<typeof toDraft>[0]) => conversation.submit(toDraft(message)),
+      enqueue: submit,
+      // 실행 중에 보낸 것은 모두 줄을 세운다. 하던 일에 바로 전하는 것은 「지금 보내기」다
+      steer: submit,
       move: (id: string) => conversation.sendQueuedNow(id),
       edit: () => {},
       remove: conversation.removeQueued,
     }),
-    [conversation, state.queue],
+    [conversation, state.queue, submit],
   );
 
   const runtime = useExternalStoreRuntime<ThreadMessage>({
@@ -131,7 +191,7 @@ export function AgentUiProvider({
     isRunning: state.phase !== 'idle',
     queue,
     suggestions: suggestions?.map(({ prompt, title, description }) => ({ prompt, title: title ?? prompt, label: description ?? '' })),
-    onNew: async (message) => conversation.submit(toDraft(message)),
+    onNew: async (message) => submit(message),
     onEdit: async (message) => {
       if (message.sourceId) void conversation.edit(message.sourceId, toDraft(message));
     },
@@ -157,7 +217,9 @@ export function AgentUiProvider({
     <LanguageContext value={language}>
       <ConversationListContext value={list}>
         <ConversationContext value={conversation}>
-          <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+          <SlotsContext value={slots}>
+            <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+          </SlotsContext>
         </ConversationContext>
       </ConversationListContext>
     </LanguageContext>

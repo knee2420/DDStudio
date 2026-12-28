@@ -1,5 +1,5 @@
 export { ActivityBar, type ActivityBarItem, type ActivityBarProps } from './browser/ActivityBar';
-export { createCustomTab, type CustomTabContextCallbacks, type TabParamsMeta } from './browser/CustomTab';
+export { createCustomTab, type CustomTabContextCallbacks, type TabAccent, type TabParamsMeta } from './browser/CustomTab';
 export { createGroupHeaderActions, type GroupActionCallbacks } from './browser/GroupHeaderActions';
 export { renderPanelIcon } from './browser/icons';
 export { SidebarPane, type SidebarPaneProps } from './browser/SidebarPane';

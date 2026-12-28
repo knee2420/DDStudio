@@ -41,7 +41,7 @@ function TableControlsPanel({ editor }: FloatingPanelProps) {
   const can = useEditorState({ editor, selector: ({ editor }) => ({ merge: editor.can().mergeCells(), split: editor.can().splitCell() }) });
 
   return (
-    <div className="dd-controls dd-toolbar" role="toolbar" aria-label={message(services, 'block.table')}>
+    <div className="dd-controls dd-doc-toolbar" role="toolbar" aria-label={message(services, 'block.table')}>
       {ACTIONS.map((group, index) => (
         <div key={index}>
           {group.map(([icon, label, run]) => (
@@ -107,7 +107,7 @@ const addButton = (label: MessageKey, add: typeof addRow, end: (map: TableMap) =
       editor.view.dispatch(add(editor.state.tr, rect, end(map)));
     };
     return (
-      <div className="dd-controls dd-toolbar">
+      <div className="dd-controls dd-doc-toolbar">
         <button type="button" title={text} aria-label={text} onClick={run}>
           +
         </button>

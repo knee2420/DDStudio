@@ -18,6 +18,10 @@ export interface RenderMarker {
   page: number;
   region: Region;
   label?: string;
+  /** 색의 느낌. 주지 않으면 kind가 정한다 */
+  tone?: 'info' | 'success' | 'warning' | 'danger' | 'muted';
+  /** 모양. 주지 않으면 네모 바탕 */
+  shape?: 'highlight' | 'underline' | 'box' | 'strike' | 'bar' | 'badge' | 'blank' | 'dim';
   /** 같은 근거의 여러 줄을 묶는 이름 */
   group?: string;
   /** 다음 쪽으로 이어지면 그 쪽 */

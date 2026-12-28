@@ -93,21 +93,22 @@
 .dd-popup[hidden] {
   display: none;
 }
-.dd-toolbar {
+.dd-doc-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding: 4px;
+  border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius);
   background: var(--dd-background);
   box-shadow: var(--dd-shadow);
 }
-.dd-toolbar > div {
+.dd-doc-toolbar > div {
   display: flex;
   align-items: center;
 }
-.dd-toolbar > div + div {
+.dd-doc-toolbar > div + div {
   padding-inline-start: 4px;
   border-inline-start: 1px solid var(--dd-border);
 }

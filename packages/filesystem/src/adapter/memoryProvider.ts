@@ -135,6 +135,16 @@ export function createMemoryProvider(options: MemoryProviderOptions = {}): FileS
       });
     },
 
+    async find(rawPath) {
+      const rel = normalizeWorkspacePath(rawPath);
+      const node = nodes.get(keyOf(rel));
+      return node?.path === rel && !baseName(rel).startsWith('.') ? { path: rel, name: baseName(rel), kind: node.kind } : null;
+    },
+
+    async listNames(dirPath, opts) {
+      return (await this.listDir(dirPath, opts)).map(({ path, name, kind }) => ({ path, name, kind }));
+    },
+
     async listDir(dirPath = '', opts: ListDirOptions = {}): Promise<DirEntry[]> {
       const rel = normalizeWorkspacePath(dirPath, { allowEmpty: true });
       if (rel) {

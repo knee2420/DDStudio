@@ -25,7 +25,7 @@
 
 | 묶음 | 명령 |
 |---|---|
-| 읽기 | `info` `readText` `outline` `pageImage` `search` |
+| 읽기 | `info` `readText` `readPieces` `outline` `pageImage` `search` |
 | 근거 | `locate` `checkEvidence` |
 | 표시 | `listMarks` `addMarks` `updateMark` `removeMarks` `replyMark` `reviewMark` `exportMarks` `importMarks` |
 | 양식 | `listFields` `fillFields` |

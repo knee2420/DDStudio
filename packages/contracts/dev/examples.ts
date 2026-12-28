@@ -1,28 +1,40 @@
 import type { ContractName } from '../src/index';
 
-const anchor = { kind: 'page', uri: '자료/시장조사.pdf', page: 3, region: { x: 0.1, y: 0.2, width: 0.5, height: 0.1 } };
+const anchor = { kind: 'page', parts: [{ page: 3, region: { x: 0.1, y: 0.2, width: 0.5, height: 0.1 } }] };
+const target = { uri: '자료/시장조사.pdf', anchor, label: '시장조사 · 3쪽' };
+const limits = { minutes: 60, rounds: 5 };
 
-/** 계약마다 올바른 예시와 일부러 틀린 예시 */
-export const EXAMPLES: Record<ContractName, { valid: unknown; invalid: unknown }> = {
+/** 올바른 예시와 일부러 틀린 예시. 자주 틀리는 것만 둔다 */
+export const EXAMPLES = {
+  Anchor: { valid: anchor, invalid: { kind: 'page', parts: [{ page: 0, region: { x: 0.1, y: 0.2, width: 0.5, height: 0.1 } }] } },
+  Target: { valid: target, invalid: { uri: '가.md' } },
   ErrorShape: { valid: { code: 'conflict', message: '파일이 바뀌었습니다' }, invalid: { code: 'oops', message: '' } },
-  Anchor: { valid: anchor, invalid: { ...anchor, page: 0 } },
-  Marker: { valid: { id: 'm1', kind: 'evidence', anchor }, invalid: { id: 'm1', kind: 'sparkle', anchor } },
-  Annotation: {
-    valid: { id: 'a1', author: 'agent', createdAt: 1, kind: 'suggestion', anchor, replacement: '새 문장' },
-    invalid: { id: 'a1', author: 'agent', createdAt: 1, kind: 'reply', body: '부모가 없음' },
+  TaskRequest: {
+    valid: {
+      taskId: 't1',
+      conversationId: 'c1',
+      prompt: '요약해줘',
+      context: [],
+      activeDocument: '기획.md',
+      openDocuments: ['기획.md'],
+      snapshotIds: [],
+      allowed: [],
+      scope: { uris: [], sourceIds: [], web: 'ask' },
+      permission: 'ask',
+      limits,
+      previousReview: [],
+      resume: false,
+    },
+    invalid: { taskId: '', prompt: '요약해줘' },
   },
-  TaskRequest: { valid: { taskId: 't1', prompt: '요약해줘', scope: ['자료/'] }, invalid: { taskId: 't1', prompt: '' } },
-  Progress: {
-    valid: { taskId: 't1', seq: 0, kind: 'textEdit', uri: '기획.md', baseHash: 'abc', edits: [{ start: 0, end: 2, text: '안녕' }] },
-    invalid: { taskId: 't1', seq: 0, kind: 'textEdit', uri: '기획.md', edits: [] },
+  Activity: {
+    valid: { callId: 'k1', seq: 1, taskId: 't1', agentId: 'a1', command: 'document.read', target, status: 'running', text: '시장조사 읽는 중', items: [], at: 1 },
+    invalid: { callId: 'k1', status: 'sleeping' },
   },
-  ApprovalRequest: {
-    valid: { approvalId: 'p1', taskId: 't1', toolName: 'write_file', summary: '기획.md 수정', input: { path: '기획.md' } },
-    invalid: { approvalId: 'p1', taskId: 't1', toolName: 'write_file' },
-  },
-  ApprovalDecision: { valid: 'allow_once', invalid: 'maybe' },
+  EditOperation: { valid: { op: 'replaceText', nodeId: 'b1', find: '고객', replace: '사용자', nth: 1 }, invalid: { op: 'replaceText', nodeId: 'b1', find: '' } },
   CommandInfo: {
-    valid: { id: 'editor.insertText', title: '글 넣기', description: '', inputSchema: { type: 'object' } },
-    invalid: { id: 'insertText', title: '글 넣기', description: '', inputSchema: {} },
+    valid: { id: 'document.read', title: '문서 읽기', description: '', inputSchema: {}, outputSchema: {}, callers: ['agent'], access: 'read', long: false, say: { doing: '읽는 중', done: '읽음' } },
+    invalid: { id: 'document.read', title: '문서 읽기', description: '', callers: ['robot'] },
   },
-};
+} satisfies Partial<Record<ContractName, { valid: unknown; invalid: unknown }>>;
+export type ExampleName = keyof typeof EXAMPLES;

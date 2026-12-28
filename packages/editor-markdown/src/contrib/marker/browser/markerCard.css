@@ -16,7 +16,7 @@
   font-family: var(--dd-font, inherit);
   font-size: var(--dd-ui-size);
 }
-.dd-marker-card > .dd-toolbar {
+.dd-marker-card > .dd-doc-toolbar {
   gap: 4px;
   padding: 6px 8px;
   box-shadow: none;
@@ -24,7 +24,7 @@
 .dd-marker-card small {
   color: var(--dd-muted);
 }
-.dd-marker-card .dd-toolbar > button {
+.dd-marker-card .dd-doc-toolbar > button {
   margin-inline-start: auto;
 }
 .dd-marker-card > :is(input, textarea) {

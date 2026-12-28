@@ -12,7 +12,7 @@ export function DocumentOutline({ editor }: { editor: Editor }) {
   const shown = useEditorState({ editor, selector: ({ editor }) => getHeadings(editor).length > 1 });
   if (!shown) return null;
   return (
-    <ViewFrame editor={editor} view="outline" as="nav" className="dd-controls dd-outline" aria-label={message(servicesOf(editor), 'block.toc')}>
+    <ViewFrame editor={editor} view="outline" as="nav" className="dd-controls dd-doc-outline" aria-label={message(servicesOf(editor), 'block.toc')}>
       <HeadingList editor={editor} />
     </ViewFrame>
   );

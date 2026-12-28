@@ -7,6 +7,8 @@ export interface EditorUiProps {
 
 /** 기능이 본문 밖의 화면에 더하는 것: 요소에 붙일 속성과, 그 안의 맨 위에 놓을 것 */
 export interface ViewDecoration {
+  /** 달라졌을 때만 다시 그리게 식별할 값. 없으면 비어 있지 않을 때마다 다시 그린다 */
+  key?: string;
   attributes: HTMLAttributes<HTMLElement> & { [name: `data-${string}`]: string };
   widget?: ReactNode;
 }

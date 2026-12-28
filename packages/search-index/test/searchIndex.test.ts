@@ -1,0 +1,153 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createMemoryStore } from '../src';
+import { createFolder, indexOf } from '../dev/fixture';
+
+const find = async (index: ReturnType<typeof indexOf>, text: string, more = {}) => (await index.search({ text, matchCase: false, limit: 100, ...more })).groups.map(({ path }) => path);
+
+describe('찾기', () => {
+  it('띄어쓰지 않은 한글도 찾고, 맞을 만한 파일만 읽는다', async () => {
+    const folder = createFolder({ '가.md': '봄계획을 세웠다', '나.md': '여름 휴가', '그림.png': '계획' });
+    const index = indexOf(folder);
+    await index.open();
+    folder.reads.length = 0;
+    const { groups } = await index.search({ text: '계획', matchCase: false, limit: 10 });
+    expect(groups).toEqual([{ path: '가.md', matches: [{ line: 1, text: '봄계획을 세웠다', ranges: [[1, 3]] }] }]);
+    expect(folder.reads).toEqual(['가.md']);
+    expect(await find(index, '봄')).toEqual(['가.md']);
+  });
+  it('조각은 모두 있어도 말이 없으면 나오지 않는다', async () => {
+    const index = indexOf(createFolder({ '가.md': '계획 획득 득점' }));
+    await index.open();
+    expect(await find(index, '계획득점')).toEqual([]);
+  });
+  it('색인이 덜 되었어도 빠뜨리지 않는다', async () => {
+    const folder = createFolder(Object.fromEntries(Array.from({ length: 100 }, (_, n) => [`${n}.md`, `문서 ${n}`])));
+    const index = indexOf(folder);
+    const opening = index.open();
+    expect(await find(index, '문서 99')).toEqual(['99.md']);
+    expect(index.status.phase).toBe('indexing');
+    await opening;
+    expect(index.status).toEqual({ phase: 'ready', done: 100, total: 100 });
+  });
+  it('폴더를 좁히고, 저장하지 않은 글에서 찾고, 한도에서 멈추고, 그만둔다', async () => {
+    const index = indexOf(createFolder({ 'a/가.md': '같은 말 같은 말', 'b/나.md': '같은 말' }));
+    await index.open();
+    expect(await find(index, '같은', { accepts: (path: string) => path.startsWith('b/') })).toEqual(['b/나.md']);
+    expect(await find(index, '고친 글', { texts: new Map([['b/나.md', '고친 글']]) })).toEqual(['b/나.md']);
+    expect(await index.search({ text: '같은', matchCase: false, limit: 1 })).toMatchObject({ truncated: true, groups: [{ path: 'a/가.md' }] });
+    await expect(index.search({ text: '같은', matchCase: false, limit: 9 }, AbortSignal.abort())).rejects.toThrow();
+  });
+});
+
+describe('다시 색인', () => {
+  it('다시 켜면 바뀐 파일만 읽고, 없어진 것은 잊는다', async () => {
+    const folder = createFolder({ '가.md': '하나 #일', '나.md': '둘 [[가]]', '다.md': '셋' });
+    const store = createMemoryStore();
+    const first = indexOf(folder, { store });
+    await first.open();
+    first.dispose();
+    folder.write('나.md', '새로 쓴 글');
+    folder.files.delete('다.md');
+    folder.reads.length = 0;
+    const second = indexOf(folder, { store });
+    await second.open();
+    expect(folder.reads).toEqual(['나.md']);
+    expect(await second.backlinks('가.md')).toEqual([]);
+    expect(await second.tagged('일')).toEqual(['가.md']);
+    expect((await store.load()).map(({ path }) => path).sort()).toEqual(['가.md', '나.md']);
+  });
+  it('뽑는 법이 바뀌면 모두 다시 뽑는다', async () => {
+    const folder = createFolder({ '가.md': '하나' });
+    const store = createMemoryStore();
+    await indexOf(folder, { store }).open();
+    folder.reads.length = 0;
+    await indexOf(folder, { store, version: '2' }).open();
+    expect(folder.reads).toEqual(['가.md']);
+  });
+  it('바뀐 폴더를 알려 주면 새 것, 고친 것, 없어진 것을 맞춘다', async () => {
+    const folder = createFolder({ 'a/가.md': '하나', 'a/나.md': '둘' });
+    const index = indexOf(folder);
+    await index.open();
+    const links = vi.fn();
+    index.onDidChangeLinks(links);
+    folder.files.delete('a/나.md');
+    folder.write('a/가.md', '고친 글');
+    folder.write('a/다.md', '새 글 [[가]]');
+    await index.refresh(['a']);
+    expect(await find(index, '둘이')).toEqual([]);
+    expect(await find(index, '고친')).toEqual(['a/가.md']);
+    expect((await index.backlinks('a/가.md')).map(({ path }) => path)).toEqual(['a/다.md']);
+    expect(links).toHaveBeenCalledOnce();
+  });
+  it('잠긴 파일은 남겨 두었다가 다음에 다시 뽑는다', async () => {
+    const folder = createFolder({ '가.md': '하나 [[나]]', '나.md': '' });
+    const read = vi.spyOn(folder.port, 'read').mockRejectedValueOnce(new Error('잠김'));
+    const index = indexOf(folder);
+    await index.open();
+    expect(await find(index, '하나')).toEqual(['가.md']);
+    expect(await index.backlinks('나.md')).toEqual([]);
+    read.mockRestore();
+    await index.refresh();
+    expect((await index.backlinks('나.md')).length).toBe(1);
+  });
+  it('담는 곳이 고장 나면 알리고, 다음 일은 다시 해 본다', async () => {
+    const folder = createFolder({ '가.md': '하나' });
+    const store = createMemoryStore();
+    const put = vi.spyOn(store, 'put').mockRejectedValueOnce(new Error('꽉 참'));
+    const index = indexOf(folder, { store });
+    await expect(index.open()).rejects.toThrow('꽉 참');
+    expect(await find(index, '하나')).toEqual(['가.md']);
+    await index.refresh();
+    expect(put).toHaveBeenCalledTimes(2);
+    expect(index.status.phase).toBe('ready');
+  });
+});
+
+describe('링크', () => {
+  it('백링크는 줄과 제목을 함께 준다. 제 안의 링크는 빼고, 한 줄에 둘이면 묶는다', async () => {
+    const index = indexOf(createFolder({ '가.md': '[[가]]', '나.md': '# 큰\n글\n## 작은\n앞 [[가]] [[가#둘]]\n', '다.md': '[[없음]] [[가]]' }));
+    await index.open();
+    expect(await index.backlinks('가.md')).toEqual([
+      { path: '나.md', places: [{ line: 4, text: '앞 [[가]] [[가#둘]]', ranges: [[4, 5], [10, 11]], heading: '작은' }] },
+      { path: '다.md', places: [{ line: 1, text: '[[없음]] [[가]]', ranges: [[9, 10]], heading: null }] },
+    ]);
+    expect(await index.links('다.md')).toEqual([{ target: '없음', path: null }, { target: '가', path: '가.md' }]);
+    expect(await index.brokenLinks()).toEqual([{ path: '다.md', targets: ['없음'] }]);
+  });
+  it('저장하지 않은 글을 넣으면 그 글로 본다', async () => {
+    const index = indexOf(createFolder({ '가.md': '', '나.md': '[[가]]', '다.md': '' }));
+    await index.open();
+    const texts = new Map([['나.md', '지움'], ['다.md', '새로 [[가]]']]);
+    expect((await index.backlinks('가.md', texts)).map(({ path }) => path)).toEqual(['다.md']);
+    expect(await index.links('다.md', '[[나]] [[없음]]')).toEqual([{ target: '나', path: '나.md' }, { target: '없음', path: null }]);
+  });
+  it('파일이 생기면 끊겼던 링크가 이어진다', async () => {
+    const folder = createFolder({ '가.md': '[[나]]' });
+    const index = indexOf(folder);
+    await index.open();
+    folder.write('나.md', '');
+    await index.refresh(['나.md']);
+    expect(await index.brokenLinks()).toEqual([]);
+    expect((await index.backlinks('나.md')).map(({ path }) => path)).toEqual(['가.md']);
+  });
+});
+
+describe('옮기기', () => {
+  const plan = async (files: Record<string, string>, from: string, to: string) => {
+    const index = indexOf(createFolder(files));
+    await index.open();
+    return (await index.planMove([{ from, to }])).map(({ path, replace, count }) => [path, Object.fromEntries(replace), count]);
+  };
+  it('이름이 바뀌면 그것을 이은 글만 고친다', async () => {
+    expect(await plan({ '가.md': '', '나.md': '[[가]] [[가|이름]] [[다]]', '다.md': '[[나]]' }, '가.md', '새 이름.md')).toEqual([['나.md', { 가: '새 이름' }, 2]]);
+  });
+  it('폴더만 옮기면 이름으로 이은 링크는 그대로 두고, 경로로 이은 것만 고친다', async () => {
+    expect(await plan({ 'a/가.md': '[[나]]', '나.md': '[[가]] [[a/가]]' }, 'a', 'b')).toEqual([['나.md', { 'a/가': '가' }, 1]]);
+  });
+  it('옮긴 자리에 같은 이름이 있으면 경로로 가른다', async () => {
+    expect(await plan({ '가.md': '', 'a/나.md': '', '다.md': '[[가]] [[나]]' }, '가.md', 'b/나.md')).toEqual([['다.md', { 가: 'b/나' }, 1]]);
+  });
+  it('이미 끊긴 링크는 건드리지 않는다', async () => {
+    expect(await plan({ '가.md': '', '나.md': '[[없음]]' }, '가.md', '없던 것.md')).toEqual([]);
+  });
+});

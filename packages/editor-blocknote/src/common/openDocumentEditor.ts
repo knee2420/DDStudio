@@ -7,6 +7,7 @@ import { collaborationOptions, sharedContent } from './collaboration';
 import type { CollaborationSession } from './collaborationSession';
 import { DocumentEditor, type Contribution } from './DocumentEditor';
 import { documentMarkdown } from './markdown/markdown';
+import { withoutMeasure, type Measure } from './measure';
 import { tiptapExtension } from './tiptapExtension';
 
 export interface DocumentEditorOptions {
@@ -20,23 +21,30 @@ export interface DocumentEditorOptions {
   dictionary?: Dictionary;
   /** 그 밖에 BlockNote에 그대로 넘길 것 */
   options?: Partial<BlockNoteEditorOptions<any, any, any>>;
+  /** 안에서 하는 일을 잰다. 비우면 재지 않는다 */
+  measure?: Measure;
 }
 
 /** 편집기를 연다. 화면에 붙이는 것은 EditorView, 화면 없이 쓰는 것은 createEditor다 */
 export function openDocumentEditor(given: DocumentEditorOptions): DocumentEditor {
-  const { markdown, extensions = [], collaboration, dictionary, options = {} } = given;
+  const { measure = withoutMeasure } = given;
+  return measure('editor.create', () => build(given, measure));
+}
+
+function build({ markdown, extensions = [], collaboration, dictionary, options = {} }: DocumentEditorOptions, measure: Measure): DocumentEditor {
   const all = [basicBlocks, basicEditing, ...extensions];
   const merged = <Key extends 'blocks' | 'inlineContents' | 'styles'>(key: Key) => Object.assign({}, ...all.map((contribution) => contribution[key])) as NonNullable<Contribution[Key]>;
-  const content = initialContent(() => documentMarkdown(extensions).parse(markdown));
+  const converter = measure('markdown.prepare', () => documentMarkdown(extensions));
+  const content = initialContent(() => measure('markdown.parse', () => converter.parse(markdown)));
   const base: Partial<BlockNoteEditorOptions<any, any, any>> = {
     ...options,
-    schema: BlockNoteSchema.create({ blockSpecs: merged('blocks'), inlineContentSpecs: merged('inlineContents') as InlineContentSpecs, styleSpecs: merged('styles') }),
+    schema: measure('editor.schema', () => BlockNoteSchema.create({ blockSpecs: merged('blocks'), inlineContentSpecs: merged('inlineContents') as InlineContentSpecs, styleSpecs: merged('styles') })),
     ...(dictionary && { dictionary }),
     extensions: [...all.flatMap(({ extensions = [] }) => extensions), ...(collaboration ? sharedContent(collaboration, content) : [content]), ...(options.extensions ?? [])],
     tables: { splitCells: true, cellBackgroundColor: true, headers: true },
   };
   const blockNote = collaboration ? withCollaboration({ ...base, collaboration: collaborationOptions(collaboration) }) : base;
-  return new DocumentEditor(blockNote, extensions, documentMarkdown(extensions), collaboration?.user ?? null);
+  return new DocumentEditor(blockNote, extensions, converter, collaboration?.user ?? null);
 }
 
 /**

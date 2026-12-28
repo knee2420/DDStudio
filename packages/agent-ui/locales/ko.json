@@ -59,5 +59,7 @@
   "cancel": "취소",
   "openAssistant": "에이전트 열기",
   "closeAssistant": "에이전트 닫기",
-  "copyCode": "코드 복사"
+  "copyCode": "코드 복사",
+  "addition": "전한 말",
+  "loading": "대화를 불러오는 중"
 }

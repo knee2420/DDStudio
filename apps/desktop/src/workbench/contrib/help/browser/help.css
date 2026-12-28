@@ -1,0 +1,35 @@
+.app-help {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--dd-space-5) max(var(--dd-space-4), calc(50% - 340px));
+  overflow: auto;
+  line-height: 1.6;
+  user-select: text;
+}
+.app-help h2 {
+  margin: 0;
+}
+.app-help h3 {
+  margin: var(--dd-space-5) 0 var(--dd-space-2);
+  font-size: var(--dd-ui-size-lg);
+}
+.app-help ul {
+  margin: 0;
+  padding-left: var(--dd-space-4);
+}
+.app-help p {
+  margin: 0 0 var(--dd-space-2);
+  color: var(--dd-text-secondary);
+}
+.app-help dl {
+  margin: 0;
+}
+.app-help dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--dd-space-1) 0;
+  border-top: 1px solid var(--dd-border);
+}
+.app-help dd {
+  margin: 0;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "resource",
+  "version": "1.0.0",
+  "description": "로컬 리소스 · 지식 덱(.kdeck) 검색 및 사실 출처 검증 규칙",
+  "tools": [
+    {
+      "file": "tools.json",
+      "source": "resource"
+    }
+  ],
+  "messages": ["messages.json"],
+  "skills": ["skills/knowledge_deck/SKILL.md"]
+}

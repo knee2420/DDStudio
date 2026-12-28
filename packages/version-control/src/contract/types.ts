@@ -66,6 +66,14 @@ export interface CheckpointStorage {
   writeContent(hash: string, bytes: Uint8Array): Promise<void>;
   /** 이 목록에 없는 내용을 지운다 */
   keepContents(hashes: ReadonlySet<string>): Promise<void>;
+  /** 지난번에 읽은 작업 폴더의 지문. 없거나 읽을 수 없으면 null. 둘 다 없는 저장소면 켤 때마다 모두 읽는다 */
+  readIndex?(): Promise<IndexedFile[] | null>;
+  writeIndex?(files: readonly IndexedFile[]): Promise<void>;
+}
+
+/** 파일의 지문과, 그것을 읽었을 때의 표시 */
+export interface IndexedFile extends FileMeta {
+  stamp: string;
 }
 
 /* ── 파일 단위 비교 ── */
@@ -156,6 +164,8 @@ export type MergeChoice = 'local' | 'external' | 'both' | 'base' | { text: strin
 /** 작업 폴더. 앱이 filesystem 등으로 이어 준다 */
 export interface WorkspaceHost {
   list(): Promise<string[]>;
+  /** 목록과 함께 주는 파일마다의 표시(크기와 고친 시각). 읽지 않고 알 수 있어야 한다. 표시가 그대로면 다시 읽지 않는다. 없으면 볼 때마다 모두 읽는다 */
+  stamps?(): Promise<ReadonlyMap<string, string>>;
   /** 없으면 null */
   read(path: string): Promise<FileContent | null>;
   /** 지금 내용이 expected와 다르면 쓰지 말고 던져야 한다. null은 아직 없어야 한다는 뜻 */

@@ -51,6 +51,7 @@ export const decorateView: ViewContribution['decorateView'] = (editor, view) => 
   const markers = getMarkers(editor).filter((marker) => marker.view === view);
   if (markers.length === 0) return null;
   return {
+    key: markers.map(({ id, kind, number, title, text }) => `${id}:${kind}:${number}:${title}:${text}`).join('|'),
     attributes: { 'data-marker': markers.at(-1)!.kind, style: { anchorName: markers.map(({ id }) => markerAnchor(id)).join(', ') } },
     widget: markers.map((marker) => (
       <button key={marker.id} type="button" className="dd-marker-number" data-marker={marker.kind} title={markerSummary(marker)} onClick={() => openMarker(editor, marker.id)}>

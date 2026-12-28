@@ -33,7 +33,7 @@ function TabsView({ block, editor, slotRef }: BlockViewProps<typeof tabsConfig>)
   };
 
   return (
-    <div className="dd-tabs">
+    <div className="dd-doc-tabs">
       <div className="dd-controls dd-tabs-bar" role="tablist" contentEditable={false}>
         {titles.map((title, index) =>
           renaming === index ? (

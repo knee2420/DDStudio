@@ -1,0 +1,181 @@
+.dd-tm {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  gap: var(--dd-space-3);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-sm);
+  color: var(--dd-text);
+}
+
+.dd-tm ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dd-tm button {
+  width: 100%;
+  border: 0;
+  border-radius: var(--dd-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dd-tm button:hover {
+  background: var(--dd-hover);
+}
+
+.dd-tm button:focus-visible {
+  outline: 2px solid var(--dd-ring);
+  outline-offset: -2px;
+}
+
+.dd-tm button[aria-current],
+.dd-tm button[aria-pressed='true'] {
+  background: var(--dd-accent-soft);
+}
+
+.dd-tm small {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.dd-tm-traces {
+  max-height: 420px;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--dd-border);
+  padding-inline-end: var(--dd-space-2) !important;
+}
+
+.dd-tm-traces button {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  padding: var(--dd-space-2);
+}
+
+.dd-tm-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-tm-main {
+  display: grid;
+  gap: var(--dd-space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.dd-tm-rows {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.dd-tm-rows button {
+  display: grid;
+  grid-template-columns: minmax(120px, 2fr) 3fr 64px;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: 3px var(--dd-space-2);
+}
+
+.dd-tm-rows small {
+  text-align: end;
+}
+
+.dd-tm-track {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+}
+
+.dd-tm-track i {
+  position: absolute;
+  inset-block: 0;
+  min-inline-size: 2px;
+  border-radius: 2px;
+  background: var(--dd-accent);
+}
+
+.dd-tm-rows [data-status='error'] i {
+  background: var(--dd-danger);
+}
+
+.dd-tm-rows [data-status='cancelled'] i {
+  background: var(--dd-border-strong);
+}
+
+.dd-tm-details {
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.dd-tm-details dl {
+  margin: var(--dd-space-2) 0 0;
+}
+
+.dd-tm-details dl > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 240px) 1fr;
+  gap: var(--dd-space-2);
+  padding: 2px 0;
+}
+
+.dd-tm-details dt {
+  color: var(--dd-muted);
+  overflow-wrap: anywhere;
+}
+
+.dd-tm-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dd-tm-details pre {
+  margin: var(--dd-space-2) 0 0;
+  max-height: 160px;
+  overflow: auto;
+  font-family: var(--dd-mono-font);
+  font-size: var(--dd-ui-size-xs);
+  color: var(--dd-danger);
+}
+
+.dd-tm-log {
+  margin: var(--dd-space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.dd-tm-log[data-level='error'] {
+  color: var(--dd-danger);
+}
+
+.dd-tm-empty {
+  margin: 0;
+  padding: var(--dd-space-2);
+  color: var(--dd-muted);
+}
+
+.dd-tm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dd-ui-size-sm);
+}
+
+.dd-tm-table :is(th, td) {
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-tm-table th:first-child {
+  text-align: start;
+  font-weight: 500;
+}

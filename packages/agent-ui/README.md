@@ -14,6 +14,13 @@
 
 `/` 명령, `@` 언급, 갈래 이동 알림은 assistant-ui가 실험 기능으로 표시한 것(`unstable_`)을 쓰므로 버전을 올릴 때 먼저 확인합니다.
 
+## 앱이 끼울 수 있는 것
+
+- `AgentUiProvider`: `renderTool`(도구 한 줄), `takeExtra`·`renderExtra`(메시지와 함께 들고 다닐 앱의 것), `renderReplyFooter`(답변 아래)
+- `AgentThread`: `empty`, `aboveComposer`(물음처럼 늘 보여야 하는 것), `top`·`tools`(입력창 안), `onFiles`(파일을 앱이 맡기)
+- `AgentPort.steer`: 있으면 줄 선 말의 「지금 보내기」가 일을 멈추지 않고 전한다. 전하지 못하면 줄로 돌아간다
+- `createConversation(port, 약속)`: 저장해 둔 대화를 나중에 채운다. 그동안은 `loading`이라 보낼 수 없다
+
 ## 앱이 이을 것
 
 - `requestApproval`을 `agent-runtime`의 승인 자리에 넘깁니다. 멈추면 기다리던 승인은 거절이 됩니다.

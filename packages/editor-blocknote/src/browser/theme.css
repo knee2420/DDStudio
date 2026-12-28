@@ -19,3 +19,11 @@
 .dd-editor .bn-editor {
   font-family: var(--dd-font, inherit);
 }
+/* 글이 있는 줄은 오른쪽 빈 공간까지 선택 영역으로 쓴다. 빈 줄은 안내 문구(:after)가 제자리에 남게 그대로 둔다 */
+.dd-editor .bn-block-content:has(> .bn-inline-content) {
+  cursor: text;
+}
+.dd-editor .bn-block-content:not(:has(> .bn-inline-content > .ProseMirror-trailingBreak:only-child)) > .bn-inline-content {
+  flex: 1;
+  min-width: 0;
+}

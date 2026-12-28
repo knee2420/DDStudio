@@ -5,6 +5,7 @@ import {
 import { z } from 'zod';
 import type { ApprovePdfCommand, Evidence, Mark, NewMark, PageRegion, PdfCommandName, PdfCommands, PdfField, PdfSession } from '../../../contract/pdf';
 import { overlap } from '../../../core/evidence';
+import { splitPieces, type TextLine } from '../../../core/pieces';
 import { findQuote, type QuotePart } from '../../../core/quote';
 import { toRegion } from '../../../core/region';
 import { decodeMarks, encodeMarks } from './bundle';
@@ -154,6 +155,22 @@ export function createPdfSession({ doc, writer, approve }: PdfSessionOptions): P
         left -= text.length;
       }
       return { pages: read, nextPage: null };
+    },
+    async readPieces({ pages: numbers }) {
+      const all = await listPages();
+      const read: PdfCommands['readPieces']['output']['pages'] = [];
+      for (const page of pick(all, numbers)) {
+        const { snapshot, layout } = await textOf(page);
+        const linesOf = (start: number, end: number): TextLine[] =>
+          layout.segments(charRangeForTextOffsets(snapshot, { start, count: end - start })).flatMap((line) => {
+            const region = toRegion([line.rect], page.size);
+            return region ? [{ start, end, region }] : [];
+          });
+        const lines = [...snapshot.text.matchAll(/[^\r\n]+/g)].flatMap(({ index, 0: line }) => linesOf(index, index + line.length));
+        const pieces = splitPieces(snapshot.text, lines);
+        read.push({ page: page.index + 1, pieces: pieces.map(({ kind, start, end }) => ({ kind, text: snapshot.text.slice(start, end).replace(/\s*[\r\n]+\s*/g, ' '), regions: linesOf(start, end).map((line) => line.region) })) });
+      }
+      return { pages: read };
     },
     async outline() {
       const [{ items }, pages] = [await doc.outline.get(), await listPages()];

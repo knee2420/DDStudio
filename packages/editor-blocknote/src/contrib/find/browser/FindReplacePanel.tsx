@@ -19,6 +19,7 @@ export function FindReplacePanel({ editor }: { editor: DocumentEditor }) {
       const { currentIndex, results } = editor._tiptapEditor.storage.findAndReplace;
       return { current: currentIndex, total: results.length };
     },
+    equalityFn: (a, b) => b !== null && a.current === b.current && a.total === b.total,
   });
 
   const search = (next: string) => {

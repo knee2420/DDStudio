@@ -41,8 +41,9 @@ import type { PanelRegistry } from '../common/panelRegistry';
 import { ClosedTabsHistory, type TabMeta } from '../common/tabModel';
 import type { WorkspaceServices } from '../common/workspaceServices';
 import { ActivityBar, type ActivityBarItem } from './ActivityBar';
-import { createCustomTab, type TabParamsMeta } from './CustomTab';
+import { createCustomTab, TabAccentContext, type TabAccent, type TabParamsMeta } from './CustomTab';
 import { createGroupHeaderActions } from './GroupHeaderActions';
+import { keepScroll } from './keepScroll';
 import { SidebarPane } from './SidebarPane';
 import { createWorkspaceWatermark } from './WorkspaceWatermark';
 
@@ -63,6 +64,8 @@ export interface OpenPanelOptions {
   referenceGroupId?: string;
   preview?: boolean;
   pinned?: boolean;
+  /** 보던 탭을 그대로 두고 뒤에서 연다 */
+  inactive?: boolean;
 }
 
 export interface WorkspaceShellHandle {
@@ -93,9 +96,13 @@ export interface WorkspaceShellProps {
   services?: WorkspaceServices;
   initialSidebar?: Partial<SidebarLayoutState>;
   activityItems?: ActivityBarItem[];
+  /** 세로 줄의 맨 위. 앱 메뉴를 놓는다 */
+  activityHeader?: ReactNode;
   activityFooter?: ReactNode;
   leftSidebarTitle?: string;
   leftSidebarContent?: (activeView: string) => ReactNode;
+  /** 왼쪽 칸 맨 아래. 어느 화면을 보고 있어도 그대로 있다 */
+  leftSidebarFooter?: ReactNode;
   rightSidebarTitle?: string;
   rightSidebarContent?: ReactNode;
   bottomPanelTitle?: string;
@@ -106,6 +113,8 @@ export interface WorkspaceShellProps {
   onCommand?: (id: WorkspaceCommandId) => void;
   onCommandPaletteOpen?: () => void;
   onNewPanel?: () => void;
+  /** 탭 id 또는 문서 uri별 상단 강조 표시 (레이아웃 저장에 섞이지 않는다) */
+  tabAccents?: ReadonlyMap<string, TabAccent>;
   className?: string;
 }
 
@@ -116,9 +125,11 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     services,
     initialSidebar,
     activityItems,
+    activityHeader,
     activityFooter,
     leftSidebarTitle = '탐색기',
     leftSidebarContent,
+    leftSidebarFooter,
     rightSidebarTitle = '보조 패널',
     rightSidebarContent,
     bottomPanelTitle = '출력 · 상태',
@@ -129,6 +140,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     onCommand,
     onCommandPaletteOpen,
     onNewPanel,
+    tabAccents,
     className,
   },
   ref,
@@ -219,6 +231,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
         params: mergedParams,
         minimumWidth: def?.minWidth,
         minimumHeight: def?.minHeight,
+        inactive: options.inactive && Boolean(api.activePanel),
         position: targetGroup
           ? { referenceGroup: targetGroup.id, direction: options.direction ?? 'within' }
           : undefined,
@@ -483,6 +496,9 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
   const handleRef = useRef(handle);
   handleRef.current = handle;
 
+  const dockHost = useRef<HTMLDivElement>(null);
+  useEffect(() => keepScroll(dockHost.current!), []);
+
   useEffect(() => {
     if (!enableKeybindings) return;
     const map: Record<string, (e: KeyboardEvent) => void> = {};
@@ -564,6 +580,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
           activeId={sidebar.leftActiveView}
           open={sidebar.leftOpen}
           onSelect={toggleLeftSidebar}
+          headerItems={activityHeader}
           footerItems={activityFooter}
         />
 
@@ -573,21 +590,25 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
             title={resolvedActivityItems.find((i) => i.id === sidebar.leftActiveView)?.label ?? leftSidebarTitle}
             width={sidebar.leftWidth}
             onClose={() => updateSidebar((prev) => ({ ...prev, leftOpen: false }))}
+            onResize={(leftWidth) => updateSidebar((prev) => ({ ...prev, leftWidth }))}
+            footer={leftSidebarFooter}
           >
             {leftSidebarContent(sidebar.leftActiveView)}
           </SidebarPane>
         )}
 
         <div className="dd-ws-center">
-          <div className="dd-ws-dock-host">
-            <DockviewReact
-              theme={ddstudioTheme}
-              components={components}
-              defaultTabComponent={customTab}
-              rightHeaderActionsComponent={rightHeaderActions}
-              watermarkComponent={watermark}
-              onReady={handleDockviewReady}
-            />
+          <div ref={dockHost} className="dd-ws-dock-host">
+            <TabAccentContext.Provider value={tabAccents}>
+              <DockviewReact
+                theme={ddstudioTheme}
+                components={components}
+                defaultTabComponent={customTab}
+                rightHeaderActionsComponent={rightHeaderActions}
+                watermarkComponent={watermark}
+                onReady={handleDockviewReady}
+              />
+            </TabAccentContext.Provider>
           </div>
 
           {sidebar.bottomOpen && bottomPanelContent && (
@@ -609,6 +630,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
             title={rightSidebarTitle}
             width={sidebar.rightWidth}
             onClose={toggleRightSidebar}
+            onResize={(rightWidth) => updateSidebar((prev) => ({ ...prev, rightWidth }))}
           >
             {rightSidebarContent}
           </SidebarPane>

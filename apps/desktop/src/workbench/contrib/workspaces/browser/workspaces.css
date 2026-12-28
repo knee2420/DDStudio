@@ -1,0 +1,85 @@
+.app-workspaces {
+  width: min(100%, 720px);
+}
+.app-workspaces-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--dd-space-5);
+}
+.app-workspaces ul {
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.app-workspaces li {
+  display: flex;
+  align-items: center;
+  padding-right: var(--dd-space-2);
+  border-radius: var(--dd-radius-sm);
+}
+.app-workspaces li[data-current] {
+  background: var(--dd-accent-soft);
+}
+.app-workspaces li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  padding: var(--dd-space-2);
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.app-workspaces li > button:first-child:disabled {
+  color: var(--dd-muted);
+  cursor: default;
+}
+.app-workspaces li:hover {
+  background: var(--dd-hover);
+}
+.app-workspaces small {
+  display: block;
+  color: var(--dd-muted);
+}
+.app-workspaces h3 {
+  margin: 0 0 var(--dd-space-2);
+  font-size: var(--dd-ui-size);
+}
+.app-workspaces b {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-workspaces form.app-workspaces-rename {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: var(--dd-space-2);
+}
+.app-workspaces-rename > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.app-workspaces-rename > p {
+  width: 100%;
+  margin: 0;
+}
+.app-workspaces form {
+  display: grid;
+  gap: var(--dd-space-2);
+  margin-bottom: var(--dd-space-5);
+}
+.app-workspaces p {
+  margin: 0 0 var(--dd-space-2);
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-workspaces p[role='alert'] {
+  color: var(--dd-danger);
+}

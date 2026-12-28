@@ -1,0 +1,58 @@
+.en-demo {
+  display: grid;
+  gap: var(--dd-space-4);
+}
+
+.en-demo > button {
+  justify-self: start;
+}
+
+.en-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+
+.en-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--dd-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.en-cards li {
+  display: grid;
+  gap: var(--dd-space-2);
+  justify-items: start;
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.en-cards li[data-open='true'] {
+  border-color: var(--dd-success);
+}
+
+.en-cards code,
+.en-cards small {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.en-vaults {
+  display: grid;
+  gap: var(--dd-space-1);
+  margin: var(--dd-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.en-vaults li {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}

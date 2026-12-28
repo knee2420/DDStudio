@@ -144,8 +144,11 @@ export const SuggestedEdits = Extension.create({
 
 export const isSuggesting = (editor: DocumentEditor): boolean => isSuggestChangesEnabled(editor.state);
 
-/** 문서에 남은 제안 목록 */
-export function getSuggestions(doc: ProseMirrorNode): Suggestion[] {
+const suggestionCache = new WeakMap<ProseMirrorNode, readonly Suggestion[]>();
+
+function cachedSuggestions(doc: ProseMirrorNode): readonly Suggestion[] {
+  const cached = suggestionCache.get(doc);
+  if (cached) return cached;
   const suggestions = new Map<SuggestionId, Suggestion>();
   doc.descendants((node, pos) => {
     for (const mark of node.marks) {
@@ -160,7 +163,21 @@ export function getSuggestions(doc: ProseMirrorNode): Suggestion[] {
       suggestions.set(attrs.id, found);
     }
   });
-  return [...suggestions.values()];
+  const list = [...suggestions.values()];
+  suggestionCache.set(doc, list);
+  return list;
+}
+
+/** 문서에 남은 제안 목록 */
+export function getSuggestions(doc: ProseMirrorNode): Suggestion[] {
+  return [...cachedSuggestions(doc)];
+}
+
+/** 주어진 선택 범위를 감싸는 제안. 문서가 같으면 캐시에서 바로 찾는다 */
+export function suggestionAt(doc: ProseMirrorNode, from: number, to: number): Suggestion | undefined {
+  const list = cachedSuggestions(doc);
+  if (list.length === 0) return undefined;
+  return list.find((item) => item.from <= from && to <= item.to);
 }
 
 /** 고치는 변경을 제안하는 변경으로 바꾼다 */

@@ -24,7 +24,7 @@ function SelectionMenuPanel({ editor, items }: FloatingPanelProps & { items: Men
   if (address !== null) {
     return (
       <form
-        className="dd-controls dd-toolbar"
+        className="dd-controls dd-doc-toolbar"
         onSubmit={(event) => {
           event.preventDefault();
           const chain = editor.chain().focus().extendMarkRange('link');
@@ -42,7 +42,7 @@ function SelectionMenuPanel({ editor, items }: FloatingPanelProps & { items: Men
     );
   }
   return (
-    <div className="dd-controls dd-toolbar" role="toolbar">
+    <div className="dd-controls dd-doc-toolbar" role="toolbar">
       <select value="" aria-label={message(services, 'handle.turnInto')} onChange={(event) => items.find((item) => item.id === event.target.value)?.run(editor)}>
         <option value="" disabled>
           {message(services, 'handle.turnInto')}

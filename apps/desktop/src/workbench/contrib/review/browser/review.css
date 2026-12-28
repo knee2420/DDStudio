@@ -1,0 +1,139 @@
+.app-change-bar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-1);
+  padding: var(--dd-space-1) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-success-soft);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-spacer {
+  flex: 1;
+}
+.app-change-count {
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  cursor: pointer;
+}
+.app-change-count small {
+  margin-left: var(--dd-space-2);
+  color: var(--dd-muted);
+}
+::highlight(app-changed) {
+  background: var(--dd-success-soft);
+}
+::highlight(app-changed-active) {
+  background: var(--dd-success-soft);
+  text-decoration: underline 2px var(--dd-success);
+}
+.app-hunk {
+  position: absolute;
+  z-index: 2;
+  right: var(--dd-space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--dd-space-1);
+  max-width: 260px;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-hunk[data-active] {
+  z-index: 3;
+}
+.app-hunk-buttons {
+  display: flex;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+}
+.app-hunk-buttons > button,
+.app-change > span > button {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.app-hunk-buttons > button:hover,
+.app-change > span > button:hover {
+  background: var(--dd-hover);
+}
+.app-hunk-before {
+  max-height: 160px;
+  overflow: auto;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  white-space: pre-wrap;
+}
+.app-hunk-before del,
+.app-change del {
+  display: block;
+  color: var(--dd-danger);
+}
+.app-hunk-before ins,
+.app-change ins {
+  display: block;
+  color: var(--dd-success);
+  text-decoration: none;
+}
+.app-hunk-before small,
+.app-change small {
+  color: var(--dd-muted);
+}
+.app-change-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  height: 100%;
+  overflow: auto;
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-change-list h3 {
+  margin: 0 0 var(--dd-space-1);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-change-list summary {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  cursor: pointer;
+}
+.app-change {
+  display: flex;
+  align-items: flex-start;
+  border-left: 2px solid var(--dd-border);
+  margin: var(--dd-space-1) 0;
+}
+.app-change[data-active] {
+  border-left-color: var(--dd-success);
+  background: var(--dd-hover);
+}
+.app-change > span {
+  display: flex;
+}
+.app-change > button:first-child,
+.app-change-file {
+  flex: 1;
+  min-width: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.app-change-file {
+  display: block;
+  width: 100%;
+}

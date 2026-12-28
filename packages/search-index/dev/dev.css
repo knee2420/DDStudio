@@ -1,0 +1,20 @@
+.si-demo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--dd-space-4);
+}
+
+.si-demo label {
+  display: grid;
+  gap: var(--dd-space-1);
+}
+
+.si-demo textarea {
+  min-height: 90px;
+  font: inherit;
+}
+
+.si-demo ul {
+  margin: 0;
+  padding-left: var(--dd-space-4);
+}

@@ -1,0 +1,15 @@
+.app-board > div {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-board-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-board small {
+  color: var(--dd-muted);
+}

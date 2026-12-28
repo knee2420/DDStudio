@@ -1,0 +1,80 @@
+.app-versions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  height: 100%;
+  overflow: auto;
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-versions form {
+  display: flex;
+  gap: var(--dd-space-1);
+}
+.app-versions form > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.app-versions h3 {
+  margin: 0 0 var(--dd-space-1);
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+}
+.app-versions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-versions li > button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--dd-space-2);
+  width: 100%;
+  padding: var(--dd-space-1);
+  border: 0;
+  border-radius: var(--dd-radius-sm);
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-versions li > button:hover {
+  background: var(--dd-hover);
+}
+.app-versions li small {
+  overflow: hidden;
+  color: var(--dd-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-versions li b {
+  margin-left: auto;
+  font-weight: 600;
+}
+[data-tone='success'] {
+  color: var(--dd-success);
+}
+[data-tone='warning'] {
+  color: var(--dd-warning);
+}
+[data-tone='danger'] {
+  color: var(--dd-danger);
+}
+[data-tone='info'] {
+  color: var(--dd-accent);
+}
+.app-conflict {
+  flex-shrink: 0;
+  max-height: 60%;
+  overflow: auto;
+  border-bottom: 2px solid var(--dd-warning);
+  padding: var(--dd-space-3);
+}
+.app-conflict footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dd-space-2);
+  padding-top: var(--dd-space-2);
+}

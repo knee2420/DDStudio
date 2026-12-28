@@ -1,0 +1,7 @@
+{
+  "status": {
+    "queued": "대기열에서 차례를 기다리는 중입니다 ({position}번째)",
+    "planBlocked": "계획 전용(plan) 모드에서는 수정 도구({tool})를 실행할 수 없습니다.",
+    "scopeBlocked": "현재 작업 범위({scope}) 밖의 대상({target})은 수정할 수 없습니다."
+  }
+}

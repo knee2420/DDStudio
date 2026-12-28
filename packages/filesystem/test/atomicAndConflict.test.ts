@@ -52,6 +52,32 @@ describe('LocalLightProvider real disk atomic, binary, conflict, and ignore beha
     }
   });
 
+  it('파일이 많아도 빠짐없이 차례대로 읽고, 끊어진 링크와 읽는 사이에 지워진 것은 뺀다', async () => {
+    const root = await makeTempWorkspace();
+    const wanted: string[] = [];
+    for (let folder = 0; folder < 40; folder += 1) {
+      await fs.mkdir(path.join(root, `폴더${folder}`, '안'), { recursive: true });
+      wanted.push(`폴더${folder}`, `폴더${folder}/안`);
+      await Promise.all(Array.from({ length: 10 }, (_, index) => fs.writeFile(path.join(root, `폴더${folder}`, '안', `${index}.md`), 'x')));
+      wanted.push(...Array.from({ length: 10 }, (_, index) => `폴더${folder}/안/${index}.md`));
+    }
+    await fs.mkdir(path.join(root, '없앨 것'));
+    await fs.symlink(path.join(root, '없앨 것'), path.join(root, '끊어진 링크'), 'junction');
+    await fs.rmdir(path.join(root, '없앨 것'));
+    const provider = await createLocalLightProvider({ rootDir: root });
+    try {
+      const sorted = [...wanted].sort((a, b) => a.localeCompare(b));
+      expect((await provider.listNames('', { recursive: true })).map((entry) => entry.path)).toEqual(sorted);
+      expect((await provider.listDir('', { recursive: true })).map((entry) => entry.path)).toEqual(sorted);
+      expect(await provider.listNames('폴더3')).toEqual([{ path: '폴더3/안', name: '안', kind: 'directory' }]);
+      await expect(provider.listNames('없음')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      const [names] = await Promise.all([provider.listNames('', { recursive: true }), fs.rm(path.join(root, '폴더7'), { recursive: true })]);
+      expect(names.length).toBeGreaterThanOrEqual(wanted.length - 12);
+    } finally {
+      await provider.dispose();
+    }
+  });
+
   it('supports listDir, mkdir, rename, copy, glob with .gitignore, and maxTextFileSizeBytes', async () => {
     const root = await makeTempWorkspace();
     await fs.writeFile(path.join(root, '.gitignore'), 'ignored-dir/\n*.log\n', 'utf8');
@@ -75,6 +101,13 @@ describe('LocalLightProvider real disk atomic, binary, conflict, and ignore beha
       const entries = await provider.listDir('', { recursive: true });
       expect(entries.some((e) => e.path.includes('ignored-dir'))).toBe(false);
       expect(entries.some((e) => e.path === 'debug.log')).toBe(false);
+      // 하나만 찾아도 목록에 보이는 것과 같다
+      expect(await provider.find('sub/nested/a.md')).toEqual({ path: 'sub/nested/a.md', name: 'a.md', kind: 'file' });
+      expect(await provider.find('sub')).toMatchObject({ kind: 'directory' });
+      for (const absent of ['sub/nested/A.md', '없음.md', '없는 폴더/a.md', 'debug.log', 'ignored-dir/skip.md', '.gitignore']) expect(await provider.find(absent), absent).toBeNull();
+      // 이름만 읽어도 항목은 같다
+      expect(await provider.listNames('', { recursive: true })).toEqual(entries.map(({ path, name, kind }) => ({ path, name, kind })));
+      expect(entries.find((e) => e.path === 'sub/nested/a.md')).toMatchObject({ kind: 'file', size: 5, mtimeMs: expect.any(Number) });
 
       await provider.writeFile('sub/large.md', '0123456789ABCDEF');
       await expect(provider.readFile('sub/large.md')).rejects.toMatchObject({ code: 'FILE_TOO_LARGE' });

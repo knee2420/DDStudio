@@ -25,6 +25,12 @@ async function apply(operations) {
 
 이어 주는 예는 [dev/workspace.ts](dev/workspace.ts)(filesystem), [dev/bookKit.tsx](dev/bookKit.tsx)(편집기), [dev/ApplyFlow.tsx](dev/ApplyFlow.tsx)(반영과 충돌)에 있습니다.
 
+## 큰 폴더에서 바뀐 파일만 읽기
+
+`readWorkspace`는 파일을 모두 읽습니다. 큰 폴더에서는 `host`에 `stamps`(파일마다의 크기와 고친 시각)를 주고 `vc.save(host, …)`로 남기세요. 표시가 지난번과 같은 파일은 읽지 않습니다. `save`, `restore`, `scan`, `trackChanges`가 지문을 함께 쓰고, `createDiskStorage`는 지문을 `index.json`에 적어 두어 다시 켰을 때도 바뀐 파일만 읽습니다.
+
+처음 한 번은 모두 읽고 담아야 합니다. `vc.storeAhead(host)`로 미리 담아 두면 첫 `save`가 오래 걸리지 않습니다. 크기와 고친 시각을 그대로 둔 채 내용만 바꾼 파일은 감시가 알려 줄 때만 알아챕니다.
+
 ## 파일 트리에 바뀐 파일 표시하기
 
 `trackChanges`가 작업 폴더를 기준 체크포인트와 계속 견줍니다. 처음 한 번만 모두 읽고, 그 뒤에는 파일 감시가 알려 준 파일만 다시 읽습니다. 내용이 아니라 지문만 기억합니다.

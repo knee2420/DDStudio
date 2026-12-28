@@ -9,7 +9,7 @@ import {
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Conversation } from '../headless/conversation';
 import type { ConversationList } from '../headless/conversationList';
-import type { ChatMessage, ConversationState, ToolRecord } from '../headless/types';
+import type { ChatMessage, ConversationState, MessagePart, ToolRecord } from '../headless/types';
 import { createAttachmentAdapter, fromChatAttachment, toDictationAdapter, toDraft, type Dictation } from './adapters';
 import { ConversationContext, ConversationListContext, SlotsContext } from './context';
 import { LanguageContext, MESSAGES, type Language } from './messages';
@@ -47,12 +47,50 @@ export interface AgentUiProviderProps {
   children: ReactNode;
 }
 
+/** 한 구간(text·addition 사이)에 흩어진 생각(reasoning) 조각들을 첫 등장 위치에 하나로 합친다 */
+function coalesceParts(parts: readonly MessagePart[]): MessagePart[] {
+  const result: MessagePart[] = [];
+  let reasoningIndex = -1;
+  let reasoningTexts: string[] = [];
+
+  const flushReasoning = () => {
+    if (reasoningIndex >= 0) {
+      result[reasoningIndex] = { type: 'reasoning', text: reasoningTexts.join('\n\n') };
+    }
+    reasoningIndex = -1;
+    reasoningTexts = [];
+  };
+
+  for (const part of parts) {
+    if (part.type === 'text') {
+      if (part.text.trim() === '') continue;
+      flushReasoning();
+      result.push(part);
+    } else if (part.type === 'addition') {
+      flushReasoning();
+      result.push(part);
+    } else if (part.type === 'reasoning') {
+      if (!part.text) continue;
+      if (reasoningIndex < 0) {
+        reasoningIndex = result.length;
+        result.push(part);
+      }
+      reasoningTexts.push(part.text);
+    } else {
+      result.push(part);
+    }
+  }
+  flushReasoning();
+  return result;
+}
+
 /** 우리 메시지를 assistant-ui 모양으로 바꾼다. 도구 상태는 화면이 callId로 직접 찾는다. */
 function toThreadMessage(message: ChatMessage, tools: readonly ToolRecord[]): ThreadMessageLike {
+  const parts = message.role === 'assistant' ? coalesceParts(message.parts) : message.parts;
   return {
     id: message.id,
     role: message.role,
-    content: message.parts.map((part) =>
+    content: parts.map((part) =>
       part.type === 'tool'
         ? { type: 'tool-call' as const, toolCallId: part.callId, toolName: tools.find((tool) => tool.callId === part.callId)?.name ?? '' }
         : part.type === 'addition'

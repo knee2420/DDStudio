@@ -11,6 +11,7 @@ import './browser/layout';
 import './browser/actions/layoutActions';
 import './browser/parts/editor/documentTab';
 import './services/decorations/browser/decorationsService';
+import './services/tabDecorations/browser/tabDecorationsService';
 import './services/editor/browser/editorHost';
 import './services/editor/browser/editorService';
 import './services/editor/browser/sourceViewModels';

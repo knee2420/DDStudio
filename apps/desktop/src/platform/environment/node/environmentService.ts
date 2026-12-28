@@ -3,6 +3,7 @@ import type { IEnvironmentService } from '../common/environment';
 
 export class EnvironmentService implements IEnvironmentService {
   readonly databasePath: string;
+  readonly indexesPath: string;
   readonly backupsPath: string;
   readonly logPath: string;
   readonly telemetryPath: string | null;
@@ -20,6 +21,7 @@ export class EnvironmentService implements IEnvironmentService {
   constructor(userDataPath: string, args: readonly string[], env: Readonly<Record<string, string | undefined>>) {
     const option = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
     this.databasePath = join(userDataPath, 'store.db');
+    this.indexesPath = join(userDataPath, 'index');
     this.backupsPath = join(userDataPath, 'backups');
     this.logPath = join(userDataPath, 'logs', 'main.log');
     this.telemetryPath = args.includes('--telemetry') || env['ELECTRON_RENDERER_URL'] ? join(userDataPath, 'telemetry') : null;

@@ -3,6 +3,7 @@ import '../platform/files/node/fileService';
 import '../platform/layout/node/layoutStorageService';
 import '../platform/opener/node/openerHostService';
 import '../platform/settings/node/settingsStorageService';
+import '../platform/storage/node/indexStorageService';
 import '../platform/workspaces/node/workspacesHostService';
 import '../platform/agentTasks/node/taskService';
 import '../platform/agentTasks/node/approvalService';

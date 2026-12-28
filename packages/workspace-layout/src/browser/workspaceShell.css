@@ -174,6 +174,25 @@
   font-style: italic;
 }
 
+.dd-ws-tab[data-accent='agent'] {
+  box-shadow: inset 0 2px 0 var(--dd-agent);
+  background: color-mix(in srgb, var(--dd-agent) 6%, transparent);
+}
+
+.dd-ws-tab[data-accent='agent'][data-accent-pulse] {
+  animation: dd-ws-tab-accent-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dd-ws-tab-accent-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 2px 0 var(--dd-agent);
+  }
+  50% {
+    box-shadow: inset 0 3px 0 var(--dd-agent);
+  }
+}
+
 .dd-ws-tab-icon {
   display: inline-flex;
   color: var(--dd-muted);

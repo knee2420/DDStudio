@@ -5,4 +5,5 @@ dist/
 out/
 .vitest/
 .sandbox/
+.desktop-stage/
 toolbox.local.json

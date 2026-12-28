@@ -1,6 +1,6 @@
 import './explorer.css';
 import { Button } from 'design-kit/core/inputs/button';
-import type { TreeStore } from 'navigator';
+import type { TreeEdgeMark, TreeMark, TreeStore } from 'navigator';
 import { createFileTreeProvider } from 'navigator/files';
 import { TreeView, type TreeMenuEntry } from 'navigator/react';
 import { type DragEvent, useCallback, useMemo, useRef } from 'react';
@@ -51,6 +51,29 @@ function Explorer({ name }: { name: string }) {
   const layout = useService(ILayoutService);
   const explorer = useService(IExplorerService);
   const decorations = useObservable(useService(IDecorationsService).decorations);
+  /** 폴더 점 계산에는 색(tone)이 있는 표시만 넘긴다. 에이전트 표시는 왼쪽 가장자리 선으로 따로 그린다 */
+  const toneMarks = useMemo(() => {
+    const map = new Map<string, TreeMark>();
+    for (const [uri, { tone, letter, label }] of decorations) {
+      if (tone !== undefined) map.set(uri, { tone, letter, label: label ?? '' });
+    }
+    return map;
+  }, [decorations]);
+  const edgeMarks = useMemo(() => {
+    const map = new Map<string, TreeEdgeMark>();
+    for (const [uri, { agent, agentInherit, agentLabel }] of decorations) {
+      if (agent !== undefined) {
+        map.set(uri, {
+          tone: 'agent',
+          variant: agent === 'partial' ? 'partial' : 'full',
+          inherit: agentInherit,
+          pulse: agent === 'active',
+          label: agentLabel ?? (agent === 'partial' ? '하위 일부 선택됨' : '에이전트가 보는 중'),
+        });
+      }
+    }
+    return map;
+  }, [decorations]);
   const { flows } = useService(ITelemetryService);
   const provider = useMemo(() => createProvider(files, flows), [files, flows]);
   const attach = useCallback((tree: TreeStore | null) => explorer.attach(tree), [explorer]);
@@ -106,7 +129,8 @@ function Explorer({ name }: { name: string }) {
           ref={attach}
           provider={provider}
           label="파일"
-          marks={decorations}
+          marks={toneMarks}
+          edgeMarks={edgeMarks}
           renderBadge={(item) => {
             const badge = decorations.get(item.id)?.badge;
             return badge ? <span className="app-count">{badge}</span> : null;

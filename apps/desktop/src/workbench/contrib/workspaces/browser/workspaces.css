@@ -49,6 +49,27 @@
   margin: 0 0 var(--dd-space-2);
   font-size: var(--dd-ui-size);
 }
+.app-workspaces b {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-workspaces form.app-workspaces-rename {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: var(--dd-space-2);
+}
+.app-workspaces-rename > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.app-workspaces-rename > p {
+  width: 100%;
+  margin: 0;
+}
 .app-workspaces form {
   display: grid;
   gap: var(--dd-space-2);

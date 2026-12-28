@@ -41,7 +41,7 @@ import type { PanelRegistry } from '../common/panelRegistry';
 import { ClosedTabsHistory, type TabMeta } from '../common/tabModel';
 import type { WorkspaceServices } from '../common/workspaceServices';
 import { ActivityBar, type ActivityBarItem } from './ActivityBar';
-import { createCustomTab, type TabParamsMeta } from './CustomTab';
+import { createCustomTab, TabAccentContext, type TabAccent, type TabParamsMeta } from './CustomTab';
 import { createGroupHeaderActions } from './GroupHeaderActions';
 import { keepScroll } from './keepScroll';
 import { SidebarPane } from './SidebarPane';
@@ -113,6 +113,8 @@ export interface WorkspaceShellProps {
   onCommand?: (id: WorkspaceCommandId) => void;
   onCommandPaletteOpen?: () => void;
   onNewPanel?: () => void;
+  /** 탭 id 또는 문서 uri별 상단 강조 표시 (레이아웃 저장에 섞이지 않는다) */
+  tabAccents?: ReadonlyMap<string, TabAccent>;
   className?: string;
 }
 
@@ -138,6 +140,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     onCommand,
     onCommandPaletteOpen,
     onNewPanel,
+    tabAccents,
     className,
   },
   ref,
@@ -596,14 +599,16 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
 
         <div className="dd-ws-center">
           <div ref={dockHost} className="dd-ws-dock-host">
-            <DockviewReact
-              theme={ddstudioTheme}
-              components={components}
-              defaultTabComponent={customTab}
-              rightHeaderActionsComponent={rightHeaderActions}
-              watermarkComponent={watermark}
-              onReady={handleDockviewReady}
-            />
+            <TabAccentContext.Provider value={tabAccents}>
+              <DockviewReact
+                theme={ddstudioTheme}
+                components={components}
+                defaultTabComponent={customTab}
+                rightHeaderActionsComponent={rightHeaderActions}
+                watermarkComponent={watermark}
+                onReady={handleDockviewReady}
+              />
+            </TabAccentContext.Provider>
           </div>
 
           {sidebar.bottomOpen && bottomPanelContent && (

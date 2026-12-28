@@ -13,7 +13,17 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--dd-space-1);
+}
+
+.agent-running {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
   gap: var(--dd-space-2);
+  padding: var(--dd-space-1) var(--dd-space-4);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
 }
 
 .agent-text {
@@ -126,8 +136,8 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--dd-space-4);
-  padding: var(--dd-space-4);
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-3) var(--dd-space-4) var(--dd-space-6);
 }
 
 .agent-to-bottom {
@@ -181,6 +191,7 @@
   align-self: flex-end;
   align-items: flex-end;
   max-width: 85%;
+  margin-bottom: calc(var(--dd-space-2) * -1);
 }
 
 .agent-message[data-editing] {
@@ -233,7 +244,7 @@
 }
 
 .agent-actions {
-  min-height: var(--dd-control-height-sm);
+  min-height: 20px;
   color: var(--dd-text-secondary);
 }
 

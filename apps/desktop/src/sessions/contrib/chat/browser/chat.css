@@ -110,10 +110,11 @@
   max-width: 100%;
   color: var(--dd-text-secondary);
 }
-/* 처음 값과 다른 것만 또렷하다 */
-.app-context-chip[data-changed] {
-  border-color: var(--dd-accent);
-  color: var(--dd-accent);
+/* 에이전트가 실제로 보고 있는 출처만 에이전트 전용 색으로 또렷하게 */
+.app-context-chip[data-active] {
+  border-color: var(--dd-agent);
+  background: var(--dd-agent-soft);
+  color: var(--dd-agent);
 }
 .app-context-panel {
   display: flex;

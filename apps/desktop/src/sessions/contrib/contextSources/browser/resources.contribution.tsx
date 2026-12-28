@@ -343,6 +343,7 @@ registerContextSource<Resources>({
   schema: Resources,
   initial: { reach: 'all', items: [] },
   summarize: (_, { reach, items }) => (items.length === 0 ? (reach === 'all' ? '작업 폴더 전체' : '리소스 안 봄') : `리소스 ${items.length}개${reach === 'picked' ? '만' : ''}`),
+  isActive: (_, { reach, items }) => reach === 'all' || items.length > 0,
   Panel: ResourcesPanel,
   resolve: (_, { reach, items }) => ({ items, onlyPicked: reach === 'picked' }),
   pin: ({ reach, items }, item) => ({ reach: item.use === 'only' ? 'picked' : reach, items: withItem(items, item.use === 'only' ? { ...item, use: 'first' } : item) }),

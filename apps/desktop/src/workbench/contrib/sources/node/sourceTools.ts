@@ -136,10 +136,10 @@ registerAgentTool({
     }
     // 뜻으로 찾는 모형은 아직 없다. 여러 말로 찾는 것으로 대신한다
     if (how.includes('word') || how.includes('meaning')) {
-      const found = await accessor.get(IDatabase).pieces.search({ terms: queries, sourceIds: [...byId.keys()], limit: MAX_HITS });
+      const found = await sources.searchPieces({ terms: queries, sourceIds: [...byId.keys()], limit: MAX_HITS });
       total += found.total;
       const pages = new Map<string, PieceType[]>();
-      for (const piece of found.pieces.flatMap((body) => Piece.safeParse(body).data ?? [])) {
+      for (const piece of found.pieces) {
         const page = pageOf(piece);
         const key = `${piece.sourceId}.${page}`;
         const around = pages.get(key) ?? (await sources.pieces(piece.sourceId, page));

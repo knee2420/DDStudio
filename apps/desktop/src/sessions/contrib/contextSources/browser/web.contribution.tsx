@@ -15,6 +15,7 @@ registerContextSource<Web>({
   schema: Web,
   initial: 'ask',
   summarize: (_, value) => WEB[value].label,
+  isActive: (_, value) => value !== 'off',
   Panel: ({ value, onChange }) => <ChoiceList label="웹" choices={WEB} value={value} onChange={onChange} />,
   resolve: (_, web) => ({ web }),
 });

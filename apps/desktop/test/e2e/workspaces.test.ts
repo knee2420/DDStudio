@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { launchApp, until, type RunningApp } from './app';
+import { callHost, launchApp, until, type RunningApp } from './app';
 
 let app: RunningApp;
 let other: string;
@@ -56,19 +56,65 @@ it('새 폴더를 만들어 연다. 쓸 수 없는 이름은 까닭을 보인다
   expect(existsSync(join(dirname(app.vault), '새 폴더'))).toBe(true);
 });
 
-it('없어진 폴더는 까닭을 보이고, 목록에서 빼도 파일은 남는다', async () => {
-  renameSync(other, `${other} 옮김`);
+const menuOf = async (name: string, item: string) => {
+  await manager().getByRole('button', { name: `${name} 더 보기`, exact: true }).click();
+  await app.page.getByRole('menuitem', { name: item }).click();
+};
+
+it('열린 폴더의 이름을 바꿔도 열어 둔 문서와 색인이 이어진다', async () => {
+  await profile().click();
+  await app.page.getByRole('menuitemcheckbox', { name: '둘째 폴더', exact: true }).click();
+  await app.page.getByRole('treeitem', { name: /둘째 글/ }).click();
+  await app.page.locator('.tiptap', { hasText: '둘째' }).click();
+  await app.page.keyboard.press('Control+End');
+  await app.page.keyboard.type(' 덧붙임');
+  await openManager();
+  await menuOf('둘째 폴더', '이름 바꾸기');
+  await app.page.screenshot({ path: 'out/e2e/workspace-rename.png' });
+  await manager().getByRole('textbox', { name: '새 이름' }).fill('바꾼 폴더');
+  await app.page.keyboard.press('Enter');
+  await until(async () => expect(await profile().innerText()).toBe('바꾼 폴더'));
+  const renamed = join(dirname(other), '바꾼 폴더');
+  expect(existsSync(other)).toBe(false);
+  expect(readFileSync(join(renamed, '둘째 글.md'), 'utf8')).toContain('덧붙임');
+  other = renamed;
+  await app.page.keyboard.press('Escape');
+  await manager().waitFor({ state: 'detached' });
+  await app.page.locator('.tiptap', { hasText: '덧붙임' }).waitFor();
+  const found = (await callHost(app.page, 'workbench.index.search', { text: '덧붙임' })) as { groups: { uri: string }[] };
+  expect(found.groups.map(({ uri }) => uri)).toEqual(['둘째 글.md']);
+});
+
+it('다른 곳으로 옮기고, 밖에서 옮긴 것은 다시 잇는다', async () => {
+  const place = join(dirname(app.vault), '새 자리');
+  mkdirSync(place);
+  await pickNext(place);
+  await openManager();
+  await menuOf('바꾼 폴더', '다른 곳으로 옮기기');
+  await until(() => expect(existsSync(join(place, '바꾼 폴더', '둘째 글.md'))).toBe(true));
+  await manager().getByText(/새 자리$/).waitFor();
+  await manager().getByRole('button', { name: /^새 폴더/ }).first().click();
+  await until(async () => expect(await profile().innerText()).toBe('새 폴더'));
+  // 떠난 폴더는 앱이 쥐고 있지 않다
+  const moved = join(place, '밖에서 옮김');
+  await until(() => renameSync(join(place, '바꾼 폴더'), moved));
   await openManager();
   await manager().getByText(/폴더가 없어졌거나 옮겨졌습니다/).waitFor();
-  expect(await manager().getByRole('button', { name: /새 폴더 목록에서 빼기/ }).count()).toBe(0);
-  await manager().getByRole('button', { name: '작업 폴더 목록에서 빼기' }).click();
-  await manager().getByRole('button', { name: '목록에서 빼기', exact: true }).click();
-  await until(async () => expect(await manager().getByRole('list', { name: '최근 폴더' }).getByRole('listitem').count()).toBe(2));
+  await pickNext(moved);
+  await menuOf('바꾼 폴더', '폴더 다시 잇기');
+  await manager().getByRole('button', { name: /^밖에서 옮김/ }).first().click();
+  await app.page.locator('.tiptap', { hasText: '덧붙임' }).waitFor();
+});
+
+it('목록에서 빼도 파일은 남는다', async () => {
+  await openManager();
+  await menuOf('작업 폴더', '목록에서 빼기');
+  await app.page.getByRole('alertdialog').getByRole('button', { name: '목록에서 빼기' }).click();
+  await until(async () => expect(await manager().getByRole('list', { name: '작업 폴더' }).getByRole('listitem').count()).toBe(2));
   expect(existsSync(join(app.vault, '가.md'))).toBe(true);
   await pickNext(app.vault);
   await manager().getByRole('button', { name: '폴더 고르기' }).click();
   await app.page.getByRole('treeitem', { name: /하위/ }).waitFor();
-  rmSync(`${other} 옮김`, { recursive: true });
 });
 
 it('에이전트가 일하는 중이면 떠나기 전에 묻는다', async () => {

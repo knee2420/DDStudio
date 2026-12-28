@@ -7,7 +7,7 @@ import { Button } from 'design-kit/core/inputs/button';
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import { ChevronRight, FileText, Folder, FolderOpen, X } from 'lucide-react';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
-import { markFolders, type TreeMark } from '../core/marks';
+import { markFolders, type TreeEdgeMark, type TreeMark } from '../core/marks';
 import { createTreeStore, type TreeNode, type TreeStore } from '../core/treeStore';
 import type { TreeItem, TreeProvider } from '../core/types';
 import { messagesFor, type Language, type Messages } from './messages';
@@ -35,6 +35,8 @@ export interface TreeViewProps {
   renderLabel?: (item: TreeItem) => ReactNode;
   /** 항목 id마다 붙일 색과 글자. 위 폴더에는 점이 저절로 붙는다 (Provider에 getAncestors가 있을 때) */
   marks?: ReadonlyMap<string, TreeMark>;
+  /** 항목 id마다 줄 왼쪽 가장자리에 붙일 보조 상태. 폴더 점 계산에서 제외된다 */
+  edgeMarks?: ReadonlyMap<string, TreeEdgeMark>;
   /** 줄 오른쪽 끝 */
   renderBadge?: (item: TreeItem) => ReactNode;
   /** 항목이 하나도 없을 때 */
@@ -53,7 +55,7 @@ export function TreeView(props: TreeViewProps) {
   return <TreeBody key={keys.current.key} {...props} />;
 }
 
-function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onExpandedChange, onSelect, onOpen, menu, renderIcon, renderLabel, marks, renderBadge, empty }: TreeViewProps) {
+function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onExpandedChange, onSelect, onOpen, menu, renderIcon, renderLabel, marks, edgeMarks, renderBadge, empty }: TreeViewProps) {
   const text = messagesFor(language);
   const [store] = useState(() => createTreeStore(provider, { expanded: initialExpanded }));
   const state = useSyncExternalStore(store.subscribe, store.getState);
@@ -164,8 +166,18 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
           const isOpen = node.isFolder && item.isExpanded();
           const pending = state.pending.get(id);
           const mark = marks?.get(id);
+          const ownEdge = edgeMarks?.get(id);
+          const inheritedEdge =
+            ownEdge !== undefined
+              ? undefined
+              : (provider.getAncestors?.(id) ?? [])
+                  .map((ancestorId) => edgeMarks?.get(ancestorId))
+                  .find((ancestorEdge) => ancestorEdge?.inherit);
+          const edge = ownEdge ?? inheritedEdge;
+          const edgeVariant = ownEdge ? (ownEdge.variant ?? 'full') : inheritedEdge ? 'inherited' : undefined;
           const inside = mark ? undefined : folderMarks?.get(id);
           const markLabel = mark?.label ?? (inside && text.markedInside.replace('{count}', String(inside.count)));
+          const rowDescription = [edge?.label, markLabel].filter(Boolean).join(' · ') || undefined;
           const { onClick, ...rowProps } = item.getProps() as { onClick: (event: MouseEvent) => void };
           return (
             <div
@@ -176,7 +188,11 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
               className="dd-nav-tree-row"
               data-pending={pending !== undefined || undefined}
               data-tone={(mark ?? inside)?.tone}
-              aria-description={markLabel}
+              data-edge={edge?.tone}
+              data-edge-variant={edgeVariant}
+              data-edge-pulse={edge?.pulse || undefined}
+              title={edge?.label}
+              aria-description={rowDescription}
               data-drop={item.isUnorderedDragTarget() || undefined}
               aria-busy={folder?.status === 'loading' || pending !== undefined || undefined}
               draggable={Boolean(provider.move) && state.renaming === null}

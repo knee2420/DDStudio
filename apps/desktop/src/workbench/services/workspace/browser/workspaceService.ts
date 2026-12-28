@@ -9,7 +9,7 @@ import { IDialogService } from '../../../../platform/dialogs/common/dialogs';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
-import { CreateWorkspace, ForgetWorkspace, GetWorkspace, ListWorkspaces, PickWorkspace, ReopenWorkspace, type WorkspaceEntry } from '../../../../platform/workspaces/common/workspaces';
+import { CreateWorkspace, ForgetWorkspace, GetWorkspace, ListWorkspaces, PickWorkspace, PickWorkspacePlace, RelinkWorkspace, RelocateWorkspace, ReopenWorkspace, type WorkspaceEntry } from '../../../../platform/workspaces/common/workspaces';
 import { APP_FLOW, ITelemetryService, WORKSPACE_FLOW } from '../../../../platform/telemetry/common/telemetry';
 import { WorkspaceOpenKey } from '../../../common/contextkeys';
 import { IWorkspaceService, OpenWorkspace, type WorkspaceState } from '../common/workspace';
@@ -62,6 +62,17 @@ class WorkspaceService extends Disposable implements IWorkspaceService {
   async list(): Promise<WorkspaceEntry[]> {
     return (await this.channel.call(ListWorkspaces, {})).workspaces;
   }
+  rename(id: string, name: string): Promise<WorkspaceInfo | null> {
+    return this.relocate(id, name);
+  }
+  async move(id: string): Promise<WorkspaceInfo | null> {
+    return (await this.channel.call(PickWorkspacePlace, { id })).picked ? this.relocate(id, null) : null;
+  }
+  async relink(id: string): Promise<WorkspaceInfo | null> {
+    const { workspace } = await this.channel.call(RelinkWorkspace, { id });
+    if (workspace) this.renamed(workspace);
+    return workspace;
+  }
   async forget(id: string): Promise<void> {
     await this.channel.call(ForgetWorkspace, { id });
     this.state.update((state) => ({ ...state, recent: state.recent.filter((item) => item.id !== id) }));
@@ -80,23 +91,41 @@ class WorkspaceService extends Disposable implements IWorkspaceService {
     }
   }
 
-  private async mayLeave(): Promise<boolean> {
+  private async relocate(id: string, name: string | null): Promise<WorkspaceInfo | null> {
+    const work = async () => (await this.channel.call(RelocateWorkspace, { id, name })).workspace;
+    // 열려 있으면 본체가 잠깐 닫았다가 다시 연다. 화면도 쓰던 것을 저장하고 다시 편다
+    if (this.state.get().current?.id === id) return (await this.mayLeave({ title: '작업 폴더를 옮길까요?', confirm: '멈추고 옮기기' })) ? this.swap('workspace.relocate', work) : null;
+    const workspace = await work();
+    this.renamed(workspace);
+    return workspace;
+  }
+  private renamed(workspace: WorkspaceInfo): void {
+    this.state.update((state) => ({ ...state, recent: state.recent.map((item) => (item.id === workspace.id ? workspace : item)) }));
+  }
+
+  private async mayLeave(ask = { title: '다른 작업 폴더로 갈까요?', confirm: '멈추고 가기' }): Promise<boolean> {
     if (!this.state.get().current) return true;
     const warnings = [...this.warnings].flatMap((warning) => warning() ?? []);
-    return warnings.length === 0 || this.dialogs.confirm({ title: '다른 작업 폴더로 갈까요?', detail: warnings.join('\n'), confirm: '멈추고 가기' });
+    return warnings.length === 0 || this.dialogs.confirm({ ...ask, detail: warnings.join('\n') });
   }
 
   private async enter(id: string, { at, parent, asked = false }: { at?: number; parent?: Measurement; asked?: boolean } = {}): Promise<WorkspaceInfo | null> {
-    const { flows } = this.telemetry;
     const before = this.state.get().current;
     // 같은 폴더를 다시 골랐으면 하던 일을 그대로 둔다
     if (before?.id === id) return before;
     if (!asked && !(await this.mayLeave())) return null;
-    flows.begin(WORKSPACE_FLOW, 'workspace.open', { ...(at !== undefined && { at }), ...(parent && { parent }) });
+    return this.swap('workspace.open', async () => (await this.channel.call(ReopenWorkspace, { id })).workspace, { ...(at !== undefined && { at }), ...(parent && { parent }) });
+  }
+
+  /** 쓰던 것을 정리하고 나왔다가 다시 편다 */
+  private async swap(name: string, work: () => Promise<WorkspaceInfo>, start: { at?: number; parent?: Measurement } = {}): Promise<WorkspaceInfo> {
+    const { flows } = this.telemetry;
+    const before = this.state.get().current;
+    flows.begin(WORKSPACE_FLOW, name, start);
     try {
       await flows.within(WORKSPACE_FLOW).measure('workspace.leave', () => this.leave());
       this.switching = true;
-      const { workspace } = await flows.within(WORKSPACE_FLOW).measure('workspace.reopen', () => this.channel.call(ReopenWorkspace, { id })).catch((error: unknown) => {
+      const workspace = await flows.within(WORKSPACE_FLOW).measure('workspace.reopen', work).catch((error: unknown) => {
         // 이미 정리하고 나왔으므로, 있던 폴더를 다시 편다
         this.switching = false;
         if (before) this.opened.fire(before);

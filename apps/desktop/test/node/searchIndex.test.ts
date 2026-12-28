@@ -2,13 +2,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createLocalLightProvider } from 'filesystem/node';
-import { openLocalStore } from 'local-store/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Emitter } from '../../src/base/common/event';
 import { createLinkResolver } from '../../src/editor/common/linkResolver';
 import { extractorFor, toReadable } from '../../src/editor/common/textExtractors';
 import { FileHostService } from '../../src/platform/files/node/fileService';
 import type { HostWorkspace, IWorkspaceHostService } from '../../src/platform/workspaces/common/workspaces';
+import { IndexStorageService } from '../../src/platform/storage/node/indexStorageService';
 import { SearchIndexHostService } from '../../src/workbench/services/searchIndex/node/searchIndexHostService';
 
 describe('링크가 가리키는 파일', () => {
@@ -58,8 +58,7 @@ afterEach(async () => {
 async function startIndex(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), 'dd-index-'));
   cleanups.push(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
-  const database = await openLocalStore({ dbPath: ':memory:' });
-  cleanups.push(() => database.close());
+  const storage = new IndexStorageService({ indexesPath: join(root, '색인') });
   const open = async (id: string, content: Record<string, string>): Promise<HostWorkspace> => {
     const rootPath = join(root, id);
     for (const [path, text] of Object.entries(content)) {
@@ -75,11 +74,11 @@ async function startIndex(files: Record<string, string>) {
   const workspaces = { onDidChange: changed.event, get current() { return state.current; }, require: () => state.current! } as unknown as IWorkspaceHostService;
   const host = new FileHostService(workspaces);
   const notify = vi.fn();
-  const service = new SearchIndexHostService(workspaces, host, database, { measure: (_: string, work: () => unknown) => work() } as never, { notify });
+  const service = new SearchIndexHostService(workspaces, host, storage, { measure: (_: string, work: () => unknown) => work() } as never, { notify });
   cleanups.push(() => { service.dispose(); host.dispose(); });
   return {
     service,
-    database,
+    storage,
     disk: (path: string) => readFileSync(join(state.current!.rootPath, path), 'utf8'),
     write: (path: string, text: string) => writeFileSync(join(state.current!.rootPath, path), text),
     rename: (from: string, to: string) => state.current!.files.rename(from, to),
@@ -100,13 +99,23 @@ describe('작업 폴더의 색인', () => {
     expect(await find('새 계획')).toEqual(['나.md']);
   });
   it('폴더마다 따로 담고, 바꾸면 그 폴더의 것만 본다', async () => {
-    const { service, database, find, switchTo } = await startIndex({ '가.md': '하나의 글' });
+    const { service, storage, find, switchTo } = await startIndex({ '가.md': '하나의 글' });
     await service.current.links('가.md');
     await switchTo('둘', { '나.md': '둘의 글' });
     expect(await find('의 글')).toEqual(['나.md']);
     await service.current.links('나.md');
-    expect((await database.index.load('하나')).length).toBe(1);
-    expect((await database.index.load('둘')).length).toBe(1);
+    for (const id of ['하나', '둘']) {
+      const store = storage.open(id);
+      expect((await store.load()).length).toBe(1);
+      store.close();
+    }
+  });
+  it('다시 만들면 지우고 파일에서 새로 뽑는다', async () => {
+    const { service, find } = await startIndex({ '가.md': '봄계획 [[나]]', '나.md': '' });
+    await service.current.links('가.md');
+    service.rebuild();
+    expect(await find('봄계획')).toEqual(['가.md']);
+    expect((await service.current.backlinks('나.md')).map(({ path }) => path)).toEqual(['가.md']);
   });
   it('옮긴 뒤 링크를 고친다. 고칠 수 없는 문서가 있어도 나머지는 고친다', async () => {
     const { service, disk, rename } = await startIndex({ '가.md': '', '나.md': '[[가]]와 [가](가.md) `[[가]]`\r\n', '다.md': '[[가#절|이름]]' });

@@ -16,6 +16,8 @@ export interface ContextSource<T = any> {
   readonly initial: T;
   /** 칩에 보일 짧은 글 */
   summarize(accessor: ServicesAccessor, value: T): string;
+  /** 에이전트에게 실제로 켜져 있는지 (칩 강조 표시 기준) */
+  isActive?(accessor: ServicesAccessor, value: T): boolean;
   /** 짧은 글이 값 말고도 달라질 때. 늘 같은 것을 돌려준다 */
   readonly changes?: (accessor: ServicesAccessor) => IObservable<unknown>;
   /** 칩을 누르면 펴진다 */

@@ -1,5 +1,4 @@
 import { ComposerPrimitive, groupPartByType, MessagePrimitive, useAuiState } from '@assistant-ui/react';
-import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
 import { Brain, CornerDownRight, Wrench } from 'lucide-react';
 import { useContext, type ReactNode } from 'react';
@@ -57,21 +56,18 @@ function Thought({ running, children }: { running: boolean; children: ReactNode 
 const groupBy = groupPartByType({ reasoning: ['group-thought'] });
 
 /** 사용자가 쓴 글은 쓴 그대로 보인다 */
-const Parts = ({ markdown }: { markdown?: boolean }) => {
-  const m = useMessages();
+const Parts = ({ markdown, thinking = false }: { markdown?: boolean; thinking?: boolean }) => {
   return (
-    <MessagePrimitive.GroupedParts groupBy={groupBy} indicator="empty">
+    <MessagePrimitive.GroupedParts groupBy={groupBy}>
       {({ part, children }) => {
         switch (part.type) {
           case 'group-thought':
-            return <Thought running={part.status.type === 'running'}>{children}</Thought>;
+            return <Thought running={thinking || part.status.type === 'running'}>{children}</Thought>;
           case 'text':
           case 'reasoning':
             return markdown ? <Markdown /> : <p className="agent-text">{part.text}</p>;
           case 'tool-call':
             return <ToolCard callId={part.toolCallId} />;
-          case 'indicator':
-            return <Spinner size="sm" label={m.thinking} />;
           default:
             return <></>;
         }
@@ -118,9 +114,11 @@ export function AssistantMessage({ id }: { id: string }) {
   const m = useMessages();
   const { renderReplyFooter } = useContext(SlotsContext);
   const message = useConversationState().messages.find((item) => item.id === id);
+  const isRunning = message !== undefined && !message.end;
+  const isThinking = isRunning && message.parts.at(-1)?.type === 'reasoning';
   return (
     <MessagePrimitive.Root className="agent-message" data-role="assistant">
-      <Parts markdown />
+      <Parts markdown thinking={isThinking} />
       {message?.end === 'cancelled' && <span className="agent-note">{m.cancelled}</span>}
       {message?.end === 'failed' && (
         <span className="agent-error" role="alert">

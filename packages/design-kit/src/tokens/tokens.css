@@ -25,6 +25,11 @@
   --dd-on-accent: #ffffff;
   --dd-ring: #3b82f6;
 
+  /* 에이전트 (Agent — 보고 있음 · 사용 중 등 AI 전용 색 축) */
+  --dd-agent: #7c3aed;
+  --dd-agent-soft: rgba(124, 58, 237, 0.08);
+  --dd-on-agent: #ffffff;
+
   /* 범용 상태 (Semantic Status) */
   --dd-info: #0284c7;
   --dd-info-soft: #f0f9ff;
@@ -61,8 +66,9 @@
 
   /* 층위 (z-index) */
   --dd-z-floating: 20;
-  --dd-z-popover: 40;
-  --dd-z-modal: 60;
+  --dd-z-modal: 40;
+  /* 대화 상자 안에서 여는 메뉴와 선택 칸이 가려지지 않게 위에 둔다 */
+  --dd-z-popover: 60;
   --dd-z-toast: 80;
   --dd-z-tooltip: 100;
 
@@ -116,6 +122,10 @@
   --dd-selection-soft: color-mix(in srgb, var(--dd-accent) 14%, transparent);
   --dd-on-accent: #ffffff;
   --dd-ring: #6797fa;
+
+  --dd-agent: #a78bfa;
+  --dd-agent-soft: rgba(167, 139, 250, 0.14);
+  --dd-on-agent: #1e1033;
 
   --dd-info: #38bdf8;
   --dd-info-soft: rgba(56, 189, 248, 0.14);

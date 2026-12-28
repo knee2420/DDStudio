@@ -34,6 +34,8 @@ export type FoundText = z.infer<typeof SearchFiles.output>;
 export const GetDocumentLinks = defineRequest('workbench.index.links', { uri: Uri }, { links: DocumentLinks });
 export const GetBrokenLinks = defineRequest('workbench.index.brokenLinks', {}, { broken: BrokenLinks });
 export const GetIndexStatus = defineRequest('workbench.index.status', {}, { status: IndexStatus });
+/** 파일과 어긋났을 때. 지우고 처음부터 다시 만든다. 파일은 건드리지 않는다 */
+export const RebuildIndex = defineRequest('workbench.index.rebuild', {});
 /** 옮기기 전에 묻는다. saved는 방금 저장해 색인이 아직 모를 수 있는 문서 */
 export const PlanLinkFixes = defineRequest('workbench.index.planFixes', { from: Uri, to: Uri, saved: z.array(Uri) }, { fixes: z.array(LinkFix) });
 /** 옮긴 뒤에 부른다. 고칠 것이 없어도 색인이 새 이름을 바로 알게 된다 */
@@ -51,6 +53,7 @@ export interface ISearchIndexService {
   search(query: { text: string; matchCase: boolean }, signal?: AbortSignal): Promise<FoundText>;
   linksOf(uri: Uri): Promise<DocumentLinks>;
   brokenLinks(): Promise<BrokenLinks>;
+  rebuild(): Promise<void>;
   planFixes(move: FileMove, saved: readonly Uri[]): Promise<LinkFix[]>;
   fix(move: FileMove, fixes: readonly LinkFix[]): Promise<{ links: number; documents: number; failed: Uri[] }>;
 }

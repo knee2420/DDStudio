@@ -348,6 +348,10 @@ class SourceHostService extends Disposable implements ISourceHostService {
   async getPieces(ids: readonly PieceId[]): Promise<Piece[]> {
     return parsePieces(await this.database.pieces.get(ids));
   }
+  async searchPieces(query: { terms: readonly string[]; sourceIds: readonly SourceId[]; limit: number }): Promise<{ pieces: Piece[]; total: number }> {
+    const { pieces, total } = await this.database.pieces.search(query);
+    return { pieces: parsePieces(pieces), total };
+  }
   async fixPiece(pieceId: PieceId, text: string | null, by: 'agent' | 'user'): Promise<Piece> {
     const [piece] = await this.getPieces([pieceId]);
     if (!piece) throw new AppError('not_found', '없는 글 조각입니다');

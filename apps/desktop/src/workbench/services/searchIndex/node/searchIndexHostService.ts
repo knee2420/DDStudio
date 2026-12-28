@@ -11,16 +11,18 @@ import { registerSingleton } from '../../../../platform/instantiation/common/ext
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
 import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
-import { IDatabase } from '../../../../platform/storage/common/storage';
+import { IIndexStorageService } from '../../../../platform/storage/common/indexStorage';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { IWorkspaceHostService, type HostWorkspace } from '../../../../platform/workspaces/common/workspaces';
-import { FixLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, IndexStatusChanged, LinksChanged, PlanLinkFixes, SearchFiles, type LinkFix } from '../common/searchIndex';
+import { FixLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, IndexStatusChanged, LinksChanged, PlanLinkFixes, RebuildIndex, SearchFiles, type LinkFix } from '../common/searchIndex';
 
 /** 열린 작업 폴더의 색인. 찾기와 문서 사이의 링크는 모두 여기에 묻는다 */
 export const ISearchIndexHostService = createServiceIdentifier<ISearchIndexHostService>('searchIndexHostService');
 export interface ISearchIndexHostService {
   /** 열린 폴더의 것. 없으면 `not_found` */
   readonly current: SearchIndex;
+  /** 지우고 파일에서 처음부터 다시 만든다 */
+  rebuild(): void;
   /** 옮긴 뒤에 문서의 링크를 고친다. 고치지 못한 문서는 failed에 담는다 */
   fix(fixes: readonly LinkFix[]): Promise<{ links: number; documents: number; failed: Uri[] }>;
 }
@@ -46,12 +48,12 @@ function filesOf(provider: FileSystemProvider): IndexFiles {
   };
 }
 
-const storeOf = ({ index }: IDatabase, workspaceId: string): IndexStore => ({
+const storeOf = (store: ReturnType<IIndexStorageService['open']>): IndexStore => ({
   // 우리가 담은 것이고, 모양이 바뀌면 버전이 달라 다시 뽑는다
-  load: async () => (await index.load(workspaceId)) as IndexRecord[],
-  put: (entries) => index.put(workspaceId, entries.map(({ record, terms }) => ({ path: record.path, terms, body: record }))),
-  remove: (paths) => index.remove(workspaceId, paths),
-  find: (terms) => index.find(workspaceId, terms),
+  load: async () => (await store.load()) as IndexRecord[],
+  put: (entries) => store.put(entries.map(({ record, terms }) => ({ path: record.path, terms, body: record }))),
+  remove: (paths) => store.remove(paths),
+  find: (terms) => store.find(terms),
 });
 
 export class SearchIndexHostService extends Disposable implements ISearchIndexHostService {
@@ -61,7 +63,7 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
   constructor(
     private readonly workspaces: IWorkspaceHostService,
     private readonly files: IFileHostService,
-    private readonly database: IDatabase,
+    private readonly storage: IIndexStorageService,
     private readonly telemetry: ITelemetryService,
     private readonly channel: Pick<IWindowChannel, 'notify'>,
   ) {
@@ -85,13 +87,27 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
     this.open.clear();
     this.index = null;
     if (!workspace) return;
-    const report = (error: unknown) => this.workspaces.current === workspace && onUnexpectedError(error);
-    const index = createSearchIndex({ files: filesOf(workspace.files), store: storeOf(this.database, workspace.id), extractorFor, createResolver: createLinkResolver, version: EXTRACTOR_VERSION, onError: report });
+    const store = this.storage.open(workspace.id);
+    // 닫은 뒤에 끝나는 일은 실패해도 된다
+    const report = (error: unknown) => this.index === index && onUnexpectedError(error);
+    const index: SearchIndex = createSearchIndex({ files: filesOf(workspace.files), store: storeOf(store), extractorFor, createResolver: createLinkResolver, version: EXTRACTOR_VERSION, onError: report });
     this.index = index;
     this.open.add(toDisposable(index.onDidChange((status) => this.channel.notify(IndexStatusChanged, { status }))));
     this.open.add(toDisposable(index.onDidChangeLinks(() => this.channel.notify(LinksChanged, {}))));
-    this.open.add(index);
+    this.open.add(
+      toDisposable(() => {
+        index.dispose();
+        store.close();
+      }),
+    );
     this.telemetry.measure('index.open', () => index.open()).catch(report);
+  }
+
+  rebuild(): void {
+    const workspace = this.workspaces.require();
+    this.use(null);
+    this.storage.delete(workspace.id);
+    this.use(workspace);
   }
 
   async fix(fixes: readonly LinkFix[]) {
@@ -125,7 +141,7 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
     }
   }
 }
-registerSingleton(ISearchIndexHostService, SearchIndexHostService, [IWorkspaceHostService, IFileHostService, IDatabase, ITelemetryService, IWindowChannel]);
+registerSingleton(ISearchIndexHostService, SearchIndexHostService, [IWorkspaceHostService, IFileHostService, IIndexStorageService, ITelemetryService, IWindowChannel]);
 
 class SearchIndexHost extends Disposable {
   constructor(channel: IWindowChannel, indexes: ISearchIndexHostService, workspaces: IWorkspaceHostService) {
@@ -142,6 +158,7 @@ class SearchIndexHost extends Disposable {
         return { links: { from: from.map(({ path, places }) => ({ uri: path, places: places.map((place) => toReadable(path, place)) })), to: to.map(({ target, path }) => ({ target, uri: path })) } };
       }),
     );
+    this.register(channel.handle(RebuildIndex, () => indexes.rebuild()));
     this.register(channel.handle(GetBrokenLinks, async () => ({ broken: (await indexes.current.brokenLinks()).map(({ path, targets }) => ({ uri: path, targets })) })));
     this.register(channel.handle(GetIndexStatus, () => ({ status: workspaces.current ? indexes.current.status : { phase: 'ready' as const, done: 0, total: 0 } })));
     this.register(

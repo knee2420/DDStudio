@@ -170,16 +170,15 @@ export interface IndexEntry {
   body: unknown;
 }
 
-/** 작업 폴더의 파일에서 뽑아 둔 색인. 본문은 담지 않는다 */
-export interface IndexRepo {
-  load(workspaceId: string): Promise<unknown[]>;
+/** 작업 폴더 하나에서 뽑아 둔 색인. 폴더마다 파일이 따로다. 본문은 담지 않는다 */
+export interface IndexStore {
+  load(): Promise<unknown[]>;
   /** 같은 경로의 것은 바꾼다 */
-  put(workspaceId: string, entries: readonly IndexEntry[]): Promise<void>;
-  remove(workspaceId: string, paths: readonly string[]): Promise<void>;
+  put(entries: readonly IndexEntry[]): Promise<void>;
+  remove(paths: readonly string[]): Promise<void>;
   /** 조각이 모두 든 파일의 경로 */
-  find(workspaceId: string, terms: readonly string[]): Promise<string[]>;
-  /** 그 작업 폴더의 것을 모두 지운다 */
-  clear(workspaceId: string): Promise<void>;
+  find(terms: readonly string[]): Promise<string[]>;
+  close(): void;
 }
 
 export interface StoreOverview {
@@ -215,7 +214,6 @@ export interface LocalStore {
   readonly workspaces: WorkspaceRepo;
   readonly records: RecordRepos;
   readonly pieces: PieceRepo;
-  readonly index: IndexRepo;
   readonly diagnostics: StoreDiagnostics;
   /** 이번에 열면서 만든 마이그레이션 전 백업 파일. 없으면 null */
   readonly preMigrationBackup: string | null;

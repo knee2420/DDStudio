@@ -37,7 +37,9 @@ if (task) {
 
 ## 기록 표
 
-번호 하나에 내용 하나를 담는 표(`runs`, `claims`, `marks` …)는 모두 `store.records.<표>`로 다룹니다. 찾을 때 쓰는 칸만 `RECORD_TABLES`에 적고, 내용의 모양은 앱이 검사합니다. 자료의 글 조각은 `store.pieces`가 찾기 색인과 함께 맡습니다. 작업 폴더의 글을 찾는 색인은 `store.index`에 있고, `search-index` 패키지가 여기에 담습니다. 지워져도 파일에서 다시 만듭니다.
+번호 하나에 내용 하나를 담는 표(`runs`, `claims`, `marks` …)는 모두 `store.records.<표>`로 다룹니다. 찾을 때 쓰는 칸만 `RECORD_TABLES`에 적고, 내용의 모양은 앱이 검사합니다. 자료의 글 조각은 `store.pieces`가 찾기 색인과 함께 맡습니다. 
+
+작업 폴더의 글을 찾는 색인은 이 DB에 두지 않습니다. `openIndexStore(path)`가 **작업 폴더마다 파일 하나**를 열고, `search-index` 패키지가 여기에 담습니다. 지워도 파일에서 다시 만드는 것이라, 깨졌거나 표의 모양이 다르면 묻지 않고 새로 만듭니다.
 
 ## 마이그레이션 더하기
 

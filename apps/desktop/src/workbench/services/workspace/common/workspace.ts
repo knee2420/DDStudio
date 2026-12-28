@@ -8,7 +8,7 @@ import type { WorkspaceEntry } from '../../../../platform/workspaces/common/work
 
 export const OpenWorkspace = defineCommand<{ id: string | null }, { workspace: WorkspaceInfo | null }>('workspace.open');
 
-/** 최근 폴더를 보고, 새로 만들고, 목록에서 빼는 창. 맡는 것은 contrib/workspaces다 */
+/** 폴더를 보고, 만들고, 이름을 바꾸고, 옮기고, 목록에서 빼는 창. 맡는 것은 contrib/workspaces다 */
 export const ManageWorkspaces = defineCommand('workspace.manage');
 
 export interface WorkspaceState {
@@ -36,6 +36,12 @@ export interface IWorkspaceService {
   /** 둘 곳을 고르면 빈 폴더를 만들어 연다. 그만두면 null */
   create(name: string): Promise<WorkspaceInfo | null>;
   list(): Promise<WorkspaceEntry[]>;
-  /** 최근 목록에서 뺀다. 폴더는 그대로 둔다 */
+  /** 진짜 폴더의 이름이 바뀐다. 대화와 마킹은 이어진다. 그만두면 null */
+  rename(id: string, name: string): Promise<WorkspaceInfo | null>;
+  /** 옮길 곳을 고르는 창을 띄운다. 그만두면 null */
+  move(id: string): Promise<WorkspaceInfo | null>;
+  /** 밖에서 옮겨 잃어버린 폴더를 다시 고르는 창을 띄운다. 그만두면 null */
+  relink(id: string): Promise<WorkspaceInfo | null>;
+  /** 목록에서 빼고 색인을 지운다. 폴더와 대화는 그대로 둔다 */
   forget(id: string): Promise<void>;
 }

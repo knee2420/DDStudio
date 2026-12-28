@@ -40,7 +40,7 @@ export interface AgentThreadProps extends ComposerProps {
 /** 대화 목록 + 승인 바 + 입력창 */
 export function AgentThread({ empty, aboveComposer, ...props }: AgentThreadProps) {
   const m = useMessages();
-  const { messages, loading } = useConversationState();
+  const { messages, loading, phase } = useConversationState();
   return (
     <ThreadPrimitive.Root className="agent-thread" aria-label={m.thread} role="region">
       <div className="agent-scroll">
@@ -60,6 +60,12 @@ export function AgentThread({ empty, aboveComposer, ...props }: AgentThreadProps
           <Button size="sm" variant="ghost"><TextQuote size={14} aria-hidden />{m.quote}</Button>
         </SelectionToolbarPrimitive.Quote>
       </SelectionToolbarPrimitive.Root>
+      {phase === 'running' && (
+        <div className="agent-running" role="status">
+          <Spinner size="sm" label={m.thinking} />
+          <span>{m.thinking}</span>
+        </div>
+      )}
       {aboveComposer}
       <ApprovalBar />
       <Composer {...props} />

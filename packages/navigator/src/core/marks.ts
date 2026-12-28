@@ -7,6 +7,17 @@ export interface TreeMark {
   label: string;
 }
 
+/** 줄 왼쪽 가장자리 선과 옅은 배경으로 표시하는 보조 상태. 폴더 점 계산에는 들어가지 않는다 */
+export interface TreeEdgeMark {
+  tone: 'agent' | 'accent';
+  /** 전체 선택(full) vs 하위 일부만 선택(partial) */
+  variant?: 'full' | 'partial';
+  /** true면 이 폴더 아래의 하위 항목에도 같은 표시를 상속한다 */
+  inherit?: boolean;
+  pulse?: boolean;
+  label: string;
+}
+
 export interface FolderMark {
   /** 안의 표시가 모두 같은 색이면 그 색, 섞였으면 warning */
   tone: TreeMark['tone'];

@@ -2,7 +2,7 @@ import './workbench.css';
 import { Button } from 'design-kit/core/inputs/button';
 import { StrictMode, useEffect, useMemo, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
-import { WorkspaceShell, type ActivityBarItem } from 'workspace-layout/react';
+import { WorkspaceShell, type ActivityBarItem, type TabAccent } from 'workspace-layout/react';
 import { useObservable } from '../../base/browser/useObservable';
 import { ICommandService } from '../../platform/commands/common/commands';
 import { ServiceProvider, useService, useServices } from '../../platform/instantiation/browser/serviceContext';
@@ -10,6 +10,7 @@ import type { IInstantiationService } from '../../platform/instantiation/common/
 import { product } from '../../platform/product/common/product';
 import { ISettingsService } from '../../platform/settings/common/settings';
 import { getPanels, getViews, type PanelDescriptor } from '../common/views';
+import { ITabDecorationsService } from '../services/tabDecorations/common/tabDecorations';
 import { IWorkspaceService, ManageWorkspaces, OpenWorkspace } from '../services/workspace/common/workspace';
 import { ThemeSetting } from './actions/layoutActions';
 import { Icon } from './icons';
@@ -55,8 +56,16 @@ function useTheme(): void {
 function Shell() {
   const layout = useService(ILayoutService);
   const commands = useService(ICommandService);
+  const tabDecorations = useObservable(useService(ITabDecorationsService).decorations);
   const services = useServices();
   const components = useMemo(() => Object.fromEntries(getPanels().map((panel) => [panel.type, toDockPanel(panel)])), []);
+  const tabAccents = useMemo(() => {
+    const map = new Map<string, TabAccent>();
+    for (const [key, { agent, label }] of tabDecorations) {
+      if (agent !== undefined) map.set(key, { tone: 'agent', pulse: agent === 'active', label });
+    }
+    return map;
+  }, [tabDecorations]);
   const shellServices = useMemo(
     () => ({
       onBeforeClose: layout.mayClose.bind(layout),
@@ -85,6 +94,7 @@ function Shell() {
       rightSidebarContent={<RightSidebar />}
       onReady={(handle) => layout.attach(handle)}
       onCommandPaletteOpen={() => commands.run(ShowCommands)}
+      tabAccents={tabAccents}
     />
   );
 }

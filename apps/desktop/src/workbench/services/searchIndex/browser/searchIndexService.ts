@@ -7,7 +7,7 @@ import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import type { FileMove } from '../../files/common/fileService';
 import {
-  FixLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, IndexStatusChanged, ISearchIndexService, LinksChanged, PlanLinkFixes, SearchFiles,
+  FixLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, IndexStatusChanged, ISearchIndexService, LinksChanged, PlanLinkFixes, RebuildIndex, SearchFiles,
   type BrokenLinks, type DocumentLinks, type FoundText, type IndexStatus, type LinkFix,
 } from '../common/searchIndex';
 
@@ -36,6 +36,9 @@ class SearchIndexService extends Disposable implements ISearchIndexService {
   }
   async brokenLinks(): Promise<BrokenLinks> {
     return (await this.channel.call(GetBrokenLinks, {})).broken;
+  }
+  async rebuild(): Promise<void> {
+    await this.channel.call(RebuildIndex, {});
   }
   async planFixes({ from, to }: FileMove, saved: readonly Uri[]): Promise<LinkFix[]> {
     // 큰 폴더를 처음 색인하는 중이면 끝날 때까지 기다린다

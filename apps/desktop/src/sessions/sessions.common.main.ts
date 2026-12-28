@@ -9,6 +9,7 @@ import './contrib/chat/browser/chat.contribution';
 import './contrib/contextSources/browser/tabs.contribution';
 import './contrib/contextSources/browser/resources.contribution';
 import './contrib/contextSources/browser/web.contribution';
+import './contrib/contextSources/browser/contextDecorations.contribution';
 import './contrib/agentSettings/browser/agentSettings.contribution';
 import './contrib/agentTrace/browser/agentTrace.contribution';
 import './contrib/asks/browser/asks.contribution';

@@ -19,11 +19,12 @@ function SourceChip({ source }: { source: ContextSource }) {
   useObservable(source.changes?.(services) ?? STILL);
   const value: unknown = contexts.valueOf(source);
   const isInitial = contexts.isInitial(source);
+  const isActive = source.isActive ? source.isActive(services, value) : !isInitial;
   const summary = source.summarize(services, value);
   const { title, detail, icon, Panel } = source;
   return (
     <Popover.Root>
-      <Popover.Trigger render={<Button size="xs" variant="outline" className="app-context-chip" data-changed={!isInitial || undefined} aria-label={`${title}: ${summary}`} title={detail} />}>
+      <Popover.Trigger render={<Button size="xs" variant="outline" className="app-context-chip" data-active={isActive || undefined} aria-label={`${title}: ${summary}`} title={detail} />}>
         <Icon name={icon} size={12} /><span>{summary}</span>
       </Popover.Trigger>
       <Popover.Portal>

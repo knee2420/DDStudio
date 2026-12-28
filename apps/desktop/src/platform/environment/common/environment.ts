@@ -4,6 +4,8 @@ import { createServiceIdentifier } from '../../instantiation/common/instantiatio
 export const IEnvironmentService = createServiceIdentifier<IEnvironmentService>('environmentService');
 export interface IEnvironmentService {
   readonly databasePath: string;
+  /** 작업 폴더마다의 색인. 지워도 다시 만든다 */
+  readonly indexesPath: string;
   readonly backupsPath: string;
   readonly logPath: string;
   /** 잰 것을 남길 폴더. null이면 재지 않는다. 개발 중이거나 `--telemetry`로 켰을 때만 있다 */

@@ -1,0 +1,33 @@
+import { toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
+import { ObservableValue, type IObservable } from '../../../../base/common/observable';
+import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
+import { ITabDecorationsService, mergeTabDecoration, type TabDecoration, type TabDecorations } from '../common/tabDecorations';
+
+class TabDecorationsService implements ITabDecorationsService {
+  readonly decorations = new ObservableValue<TabDecorations>(new Map());
+  private readonly providers = new Set<{ provider: IObservable<TabDecorations>; order: number }>();
+
+  addProvider(provider: IObservable<TabDecorations>, order: number): IDisposable {
+    const entry = { provider, order };
+    this.providers.add(entry);
+    const subscription = provider.onDidChange(() => this.refresh());
+    this.refresh();
+    return toDisposable(() => {
+      subscription.dispose();
+      this.providers.delete(entry);
+      this.refresh();
+    });
+  }
+
+  private refresh(): void {
+    const merged = new Map<string, TabDecoration>();
+    for (const { provider } of [...this.providers].sort((a, b) => a.order - b.order)) {
+      for (const [key, own] of provider.get()) {
+        const below = merged.get(key);
+        merged.set(key, below ? mergeTabDecoration(below, own) : own);
+      }
+    }
+    this.decorations.set(merged);
+  }
+}
+registerSingleton(ITabDecorationsService, TabDecorationsService, []);

@@ -1,15 +1,24 @@
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { PanelIconKey } from '../common/panelRegistry';
 import { renderPanelIcon } from './icons';
+
+export interface TabAccent {
+  tone: 'agent' | 'accent';
+  pulse?: boolean;
+  label?: string;
+}
+
+export const TabAccentContext = createContext<ReadonlyMap<string, TabAccent> | undefined>(undefined);
 
 export interface TabParamsMeta {
   iconKey?: PanelIconKey;
   dirty?: boolean;
   pinned?: boolean;
   preview?: boolean;
+  uri?: string;
 }
 
 export interface CustomTabContextCallbacks {
@@ -25,6 +34,8 @@ export function createCustomTab(callbacks: CustomTabContextCallbacks = {}) {
   return function CustomTab(props: IDockviewPanelHeaderProps<TabParamsMeta>) {
     const [title, setTitle] = useState(props.api.title ?? props.api.id);
     const meta = (props.params ?? {}) as TabParamsMeta;
+    const accents = useContext(TabAccentContext);
+    const accent = accents?.get(props.api.id) ?? (typeof meta.uri === 'string' ? accents?.get(meta.uri) : undefined);
 
     useEffect(() => {
       setTitle(props.api.title ?? props.api.id);
@@ -50,6 +61,9 @@ export function createCustomTab(callbacks: CustomTabContextCallbacks = {}) {
               className="dd-ws-tab"
               data-preview={meta.preview ? 'true' : undefined}
               data-pinned={meta.pinned ? 'true' : undefined}
+              data-accent={accent?.tone}
+              data-accent-pulse={accent?.pulse || undefined}
+              title={accent?.label}
             >
               <span className="dd-ws-tab-icon">{renderPanelIcon(meta.iconKey, 13)}</span>
               <span className="dd-ws-tab-title">{title}</span>

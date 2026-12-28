@@ -6,6 +6,8 @@ export interface IEnvironmentService {
   readonly databasePath: string;
   readonly backupsPath: string;
   readonly logPath: string;
+  /** 잰 것을 남길 폴더. null이면 재지 않는다. 개발 중이거나 `--telemetry`로 켰을 때만 있다 */
+  readonly telemetryPath: string | null;
   readonly snapshotsPath: string;
   readonly sourcesPath: string;
   readonly imagesPath: string;

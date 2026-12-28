@@ -22,6 +22,14 @@ describe('재기', () => {
     await telemetry.measure('그만', () => Promise.reject(new DOMException('', 'AbortError'))).catch(() => undefined);
     expect(span('그만')).toMatchObject({ status: 'cancelled', error: null, attributes: {} });
   });
+  it('이미 시작한 일은 그때부터 잰다', () => {
+    const { telemetry, span } = setup({ userTimings: true });
+    const at = Date.now() - 500;
+    telemetry.start('켜기', { at }).end();
+    expect(span('켜기').at).toBe(at);
+    expect(span('켜기').durationMs).toBeGreaterThanOrEqual(499);
+    expect(span('켜기').durationMs).toBeLessThan(1500);
+  });
   it('안쪽을 잴 때 받은 것으로 재면 어디서든 안에 놓인다', async () => {
     const { telemetry, path } = setup();
     await telemetry.measure('열기', async (opening) => {

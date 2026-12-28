@@ -5,6 +5,7 @@ import type { IpcMainService } from '../../ipc/electron-main/ipcMainService';
 import type { LifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService';
 import type { ILogService } from '../../log/common/log';
 import { product } from '../../product/common/product';
+import { APP_FLOW, TELEMETRY_PARAM, type ITelemetryService } from '../../telemetry/common/telemetry';
 
 export interface WindowOptions {
   /** 화면의 주소 */
@@ -22,6 +23,7 @@ export class WindowsMainService extends Disposable {
     private readonly lifecycle: LifecycleMainService,
     private readonly environment: IEnvironmentService,
     private readonly log: ILogService,
+    private readonly telemetry: ITelemetryService,
   ) {
     super();
   }
@@ -32,6 +34,7 @@ export class WindowsMainService extends Disposable {
       if (!this.environment.headless) this.window.show();
       return;
     }
+    const showing = this.telemetry.flows.within(APP_FLOW).start('app.window');
     const window = new BrowserWindow({
       width: 1440,
       height: 900,
@@ -47,6 +50,7 @@ export class WindowsMainService extends Disposable {
     // 창 제목은 product.json에서만 정한다. 화면(HTML)의 제목이 덮어쓰지 못하게 막는다
     window.on('page-title-updated', (event) => event.preventDefault());
     window.once('ready-to-show', () => {
+      showing.end();
       if (!this.environment.headless) window.show();
     });
 
@@ -70,6 +74,14 @@ export class WindowsMainService extends Disposable {
       connection.dispose();
       this.window = null;
     });
-    window.loadURL(this.options.url).catch((error: unknown) => this.log.error('화면을 열지 못했습니다', error));
+    window.loadURL(this.pageUrl()).catch((error: unknown) => this.log.error('화면을 열지 못했습니다', error));
+  }
+
+  /** 화면은 켜지기 전부터 재야 하므로, 잴지와 앱 켜기의 이음표를 주소로 넘긴다 */
+  private pageUrl(): string {
+    if (!this.telemetry.enabled) return this.options.url;
+    const url = new URL(this.options.url);
+    url.searchParams.set(TELEMETRY_PARAM, this.telemetry.flows.get(APP_FLOW)?.carrier()['traceparent'] ?? '');
+    return url.href;
   }
 }

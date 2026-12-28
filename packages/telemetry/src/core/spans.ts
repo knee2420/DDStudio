@@ -70,7 +70,10 @@ export class SpanCollector implements SpanProcessor {
 
   onStart(span: Span): void {
     const { spanId, traceId } = span.spanContext();
-    this.live.set(spanId, { name: span.name, spanId, traceId, at: toMs(span.startTime), startedAt: performance.now() });
+    const at = toMs(span.startTime);
+    // 지난 시각부터 재는 것(`at`)은 그만큼 앞에서 시작한 것으로 보인다
+    const late = Date.now() - at;
+    this.live.set(spanId, { name: span.name, spanId, traceId, at, startedAt: Math.max(0, performance.now() - (late > 20 ? late : 0)) });
   }
   onEnd(span: ReadableSpan): void {
     const { spanId } = span.spanContext();

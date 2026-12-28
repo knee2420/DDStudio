@@ -66,3 +66,6 @@
 .tm-report th small {
   display: block;
 }
+
+.tm-records { display: grid; gap: 16px; }
+.tm-records-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }

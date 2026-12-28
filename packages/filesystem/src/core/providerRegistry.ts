@@ -10,10 +10,14 @@ export interface FileStat {
   version?: string;
 }
 
-export interface DirEntry {
+/** 이름만 읽은 항목 */
+export interface NamedEntry {
   path: string;
   name: string;
   kind: 'file' | 'directory';
+}
+
+export interface DirEntry extends NamedEntry {
   size: number;
   mtimeMs: number;
 }
@@ -49,7 +53,12 @@ export interface FileSystemProvider {
   readBytes: (path: string) => Promise<BinaryContent>;
   writeFile: (path: string, content: string, options?: WriteFileOptions) => Promise<FileStat>;
   writeBytes: (path: string, data: Uint8Array, options?: WriteFileOptions) => Promise<FileStat>;
+  /** 크기와 날짜까지. 파일마다 한 번씩 더 읽으므로, 필요 없으면 `listNames`를 쓴다 */
   listDir: (dirPath?: string, options?: ListDirOptions) => Promise<DirEntry[]>;
+  /** 이름과 종류만. 항목은 `listDir`과 같고 훨씬 빠르다 */
+  listNames: (dirPath?: string, options?: ListDirOptions) => Promise<NamedEntry[]>;
+  /** 목록에 보일 항목 하나. 폴더를 통째로 읽지 않는다. 없거나, 목록에서 빼는 것이거나, 대소문자가 다르면 null */
+  find: (path: string) => Promise<NamedEntry | null>;
   stat: (path: string) => Promise<FileStat>;
   exists: (path: string) => Promise<boolean>;
   mkdir: (dirPath: string) => Promise<void>;

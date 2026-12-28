@@ -7,6 +7,7 @@ import type { TextChange } from '../../../../editor/common/textModel';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
 import { ILifecycleService } from '../../../../platform/lifecycle/common/lifecycle';
+import { documentFlow, ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { mergePreferring, mergeText } from '../../../../platform/textMerge/common/textMerge';
 import { IFileService } from '../../files/common/fileService';
 import { IWorkspaceService } from '../../workspace/common/workspace';
@@ -39,6 +40,7 @@ class TextFileService extends Disposable implements ITextFileService {
     private readonly files: IFileService,
     lifecycle: ILifecycleService,
     workspaces: IWorkspaceService,
+    private readonly telemetry: ITelemetryService,
   ) {
     super();
     this.register(files.onDidChange((changes) => void this.filesChanged(changes).catch(onUnexpectedError)));
@@ -86,7 +88,8 @@ class TextFileService extends Disposable implements ITextFileService {
   }
 
   private async open(uri: Uri): Promise<Entry> {
-    const { content, version } = await this.files.read(uri);
+    const { content, version } = await this.telemetry.flows.within(documentFlow(uri)).measure('files.read', () => this.files.read(uri));
+    this.telemetry.flows.get(documentFlow(uri))?.set({ chars: content.length });
     const model = new TextFileModel(uri, content, version, (touched) => this.touched(touched));
     const entry: Entry = { model, references: 0, saving: new Debouncer(SAVE_DELAY) };
     model.onDidChange((change) => this.changed.fire({ ...change, uri }));
@@ -135,7 +138,7 @@ class TextFileService extends Disposable implements ITextFileService {
         const content = model.fileText;
         model.status.set({ kind: 'saving' });
         try {
-          const { version } = await this.files.write(uri, content, model.version);
+          const { version } = await this.telemetry.measure('files.write', { attributes: { chars: content.length } }, () => this.files.write(uri, content, model.version));
           model.version = version;
           model.savedText = content;
           model.status.set({ kind: 'saved' });
@@ -245,4 +248,4 @@ class TextFileService extends Disposable implements ITextFileService {
     model.status.set({ kind: 'deleted' });
   }
 }
-registerSingleton(ITextFileService, TextFileService, [IFileService, ILifecycleService, IWorkspaceService]);
+registerSingleton(ITextFileService, TextFileService, [IFileService, ILifecycleService, IWorkspaceService, ITelemetryService]);

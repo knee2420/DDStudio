@@ -16,7 +16,7 @@ function SuggestionCardPanel({ editor }: FloatingPanelProps) {
   if (!suggestion) return null;
   const { id, author, inserted, deleted } = suggestion;
   return (
-    <div className="dd-controls dd-toolbar dd-suggestion-card">
+    <div className="dd-controls dd-doc-toolbar dd-suggestion-card">
       {author && <small>{author}</small>}
       {deleted && <del>{deleted}</del>}
       {inserted && <ins>{inserted}</ins>}

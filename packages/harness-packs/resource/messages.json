@@ -1,0 +1,7 @@
+{
+  "gates": {
+    "notRead": "{tag}: 출처로 적은 리소스({path})를 실제로 열람하지 않았습니다.",
+    "noSources": "{tag}: 작성(compose) 모드에서는 최소 1개 이상의 사실 출처(sources)를 명시해야 합니다.",
+    "unsourcedNumbers": "{tag}: 근거 말뭉치에서 확인되지 않은 수치({nums})가 포함되어 있습니다."
+  }
+}

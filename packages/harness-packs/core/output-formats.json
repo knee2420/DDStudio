@@ -1,0 +1,14 @@
+{
+  "markdownPatch": {
+    "format": "unified-diff",
+    "preserveFrontmatter": true
+  },
+  "outlinePatch": {
+    "format": "node-operations",
+    "requireBaseHash": true
+  },
+  "summary": {
+    "maxBullets": 6,
+    "includeSources": true
+  }
+}

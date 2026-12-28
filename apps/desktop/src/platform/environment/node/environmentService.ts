@@ -5,6 +5,7 @@ export class EnvironmentService implements IEnvironmentService {
   readonly databasePath: string;
   readonly backupsPath: string;
   readonly logPath: string;
+  readonly telemetryPath: string | null;
   readonly snapshotsPath: string;
   readonly sourcesPath: string;
   readonly imagesPath: string;
@@ -18,6 +19,7 @@ export class EnvironmentService implements IEnvironmentService {
     this.databasePath = join(userDataPath, 'store.db');
     this.backupsPath = join(userDataPath, 'backups');
     this.logPath = join(userDataPath, 'logs', 'main.log');
+    this.telemetryPath = args.includes('--telemetry') || env['ELECTRON_RENDERER_URL'] ? join(userDataPath, 'telemetry') : null;
     this.snapshotsPath = join(userDataPath, 'snapshots');
     this.sourcesPath = join(userDataPath, 'sources');
     this.imagesPath = join(userDataPath, 'images');

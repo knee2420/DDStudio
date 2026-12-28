@@ -35,6 +35,7 @@
     "dev-book": "workspace:*",
     "eslint": "10.17.0",
     "eslint-plugin-boundaries": "7.4.5",
+    "harness-packs": "workspace:*",
     "lucide-react": "1.95.0",
     "pipeline": "workspace:*",
     "playwright": "1.66.1",

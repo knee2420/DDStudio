@@ -58,3 +58,22 @@ it('재는 도중에 그만두면 결과 없이 편집기를 치운다', { timeo
   expect(document.querySelector('.tm-stage .tiptap')).toBeNull();
   expect(document.querySelector('.tm-report')).toBeNull();
 });
+
+it('앱이 남긴 파일들을 넣으면 흩어진 기록이 한 흐름으로 이어지고, 조건으로 거른다', async () => {
+  close = openBook(App, 'records');
+  const span = (name: string, spanId: string, parentId: string | null, traceId: string, commit: string, status = 'ok') =>
+    JSON.stringify({ kind: 'span', service: 'window', scope: 'telemetry', name, at: 1000, durationMs: 20, traceId, spanId, parentId, status, error: null, attributes: { commit, build: 'dev' }, events: [] });
+  const failed = span('files.read', 'b', 'a', 't1', 'aaa', 'error');
+  const file = (name: string, ...lines: string[]) => new File([lines.join('\n')], name);
+  await page.getByLabelText('파일').upload([
+    file('records.jsonl', span('editor.open', 'a', null, 't1', 'aaa'), '{"깨진'),
+    file('records.jsonl.1', failed),
+    // errors 폴더에도 같은 줄이 있다
+    file('errors.jsonl', failed, span('editor.open', 'c', null, 't2', 'bbb')),
+  ]);
+  await expect.element(page.getByText(/기록 3개.*읽지 못한 줄 1개/)).toBeVisible();
+  const rows = page.getByRole('list', { name: '걸린 시간' });
+  await page.getByLabelText('조건').selectOptions('aaa · 개발 서버 (2)');
+  await expect.element(page.getByText(/기록 2개/)).toBeVisible();
+  for (const name of ['editor.open', 'files.read']) await expect.element(rows.getByText(name, { exact: true })).toBeVisible();
+});

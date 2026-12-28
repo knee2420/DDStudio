@@ -1,0 +1,8 @@
+{
+  "name": "authoring",
+  "version": "1.0.0",
+  "description": "Markdown · Outline 변경안 검증 게이트 및 인라인 빠른 지시 명세",
+  "proposal": "proposal.json",
+  "inlineActions": "inline-actions.json",
+  "messages": ["messages.json"]
+}

@@ -1,0 +1,17 @@
+{
+  "gates": {
+    "tag": "후보 #{n}",
+    "tagTitle": " ({title})",
+    "emptyTargets": "{tag}: 수정 대상 내용이 비어 있습니다.",
+    "targetMissing": "{tag}: 대상({tid})이 현재 문서에 존재하지 않습니다.",
+    "outOfTarget": "{tag}: 지정된 대상({target}) 밖의 항목({tid})을 수정했습니다.",
+    "outOfScope": "{tag}: 허용된 작업 범위({scope}) 밖의 항목({tid})을 수정했습니다.",
+    "locked": "{tag}: 잠금 처리된 항목({tid})은 수정할 수 없습니다.",
+    "tooLong": "{tag}: {tid} 분량({chars}자)이 상한({limit}자)을 초과했습니다.",
+    "restyleLostNumbers": "{tag}: 서식 정리(restyle) 중 기존 수치({nums})가 누락되었습니다 ({tid}).",
+    "restyleKept": "{tag}: {tid} 어휘 보존율({keptPct}%)이 기준보다 낮습니다.",
+    "restoreNoSource": "{tag}: 되돌리기(restore) 모드인데 원본 이력 출처(rev:/orig:)가 없습니다.",
+    "restoreDiffers": "{tag}: 되돌리기(restore) 결과가 원본 이력과 다릅니다 (최대 유사도 {bestPct}%).",
+    "duplicate": "후보 #{i}과 후보 #{j}의 유사도({simPct}%)가 너무 높습니다. 서로 다른 대안을 제시하세요."
+  }
+}

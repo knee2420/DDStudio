@@ -1,0 +1,23 @@
+[
+  {
+    "name": "outline.get_tree",
+    "description": "현재 .outline 파일의 노드 트리와 서브트리 baseHash를 조회한다.",
+    "risk": "read",
+    "execution": "client",
+    "parameters": { "path": "string", "rootNodeId": "string?" }
+  },
+  {
+    "name": "outline.select_nodes",
+    "description": "편집기에서 특정 아웃라인 불릿 노드로 포커스를 이동한다.",
+    "risk": "ui",
+    "execution": "client",
+    "parameters": { "path": "string", "nodeIds": "string[]" }
+  },
+  {
+    "name": "outline.propose_patch",
+    "description": "아웃라인 불릿 추가·수정·이동·삭제 패치를 Staged 큐에 제출한다.",
+    "risk": "stage",
+    "execution": "client",
+    "parameters": { "path": "string", "baseHash": "string", "targetNodeIds": "string[]", "ops": "array" }
+  }
+]

@@ -196,3 +196,39 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+
+/* Full AI Composer 3-pane playground */
+.ar-composer-workbench {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 390px;
+  gap: var(--dd-space-2);
+  height: 620px;
+}
+
+.ar-workbench-pane {
+  min-height: 0;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ar-editor-mock {
+  padding: var(--dd-space-3);
+  gap: var(--dd-space-3);
+  overflow-y: auto;
+}
+
+.ar-staged-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--dd-warning);
+  background: var(--dd-warning-soft);
+  font-size: var(--dd-ui-size-xs);
+}

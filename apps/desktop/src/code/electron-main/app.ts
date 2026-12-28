@@ -22,6 +22,8 @@ import { NativeHostMainService } from '../../platform/native/electron-main/nativ
 import { appUrl, serveApp, serveWorkspaceFiles } from '../../platform/protocol/electron-main/protocolMainService';
 import { IDatabase } from '../../platform/storage/common/storage';
 import { openDatabase } from '../../platform/storage/node/databaseService';
+import { APP_FLOW, AppendTelemetry, AppShown, createIpcMeter, ITelemetryService, NoTelemetry } from '../../platform/telemetry/common/telemetry';
+import type { TelemetryHost } from '../../platform/telemetry/node/telemetryHostService';
 import { IUtilityProcess } from '../../platform/utilityProcess/node/utilityProcess';
 import { UtilityProcessMainService } from '../../platform/utilityProcess/electron-main/utilityProcessMainService';
 import { WindowsMainService } from '../../platform/windows/electron-main/windowsMainService';
@@ -32,17 +34,31 @@ export class Application {
   private readonly store = new DisposableStore();
   private database: LocalStore | undefined;
   private windows: WindowsMainService | undefined;
+  private telemetryHost: TelemetryHost | undefined;
 
   async start(): Promise<void> {
     const environment = new EnvironmentService(app.getPath('userData'), process.argv, process.env);
     const log = new FileLogService(environment.logPath);
-    setUnexpectedErrorHandler((error) => log.error('받는 곳이 없는 실패', error));
-    process.on('unhandledRejection', (error) => log.error('받는 곳이 없는 실패', error));
+    const startedAt = Date.now();
+    const telemetry = await this.startTelemetry(environment.telemetryPath);
+    const unexpected = (error: unknown) => {
+      log.error('받는 곳이 없는 실패', error);
+      telemetry.log.error('받는 곳이 없는 실패', error);
+    };
+    setUnexpectedErrorHandler(unexpected);
+    process.on('unhandledRejection', unexpected);
+
+    // 앱 켜기는 프로그램이 뜬 때부터 쓸 수 있는 화면이 보일 때까지다. 끝은 화면이 알려 준다
+    const processAt = process.getCreationTime() ?? startedAt;
+    const opening = telemetry.flows.begin(APP_FLOW, 'app.open', { at: processAt });
+    opening.start('app.boot', { at: processAt }).end();
 
     try {
-      this.database = await openDatabase(environment);
+      this.database = await opening.measure('app.database', () => openDatabase(environment));
     } catch (error) {
       log.error('DB를 열지 못했습니다', error);
+      telemetry.flows.fail(APP_FLOW, error);
+      await this.telemetryHost?.dispose();
       if (!environment.headless) dialog.showErrorBox('앱을 열지 못했습니다', `자료를 담은 파일을 열지 못했습니다.\n${(error as Error).message}\n\n기록: ${environment.logPath}`);
       app.exit(1);
       return;
@@ -52,11 +68,15 @@ export class Application {
     const devServer = process.env['ELECTRON_RENDERER_URL'];
     const pageUrl = (page: string) => (devServer ? `${devServer}/${page}` : appUrl(page));
 
-    const ipc = this.store.add(new IpcMainService());
+    const ipc = this.store.add(new IpcMainService(createIpcMeter(telemetry)));
+    ipc.on(AppendTelemetry, ({ records }) => this.telemetryHost?.receive(records));
+    ipc.on(AppShown, () => telemetry.flows.finish(APP_FLOW));
+    const preparing = opening.start('app.services');
     const services = this.store.add(
       new InstantiationService(getSingletonServices(), [
         [IEnvironmentService, environment],
         [ILogService, log],
+        [ITelemetryService, telemetry],
         [IDatabase, this.database],
         [IWindowChannel, ipc],
         [IAgentRelay, ipc.agentRelay],
@@ -74,6 +94,7 @@ export class Application {
     // 편집하기 단축키(복사, 붙여넣기)는 맥에서 메뉴가 있어야 듣는다
     if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]));
 
+    preparing.end();
     this.windows = this.store.add(
       new WindowsMainService(
         { url: pageUrl('workbench/workbench.html'), preload: join(__dirname, '../preload/preload.js') },
@@ -81,9 +102,21 @@ export class Application {
         this.store.add(new LifecycleMainService(ipc)),
         environment,
         log,
+        telemetry,
       ),
     );
     this.windows.open();
+  }
+
+  /** 개발 중이거나 `--telemetry`로 켰을 때만 재는 도구를 불러온다. 아니면 재지 않고, 켜는 시간도 늘지 않는다 */
+  private async startTelemetry(folder: string | null): Promise<ITelemetryService> {
+    if (folder === null) return new NoTelemetry();
+    const { createTelemetryHost } = await import('../../platform/telemetry/node/telemetryHostService');
+    this.telemetryHost = createTelemetryHost({
+      folder,
+      attributes: { commit: process.env.DDSTUDIO_COMMIT ?? 'unknown', run: Date.now().toString(36), build: process.env['ELECTRON_RENDERER_URL'] ? 'dev' : 'built' },
+    });
+    return this.telemetryHost.service;
   }
 
   focus(): void {
@@ -93,5 +126,6 @@ export class Application {
   async dispose(): Promise<void> {
     this.store.dispose();
     await this.database?.close();
+    await this.telemetryHost?.dispose();
   }
 }

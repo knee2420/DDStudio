@@ -45,7 +45,7 @@ export const Tabs = Node.create({
   content: 'tab+',
   isolating: true,
   parseHTML: () => [{ tag: 'div[data-tabs]' }],
-  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes({ 'data-tabs': '', class: 'dd-tabs' }, HTMLAttributes), 0],
+  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes({ 'data-tabs': '', class: 'dd-doc-tabs' }, HTMLAttributes), 0],
   ...containerBlock('tabs', [], [newTab('')]),
   addCommands: () => ({
     addTab: ({ pos, title } = {}) => ({ tr, state, dispatch }) => {

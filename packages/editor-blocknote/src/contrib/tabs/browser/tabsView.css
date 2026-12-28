@@ -10,7 +10,7 @@
   color: var(--dd-text);
   font-weight: 600;
 }
-.dd-tabs {
+.dd-doc-tabs {
   width: 100%;
 }
 .dd-tab:not(.dd-tab-open) {

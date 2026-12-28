@@ -65,7 +65,9 @@ describe('Google ADK가 스스로 잰 것 받기', () => {
       tools: [defineTool({ name: 'read_note', description: '메모 읽기', input: z.object({ path: z.string() }), effect: 'read', run: () => own.telemetry.measure('ipc files.read', () => wait(150).then(() => '비밀 본문')) })],
     });
     const types: string[] = [];
-    for await (const event of own.telemetry.measureStream('agent.task', {}, () => runtime.run({ providerId: 'google-adk', sessionId: 's', prompt: '비밀 부탁' }).events)) types.push(event.type);
+    for await (const event of own.telemetry.measureStream('agent.task', {}, () => runtime.run({ providerId: 'google-adk', sessionId: 's', prompt: '비밀 부탁' }).events)) {
+      if (event.type !== 'usage') types.push(event.type);
+    }
     expect(types).toEqual(['tool_call', 'tool_result', 'text', 'done']);
 
     const task = own.span('agent.task');

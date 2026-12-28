@@ -4,7 +4,17 @@ export { AgentUiProvider, type AgentUiProviderProps, type Suggestion } from './u
 export type { Dictation } from './ui/adapters';
 export { ApprovalBar } from './ui/ApprovalBar';
 export type { AgentCommand, ComposerProps, MentionTarget } from './ui/Composer';
+export { ComposerHeader, type ComposerHeaderProps } from './ui/ComposerHeader';
+export { ComposerSettingsBar, type ComposerSettingsBarProps } from './ui/ComposerSettingsBar';
+export { ComposerDropOverlay, ContextChipsBar, type ContextChipsBarProps } from './ui/ContextChipsBar';
 export { ConversationListPanel } from './ui/ConversationListPanel';
+export { FullComposerPanel, type FullComposerPanelProps } from './ui/FullComposerPanel';
+export { InlineSelectionBar, type InlineSelectionBarProps } from './ui/InlineSelectionBar';
 export type { Language } from './ui/messages';
+export { RichToolCard, TurnMetaLine, type RichToolCardProps } from './ui/RichToolCard';
+export { SessionDashboard, type SessionDashboardProps } from './ui/SessionDashboard';
+export { CompletionConfirm, DirectivePromptDialog, SessionToasts } from './ui/SessionOverlays';
+export { SESSION_STATUS_LABEL, SessionStatusDot, SessionTabs, type SessionTabsProps } from './ui/SessionTabs';
+export { SkillStrip, type SkillStripProps } from './ui/SkillStrip';
 export { useConversation, useConversationState } from './ui/context';
 export { TaskPanel } from './ui/TaskPanel';

@@ -18,7 +18,7 @@ registerCompareMethod({
   async run(accessor, { refs, options }, call) {
     const snapshots = accessor.get(ISnapshotHostService);
     const find = z.object(FindOptions.shape).parse({ matchCase: false, wholeWord: false, regex: false, ...options });
-    const files = new Set((await accessor.get(IWorkspaceHostService).require().files.listDir('', { recursive: true })).map((entry) => linkKey(entry.path)));
+    const files = new Set((await accessor.get(IWorkspaceHostService).require().files.listNames('', { recursive: true })).map((entry) => linkKey(entry.path)));
     const counts = { 바뀜: 0, 남음: 0, 건너뜀: 0, '깨진 링크': 0 };
     const items: CompareItem[] = [];
     for (const { id: uri } of refs) {

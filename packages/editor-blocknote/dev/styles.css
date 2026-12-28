@@ -134,7 +134,7 @@ body {
   min-width: 0;
 }
 
-.demo-body > .dd-outline {
+.demo-body > .dd-doc-outline {
   flex: 0 1 auto;
   max-width: 180px;
 }
@@ -452,7 +452,7 @@ body {
   padding-bottom: 30vh;
 }
 
-.playground > .dd-outline {
+.playground > .dd-doc-outline {
   position: sticky;
   top: 60px;
   grid-column: 4;
@@ -484,7 +484,7 @@ body {
     display: none;
   }
 
-  .playground > .dd-outline {
+  .playground > .dd-doc-outline {
     display: none;
   }
 }

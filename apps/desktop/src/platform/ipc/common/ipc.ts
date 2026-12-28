@@ -41,7 +41,8 @@ export const Bytes = z.custom<Uint8Array>((value) => value instanceof Uint8Array
 
 /** 통로를 지나가는 모양. contract가 늘어도 이 네 가지는 그대로다 */
 export type IpcMessage =
-  | { type: 'request'; id: number; name: string; input: unknown }
+  /** carrier는 잰 것을 양쪽에서 잇는 이음표다. 재지 않으면 없다 */
+  | { type: 'request'; id: number; name: string; input: unknown; carrier?: Record<string, string> }
   | { type: 'response'; id: number; output?: unknown; error?: ErrorShape }
   | { type: 'cancel'; id: number }
   | { type: 'notice'; name: string; input: unknown };
@@ -49,6 +50,12 @@ export type IpcMessage =
 export interface IpcTransport {
   send(message: IpcMessage): void;
   readonly onMessage: Event<IpcMessage>;
+}
+
+/** 부탁마다 재는 방법. 통로는 무엇으로 재는지 모른다 */
+export interface IpcMeter {
+  call<T>(name: string, work: (carrier: Record<string, string>) => Promise<T>): Promise<T>;
+  handle<T>(name: string, carrier: Record<string, string> | undefined, work: () => Promise<T>): Promise<T>;
 }
 
 export interface HandlerContext {
@@ -87,12 +94,19 @@ export class ContractPeer extends Disposable implements IContractChannel {
   private readonly handlers = new Map<string, { contract: RequestContract; handler: (input: any, context: HandlerContext) => unknown }>();
   private readonly listeners = new Map<string, { contract: NoticeContract; emitter: Emitter<any> }>();
 
-  constructor(private readonly transport: IpcTransport) {
+  constructor(
+    private readonly transport: IpcTransport,
+    private readonly meter?: IpcMeter,
+  ) {
     super();
     this.register(transport.onMessage((message) => void this.receive(message)));
   }
 
-  async call<C extends RequestContract>(contract: C, input: InputOf<C>, { signal, timeoutMs }: CallOptions = {}): Promise<OutputOf<C>> {
+  call<C extends RequestContract>(contract: C, input: InputOf<C>, options: CallOptions = {}): Promise<OutputOf<C>> {
+    return this.meter ? this.meter.call(contract.name, (carrier) => this.ask(contract, input, options, carrier)) : this.ask(contract, input, options);
+  }
+
+  private async ask<C extends RequestContract>(contract: C, input: InputOf<C>, { signal, timeoutMs }: CallOptions, carrier?: Record<string, string>): Promise<OutputOf<C>> {
     const checked = check(contract.input, contract.name, '받는 값', input);
     if (signal?.aborted) throw new AppError('cancelled', '취소했습니다');
     const id = this.nextId++;
@@ -107,7 +121,7 @@ export class ContractPeer extends Disposable implements IContractChannel {
     signal?.addEventListener('abort', onAbort, { once: true });
     const timer = timeoutMs === undefined ? undefined : setTimeout(() => giveUp(new AppError('timeout', `답이 없습니다: contract.${contract.name}`, { retryable: true })), timeoutMs);
     try {
-      this.transport.send({ type: 'request', id, name: contract.name, input: checked });
+      this.transport.send({ type: 'request', id, name: contract.name, input: checked, ...(carrier && { carrier }) });
       return check(contract.output, contract.name, '돌려주는 값', await answer.promise) as OutputOf<C>;
     } finally {
       this.waiting.delete(id);
@@ -175,7 +189,8 @@ export class ContractPeer extends Disposable implements IContractChannel {
           const entry = this.handlers.get(name);
           if (!entry) throw new AppError('not_found', `맡은 곳이 없는 contract입니다: ${name}`);
           const input = check(entry.contract.input, name, '받는 값', message.input);
-          const output = (await entry.handler(input, { signal: abort.signal })) ?? {};
+          const work = async () => entry.handler(input, { signal: abort.signal });
+          const output = (await (this.meter ? this.meter.handle(name, message.carrier, work) : work())) ?? {};
           this.transport.send({ type: 'response', id, output: check(entry.contract.output, name, '돌려주는 값', output) });
         } catch (error) {
           this.transport.send({ type: 'response', id, error: AppError.from(error).toShape() });

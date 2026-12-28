@@ -147,7 +147,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
         continue;
       }
       const { files } = this.workspaces.require();
-      const inside = await withFileErrors(() => files.listDir(target.uri!, { recursive: true })).catch(() => null);
+      const inside = await withFileErrors(() => files.listNames(target.uri!, { recursive: true })).catch(() => null);
       if (!inside) {
         skipped.push({ label: target.label, uri: target.uri, reason: '없는 문서나 폴더입니다' });
         continue;

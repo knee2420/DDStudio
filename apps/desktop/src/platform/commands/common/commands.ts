@@ -3,6 +3,7 @@ import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
 import { AppError } from '../../ipc/common/appError';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { INotificationService } from '../../notification/common/notification';
+import { ITelemetryService } from '../../telemetry/common/telemetry';
 import { createServiceIdentifier, IInstantiationService, type ServicesAccessor } from '../../instantiation/common/instantiation';
 
 /**
@@ -52,6 +53,7 @@ class CommandService implements ICommandService {
   constructor(
     private readonly services: IInstantiationService,
     private readonly notifications: INotificationService,
+    private readonly telemetry: ITelemetryService,
   ) {}
 
   run<Input, Output>(command: CommandRef<Input, Output>, ...[input]: Input extends void ? [] : [input: Input]): void {
@@ -68,7 +70,7 @@ class CommandService implements ICommandService {
   async executeById(id: string, input?: unknown): Promise<unknown> {
     const handler = commandRegistry.get(id);
     if (!handler) throw new AppError('not_found', `없는 command입니다: ${id}`);
-    return this.services.invoke((accessor) => handler(accessor, input));
+    return this.telemetry.measure(`commands.${id}`, () => this.services.invoke((accessor) => handler(accessor, input)));
   }
 }
-registerSingleton(ICommandService, CommandService, [IInstantiationService, INotificationService]);
+registerSingleton(ICommandService, CommandService, [IInstantiationService, INotificationService, ITelemetryService]);

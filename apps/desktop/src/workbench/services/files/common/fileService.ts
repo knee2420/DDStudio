@@ -18,6 +18,8 @@ export interface IFileService {
   /** 옮기거나 지우기 전에 할 일. 쓰던 글을 먼저 저장한다 */
   onWillTouch(participant: (uris: readonly Uri[]) => Promise<void>): IDisposable;
   list(uri: Uri, options?: { recursive?: boolean }): Promise<FileEntry[]>;
+  /** 폴더 목록을 읽지 않고 하나만 본다. 목록에 없을 것이면 null */
+  find(uri: Uri): Promise<FileEntry | null>;
   read(uri: Uri): Promise<{ content: string; version: string }>;
   readBytes(from: { uri: Uri } | { sourceId: string }): Promise<{ bytes: Uint8Array; version: string }>;
   write(uri: Uri, content: string, version: string | null): Promise<{ version: string }>;

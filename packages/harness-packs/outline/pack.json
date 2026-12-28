@@ -1,0 +1,12 @@
+{
+  "name": "outline",
+  "version": "1.0.0",
+  "description": "순수 Outline(.outline) 트리 조회 · 선택 · 서브트리 패치 제안 도구 및 규칙",
+  "tools": [
+    {
+      "file": "tools.json",
+      "source": "outline"
+    }
+  ],
+  "skills": ["skills/outline_architect/SKILL.md"]
+}

@@ -5,7 +5,11 @@ import type { Event } from '../../../base/common/event';
 import { createServiceIdentifier } from '../../instantiation/common/instantiation';
 import { defineRequest } from '../../ipc/common/ipc';
 
-export const PickWorkspace = defineRequest('workbench.workspace.pick', {}, { workspace: WorkspaceInfo.nullable() });
+export const PickWorkspace = defineRequest('workbench.workspace.pick', {}, {
+  workspace: WorkspaceInfo.nullable(),
+  /** 사람이 고른 때. 고르는 시간을 빼고 여는 시간만 재려고 쓴다 */
+  pickedAt: z.number(),
+});
 export const ReopenWorkspace = defineRequest('workbench.workspace.reopen', { id: z.string().min(1) }, { workspace: WorkspaceInfo });
 /** 켤 때 : 지금 열린 폴더와 최근 폴더 */
 export const GetWorkspace = defineRequest('workbench.workspace.get', {}, { workspace: WorkspaceInfo.nullable(), recent: z.array(WorkspaceInfo) });

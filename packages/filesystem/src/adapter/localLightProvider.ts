@@ -1,7 +1,9 @@
 import { watch as chokidarWatch, type FSWatcher } from 'chokidar';
 import ignoreFactory from 'ignore';
+import { realpath, type Stats } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { glob as tinyglob } from 'tinyglobby';
 import trash from 'trash';
 import writeFileAtomic from 'write-file-atomic';
@@ -16,6 +18,7 @@ import type {
   FileSystemHost,
   FileSystemProvider,
   ListDirOptions,
+  NamedEntry,
 } from '../core/providerRegistry';
 import { decodeUtf8, encodeUtf8, sha256Hex } from '../core/sha256';
 import { WatchBatcher, type FileSystemListener } from '../core/watchBatcher';
@@ -94,6 +97,35 @@ async function retryOnWindowsLock<T>(op: () => Promise<T>, attempts = 3): Promis
   }
   throw lastErr;
 }
+
+/** 한꺼번에 읽는 개수. 파일을 너무 많이 열어 실패하지 않게 한다 */
+const MAX_PARALLEL = 32;
+const byName = new Intl.Collator();
+/** 디스크에 적힌 대소문자 그대로 돌려준다 */
+const realpathNative = promisify(realpath.native);
+
+function createLimiter(max: number): <T>(work: () => Promise<T>) => Promise<T> {
+  let running = 0;
+  const waiting: (() => void)[] = [];
+  return async (work) => {
+    if (running >= max) await new Promise<void>((resolve) => waiting.push(resolve));
+    else running += 1;
+    try {
+      return await work();
+    } finally {
+      // 자리를 다음 것에 바로 넘긴다
+      const next = waiting.shift();
+      if (next) next();
+      else running -= 1;
+    }
+  };
+}
+
+const statIfExists = (abs: string): Promise<Stats | null> =>
+  fs.stat(abs).catch((err: NodeJS.ErrnoException) => {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  });
 
 export async function createLocalLightProvider(options: LocalLightProviderOptions): Promise<FileSystemProvider> {
   await fs.mkdir(options.rootDir, { recursive: true });
@@ -185,6 +217,40 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     });
   };
 
+  const isLeftOut = (rel: string, kind: NamedEntry['kind']) => tempFiles.has(rel) || ig.ignores(kind === 'directory' ? `${rel}/` : rel);
+
+  /** 뺄 것은 이름만 보고 먼저 거르고, 폴더는 여러 개를 함께 읽는다. 차례로 하나씩 물으면 큰 폴더에서 몇 초가 걸린다 */
+  const listEntries = async (dirPath: string, opts: ListDirOptions): Promise<NamedEntry[]> => {
+    const { rel, abs } = await resolveSafePath(rootReal, dirPath, true);
+    const limited = createLimiter(MAX_PARALLEL);
+    const walk = async (curAbs: string, curRel: string): Promise<NamedEntry[]> => {
+      const read = await limited(() => fs.readdir(curAbs, { withFileTypes: true })).catch((err: NodeJS.ErrnoException) => {
+        // 읽는 사이에 지워진 안쪽 폴더 하나 때문에 전체를 실패로 만들지 않는다
+        if (err.code === 'ENOENT' && curRel !== rel) return [];
+        throw err;
+      });
+      const nested = await Promise.all(
+        read.map(async (item): Promise<NamedEntry[]> => {
+          if (!opts.includeHidden && item.name.startsWith('.')) return [];
+          const itemRel = curRel ? `${curRel}/${item.name}` : item.name;
+          const kind = item.isDirectory() ? 'directory' : 'file';
+          if (isLeftOut(itemRel, kind)) return [];
+          const itemAbs = path.join(curAbs, item.name);
+          // 끊어진 링크는 없는 것이다
+          if (item.isSymbolicLink() && !(await limited(() => statIfExists(itemAbs)))) return [];
+          const entry: NamedEntry = { path: itemRel, name: item.name, kind };
+          return opts.recursive && kind === 'directory' ? [entry, ...(await walk(itemAbs, itemRel))] : [entry];
+        }),
+      );
+      return nested.flat();
+    };
+    try {
+      return (await walk(abs, rel)).sort((a, b) => byName.compare(a.path, b.path));
+    } catch (err) {
+      throw mapNodeError(err, rel);
+    }
+  };
+
   return {
     driverName: 'local-light',
 
@@ -223,36 +289,43 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
       return writeAtomicBytes(rawPath, data, opts);
     },
 
-    async listDir(dirPath = '', opts: ListDirOptions = {}): Promise<DirEntry[]> {
-      const { rel, abs } = await resolveSafePath(rootReal, dirPath, true);
-      const out: DirEntry[] = [];
-      const walk = async (curAbs: string, curRel: string) => {
-        const entries = await fs.readdir(curAbs, { withFileTypes: true });
-        for (const entry of entries) {
-          if (!opts.includeHidden && entry.name.startsWith('.')) continue;
-          const entryRel = curRel ? `${curRel}/${entry.name}` : entry.name;
-          const entryAbs = path.join(curAbs, entry.name);
-          if (tempFiles.has(entryRel)) continue;
-          // 읽는 사이에 지워진 항목이나 끊어진 링크 하나 때문에 폴더 전체를 실패로 만들지 않는다
-          const st = await fs.stat(entryAbs).catch((err: NodeJS.ErrnoException) => {
-            if (err.code === 'ENOENT') return null;
-            throw err;
-          });
-          if (!st) continue;
-          const kind = entry.isDirectory() ? 'directory' : 'file';
-          const igTarget = kind === 'directory' ? `${entryRel}/` : entryRel;
-          if (ig.ignores(igTarget)) continue;
-          out.push({ path: entryRel, name: entry.name, kind, size: st.size, mtimeMs: st.mtimeMs });
-          if (opts.recursive && kind === 'directory') {
-            await walk(entryAbs, entryRel);
-          }
-        }
-      };
+    async listNames(dirPath = '', opts: ListDirOptions = {}): Promise<NamedEntry[]> {
+      return listEntries(dirPath, opts);
+    },
+
+    async find(rawPath): Promise<NamedEntry | null> {
+      const { rel, abs } = await resolveSafePath(rootReal, rawPath);
+      const name = baseName(rel);
+      if (name.startsWith('.')) return null;
       try {
-        await walk(abs, rel);
-        return out.sort((a, b) => a.path.localeCompare(b.path));
+        const st = await fs.lstat(abs);
+        const kind = st.isDirectory() ? 'directory' : 'file';
+        if (isLeftOut(rel, kind)) return null;
+        if (st.isSymbolicLink()) return (await statIfExists(abs)) && { path: rel, name, kind };
+        // 윈도우와 맥은 대소문자가 달라도 찾아 준다. 같은 파일이 두 이름으로 열리지 않게 실제 이름과 맞춰 본다
+        return path.basename(await realpathNative(abs)) === name ? { path: rel, name, kind } : null;
       } catch (err) {
+        const { code } = err as NodeJS.ErrnoException;
+        if (code === 'ENOENT' || code === 'ENOTDIR') return null;
         throw mapNodeError(err, rel);
+      }
+    },
+
+    async listDir(dirPath = '', opts: ListDirOptions = {}): Promise<DirEntry[]> {
+      const entries = await listEntries(dirPath, opts);
+      const limited = createLimiter(MAX_PARALLEL);
+      try {
+        const found = await Promise.all(
+          entries.map((entry) =>
+            limited(async (): Promise<DirEntry | null> => {
+              const st = await statIfExists(path.join(rootReal, entry.path));
+              return st && { ...entry, size: st.size, mtimeMs: st.mtimeMs };
+            }),
+          ),
+        );
+        return found.filter((entry) => entry !== null);
+      } catch (err) {
+        throw mapNodeError(err, dirPath);
       }
     },
 

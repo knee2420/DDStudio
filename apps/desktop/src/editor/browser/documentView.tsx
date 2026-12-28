@@ -45,7 +45,7 @@ export function DocumentView({ model, host, editable = true, onView }: DocumentV
     },
     [view],
   );
-  const Pane = getEditorPane(editorRegistry.forUri(model.uri)?.id ?? 'text')!;
+  const Pane = getEditorPane(editorRegistry.forUri(model.uri)?.id ?? 'text', (load) => (host.measureLoad ? host.measureLoad(model.uri, load) : load()))!;
   return (
     <div className="app-document" onFocus={() => host.onFocusChange(true)} onBlur={() => host.onFocusChange(false)}>
       {view && <Layers place="top" model={model} view={view} />}

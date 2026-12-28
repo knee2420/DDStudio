@@ -8,6 +8,7 @@ export default function BlockEditor({ model, editable, host, onReady, onLayout }
   const [editor, setEditor] = useState<DocumentEditor | null>(null);
   const extensions = useMemo(() => contribViewExtensions(host.services(model.uri)), [host, model]);
   const [initial] = useState(() => model.text);
+  const [measure] = useState(() => host.measureFor?.(model.uri));
   // 이 화면이 고친 것을 스스로에게 다시 돌려주지 않으려고 쓰는 이름표
   const view = useRef({}).current;
 
@@ -32,7 +33,7 @@ export default function BlockEditor({ model, editable, host, onReady, onLayout }
       {editor && <FindReplacePanel editor={editor} />}
       <div className="app-block-page">
         {editor && <PropertiesView editor={editor} />}
-        <EditorView markdown={initial} extensions={extensions} editable={editable} onReady={setEditor} onChange={(markdown) => model.setText(keepEnding(model.text, markdown), { origin: 'person', view })} />
+        <EditorView markdown={initial} extensions={extensions} editable={editable} measure={measure} onReady={setEditor} onChange={(markdown) => model.setText(keepEnding(model.text, markdown), { origin: 'person', view })} />
       </div>
       {editor && <DocumentOutline editor={editor} />}
       {editor && <WordCount editor={editor} />}

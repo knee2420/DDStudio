@@ -75,6 +75,25 @@ summarizeAgentRun(records, traceId); // 모델, 도구, 사람을 기다린 시�
 - 개발 서버의 값이라 완성된 앱보다 느립니다. 어느 일이 큰 몫인지와 길어질 때 얼마나 늘어나는지를 봅니다.
 - 글자는 편집기에 바로 넣습니다. 자판과 한글 조합에 드는 시간, 파일을 읽는 시간은 들지 않습니다.
 
+## 앱에 단 모양
+
+`apps/desktop`은 개발 서버(`pnpm dev`)로 켜거나 `--telemetry`를 붙여 켰을 때만 잰다. 아니면 이 패키지를 불러오지도 않는다.
+
+```
+%APPDATA%/DDStudio/telemetry/
+  app/ workspace/ editor/ files/ commands/ ipc/ web/   이름의 첫마디가 폴더다
+  errors/    모든 실패. 잰 것이면 제 파트에도 있다
+  other/     파트를 정하지 않은 이름
+```
+
+- 파트와 크기의 등록표는 `platform/telemetry/common/telemetry.ts`의 `TELEMETRY_PARTS`다. 새 파트는 한 줄을 더한다.
+- 줄 맨 앞의 `time`은 이 컴퓨터의 시간으로 적은 `at`이다. 사람이 읽으라고 적은 것이고, 읽어 들일 때는 버린다.
+- 줄마다 `commit`(커밋하지 않은 것이 있으면 끝에 `+`), `run`(켠 번호), `build`(`dev`, `built`)가 있다.
+- 시작과 끝이 다른 곳에 있는 일(앱 켜기, 폴더 바꾸기, 문서 열기)은 `ITelemetryService.flows`로 잇는다. 1분이 지나도 끝을 알려 주지 않으면 그만둔 것으로 남는다.
+- 화면에서 `await` 뒤에 부른 통신은 흐름에 붙지 않고 따로 남는다. 붙이려면 `flows.within(이름표).measure(…)`로 감싼다.
+- 개발 서버에서는 React StrictMode가 화면을 두 번 만들어 `editor.create`와 `editor.mount`도 두 번 나온다. 실제 속도는 빌드한 앱으로 잰다.
+- 스토리북의 「앱이 남긴 기록」에 `telemetry` 폴더를 넣으면 흐름과 이름별 시간으로 보인다.
+
 ## 명령
 
 | 명령 | 하는 일 |

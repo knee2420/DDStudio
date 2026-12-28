@@ -60,7 +60,7 @@ function MarkerCardPanel({ editor, id }: { editor: Editor; id: string }) {
         close();
       }}
     >
-      <div className="dd-controls dd-toolbar">
+      <div className="dd-controls dd-doc-toolbar">
         <span className="dd-marker-number" data-marker={marker.kind}>
           {marker.number}
         </span>

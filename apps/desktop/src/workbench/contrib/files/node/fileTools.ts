@@ -24,7 +24,7 @@ async function visibleFiles(accessor: ServicesAccessor, call: ToolCall, within: 
   const roots = within.length > 0 ? within : call.scope.folders.length > 0 ? call.scope.folders : [''];
   const found = await Promise.all(
     roots.map(async (root) => {
-      const entries = await files.listDir(root, { recursive: true }).catch(() => null);
+      const entries = await files.listNames(root, { recursive: true }).catch(() => null);
       return entries ? entries.filter((entry) => entry.kind === 'file').map((entry) => entry.path) : [root];
     }),
   );
@@ -78,7 +78,7 @@ registerAgentTool({
     if (how === 'folder') {
       const folder = query || within[0] || '';
       if (folder !== '') call.scope.requireRead(folder);
-      const entries = await accessor.get(IWorkspaceHostService).require().files.listDir(folder).catch((error: unknown) => {
+      const entries = await accessor.get(IWorkspaceHostService).require().files.listNames(folder).catch((error: unknown) => {
         throw new AppError('not_found', `없는 폴더입니다: ${folder}`, { cause: error });
       });
       const reachable = (path: Uri) => call.scope.canRead(path) || call.scope.folders.some((allowed) => allowed.startsWith(`${path}/`));
@@ -116,7 +116,7 @@ registerAgentTool({
   access: 'read',
   say: { doing: '이 폴더의 약속 읽는 중', done: ({ rules }) => (rules ? '약속 읽음' : '정해 둔 약속 없음') },
   async run(accessor, _, call) {
-    const names = (await accessor.get(IWorkspaceHostService).require().files.listDir('')).filter((entry) => entry.kind === 'file').map((entry) => entry.path);
+    const names = (await accessor.get(IWorkspaceHostService).require().files.listNames('')).filter((entry) => entry.kind === 'file').map((entry) => entry.path);
     const uri = RULES.flatMap((rule) => names.find((name) => name.toLowerCase() === rule.toLowerCase()) ?? [])[0];
     if (uri === undefined) return { rules: null };
     const { snapshot, content } = await accessor.get(ISnapshotHostService).read(call.taskId, uri);

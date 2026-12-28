@@ -41,6 +41,12 @@ export function createHttpSandboxClient(): FileSystemProvider {
       const data = await req<{ entries: DirEntry[] }>(`/api/fs/list?${new URLSearchParams({ path: dir, recursive: String(recursive) })}`);
       return data.entries;
     },
+    async find(p) {
+      return (await this.listNames(p.split('/').slice(0, -1).join('/'))).find((entry) => entry.path === p) ?? null;
+    },
+    listNames(dir, options) {
+      return this.listDir(dir, options);
+    },
     readFile(p) {
       return req(`/api/fs/read?path=${encodeURIComponent(p)}`);
     },

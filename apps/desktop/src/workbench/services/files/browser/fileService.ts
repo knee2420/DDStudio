@@ -1,7 +1,7 @@
 import type { FileChange, FileEntry, Uri } from 'contracts';
 import { Emitter } from '../../../../base/common/event';
 import { Disposable, toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
-import { CreateFolder, FilesChanged, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
+import { CreateFolder, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
@@ -28,6 +28,9 @@ class FileService extends Disposable implements IFileService {
 
   async list(uri: Uri, { recursive = false }: { recursive?: boolean } = {}): Promise<FileEntry[]> {
     return (await this.channel.call(ListFiles, { uri, recursive })).entries;
+  }
+  async find(uri: Uri): Promise<FileEntry | null> {
+    return (await this.channel.call(FindFile, { uri })).entry;
   }
   read(uri: Uri): Promise<{ content: string; version: string }> {
     return this.channel.call(ReadFile, { uri });

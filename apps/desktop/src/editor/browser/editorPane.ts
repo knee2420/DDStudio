@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { EditorServices } from 'editor-blocknote';
+import type { EditorServices, Measure } from 'editor-blocknote';
 import type { Uri } from 'contracts';
 import type { ITextModel } from '../common/textModel';
 
@@ -12,6 +12,10 @@ export interface EditorHost {
   saveFiles(files: File[], document: Uri): Promise<string[]>;
   fileUrl(target: string, from?: Uri | null): string | null;
   onFocusChange(focused: boolean): void;
+  /** 편집기의 코드를 처음 불러오는 일을 잰다. 비우면 재지 않는다 */
+  measureLoad?<T>(uri: Uri, load: () => Promise<T>): Promise<T>;
+  /** 편집기가 안에서 하는 일을 재는 방법. 비우면 재지 않는다 */
+  measureFor?(uri: Uri): Measure;
 }
 
 /** 편집기마다 갖추는 모양 */

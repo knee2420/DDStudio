@@ -12,6 +12,7 @@ export {
   createProviderRegistry,
   type BinaryContent,
   type DirEntry,
+  type NamedEntry,
   type FileContent,
   type FileStat,
   type FileSystemHost,

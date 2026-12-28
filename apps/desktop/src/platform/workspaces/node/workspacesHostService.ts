@@ -13,6 +13,7 @@ import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
 import { INativeHost } from '../../native/common/nativeHost';
 import { IDatabase } from '../../storage/common/storage';
+import { ITelemetryService } from '../../telemetry/common/telemetry';
 import { GetWorkspace, IWorkspaceHostService, PickWorkspace, ReopenWorkspace, type HostWorkspace } from '../common/workspaces';
 
 const RECENT = 'workspaces.recent';
@@ -32,6 +33,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
   constructor(
     private readonly database: IDatabase,
     private readonly native: INativeHost,
+    private readonly telemetry: ITelemetryService,
   ) {
     super();
   }
@@ -51,14 +53,14 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
       if (this.opened?.rootPath === rootPath) return this.opened;
       const found = await stat(rootPath).catch(() => null);
       if (!found?.isDirectory()) throw new AppError('not_found', '폴더가 없습니다');
-      const files = await createLocalLightProvider({ rootDir: rootPath, extraIgnore: ['.obsidian', '.trash'], host: { moveToTrash: (target) => this.native.moveToTrash(target) } });
+      const files = await this.telemetry.measure('workspace.provider', () => createLocalLightProvider({ rootDir: rootPath, extraIgnore: ['.obsidian', '.trash'], host: { moveToTrash: (target) => this.native.moveToTrash(target) } }));
       const before = this.opened;
       const workspace: HostWorkspace = { id: workspaceIdOf(rootPath), name: basename(rootPath) || rootPath, rootPath, files };
       this.opened = workspace;
       const recent = [workspace, ...(await this.recent()).filter((item) => item.id !== workspace.id)].slice(0, MAX_RECENT);
       await this.database.records.settings.put({ id: RECENT, workspaceId: '', keys: {}, body: recent.map(({ id, name, rootPath }) => ({ id, name, rootPath })) });
       this.changed.fire(workspace);
-      await before?.files.dispose();
+      if (before) await this.telemetry.measure('workspace.release', () => before.files.dispose());
       return workspace;
     });
   }
@@ -72,7 +74,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
     super.dispose();
   }
 }
-registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, INativeHost]);
+registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, INativeHost, ITelemetryService]);
 
 const info = ({ id, name }: { id: string; name: string }) => ({ id, name });
 
@@ -82,7 +84,8 @@ class WorkspaceHost extends Disposable {
     this.register(
       channel.handle(PickWorkspace, async () => {
         const path = await native.pickFolder();
-        return { workspace: path === null ? null : info(await workspaces.open(path)) };
+        const pickedAt = Date.now();
+        return { workspace: path === null ? null : info(await workspaces.open(path)), pickedAt };
       }),
     );
     this.register(

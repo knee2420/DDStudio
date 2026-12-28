@@ -1,0 +1,15 @@
+{
+  "modes": ["compose", "restyle", "restore"],
+  "candidateGates": [
+    "authoring.scope",
+    "authoring.restore",
+    "resource.sources_read",
+    "resource.sources_declared",
+    "resource.unsourced_numbers"
+  ],
+  "finalGates": ["authoring.diversity"],
+  "thresholds": {
+    "restyleKeptWords": 0.65,
+    "diversity": 0.82
+  }
+}

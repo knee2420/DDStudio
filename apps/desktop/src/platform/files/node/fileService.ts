@@ -9,7 +9,7 @@ import { createServiceIdentifier } from '../../instantiation/common/instantiatio
 import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
 import { IWorkspaceHostService } from '../../workspaces/common/workspaces';
-import { CreateFolder, FilesChanged, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, SearchFiles, TrashFile, WriteFile } from '../common/files';
+import { CreateFolder, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, SearchFiles, TrashFile, WriteFile } from '../common/files';
 import { withFileErrors } from './fileErrors';
 
 const TEXT = new Set(['md', 'markdown', 'txt', 'json', 'jsonl', 'outline', 'csv', 'tsv', 'yaml', 'yml', 'toml', 'html', 'css', 'xml', 'svg', 'js', 'ts', 'tsx', 'jsx', 'py']);
@@ -116,7 +116,7 @@ export class FileHostService extends Disposable implements IFileHostService {
   }
 
   listText(folder: Uri = ''): Promise<Uri[]> {
-    return withFileErrors(async () => (await this.files.listDir(folder, { recursive: true })).filter((entry) => entry.kind === 'file' && TEXT.has(extensionOf(entry.path))).map((entry) => entry.path));
+    return withFileErrors(async () => (await this.files.listNames(folder, { recursive: true })).filter((entry) => entry.kind === 'file' && TEXT.has(extensionOf(entry.path))).map((entry) => entry.path));
   }
 
   async search(
@@ -177,7 +177,15 @@ class FileHost extends Disposable {
     this.register(files.onDidChange((changes) => channel.notify(FilesChanged, { changes: [...changes] })));
     this.register(
       channel.handle(ListFiles, ({ uri, recursive }) =>
-        withFileErrors(async () => ({ entries: (await provider().listDir(uri, { recursive })).map(({ path, name, kind }) => ({ uri: path, name, kind })) })),
+        withFileErrors(async () => ({ entries: (await provider().listNames(uri, { recursive })).map(({ path, name, kind }) => ({ uri: path, name, kind })) })),
+      ),
+    );
+    this.register(
+      channel.handle(FindFile, ({ uri }) =>
+        withFileErrors(async () => {
+          const found = await provider().find(uri);
+          return { entry: found && { uri: found.path, name: found.name, kind: found.kind } };
+        }),
       ),
     );
     this.register(channel.handle(ReadFile, ({ uri }) => files.read(uri)));

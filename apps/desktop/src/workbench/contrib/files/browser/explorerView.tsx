@@ -8,6 +8,7 @@ import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { APP_FLOW, ITelemetryService, WORKSPACE_FLOW, type TelemetryFlows } from '../../../../platform/telemetry/common/telemetry';
 import { Icon } from '../../../browser/icons';
 import { ILayoutService } from '../../../browser/layout';
 import { IDecorationsService } from '../../../services/decorations/common/decorations';
@@ -19,9 +20,15 @@ import { getExplorerActions, getExplorerSections } from '../common/explorerExten
 import { IExplorerService } from './explorerService';
 
 /** 목록은 파일을 다루는 서비스의 모양을 모르므로 여기서 맞춘다 */
-function createProvider(files: IFileService) {
+function createProvider(files: IFileService, flows: TelemetryFlows) {
+  /** 맨 위 목록이 보이면 앱 켜기와 폴더 바꾸기가 끝난 것이다 */
+  const listed = () => [APP_FLOW, WORKSPACE_FLOW].forEach((flow) => flows.finish(flow));
   return createFileTreeProvider({
-    listDir: async (folder = '') => (await files.list(folder)).map((entry) => ({ path: entry.uri, name: baseName(entry.uri), kind: entry.kind })),
+    listDir: async (folder = '') => {
+      const entries = await files.list(folder);
+      if (folder === '') listed();
+      return entries.map((entry) => ({ path: entry.uri, name: baseName(entry.uri), kind: entry.kind }));
+    },
     readFile: (path) => files.read(path),
     rename: (from, to) => files.move(from, to),
     watch: (_, listener) => {
@@ -44,7 +51,8 @@ function Explorer({ name }: { name: string }) {
   const layout = useService(ILayoutService);
   const explorer = useService(IExplorerService);
   const decorations = useObservable(useService(IDecorationsService).decorations);
-  const provider = useMemo(() => createProvider(files), [files]);
+  const { flows } = useService(ITelemetryService);
+  const provider = useMemo(() => createProvider(files, flows), [files, flows]);
   const attach = useCallback((tree: TreeStore | null) => explorer.attach(tree), [explorer]);
   const selected = useRef<readonly { id: string; isFolder: boolean }[]>([]);
   const expanded = layout.viewState(EXPLORER_VIEW);

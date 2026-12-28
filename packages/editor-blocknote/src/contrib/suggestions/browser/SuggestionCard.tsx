@@ -18,7 +18,7 @@ export function SuggestionCard({ editor }: EditorUiProps) {
   const { id, author, inserted, deleted, from, to } = suggestion;
   return (
     <PositionPopover position={{ from, to }} useFloatingOptions={{ open: true, placement: 'bottom-start' }} focusManagerProps={{ disabled: true }} elementProps={{ style: { zIndex: 50 } }}>
-      <div className="dd-controls dd-toolbar dd-suggestion-card">
+      <div className="dd-controls dd-doc-toolbar dd-suggestion-card">
         {author && <small>{author}</small>}
         {deleted && <del>{deleted}</del>}
         {inserted && <ins>{inserted}</ins>}

@@ -1,5 +1,5 @@
 import type { Uri } from 'contracts';
-import type { DocumentLocation, EditorServices } from 'editor-blocknote';
+import type { DocumentLocation, EditorServices, Measure } from 'editor-blocknote';
 import { joinPath, parentOf } from '../../../../base/common/path';
 import type { EditorHost } from '../../../../editor/browser/editorPane';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -8,6 +8,7 @@ import { workspaceFileUrl } from '../../../../platform/files/common/files';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
 import { INotificationService } from '../../../../platform/notification/common/notification';
+import { documentFlow, ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { OpenLink } from '../../../common/links';
 import { EditorFocusKey } from '../../../common/contextkeys';
 import { IDocumentIndex } from '../../files/common/documentIndex';
@@ -29,6 +30,7 @@ class EditorHostService implements EditorHost {
     private readonly commands: ICommandService,
     private readonly notifications: INotificationService,
     private readonly contextKeys: IContextKeyService,
+    private readonly telemetry: ITelemetryService,
   ) {}
 
   services(uri: Uri): EditorServices {
@@ -82,6 +84,24 @@ class EditorHostService implements EditorHost {
   onFocusChange(focused: boolean): void {
     this.contextKeys.set(EditorFocusKey, focused);
   }
+  measureLoad<T>(uri: Uri, load: () => Promise<T>): Promise<T> {
+    return this.telemetry.flows.within(documentFlow(uri)).measure('editor.load', load);
+  }
+  /** 편집기가 하는 일을 문서 열기의 안에 둔다. 다 연 뒤의 일(글자 넣기)은 따로 남는다 */
+  measureFor(uri: Uri): Measure {
+    let isInside = false;
+    return (name, work) => {
+      // 안에서 또 재는 것은 바깥 것의 안에 저절로 놓인다
+      const measures = isInside ? this.telemetry : this.telemetry.flows.within(documentFlow(uri));
+      const before = isInside;
+      isInside = true;
+      try {
+        return measures.measure(name.startsWith('editor.') ? name : `editor.${name}`, work);
+      } finally {
+        isInside = before;
+      }
+    };
+  }
 
   private openLocation({ target, heading }: DocumentLocation, from: Uri): void {
     const open = async () => {
@@ -102,4 +122,4 @@ class EditorHostService implements EditorHost {
     await this.editors.open({ uri, sourceId: null, anchor: null });
   }
 }
-registerSingleton(IEditorHost, EditorHostService, [IEditorService, IFileService, ITextFileService, IDocumentIndex, ICommandService, INotificationService, IContextKeyService]);
+registerSingleton(IEditorHost, EditorHostService, [IEditorService, IFileService, ITextFileService, IDocumentIndex, ICommandService, INotificationService, IContextKeyService, ITelemetryService]);

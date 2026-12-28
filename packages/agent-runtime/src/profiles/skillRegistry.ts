@@ -26,6 +26,25 @@ export function parseSkillMarkdown(id: string, markdown: string): SkillDefinitio
   };
 }
 
+/** SKILL.md + 참고 문서를 ReAct/시스템 프롬프트 조각으로 직렬화한다 (`agent-core/react/skill.py` 대응). */
+export function formatSkillAsPrompt(
+  skill: SkillDefinition,
+  options?: { readonly maxChars?: number; readonly references?: Readonly<Record<string, string>> },
+): string {
+  const maxChars = options?.maxChars ?? 14_000;
+  const parts: string[] = [`# SKILL: ${skill.name}`];
+  if (skill.description) parts.push(skill.description);
+  parts.push('', skill.instructions.trim());
+  if (options?.references) {
+    for (const [refName, refText] of Object.entries(options.references)) {
+      parts.push('', `## 참고 문서: ${refName}`, refText.trim());
+    }
+  }
+  const text = parts.join('\n');
+  if (text.length <= maxChars) return text;
+  return `${text.slice(0, maxChars)}\n…(스킬 본문 일부 생략)`;
+}
+
 export function createSkillRegistry(initial: readonly SkillDefinition[] = []) {
   const skills = new Map<string, SkillDefinition>();
   for (const skill of initial) skills.set(skill.id, skill);

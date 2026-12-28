@@ -1,0 +1,23 @@
+[
+  {
+    "name": "markdown.read",
+    "description": "Markdown 문서의 전체 또는 특정 헤딩/줄 범위를 읽는다.",
+    "risk": "read",
+    "execution": "client",
+    "parameters": { "path": "string", "lineRange": "tuple<number,number>?" }
+  },
+  {
+    "name": "markdown.list_headings",
+    "description": "Markdown 문서의 헤딩 목차와 줄 번호를 반환한다.",
+    "risk": "read",
+    "execution": "client",
+    "parameters": { "path": "string" }
+  },
+  {
+    "name": "markdown.propose_patch",
+    "description": "Markdown 문서의 특정 섹션/줄 범위에 대한 변경안을 Staged 큐에 제출한다.",
+    "risk": "stage",
+    "execution": "client",
+    "parameters": { "path": "string", "targetId": "string", "content": "string", "reason": "string" }
+  }
+]

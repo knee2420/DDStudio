@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { Bytes, defineNotice, defineRequest } from '../../ipc/common/ipc';
 
 export const ListFiles = defineRequest('workbench.files.list', { uri: Uri, recursive: z.boolean().default(false) }, { entries: z.array(FileEntry) });
+/** 목록에 보일 항목 하나. 없으면 null */
+export const FindFile = defineRequest('workbench.files.find', { uri: Uri }, { entry: FileEntry.nullable() });
 export const ReadFile = defineRequest('workbench.files.read', { uri: Uri }, { content: z.string(), version: Version });
 export const ReadFileBytes = defineRequest(
   'workbench.files.readBytes',

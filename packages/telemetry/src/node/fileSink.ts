@@ -15,14 +15,23 @@ export interface FileSinkOptions extends Partial<Omit<Sink, 'write' | 'dispose'>
 const older = (file: string, index: number) => (index === 0 ? file : `${file}.${index}`);
 const sizeOf = async (file: string) => (await stat(file).catch(() => null))?.size ?? 0;
 
-/** 이 컴퓨터의 파일에 남긴다 */
+const two = (value: number) => String(value).padStart(2, '0');
+/** 이 컴퓨터의 시간. 예: 2026-12-25 19:13:48.485 +09:00 */
+function readableTime(at: number): string {
+  const date = new Date(at);
+  const offset = -date.getTimezoneOffset();
+  const zone = `${offset < 0 ? '-' : '+'}${two(Math.floor(Math.abs(offset) / 60))}:${two(Math.abs(offset) % 60)}`;
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}.${String(date.getMilliseconds()).padStart(3, '0')} ${zone}`;
+}
+
+/** 이 컴퓨터의 파일에 남긴다. 파일을 직접 여는 사람을 위해 줄 맨 앞에 시각(`time`)을 적는다. 셈은 `at`으로 한다 */
 export function createFileSink({ file, maxBytes = 5 * 1024 * 1024, keep = 3, ...sink }: FileSinkOptions): Sink {
   let size: number | null = null;
   return {
     id: 'file',
     ...sink,
     async write(records) {
-      const text = records.map((record) => `${JSON.stringify(record)}\n`).join('');
+      const text = records.map((record) => `${JSON.stringify({ time: readableTime(record.at), ...record })}\n`).join('');
       if (size === null) {
         await mkdir(dirname(file), { recursive: true });
         size = await sizeOf(file);

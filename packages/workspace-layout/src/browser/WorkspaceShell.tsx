@@ -43,6 +43,7 @@ import type { WorkspaceServices } from '../common/workspaceServices';
 import { ActivityBar, type ActivityBarItem } from './ActivityBar';
 import { createCustomTab, type TabParamsMeta } from './CustomTab';
 import { createGroupHeaderActions } from './GroupHeaderActions';
+import { keepScroll } from './keepScroll';
 import { SidebarPane } from './SidebarPane';
 import { createWorkspaceWatermark } from './WorkspaceWatermark';
 
@@ -489,6 +490,9 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
   const handleRef = useRef(handle);
   handleRef.current = handle;
 
+  const dockHost = useRef<HTMLDivElement>(null);
+  useEffect(() => keepScroll(dockHost.current!), []);
+
   useEffect(() => {
     if (!enableKeybindings) return;
     const map: Record<string, (e: KeyboardEvent) => void> = {};
@@ -587,7 +591,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
         )}
 
         <div className="dd-ws-center">
-          <div className="dd-ws-dock-host">
+          <div ref={dockHost} className="dd-ws-dock-host">
             <DockviewReact
               theme={ddstudioTheme}
               components={components}

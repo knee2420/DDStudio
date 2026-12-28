@@ -13,6 +13,8 @@ export interface MeasureOptions {
   attributes?: Given;
   /** 이것의 안에 둔다. 비우면 지금 재고 있는 것의 안, null이면 새로 시작한다 */
   parent?: Measurement | Carrier | null;
+  /** 이미 시작한 일이면 그때. 1970년부터의 ms. 재는 도구보다 먼저 켜진 앱의 시작을 잴 때 쓴다. 비우면 지금 */
+  at?: number;
 }
 
 /** 재는 방법. `Telemetry`와 재고 있는 것(`Measurement`)이 똑같이 갖는다. 후자는 늘 자기 안에 둔다 */
@@ -49,9 +51,9 @@ export interface Meter {
 
 /** 어느 자리(context)에서 재는지를 정해 재는 방법을 만든다 */
 export function createMeasures(meter: Meter, here: () => Context): Measures {
-  const start = (name: string, { attributes, parent }: MeasureOptions = {}): LiveMeasurement => {
+  const start = (name: string, { attributes, parent, at }: MeasureOptions = {}): LiveMeasurement => {
     const place = parent === undefined ? here() : parent === null ? ROOT_CONTEXT : isMeasurement(parent) ? parent.context : meter.propagator.extract(ROOT_CONTEXT, parent, defaultTextMapGetter);
-    const span = meter.tracer.startSpan(name, { attributes: cleanAttributes(attributes) }, place);
+    const span = meter.tracer.startSpan(name, { attributes: cleanAttributes(attributes), ...(at !== undefined && { startTime: at }) }, place);
     return new LiveMeasurement(meter, span, trace.setSpan(place, span));
   };
   return {

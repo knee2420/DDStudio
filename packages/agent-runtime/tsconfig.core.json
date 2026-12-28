@@ -17,6 +17,7 @@
   "include": [
     "src/core/**/*",
     "src/contract/**/*",
+    "src/harness/**/*",
     "src/profiles/**/*",
     "src/context/**/*",
     "src/interactions/**/*",

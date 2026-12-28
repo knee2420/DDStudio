@@ -1,5 +1,6 @@
 import { defineConfig } from 'electron-vite';
 import react from '@vitejs/plugin-react';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
@@ -34,12 +35,22 @@ function pdfEngineFile(): Plugin {
   };
 }
 
+/** 잰 값마다 적어 고치기 전과 후를 가른다. 커밋하지 않은 것이 있으면 끝에 +가 붙는다 */
+function currentCommit(): string {
+  try {
+    return execFileSync('git', ['describe', '--always', '--dirty=+', '--exclude=*'], { cwd: import.meta.dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
 const src = resolve(import.meta.dirname, 'src');
 
 // 저장소 안의 패키지는 devDependencies에 두어 함께 묶고, dependencies에 둔 것(better-sqlite3)은 그대로 불러온다
 export default defineConfig({
   main: {
     plugins: [pdfEngineFile()],
+    define: { 'process.env.DDSTUDIO_COMMIT': JSON.stringify(currentCommit()) },
     build: {
       // 본체와, 따로 띄우는 일꾼들. 이름은 platform/utilityProcess의 WorkerName과 같다
       rolldownOptions: {

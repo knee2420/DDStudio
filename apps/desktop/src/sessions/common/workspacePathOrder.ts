@@ -37,8 +37,8 @@ export interface WorkspacePathPriority {
 
 const depthOf = (path: string): number => path.split('/').length;
 
-/** 파일 목록이 바뀔 때 한 번만 파일·폴더 항목과 폴더별 하위 파일 수를 만든다 */
-export function buildWorkspacePathIndex(uris: readonly Uri[]): WorkspacePathIndex {
+/** 파일 목록(및 빈 폴더를 포함한 디렉토리 목록)이 바뀔 때 한 번만 파일·폴더 항목과 폴더별 하위 파일 수를 만든다 */
+export function buildWorkspacePathIndex(uris: readonly Uri[], folderUris: readonly Uri[] = []): WorkspacePathIndex {
   const fileByUri = new Map<Uri, WorkspacePath>();
   const files: WorkspacePath[] = [];
   const folderCounts = new Map<string, number>();
@@ -63,6 +63,16 @@ export function buildWorkspacePathIndex(uris: readonly Uri[]): WorkspacePathInde
     for (let i = 1; i < parts.length; i += 1) {
       const folder = parts.slice(0, i).join('/');
       folderCounts.set(folder, (folderCounts.get(folder) ?? 0) + 1);
+    }
+  }
+
+  for (const rawFolder of folderUris) {
+    const clean = rawFolder.replace(/\/+$/, '');
+    if (clean === '') continue;
+    const parts = clean.split('/');
+    for (let i = 1; i <= parts.length; i += 1) {
+      const folder = parts.slice(0, i).join('/');
+      if (!folderCounts.has(folder)) folderCounts.set(folder, 0);
     }
   }
 

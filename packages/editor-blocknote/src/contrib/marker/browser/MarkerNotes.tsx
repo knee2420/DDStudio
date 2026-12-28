@@ -20,14 +20,20 @@ const noteAnchor = (id: string) => markerAnchor(`note-${id}`);
  * 본문에 단 Marker의 설명. 앱이 편집기 오른쪽에 놓고, 둘을 함께 감싸는 요소에 `position: relative`를 준다.
  * 설명은 대상의 높이에 묶여 있고, 겹치면 앞 설명의 아래로 간다. 누르면 카드가 열린다
  */
+const EMPTY: readonly { id: string; kind: string; number: number; title: string; text: string }[] = [];
+
 export function MarkerNotes({ editor, placement = 'side' }: MarkerNotesProps) {
   const notes = useEditorState({
     editor,
-    selector: () =>
-      getMarkers(editor)
+    selector: () => {
+      const markers = getMarkers(editor);
+      if (markers.length === 0) return EMPTY;
+      const list = markers
         .filter(({ ranges, title, text }) => ranges.length > 0 && (title || text))
         .filter(({ ranges }) => placement === 'side' || nodeIn(editor.state.doc, ranges[0]))
-        .map(({ id, kind, number, title, text }) => ({ id, kind, number, title, text })),
+        .map(({ id, kind, number, title, text }) => ({ id, kind, number, title, text }));
+      return list.length === 0 ? EMPTY : list;
+    },
   });
   return (
     <aside className="dd-marker-notes" data-placement={placement} aria-label={message(editor.services, 'marker.notes')}>

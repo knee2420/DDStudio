@@ -81,6 +81,7 @@ function Chat({ list }: { list: ConversationList }) {
           onFiles={addFiles}
           top={<ComposerChips />}
           tools={<Choices />}
+          showRunningStatus={false}
           aboveComposer={<><Trays /><ContextBar /></>}
         />
       </AgentUiProvider>

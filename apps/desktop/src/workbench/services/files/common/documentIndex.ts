@@ -11,6 +11,8 @@ export interface FoundDocument {
 export const IDocumentIndex = createServiceIdentifier<IDocumentIndex>('documentIndex');
 export interface IDocumentIndex {
   all(): Promise<readonly Uri[]>;
+  /** 빈 폴더를 포함한 작업 폴더 안의 모든 디렉토리 경로 */
+  allFolders(): Promise<readonly Uri[]>;
   /** 이름이나 경로로. 여럿이면 쓰는 문서와 가까운 것 */
   resolve(target: string, from: Uri | null): Promise<Uri | null>;
   /** 기다릴 수 없는 곳에서. 아직 목록이 없으면 적힌 그대로 */

@@ -1,0 +1,51 @@
+.au-demo {
+  display: grid;
+  gap: var(--dd-space-4);
+}
+
+.au-demo > button {
+  justify-self: start;
+}
+
+.au-two {
+  grid-template-columns: 1fr 1.6fr;
+}
+
+.au-two section {
+  display: grid;
+  gap: var(--dd-space-3);
+  align-content: start;
+  padding: var(--dd-space-4);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+
+.au-two h3,
+.au-who {
+  margin: 0;
+}
+
+.au-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+
+.au-who small,
+.au-query dt {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.au-query {
+  display: grid;
+  gap: var(--dd-space-2);
+  margin: 0;
+}
+
+.au-query dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

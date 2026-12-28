@@ -11,10 +11,13 @@ export const ofDocument = (uri: Uri, role: ContextItem['role'] = 'material'): Co
 
 const stripSlash = (folder: MentionFolder): Uri => folder.id.replace(/\/$/, '');
 
+export type FolderCheckState = 'none' | 'partial' | 'full';
+
 export interface SelectionLookup {
   readonly folderItemByUri: ReadonlyMap<Uri, ContextItem>;
   readonly docItemByUri: ReadonlyMap<Uri, ContextItem>;
   readonly coveredCountByFolder: ReadonlyMap<Uri, number>;
+  readonly folderStateByUri: ReadonlyMap<Uri, FolderCheckState>;
 }
 
 const hasSelectedFolderAncestor = (folderItemByUri: ReadonlyMap<Uri, ContextItem>, uri: Uri): boolean => {
@@ -48,7 +51,41 @@ export function buildSelectionLookup(items: readonly ContextItem[], pathIndex: W
     }
   }
 
-  return { folderItemByUri, docItemByUri, coveredCountByFolder };
+  const folderStateByUri = new Map<Uri, FolderCheckState>();
+  const resolveFolderState = (dirUri: Uri): FolderCheckState => {
+    const cached = folderStateByUri.get(dirUri);
+    if (cached !== undefined) return cached;
+    if (folderItemByUri.has(dirUri) || hasSelectedFolderAncestor(folderItemByUri, dirUri)) {
+      folderStateByUri.set(dirUri, 'full');
+      return 'full';
+    }
+    const childFolders = pathIndex.childFoldersByFolder.get(dirUri) ?? [];
+    const directFiles = pathIndex.directFilesByFolder.get(dirUri) ?? [];
+    if (childFolders.length === 0 && directFiles.length === 0) {
+      folderStateByUri.set(dirUri, 'none');
+      return 'none';
+    }
+    let hasSelected = false;
+    let hasUnselected = false;
+    for (const child of childFolders) {
+      const childState = resolveFolderState(stripSlash(child));
+      if (childState === 'full') hasSelected = true;
+      else if (childState === 'partial') {
+        hasSelected = true;
+        hasUnselected = true;
+      } else hasUnselected = true;
+    }
+    for (const file of directFiles) {
+      if (docItemByUri.has(file.id)) hasSelected = true;
+      else hasUnselected = true;
+    }
+    const next: FolderCheckState = hasSelected ? (hasUnselected ? 'partial' : 'full') : 'none';
+    folderStateByUri.set(dirUri, next);
+    return next;
+  };
+  for (const folder of pathIndex.folders) resolveFolderState(stripSlash(folder));
+
+  return { folderItemByUri, docItemByUri, coveredCountByFolder, folderStateByUri };
 }
 
 export interface DirectorySelection {
@@ -70,8 +107,9 @@ export function getDirectorySelection(
   const totalCount = pathIndex.folderCounts.get(dirUri) ?? 0;
   const selectedCount = lookup.coveredCountByFolder.get(dirUri) ?? 0;
   const folderItem = lookup.folderItemByUri.get(dirUri);
-  const checked = folderItem !== undefined || hasSelectedFolderAncestor(lookup.folderItemByUri, dirUri) || (totalCount > 0 && selectedCount === totalCount);
-  const indeterminate = !checked && selectedCount > 0;
+  const state = lookup.folderStateByUri.get(dirUri) ?? (folderItem !== undefined || hasSelectedFolderAncestor(lookup.folderItemByUri, dirUri) ? 'full' : 'none');
+  const checked = state === 'full';
+  const indeterminate = state === 'partial';
   return {
     checked,
     indeterminate,

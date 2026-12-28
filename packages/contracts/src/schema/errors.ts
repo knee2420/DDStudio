@@ -1,8 +1,8 @@
 // 실패
 import { z } from 'zod';
 
-/** 실패의 종류 */
-export const ErrorCode = z.enum(['not_found', 'denied', 'locked', 'too_large', 'outside', 'conflict', 'io_error', 'invalid', 'text_changed', 'cancelled', 'timeout', 'needs_login']);
+/** 실패의 종류. 로그인은 둘이다. `needs_sign_in`은 우리 제품, `needs_login`은 바깥 것(AI 계정, 키, 웹페이지). `needs_plan`은 요금제 */
+export const ErrorCode = z.enum(['not_found', 'denied', 'locked', 'too_large', 'outside', 'conflict', 'io_error', 'invalid', 'text_changed', 'cancelled', 'timeout', 'needs_login', 'needs_sign_in', 'needs_plan']);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
 /** 실패의 모양 */

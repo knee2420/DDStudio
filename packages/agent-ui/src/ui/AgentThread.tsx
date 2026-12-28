@@ -35,10 +35,12 @@ export interface AgentThreadProps extends ComposerProps {
   empty?: ReactNode;
   /** 입력창 바로 위. 물음, 할 일 목록처럼 늘 보여야 하는 것 */
   aboveComposer?: ReactNode;
+  /** 실행 중 고정 상태 줄 표시 여부. 앱이 자체 진행 트레이를 쓰면 false로 끈다 (기본 true) */
+  showRunningStatus?: boolean;
 }
 
 /** 대화 목록 + 승인 바 + 입력창 */
-export function AgentThread({ empty, aboveComposer, ...props }: AgentThreadProps) {
+export function AgentThread({ empty, aboveComposer, showRunningStatus = true, ...props }: AgentThreadProps) {
   const m = useMessages();
   const { messages, loading, phase } = useConversationState();
   return (
@@ -60,7 +62,7 @@ export function AgentThread({ empty, aboveComposer, ...props }: AgentThreadProps
           <Button size="sm" variant="ghost"><TextQuote size={14} aria-hidden />{m.quote}</Button>
         </SelectionToolbarPrimitive.Quote>
       </SelectionToolbarPrimitive.Root>
-      {phase === 'running' && (
+      {showRunningStatus && phase === 'running' && (
         <div className="agent-running" role="status">
           <Spinner size="sm" label={m.thinking} />
           <span>{m.thinking}</span>

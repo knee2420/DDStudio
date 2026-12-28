@@ -90,4 +90,40 @@ describe('resourceSelection', () => {
     ];
     expect(getExtraSelectedItems(items, index).map((item) => item.target.uri)).toEqual(['루트.md']);
   });
+
+  it('빈 하위 폴더가 섞인 디렉토리에서도 빈 폴더를 색인하고 체크·부분선택·복원을 정확히 계산한다', () => {
+    const withEmpty = buildWorkspacePathIndex(
+      ['99.작업/템플릿/회의판.canvas', '99.작업/기타.md'],
+      ['99.작업/템플릿/A1', '99.작업/템플릿/A2'],
+    );
+    expect(withEmpty.childFoldersByFolder.get('99.작업/템플릿')?.map((folder) => folder.id)).toEqual([
+      '99.작업/템플릿/A1/',
+      '99.작업/템플릿/A2/',
+    ]);
+    expect(withEmpty.folderCounts.get('99.작업/템플릿/A1')).toBe(0);
+
+    // 전체 체크 후 빈 폴더 A1만 해제 → 상위 템플릿은 파일 수가 1/1이라도 partial(-)이어야 한다
+    const all = toggleDirectorySelection([], withEmpty, '99.작업/템플릿', true);
+    const withoutA1 = toggleDirectorySelection(all, withEmpty, '99.작업/템플릿/A1', false);
+    const lookup1 = buildSelectionLookup(withoutA1, withEmpty);
+    expect(getDirectorySelection(lookup1, withEmpty, '99.작업/템플릿')).toMatchObject({
+      checked: false,
+      indeterminate: true,
+      selectedCount: 1,
+      totalCount: 1,
+    });
+    expect(getDirectorySelection(lookup1, withEmpty, '99.작업/템플릿/A1')).toMatchObject({ checked: false, indeterminate: false });
+    expect(getDirectorySelection(lookup1, withEmpty, '99.작업/템플릿/A2')).toMatchObject({ checked: true, indeterminate: false });
+
+    // A1을 다시 체크하면 상위 템플릿 폴더 1개로 다시 접힌다
+    const restored = toggleDirectorySelection(withoutA1, withEmpty, '99.작업/템플릿/A1', true);
+    expect(restored).toHaveLength(1);
+    expect(restored[0]).toMatchObject({ kind: 'folder', target: { uri: '99.작업/템플릿' } });
+
+    // 빈 폴더 A1 하나만 단독 체크 → 상위 템플릿은 파일 수가 0이어도 partial(-)이어야 한다
+    const onlyA1 = toggleDirectorySelection([], withEmpty, '99.작업/템플릿/A1', true);
+    const lookup2 = buildSelectionLookup(onlyA1, withEmpty);
+    expect(getDirectorySelection(lookup2, withEmpty, '99.작업/템플릿')).toMatchObject({ checked: false, indeterminate: true });
+    expect(getDirectorySelection(lookup2, withEmpty, '99.작업/템플릿/A1')).toMatchObject({ checked: true, indeterminate: false });
+  });
 });

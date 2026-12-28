@@ -84,29 +84,34 @@ function DirectoryNode({
   onUpdateRole,
 }: DirectoryNodeProps) {
   const { checked, indeterminate, selectedCount, totalCount, folderItem, childFolders, directFiles } = getDirectorySelection(lookup, pathIndex, uri);
-  const isExpanded = expanded.has(uri);
-  const countText = indeterminate ? `${selectedCount}/${totalCount}` : `${totalCount}개`;
+  const hasChildren = childFolders.length > 0 || directFiles.length > 0;
+  const isExpanded = hasChildren && expanded.has(uri);
+  const countText = indeterminate && totalCount > 0 ? `${selectedCount}/${totalCount}` : `${totalCount}개`;
 
   return (
     <li className="app-context-dir-item">
       <div className="app-context-dir-row">
-        <button
-          type="button"
-          className="app-context-toggle"
-          aria-expanded={isExpanded}
-          aria-label={`${label} ${isExpanded ? '접기' : '펼치기'}`}
-          data-expanded={isExpanded || undefined}
-          onClick={() => onToggleExpand(uri)}
-        >
-          <Icon name="chevron-right" size={12} />
-        </button>
+        {hasChildren ? (
+          <button
+            type="button"
+            className="app-context-toggle"
+            aria-expanded={isExpanded}
+            aria-label={`${label} ${isExpanded ? '접기' : '펼치기'}`}
+            data-expanded={isExpanded || undefined}
+            onClick={() => onToggleExpand(uri)}
+          >
+            <Icon name="chevron-right" size={12} />
+          </button>
+        ) : (
+          <span className="app-context-toggle-spacer" aria-hidden />
+        )}
         <Checkbox
           checked={checked}
           indeterminate={indeterminate}
           aria-label={label}
           onCheckedChange={(on) => onToggleDirectory(uri, on)}
         />
-        <button type="button" className="app-context-dir-btn" title={uri} onClick={() => onToggleExpand(uri)}>
+        <button type="button" className="app-context-dir-btn" title={uri} onClick={() => hasChildren && onToggleExpand(uri)}>
           <Icon name={isExpanded ? 'folder-open' : 'folder-closed'} size={13} />
           <span className="app-context-item-text">
             <span className="app-context-item-name">{label}</span>

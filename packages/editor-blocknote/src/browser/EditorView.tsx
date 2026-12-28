@@ -13,6 +13,7 @@ import { editorDictionary } from './dictionary';
 import { BlockSideMenu, EmojiPicker, SelectionMenu, SlashMenu } from './menus';
 import { message } from './messages';
 import { pasteHandler } from './paste';
+import { useSelectionBehavior } from './useSelectionBehavior';
 import { viewContributionsOf } from './viewContribution';
 import './editorView.css';
 
@@ -59,6 +60,7 @@ export function EditorView({ markdown, extensions = [], collaboration, onChange,
   const ready = useRef(onReady);
   ready.current = onReady;
   useEffect(() => ready.current?.(editor), [editor]);
+  useSelectionBehavior(editor);
 
   const paused = useEditorState({ editor, selector: () => hasUnknownContent(editor) });
   return (

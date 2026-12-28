@@ -11,7 +11,7 @@ import { IFileService } from '../common/fileService';
 
 class DocumentIndex extends Disposable implements IDocumentIndex {
   private links = createLinkResolver([]);
-  private loading: Promise<readonly Uri[]> | null = null;
+  private loading: Promise<{ files: readonly Uri[]; folders: readonly Uri[] }> | null = null;
 
   constructor(
     private readonly files: IFileService,
@@ -24,15 +24,26 @@ class DocumentIndex extends Disposable implements IDocumentIndex {
 
   private reload(): void {
     this.loading = null;
-    this.all().catch(onUnexpectedError);
+    this.load().catch(onUnexpectedError);
   }
-  all(): Promise<readonly Uri[]> {
+  private load(): Promise<{ files: readonly Uri[]; folders: readonly Uri[] }> {
     this.loading ??= this.files.list('', { recursive: true }).then((entries) => {
-      const uris = entries.filter((entry) => entry.kind === 'file').map((entry) => entry.uri);
-      this.links = createLinkResolver(uris);
-      return uris;
+      const files: Uri[] = [];
+      const folders: Uri[] = [];
+      for (const entry of entries) {
+        if (entry.kind === 'directory') folders.push(entry.uri);
+        else files.push(entry.uri);
+      }
+      this.links = createLinkResolver(files);
+      return { files, folders };
     });
     return this.loading;
+  }
+  all(): Promise<readonly Uri[]> {
+    return this.load().then(({ files }) => files);
+  }
+  allFolders(): Promise<readonly Uri[]> {
+    return this.load().then(({ folders }) => folders);
   }
 
   async resolve(target: string, from: Uri | null): Promise<Uri | null> {

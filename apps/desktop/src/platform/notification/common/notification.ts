@@ -34,6 +34,8 @@ const TEXTS: Readonly<Record<ErrorCode, string>> = {
   cancelled: '취소했습니다',
   timeout: '답이 없습니다',
   needs_login: '로그인이 필요합니다',
+  needs_sign_in: 'DDStudio에 로그인해야 합니다',
+  needs_plan: '지금 요금제에서는 쓸 수 없습니다',
 };
 export const errorTitle = (error: unknown): string => TEXTS[AppError.from(error).code];
 

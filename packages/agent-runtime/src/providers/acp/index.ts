@@ -4,35 +4,23 @@ import {
   methods,
   PROTOCOL_VERSION,
   type AgentApp,
-  type AnyMessage,
   type McpServer,
   type SessionNotification,
-  type Stream,
 } from '@agentclientprotocol/sdk';
 import type { HistoryTurn } from '../../contract/context';
 import type { OnExchange } from '../../contract/trace';
 import type { AgentProvider, BoundTool, ProviderEvent } from '../../contract/types';
+import { isAuthRequired, open, type AcpConnectionOptions } from './connection';
 import { readQuota, type AcpQuotaPool } from './quota';
 
+export { inspectAcpAccount, signInAcpAccount, signOutAcpAccount, type AcpAccount, type AcpAccountOptions, type AcpAccountReport, type AcpSignInMethod } from './account';
+export type { AcpConnectionOptions, AcpTarget } from './connection';
 export type { AcpQuotaMeter, AcpQuotaPool } from './quota';
 
 export interface AcpPermissionRequest {
   title?: string;
   input?: unknown;
   options: readonly { optionId: string; name: string; kind: string }[];
-}
-
-export type AcpTarget = Stream | AgentApp | { stream: Stream | AgentApp; close(): void };
-
-export interface AcpConnectionOptions {
-  /** 외부 ACP 에이전트 Stream(ndJsonStream/WS/HTTP) 또는 인프로세스 AgentApp 생성기. close를 함께 주면 다 쓴 뒤에 부른다 */
-  connect: () => AcpTarget | Promise<AcpTarget>;
-  /** 작업 디렉토리 (session/new에 전달) */
-  cwd?: string;
-  /** 클라이언트 이름 */
-  clientName?: string;
-  /** 클라이언트 버전 */
-  clientVersion?: string;
 }
 
 export interface AcpProviderOptions extends AcpConnectionOptions {
@@ -71,56 +59,9 @@ function choicesOf({ options }: ConfigOption): { id: string; label: string }[] {
   );
 }
 
-type ClientApp = ReturnType<typeof createAcpClientApp>;
-
-/** 오가는 메시지를 지나가는 대로 보여 준다. 도구 서버의 암호는 가린다 */
-function watch(stream: Stream, onExchange: OnExchange): Stream {
-  const tap = (direction: 'sent' | 'received') =>
-    new TransformStream<AnyMessage, AnyMessage>({
-      transform(message, controller) {
-        const { method, params } = message as { method?: string; params?: { mcpServers?: object[] } };
-        const shown = params?.mcpServers ? { ...message, params: { ...params, mcpServers: params.mcpServers.map((server) => ({ ...server, headers: '(가림)' })) } } : message;
-        onExchange({ direction, channel: 'acp', name: method ?? '답', body: shown });
-        controller.enqueue(message);
-      },
-    });
-  const out = tap('sent');
-  // 저쪽이 먼저 끊긴 것은 잇는 쪽이 알아챈다
-  void out.readable.pipeTo(stream.writable).catch(() => undefined);
-  return { writable: out.writable, readable: stream.readable.pipeThrough(tap('received')) };
-}
-
-/** 잇고 인사까지 한다. 다 쓰면 close */
-async function open(app: ClientApp, options: AcpConnectionOptions, signal?: AbortSignal, onExchange?: OnExchange) {
-  const connected = await options.connect();
-  const { stream: target, close: closeTarget } = 'stream' in connected ? connected : { stream: connected, close: undefined };
-  const connection = 'writable' in target ? app.connect(onExchange ? watch(target, onExchange) : target) : app.connect(target);
-  let closed = false;
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    signal?.removeEventListener('abort', close);
-    connection.close();
-    closeTarget?.();
-  };
-  signal?.addEventListener('abort', close, { once: true });
-  if (signal?.aborted) close();
-  try {
-    const greeting = await connection.agent.request(methods.agent.initialize, {
-      protocolVersion: PROTOCOL_VERSION,
-      clientInfo: { name: options.clientName ?? 'ddstudio', version: options.clientVersion ?? '0.1.0' },
-      clientCapabilities: {},
-    });
-    return { agent: connection.agent, greeting, close };
-  } catch (error) {
-    close();
-    throw error;
-  }
-}
-
 /** 일을 맡기지 않고 이어지는지, 무슨 모델이 있는지, 얼마나 남았는지만 본다 */
 export async function inspectAcpAgent(options: AcpConnectionOptions, signal?: AbortSignal): Promise<AcpAgentReport> {
-  const { agent, greeting, close } = await open(createAcpClientApp(), options, signal);
+  const { agent, greeting, close } = await open(createAcpClientApp(), options, { signal });
   try {
     const session = await agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: [] });
     const model = ((session.configOptions ?? []) as ConfigOption[]).find(isModelOption);
@@ -206,7 +147,7 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
       const work = async () => {
         const served = tools.length > 0 ? await options.serveTools?.(tools, onExchange) : undefined;
         try {
-          const { agent, greeting, close } = await open(app, options, signal, onExchange);
+          const { agent, greeting, close } = await open(app, options, { signal, onExchange });
           try {
             if (served && served.servers.some((server) => 'type' in server && server.type === 'http') && !greeting.agentCapabilities?.mcpCapabilities?.http) throw new Error('이 에이전트는 앱의 도구를 쓰는 방식(HTTP MCP)을 지원하지 않습니다');
             const { sessionId, configOptions } = await agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: served?.servers ?? [] });
@@ -246,6 +187,8 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
         else await new Promise<void>((resolve) => (wake = resolve));
       }
       await working;
+      // 번호로 온 것을 runtime이 아는 말로 바꾼다
+      if (isAuthRequired(runError)) throw Object.assign(new Error('AI 계정에 로그인해야 합니다', { cause: runError }), { code: 'auth_failed' });
       if (runError !== null) throw runError;
     },
   };

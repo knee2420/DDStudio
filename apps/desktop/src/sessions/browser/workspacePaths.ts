@@ -9,14 +9,18 @@ import { buildWorkspacePathIndex, orderWorkspacePaths, type WorkspacePath, type 
 
 export type { WorkspacePath, WorkspacePathIndex };
 
-/** 볼트 전체 파일·폴더 색인과 폴더별 하위 파일 수. 파일 생성·삭제·이동 때만 갱신한다 */
+/** 볼트 전체 파일·폴더(빈 폴더 포함) 색인과 폴더별 하위 파일 수. 파일·폴더 생성·삭제·이동 때만 갱신한다 */
 export function useWorkspacePathIndex(): WorkspacePathIndex {
   const index = useService(IDocumentIndex);
   const files = useService(IFileService);
-  const [uris, setUris] = useState<readonly string[]>([]);
+  const [state, setState] = useState<{ uris: readonly string[]; folders: readonly string[] }>({ uris: [], folders: [] });
   useEffect(() => {
     let left = false;
-    const load = () => void index.all().then((all) => !left && setUris(all), onUnexpectedError);
+    const load = () =>
+      void Promise.all([index.all(), index.allFolders()]).then(
+        ([uris, folders]) => !left && setState({ uris, folders }),
+        onUnexpectedError,
+      );
     load();
     const subscription = files.onDidChange((changes) => changes.some(({ kind }) => kind !== 'changed') && load());
     return () => {
@@ -24,7 +28,7 @@ export function useWorkspacePathIndex(): WorkspacePathIndex {
       subscription.dispose();
     };
   }, [index, files]);
-  return useMemo(() => buildWorkspacePathIndex(uris), [uris]);
+  return useMemo(() => buildWorkspacePathIndex(state.uris, state.folders), [state]);
 }
 
 /** `@`로 부를 파일과 폴더. 활성/열린/최근 문서 → 상위 폴더 → 나머지 파일 순으로 둔다 */

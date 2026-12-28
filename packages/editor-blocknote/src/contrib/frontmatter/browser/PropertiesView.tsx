@@ -13,6 +13,7 @@ export function PropertiesView({ editor }: { editor: DocumentEditor }) {
   const { source, editable } = useEditorState({
     editor,
     selector: () => ({ source: editor.state.doc.attrs.frontmatter as string, editable: editor.isEditable }),
+    equalityFn: (a, b) => b !== null && a.source === b.source && a.editable === b.editable,
   });
   const [adding, setAdding] = useState(false);
   const properties = source ? getProperties(editor) : {};

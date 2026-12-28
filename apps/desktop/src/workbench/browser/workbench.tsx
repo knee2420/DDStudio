@@ -10,14 +10,16 @@ import type { IInstantiationService } from '../../platform/instantiation/common/
 import { product } from '../../platform/product/common/product';
 import { ISettingsService } from '../../platform/settings/common/settings';
 import { getPanels, getViews, type PanelDescriptor } from '../common/views';
-import { IWorkspaceService, OpenWorkspace } from '../services/workspace/common/workspace';
+import { IWorkspaceService, ManageWorkspaces, OpenWorkspace } from '../services/workspace/common/workspace';
 import { ThemeSetting } from './actions/layoutActions';
 import { Icon } from './icons';
 import { ILayoutService } from './layout';
 import { getOverlays } from './overlays';
+import { ConfirmDialog } from './parts/dialogs/confirmDialog';
 import { Notifications } from './parts/notifications/toast';
 import { RightSidebar } from './parts/sidebar/rightSidebar';
 import { useViewCount } from './parts/sidebar/viewCount';
+import { WorkspaceProfile } from './parts/sidebar/workspaceProfile';
 import { Ribbon } from './parts/titlebar/ribbon';
 import { TopMenuBar } from './parts/titlebar/topMenuBar';
 import { ShowCommands } from './showCommands';
@@ -74,6 +76,7 @@ function Shell() {
       activityHeader={<TopMenuBar />}
       activityItems={useActivityItems()}
       activityFooter={<Ribbon />}
+      leftSidebarFooter={<WorkspaceProfile />}
       leftSidebarContent={(id) => {
         const View = getViews('left').find((view) => view.id === id)?.component;
         return View ? <View /> : null;
@@ -96,6 +99,7 @@ function Welcome() {
       <h1>{product.nameLong}</h1>
       <p>글이 들어 있는 폴더를 열면 시작합니다. 파일은 그 폴더에 그대로 있습니다.</p>
       <Button variant="primary" size="lg" onClick={() => commands.run(OpenWorkspace, { id: null })}>폴더 열기</Button>
+      <Button variant="ghost" onClick={() => commands.run(ManageWorkspaces)}>새로 만들거나 최근 폴더 보기</Button>
       {recent.length > 0 && (
         <ul aria-label="최근 폴더">
           {recent.map((workspace) => (
@@ -115,6 +119,7 @@ function Workbench() {
     <Notifications>
       <Shell />
       <Welcome />
+      <ConfirmDialog />
       {getOverlays().map(({ id, component: Overlay }) => <Overlay key={id} />)}
     </Notifications>
   );

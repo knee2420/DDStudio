@@ -9,6 +9,9 @@ export const GetRun = defineRequest('workbench.agent.getRun', { taskId: TaskId }
 /** 처음부터 지금까지의 평가. 평가하지 않은 일이면 없음 */
 export const GetEvaluation = defineRequest('workbench.agent.getEvaluation', { taskId: TaskId }, { evaluation: Evaluation.nullable() });
 
+/** 맡기는 쪽이 스스로 부르는 것. 모델에게는 보이지 않고, 모델이 한 일로 세지 않는다 */
+export const ADAPTER_COMMANDS: ReadonlySet<string> = new Set(['agent.finish', 'workspace.readRules', 'task.read']);
+
 /** 보조의 번호는 맡긴 줄에서 나온다. 그 줄 아래에 보조가 한 일을 모아 보인다 */
 export const agentOfCall = (callId: CallId): AgentId => `agent_${callId}`;
 

@@ -21,4 +21,5 @@
 }
 .find-and-replace-result-current {
   background: var(--dd-find-current);
+  color: var(--dd-on-color);
 }

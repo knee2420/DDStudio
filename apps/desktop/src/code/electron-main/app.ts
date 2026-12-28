@@ -20,6 +20,8 @@ import { FileLogService } from '../../platform/log/node/logService';
 import { INativeHost } from '../../platform/native/common/nativeHost';
 import { NativeHostMainService } from '../../platform/native/electron-main/nativeHostMainService';
 import { appUrl, serveApp, serveWorkspaceFiles } from '../../platform/protocol/electron-main/protocolMainService';
+import { ISecretStorage } from '../../platform/secrets/common/secrets';
+import { SecretStorageMainService } from '../../platform/secrets/electron-main/secretStorageMainService';
 import { IDatabase } from '../../platform/storage/common/storage';
 import { openDatabase } from '../../platform/storage/node/databaseService';
 import { APP_FLOW, AppendTelemetry, AppShown, createIpcMeter, ITelemetryService, NoTelemetry } from '../../platform/telemetry/common/telemetry';
@@ -81,6 +83,7 @@ export class Application {
         [IWindowChannel, ipc],
         [IAgentRelay, ipc.agentRelay],
         [INativeHost, new NativeHostMainService()],
+        [ISecretStorage, new SecretStorageMainService(environment.secretsPath, log)],
         [IDocumentCaptureService, this.store.add(new DocumentCaptureMainService(pageUrl('capture/capture.html')))],
         [IUtilityProcess, new UtilityProcessMainService(__dirname)],
       ]),

@@ -3,20 +3,31 @@ import react from '@vitejs/plugin-react';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import type { Plugin } from 'vite';
+import type { HtmlTagDescriptor, Plugin } from 'vite';
+
+function envEnabled(name: string): boolean {
+  const value = process.env[name]?.trim().toLowerCase();
+  return value === '1' || value === 'true';
+}
 
 /**
- * 개발 서버에서만 화면 맨 앞에 디버깅 도구를 넣는다. 빌드 결과에는 들어가지 않는다.
+ * 개발 서버에서만 환경 변수로 켠 디버깅 도구를 화면 맨 앞에 넣는다. 빌드 결과에는 들어가지 않는다.
  * 순서가 중요하다: React DevTools → react-scan → 앱(workbench.ts).
  */
 function devOnlyScripts(): Plugin {
   return {
     name: 'dev-only-scripts',
     apply: 'serve',
-    transformIndexHtml: () => [
-      { tag: 'script', attrs: { type: 'module', src: './dev/react-devtools.ts' }, injectTo: 'head-prepend' },
-      { tag: 'script', attrs: { type: 'module', src: './dev/react-scan.ts' }, injectTo: 'head' },
-    ],
+    transformIndexHtml: () => {
+      const tags: HtmlTagDescriptor[] = [];
+      if (envEnabled('DDSTUDIO_REACT_DEVTOOLS')) {
+        tags.push({ tag: 'script', attrs: { type: 'module', src: './dev/react-devtools.ts' }, injectTo: 'head-prepend' });
+      }
+      if (envEnabled('DDSTUDIO_REACT_SCAN')) {
+        tags.push({ tag: 'script', attrs: { type: 'module', src: './dev/react-scan.ts' }, injectTo: 'head' });
+      }
+      return tags;
+    },
   };
 }
 

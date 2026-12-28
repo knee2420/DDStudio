@@ -22,6 +22,8 @@ export interface PackLoader {
   data<T = unknown>(ref: string): T;
   manifest(pack: string): PackManifest;
   compose(name: string, pack?: string): string;
+  /** 조립할 때 이어 붙이는 조각들. 이으면 `compose`와 같다 */
+  sections(name: string, pack?: string): readonly { readonly ref: string; readonly text: string }[];
   message(ref: string, key: string, values?: Readonly<Record<string, string | number>>): string;
   toolSpecs(pack: string, file?: string): readonly PackToolSpec[];
   toolAliases(pack: string): Readonly<Record<string, { readonly target: string }>>;
@@ -96,6 +98,14 @@ export function createPackLoader(initialBundle: PackBundle): PackLoader {
     });
   };
 
+  const sections = (name: string, pack = 'core') => {
+    const recipe = getManifest(pack).compose?.[name];
+    if (!recipe) {
+      throw new Error(`'${pack}' 팩에 조립 레시피 '${name}' 이 없습니다.`);
+    }
+    return recipe.map((ref) => ({ ref, text: readText(ref) }));
+  };
+
   return {
     get revision() {
       return rev;
@@ -116,13 +126,8 @@ export function createPackLoader(initialBundle: PackBundle): PackLoader {
     data: readJson,
     manifest: getManifest,
 
-    compose(name, pack = 'core') {
-      const recipe = getManifest(pack).compose?.[name];
-      if (!recipe) {
-        throw new Error(`'${pack}' 팩에 조립 레시피 '${name}' 이 없습니다.`);
-      }
-      return recipe.map((ref) => readText(ref)).join('');
-    },
+    sections,
+    compose: (name, pack) => sections(name, pack).map(({ text }) => text).join(''),
 
     message(ref, key, values) {
       let cursor: unknown = readJson(ref);

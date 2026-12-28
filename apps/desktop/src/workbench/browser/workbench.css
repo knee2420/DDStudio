@@ -53,6 +53,8 @@ body,
 .app-right {
   display: flex;
   flex-direction: column;
+  /* 바깥의 스크롤 칸은 안에 든 것만큼 넓어진다. 긴 이름이 칸을 넓히지 않게 한다 */
+  contain: inline-size;
   height: 100%;
 }
 .app-right-tabs {
@@ -118,4 +120,34 @@ body,
   color: var(--dd-accent);
   font: inherit;
   cursor: pointer;
+}
+
+.app-profile {
+  display: flex;
+  align-items: center;
+}
+.app-profile-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  padding: var(--dd-space-1);
+  border: 0;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  font-size: var(--dd-ui-size-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.app-profile-name:hover {
+  background: var(--dd-hover);
+}
+.app-profile-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

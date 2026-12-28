@@ -1,6 +1,6 @@
 import type { FileSystemEvent, FileSystemProvider } from 'filesystem';
 import type { FileChange, Uri } from 'contracts';
-import { baseName, extensionOf, freeName, joinPath, parentOf } from '../../../base/common/path';
+import { baseName, freeName, joinPath, parentOf } from '../../../base/common/path';
 import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle';
 import { Emitter, type Event } from '../../../base/common/event';
 import { hostContributions } from '../../instantiation/common/contributions';
@@ -9,16 +9,10 @@ import { createServiceIdentifier } from '../../instantiation/common/instantiatio
 import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
 import { IWorkspaceHostService } from '../../workspaces/common/workspaces';
-import { CreateFolder, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, SearchFiles, TrashFile, WriteFile } from '../common/files';
+import { CreateFolder, FilesChanged, FindFile, isTextFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../common/files';
 import { withFileErrors } from './fileErrors';
 
-const TEXT = new Set(['md', 'markdown', 'txt', 'json', 'jsonl', 'outline', 'csv', 'tsv', 'yaml', 'yml', 'toml', 'html', 'css', 'xml', 'svg', 'js', 'ts', 'tsx', 'jsx', 'py']);
 const MAX_ATTACHMENT = 100 * 1024 * 1024;
-
-export interface FileMatches {
-  uri: Uri;
-  matches: { line: number; text: string; ranges: [number, number][] }[];
-}
 
 /** 자료 번호로 온 파일을 읽어 주는 쪽. 자료 기능이 넣는다 */
 export type SourceReader = (sourceId: string) => Promise<{ bytes: Uint8Array; version: string }>;
@@ -35,7 +29,6 @@ export interface IFileHostService {
   saveAttachment(document: Uri, name: string, bytes: Uint8Array): Promise<Uri>;
   /** 글이 든 파일의 주소 */
   listText(folder?: Uri): Promise<Uri[]>;
-  search(query: { text: string; matchCase: boolean; limit: number; within?: readonly Uri[]; read?: (uri: Uri) => Promise<string | null> }, signal?: AbortSignal): Promise<{ groups: FileMatches[]; truncated: boolean }>;
   setSourceReader(reader: SourceReader): void;
   readSource(sourceId: string): Promise<{ bytes: Uint8Array; version: string }>;
 }
@@ -116,38 +109,7 @@ export class FileHostService extends Disposable implements IFileHostService {
   }
 
   listText(folder: Uri = ''): Promise<Uri[]> {
-    return withFileErrors(async () => (await this.files.listNames(folder, { recursive: true })).filter((entry) => entry.kind === 'file' && TEXT.has(extensionOf(entry.path))).map((entry) => entry.path));
-  }
-
-  async search(
-    { text, matchCase, limit, within, read }: { text: string; matchCase: boolean; limit: number; within?: readonly Uri[]; read?: (uri: Uri) => Promise<string | null> },
-    signal?: AbortSignal,
-  ): Promise<{ groups: FileMatches[]; truncated: boolean }> {
-    const groups: FileMatches[] = [];
-    const wanted = matchCase ? text : text.toLowerCase();
-    if (!wanted) return { groups, truncated: false };
-    let left = limit;
-    const all = [...new Set((await Promise.all((within?.length ? within : ['']).map(async (uri) => (TEXT.has(extensionOf(uri)) ? [uri] : this.listText(uri))))).flat())];
-    for (const uri of all) {
-      if (signal?.aborted) throw new AppError('cancelled', '찾기를 멈췄습니다');
-      if (left <= 0) break;
-      // 읽는 사이에 지워졌거나 너무 큰 파일 하나 때문에 전체를 실패로 만들지 않는다
-      const content = (await read?.(uri)) ?? (await this.read(uri).then((file) => file.content, () => null));
-      if (content === null) continue;
-      const matches: FileMatches['matches'] = [];
-      for (const [index, line] of content.split('\n').entries()) {
-        const source = matchCase ? line : line.toLowerCase();
-        const ranges: [number, number][] = [];
-        for (let at = source.indexOf(wanted); at >= 0 && left > 0; at = source.indexOf(wanted, at + wanted.length)) {
-          ranges.push([at, at + wanted.length]);
-          left -= 1;
-        }
-        if (ranges.length > 0) matches.push(shorten({ line: index + 1, text: line.replace(/\r$/, ''), ranges }));
-        if (left <= 0) break;
-      }
-      if (matches.length > 0) groups.push({ uri, matches });
-    }
-    return { groups, truncated: left <= 0 };
+    return withFileErrors(async () => (await this.files.listNames(folder, { recursive: true })).filter((entry) => entry.kind === 'file' && isTextFile(entry.path)).map((entry) => entry.path));
   }
 
   setSourceReader(reader: SourceReader): void {
@@ -162,13 +124,6 @@ registerSingleton(IFileHostService, FileHostService, [IWorkspaceHostService]);
 
 const KINDS = { create: 'added', change: 'changed', delete: 'deleted', rename: 'moved' } as const;
 const toChange = (event: FileSystemEvent): FileChange => ({ uri: event.path, oldUri: event.oldPath ?? null, kind: KINDS[event.kind] });
-
-/** 한 줄이 아주 긴 파일(JSON 등)도 있어 찾은 자리 둘레만 남긴다 */
-function shorten(match: FileMatches['matches'][number]): FileMatches['matches'][number] {
-  if (match.text.length <= 300) return match;
-  const from = Math.max(0, match.ranges[0]![0] - 60);
-  return { line: match.line, text: match.text.slice(from, from + 300), ranges: match.ranges.filter(([start, end]) => start >= from && end <= from + 300).map(([start, end]) => [start - from, end - from]) };
-}
 
 class FileHost extends Disposable {
   constructor(channel: IWindowChannel, files: IFileHostService, workspaces: IWorkspaceHostService) {
@@ -207,7 +162,6 @@ class FileHost extends Disposable {
         }),
       ),
     );
-    this.register(channel.handle(SearchFiles, (query, { signal }) => files.search(query, signal)));
   }
 }
 hostContributions.register('files', FileHost, [IWindowChannel, IFileHostService, IWorkspaceHostService]);

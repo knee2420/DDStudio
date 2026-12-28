@@ -110,8 +110,16 @@ export interface PiecesTable {
   body_json: string;
 }
 
+export interface IndexFilesTable {
+  row: Generated<number>;
+  workspace_id: string;
+  path: string;
+  body_json: string;
+}
+
 export interface LocalStoreDatabase extends Record<RecordTable, RecordRow> {
   pieces: PiecesTable;
+  index_files: IndexFilesTable;
   sessions: SessionsTable;
   messages: MessagesTable;
   approvals: ApprovalsTable;
@@ -128,6 +136,7 @@ export const STORE_TABLES = [
   'task_runs',
   'workspace_snapshots',
   'pieces',
+  'index_files',
   ...(Object.keys(RECORD_TABLES) as RecordTable[]),
 ] as const satisfies readonly (keyof LocalStoreDatabase)[];
 

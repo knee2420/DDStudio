@@ -1,3 +1,4 @@
+/// <reference types="vite/types/importMeta.d.ts" />
 /**
  * 브라우저 · Playground · Vitest 공용 진입점.
  * 디스크의 실제 `.json` / `.md` / `SKILL.md` 파일을 `import.meta.glob(..., { query: '?raw' })`로 그대로 수집한다.
@@ -6,7 +7,7 @@
 export type HarnessPackFiles = Readonly<Record<string, string>>;
 export type HarnessPackBundle = Readonly<Record<string, HarnessPackFiles>>;
 
-const RAW_FILES = import.meta.glob<string>('../{core,authoring,markdown,outline,resource}/**/*.{json,md}', {
+const RAW_FILES = import.meta.glob<string>('../{core,authoring,markdown,outline,resource,desktop}/**/*.{json,md}', {
   eager: true,
   query: '?raw',
   import: 'default',

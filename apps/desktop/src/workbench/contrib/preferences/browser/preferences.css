@@ -1,0 +1,60 @@
+.app-settings {
+  display: flex;
+  height: 100%;
+  font-size: var(--dd-ui-size);
+}
+.app-settings > nav {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 170px;
+  padding: var(--dd-space-4) var(--dd-space-2);
+  overflow: auto;
+  border-right: 1px solid var(--dd-border);
+}
+.app-settings > nav > button {
+  display: block;
+  width: 100%;
+  padding: var(--dd-space-2);
+  border: 0;
+  border-radius: var(--dd-radius-sm);
+  background: none;
+  color: var(--dd-text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-settings > nav > button:hover {
+  background: var(--dd-hover);
+}
+.app-settings > nav > button[aria-current] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+.app-settings-page {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.app-settings-page > h2,
+.app-setting {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--dd-space-4);
+}
+.app-settings-page > h2 {
+  padding-top: var(--dd-space-5);
+  font-size: var(--dd-ui-size-lg);
+}
+.app-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-5);
+  border-top: 1px solid var(--dd-border);
+}
+.app-setting p {
+  margin: var(--dd-space-1) 0 0;
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-sm);
+}

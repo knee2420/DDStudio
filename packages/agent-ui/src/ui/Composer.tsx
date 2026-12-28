@@ -8,7 +8,8 @@ import {
 } from '@assistant-ui/react';
 import { Button } from 'design-kit/core/inputs/button';
 import { ArrowUp, ListPlus, Mic, MicOff, Paperclip, Square, X } from 'lucide-react';
-import { useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { indexMentions, MAX_MENTION_RESULTS, searchMentions } from '../headless/mentions';
 import { ComposerAttachments } from './Attachments';
 import { useConversationState } from './context';
 import { IconButton } from './IconButton';
@@ -35,8 +36,20 @@ const plainMention: Unstable_DirectiveFormatter = {
 const NOTHING: never[] = [];
 
 function TriggerItems({ label }: { label: string }) {
+  const [listEl, setListEl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!listEl) return;
+    const scrollHighlighted = () => {
+      listEl.querySelector<HTMLElement>('[data-highlighted]')?.scrollIntoView?.({ block: 'nearest' });
+    };
+    scrollHighlighted();
+    const observer = new MutationObserver(scrollHighlighted);
+    observer.observe(listEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-highlighted'] });
+    return () => observer.disconnect();
+  }, [listEl]);
+
   return (
-    <ComposerPrimitive.TriggerPopoverItems aria-label={label}>
+    <ComposerPrimitive.TriggerPopoverItems ref={setListEl} aria-label={label}>
       {(items) =>
         items.map((item, index) => (
           <ComposerPrimitive.TriggerPopoverItem key={item.id} item={item} index={index} className="agent-trigger-item">
@@ -55,15 +68,28 @@ function Triggers({ commands, mentions, onMention, children }: { commands: reado
     commands: useMemo(() => commands.map(({ id, label, description, run }) => ({ id, label, description, execute: run })), [commands]),
     removeOnExecute: true,
   });
+  const indexedMentions = useMemo(
+    () => indexMentions(mentions.map((item) => ({ ...item, type: 'mention' }))),
+    [mentions],
+  );
+  const mentionById = useMemo(() => new Map(mentions.map((item) => [item.id, item])), [mentions]);
   const mention = unstable_useMentionAdapter({
-    items: useMemo(() => mentions.map((item) => ({ ...item, type: 'mention' })), [mentions]),
+    items: NOTHING,
     includeModelContextTools: false,
     formatter: plainMention,
     onInserted: (item) => {
-      const target = mentions.find(({ id }) => id === item.id);
+      const target = mentionById.get(item.id);
       if (target) onMention?.(target);
     },
   });
+  const mentionAdapter = useMemo<typeof mention.adapter>(
+    () => ({
+      categories: () => [],
+      categoryItems: () => [],
+      search: (query) => searchMentions(indexedMentions, query, MAX_MENTION_RESULTS),
+    }),
+    [indexedMentions],
+  );
   return (
     <ComposerPrimitive.TriggerPopoverRoot>
       <div className="agent-composer-area">
@@ -74,7 +100,7 @@ function Triggers({ commands, mentions, onMention, children }: { commands: reado
           </ComposerPrimitive.TriggerPopover>
         )}
         {mentions.length > 0 && (
-          <ComposerPrimitive.TriggerPopover char="@" adapter={mention.adapter} className="agent-trigger">
+          <ComposerPrimitive.TriggerPopover char="@" adapter={mentionAdapter} className="agent-trigger">
             <ComposerPrimitive.TriggerPopover.Directive {...mention.directive} />
             <TriggerItems label={m.mentions} />
           </ComposerPrimitive.TriggerPopover>

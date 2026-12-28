@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { stat } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { mkdir, stat } from 'node:fs/promises';
+import { basename, dirname, join, parse, resolve, sep } from 'node:path';
 import { createLocalLightProvider } from 'filesystem/node';
 import { z } from 'zod';
 import { Sequencer } from '../../../base/common/async';
@@ -14,7 +14,7 @@ import { IWindowChannel } from '../../ipc/common/channels';
 import { INativeHost } from '../../native/common/nativeHost';
 import { IDatabase } from '../../storage/common/storage';
 import { ITelemetryService } from '../../telemetry/common/telemetry';
-import { GetWorkspace, IWorkspaceHostService, PickWorkspace, ReopenWorkspace, type HostWorkspace } from '../common/workspaces';
+import { CreateWorkspace, ForgetWorkspace, GetWorkspace, IWorkspaceHostService, ListWorkspaces, PickWorkspace, ReopenWorkspace, workspaceNameProblem, type HostWorkspace, type RecentWorkspace } from '../common/workspaces';
 
 const RECENT = 'workspaces.recent';
 const MAX_RECENT = 12;
@@ -57,16 +57,27 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
       const before = this.opened;
       const workspace: HostWorkspace = { id: workspaceIdOf(rootPath), name: basename(rootPath) || rootPath, rootPath, files };
       this.opened = workspace;
-      const recent = [workspace, ...(await this.recent()).filter((item) => item.id !== workspace.id)].slice(0, MAX_RECENT);
-      await this.database.records.settings.put({ id: RECENT, workspaceId: '', keys: {}, body: recent.map(({ id, name, rootPath }) => ({ id, name, rootPath })) });
+      await this.saveRecent([workspace, ...(await this.recent()).filter((item) => item.id !== workspace.id)].slice(0, MAX_RECENT));
       this.changed.fire(workspace);
       if (before) await this.telemetry.measure('workspace.release', () => before.files.dispose());
       return workspace;
     });
   }
 
-  async recent(): Promise<z.infer<typeof Recent>> {
+  async recent(): Promise<RecentWorkspace[]> {
     return Recent.catch([]).parse(await this.database.records.settings.get(RECENT));
+  }
+  private async saveRecent(recent: readonly RecentWorkspace[]): Promise<void> {
+    await this.database.records.settings.put({ id: RECENT, workspaceId: '', keys: {}, body: recent.map(({ id, name, rootPath }) => ({ id, name, rootPath })) });
+  }
+
+  forget(id: string): Promise<void> {
+    return this.sequence.run('open', async () => {
+      if (this.opened?.id === id) throw new AppError('invalid', '열려 있는 폴더는 목록에서 뺄 수 없습니다');
+      await this.saveRecent((await this.recent()).filter((item) => item.id !== id));
+      // 다시 열면 파일에서 다시 만든다. 대화와 마킹은 남긴다
+      await this.database.index.clear(id);
+    });
   }
 
   override dispose(): void {
@@ -76,23 +87,61 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
 }
 registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, INativeHost, ITelemetryService]);
 
+const isFolder = (path: string) => stat(path).then((found) => found.isDirectory(), () => false);
+/** 같은 이름의 폴더를 가를 만큼만. 전체 경로는 화면에 넘기지 않는다 */
+function locationOf(rootPath: string): string {
+  const { root } = parse(rootPath);
+  const parent = dirname(rootPath);
+  if (parent === root) return root;
+  return dirname(parent) === root ? parent : `${root}…${sep}${basename(parent)}`;
+}
+
 const info = ({ id, name }: { id: string; name: string }) => ({ id, name });
 
 class WorkspaceHost extends Disposable {
   constructor(channel: IWindowChannel, workspaces: IWorkspaceHostService, native: INativeHost, environment: IEnvironmentService) {
     super();
+    /** 골랐지만 아직 열지 않은 폴더 */
+    const picked = new Map<string, string>();
+    const remember = (path: string) => {
+      const rootPath = resolve(path);
+      const id = workspaceIdOf(rootPath);
+      picked.set(id, rootPath);
+      return { id, name: basename(rootPath) || rootPath };
+    };
     this.register(
       channel.handle(PickWorkspace, async () => {
-        const path = await native.pickFolder();
-        const pickedAt = Date.now();
-        return { workspace: path === null ? null : info(await workspaces.open(path)), pickedAt };
+        const path = await native.pickFolder('작업 폴더 고르기');
+        return { workspace: path === null ? null : remember(path), pickedAt: Date.now() };
       }),
     );
     this.register(
+      channel.handle(CreateWorkspace, async ({ name }) => {
+        const problem = workspaceNameProblem(name);
+        if (problem) throw new AppError('invalid', problem);
+        const parent = await native.pickFolder(`「${name}」을 만들 곳 고르기`);
+        const pickedAt = Date.now();
+        if (parent === null) return { workspace: null, pickedAt };
+        const path = join(parent, name);
+        await mkdir(path).catch((error: NodeJS.ErrnoException) => {
+          throw error.code === 'EEXIST' ? new AppError('conflict', `그곳에 「${name}」이 이미 있습니다`, { cause: error }) : AppError.from(error);
+        });
+        return { workspace: remember(path), pickedAt };
+      }),
+    );
+    this.register(
+      channel.handle(ListWorkspaces, async () => ({
+        workspaces: await Promise.all((await workspaces.recent()).map(async ({ id, name, rootPath }) => ({ id, name, location: locationOf(rootPath), exists: await isFolder(rootPath) }))),
+      })),
+    );
+    this.register(channel.handle(ForgetWorkspace, ({ id }) => workspaces.forget(id)));
+    this.register(
       channel.handle(ReopenWorkspace, async ({ id }) => {
-        const found = (await workspaces.recent()).find((item) => item.id === id);
-        if (!found) throw new AppError('not_found', '최근 폴더에 없습니다');
-        return { workspace: info(await workspaces.open(found.rootPath)) };
+        const rootPath = picked.get(id) ?? (await workspaces.recent()).find((item) => item.id === id)?.rootPath;
+        if (!rootPath) throw new AppError('not_found', '최근 폴더에 없습니다');
+        const workspace = info(await workspaces.open(rootPath));
+        picked.delete(id);
+        return { workspace };
       }),
     );
     // 켤 때 함께 열 폴더가 있으면 그것, 없으면 마지막에 열었던 폴더

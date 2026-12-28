@@ -101,6 +101,8 @@ export interface WorkspaceShellProps {
   activityFooter?: ReactNode;
   leftSidebarTitle?: string;
   leftSidebarContent?: (activeView: string) => ReactNode;
+  /** 왼쪽 칸 맨 아래. 어느 화면을 보고 있어도 그대로 있다 */
+  leftSidebarFooter?: ReactNode;
   rightSidebarTitle?: string;
   rightSidebarContent?: ReactNode;
   bottomPanelTitle?: string;
@@ -125,6 +127,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     activityFooter,
     leftSidebarTitle = '탐색기',
     leftSidebarContent,
+    leftSidebarFooter,
     rightSidebarTitle = '보조 패널',
     rightSidebarContent,
     bottomPanelTitle = '출력 · 상태',
@@ -585,6 +588,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
             width={sidebar.leftWidth}
             onClose={() => updateSidebar((prev) => ({ ...prev, leftOpen: false }))}
             onResize={(leftWidth) => updateSidebar((prev) => ({ ...prev, leftWidth }))}
+            footer={leftSidebarFooter}
           >
             {leftSidebarContent(sidebar.leftActiveView)}
           </SidebarPane>

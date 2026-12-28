@@ -37,7 +37,7 @@ if (task) {
 
 ## 기록 표
 
-번호 하나에 내용 하나를 담는 표(`runs`, `claims`, `marks` …)는 모두 `store.records.<표>`로 다룹니다. 찾을 때 쓰는 칸만 `RECORD_TABLES`에 적고, 내용의 모양은 앱이 검사합니다. 자료의 글 조각은 `store.pieces`가 찾기 색인과 함께 맡습니다.
+번호 하나에 내용 하나를 담는 표(`runs`, `claims`, `marks` …)는 모두 `store.records.<표>`로 다룹니다. 찾을 때 쓰는 칸만 `RECORD_TABLES`에 적고, 내용의 모양은 앱이 검사합니다. 자료의 글 조각은 `store.pieces`가 찾기 색인과 함께 맡습니다. 작업 폴더의 글을 찾는 색인은 `store.index`에 있고, `search-index` 패키지가 여기에 담습니다. 지워져도 파일에서 다시 만듭니다.
 
 ## 마이그레이션 더하기
 

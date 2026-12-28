@@ -4,8 +4,12 @@ import type { IDisposable } from '../../../../base/common/lifecycle';
 import type { IObservable } from '../../../../base/common/observable';
 import { defineCommand } from '../../../../platform/commands/common/commands';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
+import type { WorkspaceEntry } from '../../../../platform/workspaces/common/workspaces';
 
 export const OpenWorkspace = defineCommand<{ id: string | null }, { workspace: WorkspaceInfo | null }>('workspace.open');
+
+/** 최근 폴더를 보고, 새로 만들고, 목록에서 빼는 창. 맡는 것은 contrib/workspaces다 */
+export const ManageWorkspaces = defineCommand('workspace.manage');
 
 export interface WorkspaceState {
   /** 켜는 중이면 아직 모른다 */
@@ -23,8 +27,15 @@ export interface IWorkspaceService {
   readonly switching: boolean;
   /** 다른 폴더로 가기 전에 할 일. 쓰던 글을 저장하고 자리를 적어 둔다. 실패하면 가지 않는다 */
   onWillLeave(participant: () => Promise<void>): IDisposable;
+  /** 지금 떠나면 사람이 알아야 할 것. 있으면 떠나기 전에 묻는다. 없으면 null */
+  addLeaveWarning(warning: () => string | null): IDisposable;
   /** 앱을 켤 때 한 번 */
   restore(): Promise<void>;
   /** id가 null이면 고르는 창을 띄운다 */
   open(id: string | null): Promise<WorkspaceInfo | null>;
+  /** 둘 곳을 고르면 빈 폴더를 만들어 연다. 그만두면 null */
+  create(name: string): Promise<WorkspaceInfo | null>;
+  list(): Promise<WorkspaceEntry[]>;
+  /** 최근 목록에서 뺀다. 폴더는 그대로 둔다 */
+  forget(id: string): Promise<void>;
 }

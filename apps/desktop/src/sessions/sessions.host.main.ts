@@ -3,6 +3,9 @@ import '../workbench/workbench.host.main';
 import './services/conversations/node/conversationStore';
 import './services/tasks/node/taskViewHost';
 
+import './contrib/providers/googleAdk/node/googleAdk.host.contribution';
+import './contrib/providers/openaiApi/node/openaiApi.host.contribution';
+import './contrib/providers/acp/node/acp.host.contribution';
 import './contrib/activity/node/activity.host.contribution';
 import './contrib/asks/node/asks.host.contribution';
 import './contrib/plan/node/plan.host.contribution';

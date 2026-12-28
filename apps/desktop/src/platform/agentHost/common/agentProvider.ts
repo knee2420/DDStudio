@@ -1,4 +1,6 @@
 import type { Addition, AgentId, Answer, Ask, CommandInfo, JobInfo, MarkAnswer, Progress, TaskRequest } from 'contracts';
+import type { BackendLaunch, BackendReport, BackendUse } from '../../agentBackends/common/agentBackends';
+import type { TraceBody } from '../../agentTrace/common/agentTrace';
 import type { HistoryMessage } from './agentHost';
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
 
@@ -8,6 +10,8 @@ export type AgentSaying = Pick<Progress, 'kind'> & Partial<Pick<Progress, 'text'
 /** 맡은 일 하나에서 바깥과 닿는 길. agent-harness는 이것만 알면 된다 */
 export interface AgentTask {
   readonly request: TaskRequest;
+  /** 이 일을 돌리는 연결. 끝날 때까지 바뀌지 않는다 */
+  readonly backend: BackendLaunch;
   /** 앞에 오간 말. 오래된 것이 앞 */
   readonly history: readonly HistoryMessage[];
   /** 사람이 멈추면 켜진다. 켜진 뒤에 부르는 것은 모두 `cancelled`다 */
@@ -17,6 +21,10 @@ export interface AgentTask {
   /** 실패는 `AppError`로 던진다. code와 hint를 모델에게 그대로 보여도 된다. 비우면 맨 위 에이전트가 부른 것 */
   execute(command: string, input: Record<string, unknown>, options?: { agentId?: AgentId; signal?: AbortSignal }): Promise<Record<string, unknown>>;
   say(saying: AgentSaying): void;
+  /** 모델을 한 번 부를 때마다 쓴 양을 알린다 */
+  use(use: Omit<BackendUse, 'taskId' | 'agentId' | 'backendId'> & { agentId?: AgentId }): void;
+  /** 보낸 것과 돌아온 것의 원문을 남긴다. 남기지 않을 때는 null이다 */
+  readonly trace: ((body: TraceBody) => void) | null;
   /** 앱의 command를 거치지 않는 일의 허락. 한도를 넘었을 때 */
   requestApproval(ask: Omit<Ask, 'askId' | 'taskId'>): Promise<Answer>;
   /** 그사이 사람이 더한 말과 표시에 한 답. 도구를 하나 마칠 때마다 받는다. 받으면 비워진다 */
@@ -33,6 +41,8 @@ export interface AgentTask {
 export interface AgentProvider {
   readonly id: string;
   run(task: AgentTask): Promise<void>;
+  /** 일은 시키지 않고 이어지는지만 본다. 안 되면 던진다 */
+  inspect?(launch: BackendLaunch, signal: AbortSignal): Promise<BackendReport>;
 }
 
 const providers = new Map<string, AgentProvider>();

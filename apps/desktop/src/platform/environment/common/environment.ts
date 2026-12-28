@@ -8,15 +8,21 @@ export interface IEnvironmentService {
   readonly logPath: string;
   /** 잰 것을 남길 폴더. null이면 재지 않는다. 개발 중이거나 `--telemetry`로 켰을 때만 있다 */
   readonly telemetryPath: string | null;
+  /** 에이전트와 오간 원문을 남길 폴더. 재는 때와 같을 때만 있다. 문서의 글이 들어 있다 */
+  readonly agentTracePath: string | null;
   readonly snapshotsPath: string;
   readonly sourcesPath: string;
   readonly imagesPath: string;
   /** 저장한 버전 */
   readonly versionsPath: string;
+  /** 잠근 키 */
+  readonly secretsPath: string;
+  /** 다른 에이전트를 띄울 빈 폴더 */
+  readonly agentWorkPath: string;
   /** 켤 때 함께 열 폴더 */
   readonly folderToOpen: string | null;
   /** 창을 보이지 않고 돈다. 시험에서만 쓴다 */
   readonly headless: boolean;
-  /** 에이전트를 돌리는 쪽의 이름. 비우면 아직 잇지 않은 것 */
+  /** 에이전트를 돌리는 쪽을 켤 때 정한다. 시험과 개발에만 쓴다. null이면 사람이 고른 연결로 돈다 */
   readonly agentProvider: string | null;
 }

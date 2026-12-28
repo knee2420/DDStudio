@@ -11,6 +11,10 @@ export const MenuId = {
   AppVersion: 'app.version',
   /** 왼쪽 세로 줄 */
   Ribbon: 'ribbon',
+  /** 왼쪽 칸 맨 아래, 작업 폴더 이름 옆의 단추 */
+  SidebarFooter: 'sidebar.footer',
+  /** 작업 폴더 이름을 누르면 최근 폴더 아래에 나오는 것 */
+  Workspace: 'workspace',
   /** 문서 머리의 단추와 더 보기 */
   DocumentTitle: 'document.title',
   DocumentMore: 'document.more',
@@ -24,7 +28,10 @@ export interface MenuPlacement {
   /** 묶음 사이에는 줄이 그어진다. 이름 순서대로 놓인다 */
   group?: string;
   order?: number;
+  /** 맞지 않으면 흐리게 보인다 */
   when?: string;
+  /** 맞지 않으면 아예 보이지 않는다 */
+  showWhen?: string;
 }
 
 export interface ActionOptions {
@@ -58,12 +65,12 @@ export const getAction = (id: string): ActionInfo | undefined => actions.get(id)
 export const getPaletteActions = (): readonly ActionInfo[] => [...actions.values()].filter((action) => action.palette !== false);
 
 /** 자리에 놓인 것들. 묶음마다 배열 하나 */
-export function getMenuActions(menu: MenuId): readonly { action: ActionInfo; when: string | undefined }[][] {
-  const groups = new Map<string, { action: ActionInfo; when: string | undefined; order: number }[]>();
+export function getMenuActions(menu: MenuId): readonly { action: ActionInfo; when: string | undefined; showWhen: string | undefined }[][] {
+  const groups = new Map<string, { action: ActionInfo; when: string | undefined; showWhen: string | undefined; order: number }[]>();
   for (const action of actions.values()) {
-    for (const { id, group = '', order = 0, when } of action.menus ?? []) {
+    for (const { id, group = '', order = 0, when, showWhen } of action.menus ?? []) {
       if (id !== menu) continue;
-      groups.set(group, [...(groups.get(group) ?? []), { action, order, when: [action.when, when].filter(Boolean).join(' && ') || undefined }]);
+      groups.set(group, [...(groups.get(group) ?? []), { action, order, showWhen, when: [action.when, when].filter(Boolean).join(' && ') || undefined }]);
     }
   }
   return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([, items]) => items.sort((a, b) => a.order - b.order));

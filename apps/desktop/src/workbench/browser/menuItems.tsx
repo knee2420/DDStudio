@@ -16,7 +16,7 @@ export function useMenuActions(menu: MenuId) {
     const subscription = contextKeys.onDidChange(() => refresh((count) => count + 1));
     return () => subscription.dispose();
   }, [contextKeys]);
-  return getMenuActions(menu).map((group) => group.map(({ action, when }) => ({ action, enabled: contextKeys.matches(when) })));
+  return getMenuActions(menu).map((group) => group.filter(({ showWhen }) => contextKeys.matches(showWhen)).map(({ action, when }) => ({ action, enabled: contextKeys.matches(when) }))).filter((group) => group.length > 0);
 }
 
 export function MenuActionItems({ menu, input }: { menu: MenuId; input?: unknown }) {

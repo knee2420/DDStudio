@@ -6,6 +6,7 @@ export type * from './contract/profile';
 export type * from './contract/context';
 export type * from './contract/interaction';
 export type * from './contract/telemetry';
+export type * from './contract/trace';
 export type * from './contract/harness';
 export type * from './contract/run';
 export type * from './contract/session';

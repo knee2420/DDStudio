@@ -1,12 +1,15 @@
 import type { Addition, AgentId, JobInfo, MarkAnswer, TaskId, TaskRequest } from 'contracts';
 import { Deferred } from '../../../base/common/async';
+import { onUnexpectedError } from '../../../base/common/event';
 import { createId } from '../../../base/common/ids';
 import { Disposable } from '../../../base/common/lifecycle';
+import type { BackendLaunch } from '../../agentBackends/common/agentBackends';
+import { toTraceLine, type TraceBody } from '../../agentTrace/common/agentTrace';
 import { AppError } from '../../ipc/common/appError';
 import type { IContractChannel } from '../../ipc/common/ipc';
 import { AddMessage, AgentProgressed, AnswerMark, CancelAgent, InvokeAgent, RequestApproval, type HistoryMessage } from '../common/agentHost';
 import type { AgentProvider, AgentSaying, AgentTask } from '../common/agentProvider';
-import { ExecuteCommand, GetCommands, NotifyAgent } from '../common/hostProtocol';
+import { AppendTrace, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, NotifyAgent, ReportUse } from '../common/hostProtocol';
 
 export const MAIN_AGENT: AgentId = 'main';
 
@@ -18,6 +21,8 @@ class RunningTask implements AgentTask {
   private markAnswers: MarkAnswer[] = [];
   private readonly wakes = new Map<AgentId, JobInfo[]>();
   private waiting: Deferred<void> | null = null;
+  private launched: BackendLaunch | null = null;
+  trace: AgentTask['trace'] = null;
 
   constructor(
     readonly request: TaskRequest,
@@ -27,6 +32,16 @@ class RunningTask implements AgentTask {
   ) {}
   get signal(): AbortSignal {
     return this.abort.signal;
+  }
+  get backend(): BackendLaunch {
+    if (!this.launched) throw new Error('아직 연결을 받지 않았습니다');
+    return this.launched;
+  }
+  /** 고른 연결을 받는다. 고르지 않았으면 null */
+  async launch(): Promise<BackendLaunch | null> {
+    const { launch, trace } = await this.host.call(LaunchBackend, { taskId: this.request.taskId }, { signal: this.signal });
+    if (launch && trace) this.trace = (body) => this.record(body, launch.secret);
+    return (this.launched = launch);
   }
 
   async commands() {
@@ -38,6 +53,17 @@ class RunningTask implements AgentTask {
   say({ agentId = MAIN_AGENT, targets = [], ...saying }: AgentSaying): void {
     if (this.signal.aborted && saying.kind !== 'stopped') return;
     this.window.notify(AgentProgressed, { progress: { ...saying, taskId: this.request.taskId, agentId, targets, seq: ++this.seq } });
+  }
+  use({ agentId = MAIN_AGENT, ...use }: Parameters<AgentTask['use']>[0]): void {
+    this.host.notify(ReportUse, { use: { ...use, agentId, taskId: this.request.taskId, backendId: this.backend.backendId } });
+  }
+  /** 남기지 못해도 하던 일은 그대로 한다 */
+  private record(body: TraceBody, secret: string | null): void {
+    try {
+      this.host.notify(AppendTrace, { taskId: this.request.taskId, line: toTraceLine(body, secret) });
+    } catch (error) {
+      onUnexpectedError(error);
+    }
   }
   fail(error: AppError): void {
     this.window.notify(AgentProgressed, { progress: { taskId: this.request.taskId, agentId: MAIN_AGENT, seq: ++this.seq, kind: 'failed', targets: [], error: error.toShape() } });
@@ -90,14 +116,14 @@ class RunningTask implements AgentTask {
   }
 }
 
-/** agent 본체. 맡은 일을 provider에게 돌리게 하고, 끝을 꼭 한 번 알린다 */
+/** agent 본체. 맡은 일마다 고른 연결의 provider에게 돌리게 하고, 끝을 꼭 한 번 알린다 */
 export class AgentHost extends Disposable {
   private readonly tasks = new Map<TaskId, RunningTask>();
 
   constructor(
     private readonly window: IContractChannel,
     private readonly host: IContractChannel,
-    private readonly provider: AgentProvider,
+    private readonly providerOf: (id: string) => AgentProvider | undefined,
   ) {
     super();
     this.register(
@@ -112,6 +138,13 @@ export class AgentHost extends Disposable {
     this.register(window.handle(CancelAgent, ({ taskId }) => this.require(taskId).cancel()));
     this.register(window.handle(AddMessage, ({ taskId, addition }) => this.require(taskId).add(addition)));
     this.register(window.handle(AnswerMark, ({ taskId, answer }) => this.require(taskId).answer(answer)));
+    this.register(
+      host.handle(InspectBackend, async ({ launch }, { signal }) => {
+        const provider = this.providerOf(launch.provider);
+        if (!provider?.inspect) throw new AppError('not_found', '확인할 수 없는 연결입니다');
+        return { report: await provider.inspect(launch, signal) };
+      }),
+    );
     this.register(host.on(NotifyAgent, ({ taskId, agentId, job }) => this.tasks.get(taskId)?.notify(agentId, job)));
   }
 
@@ -123,12 +156,14 @@ export class AgentHost extends Disposable {
   private async run(task: RunningTask): Promise<void> {
     let failure: AppError | null = null;
     try {
-      await this.provider.run(task);
+      const launch = await task.launch();
+      await ((launch && this.providerOf(launch.provider)) || notConnected).run(task);
     } catch (error) {
       failure = AppError.from(error);
     }
     this.tasks.delete(task.request.taskId);
-    if (task.signal.aborted) task.say({ kind: 'stopped' });
+    // 한도에서 스스로 멈춘 것도 멈춤이다. 이어 할 수 있다
+    if (task.signal.aborted || failure?.code === 'cancelled') task.say({ kind: 'stopped' });
     else if (failure) task.fail(failure);
     else task.say({ kind: 'done' });
   }
@@ -140,9 +175,9 @@ export class AgentHost extends Disposable {
 }
 
 /** 아직 에이전트를 잇지 않았을 때. 까닭을 알린다 */
-export const notConnected: AgentProvider = {
+const notConnected: AgentProvider = {
   id: 'none',
   run: async () => {
-    throw new AppError('not_found', '에이전트가 아직 연결되지 않았습니다', { hint: '문서를 쓰고, 찾고, 버전을 저장하는 일은 그대로 할 수 있습니다' });
+    throw new AppError('not_found', '에이전트가 아직 연결되지 않았습니다', { hint: '에이전트 설정에서 연결을 골라 주세요. 문서를 쓰고, 찾고, 버전을 저장하는 일은 그대로 할 수 있습니다' });
   },
 };

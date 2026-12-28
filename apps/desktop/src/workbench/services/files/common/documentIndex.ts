@@ -7,7 +7,7 @@ export interface FoundDocument {
   folder: string;
 }
 
-/** 작업 폴더의 파일 이름들. `[[문서]]`가 어느 파일인지 여기서 정한다 */
+/** 작업 폴더의 파일 이름들. `[[문서]]`가 어느 파일인지 기다리지 않고 답하려고 화면에도 둔다. 규칙은 본체와 같다 */
 export const IDocumentIndex = createServiceIdentifier<IDocumentIndex>('documentIndex');
 export interface IDocumentIndex {
   all(): Promise<readonly Uri[]>;

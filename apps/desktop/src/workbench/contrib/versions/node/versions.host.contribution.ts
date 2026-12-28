@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { Uri } from 'contracts';
-import { createVersionControl, readWorkspace, type ChangeTracker, type Checkpoint, type FileContent, type VersionControl, type WorkspaceFile, type WorkspaceHost } from 'version-control';
+import { createVersionControl, type ChangeTracker, type Checkpoint, type FileContent, type VersionControl, type WorkspaceFile, type WorkspaceHost } from 'version-control';
 import { createDiskStorage } from 'version-control/node';
 import { Sequencer } from '../../../../base/common/async';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -44,8 +44,11 @@ function createHost({ files }: HostWorkspace): WorkspaceHost {
     const { data, version } = await files.readBytes(path);
     return { content: toContent(data), version };
   };
+  const stamps = async () =>
+    new Map((await files.listDir('', { recursive: true })).flatMap(({ kind, path, size = 0, mtimeMs }) => (kind === 'file' && size <= MAX_FILE ? [[path, `${size}:${mtimeMs}`] as const] : [])));
   return {
-    list: async () => (await files.listDir('', { recursive: true })).filter((entry) => entry.kind === 'file' && (entry.size ?? 0) <= MAX_FILE).map((entry) => entry.path),
+    stamps,
+    list: async () => [...(await stamps()).keys()],
     read: async (path) => (await read(path))?.content ?? null,
     async write(path, content, expected) {
       const current = await read(path);
@@ -86,17 +89,15 @@ class VersionsHost extends Disposable {
 
     this.register(channel.handle(GetVersionStatus, () => this.status()));
     this.register(channel.handle(CommitVersion, (input) => this.inTurn(async (session) => {
-      const { checkpoints } = session.engine;
-      const current = await readWorkspace(session.host);
-      const last = (await checkpoints.list()).at(-1);
-      if (last && (await checkpoints.find(current))?.id === last.id) return { version: toInfo(last), created: false };
+      const last = (await session.engine.checkpoints.list()).at(-1);
       // 파일이 바뀌었다는 소식은 조금 늦게 오므로, 이름을 짓기 전에 다시 견준다
       if (last && input.label === null) await session.tracker.refresh();
       const label = input.label ?? (last ? defaultLabel(this.status().changes) : '첫 버전');
-      const checkpoint = await checkpoints.create(current, { label, authorType: input.author === 'agent' ? 'agent' : 'human', ...(input.taskId !== null && { agentRunId: input.taskId }) });
+      const { checkpoint, created } = await session.engine.save(session.host, { label, authorType: input.author === 'agent' ? 'agent' : 'human', ...(input.taskId !== null && { agentRunId: input.taskId }) });
+      if (!created) return { version: toInfo(checkpoint), created };
       await session.tracker.setBaseline(checkpoint.id);
       this.announce(true);
-      return { version: toInfo(checkpoint), created: true };
+      return { version: toInfo(checkpoint), created };
     })));
     this.register(channel.handle(ListVersions, async ({ uri }) => {
       const all = await this.require().engine.checkpoints.list();
@@ -124,11 +125,16 @@ class VersionsHost extends Disposable {
     const tracker = engine.trackChanges(host);
     this.session = { host, engine, tracker };
     this.watching.add(toDisposable(tracker.subscribe(() => this.announce(false))));
+    const closing = new AbortController();
+    this.watching.add(toDisposable(() => closing.abort()));
     // 큰 폴더면 오래 걸리므로 기다리지 않는다. 다 읽으면 알린다
     void (async () => {
-      await tracker.setBaseline((await engine.checkpoints.list()).at(-1)?.id ?? null);
+      const last = (await engine.checkpoints.list()).at(-1);
+      await tracker.setBaseline(last?.id ?? null);
       await tracker.refresh();
-    })().catch(onUnexpectedError);
+      // 처음 여는 폴더는 내용을 미리 담아, 처음 저장하거나 맡길 때 기다리지 않게 한다
+      if (!last) await engine.storeAhead(host, closing.signal);
+    })().catch((error: unknown) => void (closing.signal.aborted || onUnexpectedError(error)));
   }
 
   private require(): Session {
@@ -139,7 +145,7 @@ class VersionsHost extends Disposable {
     const session = this.require();
     return this.sequence.run('versions', () => work(session));
   }
-  private async checkpoint({ engine }: Session, id: string): Promise<Checkpoint> {
+  private async checkpoint({ engine }: Pick<Session, 'engine'>, id: string): Promise<Checkpoint> {
     const found = (await engine.checkpoints.list()).find((checkpoint) => checkpoint.id === id);
     if (!found) throw new AppError('not_found', `없는 버전입니다: ${id}`);
     return found;
@@ -158,22 +164,24 @@ class VersionsHost extends Disposable {
   }
 
   private async compare(from: string, to: string | null, uri: Uri | null): Promise<{ before: WorkspaceFile[]; after: WorkspaceFile[] }> {
-    const session = this.require();
-    const { checkpoints } = session.engine;
-    const before = await checkpoints.files((await this.checkpoint(session, from)).id, uri === null ? undefined : [uri]);
-    const after =
-      to !== null
-        ? await checkpoints.files((await this.checkpoint(session, to)).id, uri === null ? undefined : [uri])
-        : uri === null
-          ? await readWorkspace(session.host)
-          : await session.host.read(uri).then((content) => (content === null ? [] : [{ path: uri, content }]), (error: unknown) => {
-              if (isAppError(error, 'not_found')) return [];
-              throw error;
-            });
+    const { engine, host } = this.require();
+    const { checkpoints } = engine;
+    const old = (await this.checkpoint({ engine }, from)).files;
+    const now = to !== null ? (await this.checkpoint({ engine }, to)).files : uri === null ? Object.fromEntries(await engine.scan(host)) : null;
+    // 내용은 달라진 파일만 읽는다
+    const paths = uri !== null ? [uri] : [...new Set([...Object.keys(old), ...Object.keys(now!)])].filter((path) => old[path]?.hash !== now![path]?.hash);
+    const readNow = async (path: string): Promise<WorkspaceFile[]> => {
+      const content = await host.read(path).catch((error: unknown) => {
+        if (isAppError(error, 'not_found')) return null;
+        throw error;
+      });
+      return content === null ? [] : [{ path, content }];
+    };
+    const [before, after] = await Promise.all([checkpoints.files(from, paths), to !== null ? checkpoints.files(to, paths) : Promise.all(paths.map(readNow)).then((files) => files.flat())]);
     // 같은 파일은 넘기지 않는다
-    const old = new Map(before.map((file) => [file.path, file.content]));
-    const now = new Map(after.map((file) => [file.path, file.content]));
-    const differs = ({ path }: WorkspaceFile) => !sameContent(old.get(path) ?? null, now.get(path) ?? null);
+    const oldContents = new Map(before.map((file) => [file.path, file.content]));
+    const newContents = new Map(after.map((file) => [file.path, file.content]));
+    const differs = ({ path }: WorkspaceFile) => !sameContent(oldContents.get(path) ?? null, newContents.get(path) ?? null);
     return { before: before.filter(differs), after: after.filter(differs) };
   }
 }

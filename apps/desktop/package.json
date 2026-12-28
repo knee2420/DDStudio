@@ -12,7 +12,8 @@
     "test:node": "vitest run --project node",
     "test:browser": "vitest run --project browser",
     "test:e2e": "electron-vite build && vitest run --project e2e",
-    "lint": "eslint"
+    "lint": "eslint",
+    "lint:changed": "eslint src test --cache --cache-strategy content --cache-location node_modules/.cache/eslint/"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0"
@@ -36,6 +37,7 @@
     "electron-vite": "6.0.0",
     "eslint": "10.17.0",
     "filesystem": "workspace:*",
+    "harness-packs": "workspace:*",
     "linkedom": "0.18.15",
     "local-store": "workspace:*",
     "lucide-react": "1.95.0",
@@ -48,6 +50,7 @@
     "react-dom": "19.3.1",
     "react-scan": "0.5.7",
     "renderer": "workspace:*",
+    "search-index": "workspace:*",
     "telemetry": "workspace:*",
     "turndown": "7.2.5",
     "typescript": "6.0.3",

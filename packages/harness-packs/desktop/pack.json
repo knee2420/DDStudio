@@ -1,0 +1,22 @@
+{
+  "name": "desktop",
+  "version": "1.0.0",
+  "description": "데스크톱 앱의 에이전트가 지킬 것. 도구 이름은 앱에 등록된 command와 같다",
+  "compose": {
+    "main": [
+      "core:rules/workspace-head.md",
+      "desktop:rules/show.md",
+      "desktop:rules/work.md",
+      "desktop:rules/evidence.md",
+      "desktop:rules/loop.md",
+      "core:sandbox/rules.md",
+      "core:rules/workspace-tail.md"
+    ],
+    "helper": [
+      "core:rules/workspace-head.md",
+      "desktop:rules/helper.md",
+      "desktop:rules/evidence.md",
+      "core:sandbox/rules.md"
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+.app-trace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  height: 100%;
+  margin: 0 auto;
+  padding: var(--dd-space-5) var(--dd-space-4);
+  overflow: auto;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-trace > * {
+  flex-shrink: 0;
+}
+.app-trace > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-trace :is(h2, h3, h4, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+}
+.app-trace :is(ul, ol) {
+  list-style: none;
+}
+.app-trace small {
+  color: var(--dd-muted);
+  font-weight: normal;
+}
+.app-trace-checks > div {
+  margin-top: var(--dd-space-2);
+}
+.app-trace-checks li {
+  display: flex;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-1) 0;
+}
+.app-trace-checks li > b {
+  flex: 0 0 72px;
+}
+.app-trace-checks li > span > small {
+  display: block;
+}
+.app-trace-checks [data-verdict='ok'] > b {
+  color: var(--dd-success);
+}
+.app-trace-checks [data-verdict='bad'] > b {
+  color: var(--dd-danger);
+}
+.app-trace-checks [data-verdict='warn'] > b {
+  color: var(--dd-warning);
+}
+.app-trace-checks [data-verdict='none'] {
+  color: var(--dd-muted);
+}
+.app-trace-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding-top: var(--dd-space-3);
+  border-top: 1px solid var(--dd-border);
+}
+.app-trace-turn > ol > li {
+  padding: var(--dd-space-2) 0 var(--dd-space-2) var(--dd-space-3);
+  border-left: 2px solid var(--dd-border);
+}
+.app-trace-turn > ol p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.app-trace-turn > ol p > small {
+  display: inline-block;
+  width: 40px;
+}
+.app-trace summary {
+  padding: 2px 0;
+  cursor: pointer;
+}
+.app-trace summary > small {
+  margin-left: var(--dd-space-2);
+}
+.app-trace-piece {
+  display: inline-grid;
+  grid-template-columns: 64px minmax(0, 240px) minmax(0, 1fr) 72px;
+  gap: var(--dd-space-2);
+  align-items: center;
+  width: calc(100% - 24px);
+  vertical-align: middle;
+}
+.app-trace-piece > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-trace-piece > i {
+  min-width: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--dd-accent);
+}
+.app-trace-piece > small:last-child {
+  text-align: right;
+}
+.app-trace pre {
+  max-height: 420px;
+  margin: var(--dd-space-1) 0 var(--dd-space-2);
+  padding: var(--dd-space-2);
+  overflow: auto;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

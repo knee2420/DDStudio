@@ -21,9 +21,9 @@ export class ToolScope {
   }
 
   canRead(uri: Uri): boolean {
-    const { uris } = this.request.scope;
+    const { uris, onlyListed } = this.request.scope;
     // 맡기면서 붙인 문서는 범위 밖이라도 볼 수 있다
-    return uris.length === 0 || uris.some((folder) => isInside(uri, folder)) || this.request.context.some((item) => item.target.uri !== null && isInside(uri, item.target.uri));
+    return (uris.length === 0 && !onlyListed) || uris.some((folder) => isInside(uri, folder)) || this.request.context.some((item) => item.target.uri !== null && isInside(uri, item.target.uri));
   }
   requireRead(uri: Uri): void {
     if (uri.split('/').includes('..')) throw new AppError('outside', '작업 폴더 밖입니다');

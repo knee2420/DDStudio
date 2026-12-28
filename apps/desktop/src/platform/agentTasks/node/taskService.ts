@@ -14,6 +14,8 @@ type EndedHow = 'done' | 'stopped' | 'failed' | 'cut';
 
 /** 시킨 일의 진행. 권한과 범위를 검사하는 쪽은 여기 적힌 것만 믿는다 */
 class TaskHostService extends Disposable implements ITaskHostService {
+  private readonly begun = this.register(new Emitter<{ taskId: TaskId }>());
+  readonly onDidBegin = this.begun.event;
   private readonly ended = this.register(new Emitter<{ taskId: TaskId; how: EndedHow }>());
   readonly onDidEnd = this.ended.event;
   private readonly records;
@@ -37,6 +39,7 @@ class TaskHostService extends Disposable implements ITaskHostService {
           : { run: { request: { ...request, allowed }, todos: [], decisions: [], jobIds: [], agents: [{ agentId: 'main', parentId: null, name: '에이전트', kind: 'main', status: 'working' }], usage: { minutes: 0, rounds: 0, cost: 0 }, status: 'working', updatedAt: Date.now() }, excluded: [], granted: [] };
         await this.records.put(state);
         this.running.set(request.taskId, { state, abort: new AbortController() });
+        this.begun.fire({ taskId: request.taskId });
         return { allowed };
       }),
     );

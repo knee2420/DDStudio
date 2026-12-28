@@ -5,8 +5,8 @@ import { AppError } from '../../ipc/common/appError';
 import type { INativeHost } from '../common/nativeHost';
 
 export class NativeHostMainService implements INativeHost {
-  async pickFolder(): Promise<string | null> {
-    return (await this.open({ properties: ['openDirectory', 'createDirectory'], title: '작업 폴더 고르기' }))[0] ?? null;
+  async pickFolder(title: string): Promise<string | null> {
+    return (await this.open({ properties: ['openDirectory', 'createDirectory'], title }))[0] ?? null;
   }
   pickFiles(): Promise<string[]> {
     return this.open({ properties: ['openFile', 'multiSelections'], title: '자료 고르기' });

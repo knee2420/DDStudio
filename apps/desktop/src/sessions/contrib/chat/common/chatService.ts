@@ -3,12 +3,17 @@ import { ClaimId, ContextItem, Limits, Permission, Scope, TaskId, type Conversat
 import { z } from 'zod';
 import type { IObservable } from '../../../../base/common/observable';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
+import { SentContext, type NewContextItem } from '../../../services/contextSources/common/contextSources';
 
 /** 말과 함께 보내는 것. 다시 만들거나 고쳐 보내도 그대로 따라간다 */
 export const SentExtra = z.object({
+  /** 입력칸에 붙인 조각 */
   context: z.array(ContextItem),
+  /** 그때 입력창 위에 걸어 둔 것. 옛 메시지에는 없다 */
+  sent: SentContext.nullable().default(null),
   permission: Permission,
-  web: Scope.shape.web,
+  /** 걸어 둔 것과 다르게 할 때만 */
+  web: Scope.shape.web.nullable().default(null),
   /** 판정 하나만 다시 볼 때 */
   claimId: ClaimId.nullable().default(null),
   /** 멈춘 일을 이어 하면 그 번호 */
@@ -18,7 +23,7 @@ export const SentExtra = z.object({
 export type SentExtra = z.infer<typeof SentExtra>;
 
 export const DEFAULT_LIMITS: Limits = { minutes: 60, rounds: 5, cost: null };
-export type SendOptions = Pick<SentExtra, 'permission' | 'web'>;
+export type SendOptions = Pick<SentExtra, 'permission'>;
 
 /** 보고 있는 대화의 마지막 일 */
 export interface CurrentTask {
@@ -49,7 +54,6 @@ export interface IChatService {
   isLastReply(messageId: string): boolean;
 }
 
-export type NewContextItem = Pick<ContextItem, 'kind' | 'target'> & Partial<Pick<ContextItem, 'role' | 'preview' | 'use' | 'find'>>;
 export const IComposerContext = createServiceIdentifier<IComposerContext>('composerContext');
 /** state.context. 입력칸에 붙인 조각. 보내면 메시지로 옮겨 간다 */
 export interface IComposerContext {
@@ -60,10 +64,3 @@ export interface IComposerContext {
   remove(id: string): void;
   take(): ContextItem[];
 }
-export const ROLES: Readonly<Record<ContextItem['role'], { label: string; detail: string }>> = {
-  edit: { label: '고칠 곳', detail: '여기만 고칩니다' },
-  verify: { label: '확인할 글', detail: '본문은 두고 각주와 제안만 답니다' },
-  reference: { label: '본보기', detail: '모양과 짜임을 따라 합니다' },
-  material: { label: '재료', detail: '읽기만 합니다' },
-  rule: { label: '지킬 규칙', detail: '일하는 내내 지킵니다' },
-};

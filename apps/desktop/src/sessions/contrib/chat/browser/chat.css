@@ -26,6 +26,17 @@
 .app-chat > .agent-thread > * {
   min-width: 0;
 }
+/* 이름이 길면 줄여 보인다. 보내기 단추를 밀어내지 않는다 */
+.app-chat-backend {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.app-chat-backend > span {
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .app-chat-trays {
   display: flex;
   flex-direction: column;
@@ -85,4 +96,277 @@
 }
 .app-choice small {
   display: block;
+}
+.app-context-bar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1);
+  /* 바로 아래 입력창과 양 끝을 맞추고 가까이 붙인다 */
+  margin: var(--dd-space-2) var(--dd-space-4) calc(var(--dd-space-1) * -1);
+}
+.app-context-chip {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--dd-text-secondary);
+}
+/* 처음 값과 다른 것만 또렷하다 */
+.app-context-chip[data-changed] {
+  border-color: var(--dd-accent);
+  color: var(--dd-accent);
+}
+.app-context-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100vw - var(--dd-space-4));
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-context-panel[data-source='resources'] {
+  width: 340px;
+  height: min(70vh, 480px);
+  overflow: hidden;
+}
+.app-context-panel[data-source='resources'] > :not(.app-context-scroll) {
+  flex-shrink: 0;
+}
+.app-context-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.app-context-subhead {
+  margin-top: var(--dd-space-1);
+  padding-top: var(--dd-space-2);
+  border-top: 1px solid var(--dd-border);
+}
+.app-context-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-context-dir-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.app-context-dir-row,
+.app-context-file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  padding: 3px var(--dd-space-1);
+  border-radius: var(--dd-radius-sm);
+}
+.app-context-dir-row:hover,
+.app-context-file-row:hover {
+  background: var(--dd-hover);
+}
+.app-context-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+.app-context-toggle:hover {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+}
+.app-context-toggle > svg {
+  transition: transform var(--dd-motion-fast) var(--dd-ease-out);
+}
+.app-context-toggle[data-expanded] > svg {
+  transform: rotate(90deg);
+}
+.app-context-toggle-spacer {
+  flex-shrink: 0;
+  width: 18px;
+}
+.app-context-dir-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-context-dir-btn > svg {
+  flex-shrink: 0;
+  color: var(--dd-muted);
+}
+.app-context-check-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  cursor: pointer;
+}
+.app-context-check-label > svg {
+  flex-shrink: 0;
+  color: var(--dd-muted);
+}
+.app-context-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-context-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 var(--dd-space-1) 9px;
+  padding: 2px 0 2px var(--dd-space-2);
+  border-left: 1px solid var(--dd-border);
+  list-style: none;
+}
+.app-context-choice {
+  display: flex;
+  gap: var(--dd-space-2);
+  cursor: pointer;
+}
+.app-context-choice small,
+.app-context-found small {
+  display: block;
+  color: var(--dd-muted);
+}
+.app-context-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-context-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1);
+}
+.app-context-list > li,
+.app-context-list label {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  min-width: 0;
+}
+.app-context-list label {
+  flex: 1;
+  cursor: pointer;
+}
+.app-context-list label > svg {
+  flex-shrink: 0;
+  color: var(--dd-muted);
+}
+.app-context-list > li > span,
+.app-context-list label > span:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-context-list > li > .app-context-badge {
+  flex: none;
+  padding: 0 var(--dd-space-1);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-context-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-context-list > li > .app-context-count,
+.app-context-count {
+  flex: none;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.app-context-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.app-context-item-text > span,
+.app-context-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-context-path {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-context-found {
+  flex: 1;
+  min-width: 0;
+  padding: var(--dd-space-1);
+  border: 0;
+  border-radius: var(--dd-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-context-found-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  min-width: 0;
+}
+.app-context-found-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-context-found:is(:hover, :focus-visible) {
+  background: var(--dd-hover);
+}
+.app-context-empty {
+  margin: 0;
+  color: var(--dd-muted);
+}
+.app-sent-notes {
+  display: block;
+  color: var(--dd-muted);
 }

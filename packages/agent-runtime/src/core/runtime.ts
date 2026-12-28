@@ -1,5 +1,6 @@
-import type { ContextPack } from '../contract/context';
+import type { ContextPack, HistoryTurn } from '../contract/context';
 import type { RuntimeObserver } from '../contract/telemetry';
+import type { OnExchange } from '../contract/trace';
 import type { SessionConflictPolicy, SteerMessage, TaskLifecycleState, TaskUsage } from '../contract/task';
 import type { AgentErrorCode, AgentEvent, AgentProvider, Approve, ToolDefinition } from '../contract/types';
 import { createHookRunner, type RuntimeHook } from './hooks';
@@ -25,6 +26,8 @@ export interface RunRequest {
   providerId: string;
   sessionId: string;
   prompt: string;
+  /** 앞에 오간 말. 오래된 것이 앞 */
+  history?: readonly HistoryTurn[];
   /** 실행 단위 모델 오버라이드 (Hot-switch) */
   model?: string;
   /** 프로파일·컨텍스트가 조립한 시스템 지시문 */
@@ -34,6 +37,7 @@ export interface RunRequest {
   maxModelCalls?: number;
   contextPack?: ContextPack;
   profileId?: string;
+  onExchange?: OnExchange;
   requestInteraction?: (kind: string, payload: unknown) => Promise<unknown>;
 }
 
@@ -46,6 +50,8 @@ export interface AgentRun {
   stop(): void;
   /** 실행 중 방향 수정 지시 주입 */
   steer(text: string, when?: 'now' | 'after'): void;
+  /** 주입했지만 모델이 아직 받지 못한 지시. 끝난 뒤에 남아 있으면 이어서 전해야 한다 */
+  pendingSteers(): readonly SteerMessage[];
   /** 일시정지 / 재개 */
   pause(): void;
   resume(): void;
@@ -184,6 +190,7 @@ export function createAgentRuntime({
           .run({
             sessionId: request.sessionId,
             prompt: request.prompt,
+            history: request.history,
             tools: bound,
             signal,
             model: request.model,
@@ -193,6 +200,7 @@ export function createAgentRuntime({
             profileId: request.profileId,
             shouldStop: () => stopRequested,
             takeAdditions: () => additions.splice(0),
+            onExchange: request.onExchange,
             requestInteraction: request.requestInteraction,
           })
           [Symbol.asyncIterator]();
@@ -264,6 +272,7 @@ export function createAgentRuntime({
         stopRequested = true;
       },
       steer,
+      pendingSteers: () => [...additions],
       pause: () => {
         if (lifecycle === 'running') {
           paused = true;

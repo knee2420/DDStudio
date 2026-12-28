@@ -61,7 +61,7 @@
   caret-color: var(--dd-text);
 }
 .dd-source > .dd-source-text::selection {
-  background: var(--dd-accent-soft);
+  background: var(--dd-selection);
 }
 /* 문장 안에서는 글을 밀지 않고 아래에 띄운다. 오른쪽이 모자라면 왼쪽으로 편다 */
 .dd-source[data-inline='true'] > .dd-source-text {

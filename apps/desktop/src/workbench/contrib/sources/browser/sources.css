@@ -1,34 +1,39 @@
-.app-outside {
+.app-source-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-source-list {
   flex-shrink: 0;
   max-height: 40%;
   overflow: auto;
-  border-top: 1px solid var(--dd-border);
+  border-bottom: 1px solid var(--dd-border);
   font-size: var(--dd-ui-size-sm);
 }
-.app-outside[data-over] {
+.app-source-list[data-over] {
   outline: 2px dashed var(--dd-accent);
   outline-offset: -4px;
 }
-.app-outside > summary {
+.app-source-list > summary {
   display: flex;
   align-items: center;
   gap: var(--dd-space-1);
   padding: var(--dd-space-1) var(--dd-space-2);
   cursor: pointer;
 }
-.app-outside ul,
+.app-source-list ul,
 .app-piece-list,
 .app-source-card ol {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.app-outside li {
+.app-source-list li {
   display: flex;
   align-items: center;
   padding-right: var(--dd-space-2);
 }
-.app-outside li > button:first-child,
+.app-source-list li > button:first-child,
 .app-source-card li > button {
   flex: 1;
   min-width: 0;
@@ -41,22 +46,23 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.app-outside li > button:first-child:hover,
+.app-source-list li > button:first-child:hover,
 .app-source-card li > button:hover:enabled {
   background: var(--dd-hover);
 }
-.app-outside li > button:first-child > span {
+.app-source-list li > button:first-child > span {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.app-outside small,
+.app-source-list small,
 .app-source-card small {
   color: var(--dd-muted);
 }
 .app-source-card {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: var(--dd-space-3);
   font-size: var(--dd-ui-size-sm);

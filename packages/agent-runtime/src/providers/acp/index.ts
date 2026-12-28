@@ -4,23 +4,139 @@ import {
   methods,
   PROTOCOL_VERSION,
   type AgentApp,
+  type AnyMessage,
+  type McpServer,
   type SessionNotification,
   type Stream,
 } from '@agentclientprotocol/sdk';
-import type { AgentProvider, ProviderEvent } from '../../contract/types';
+import type { HistoryTurn } from '../../contract/context';
+import type { OnExchange } from '../../contract/trace';
+import type { AgentProvider, BoundTool, ProviderEvent } from '../../contract/types';
+import { readQuota, type AcpQuotaPool } from './quota';
 
-export interface AcpProviderOptions {
-  id?: string;
-  /** 외부 ACP 에이전트 Stream(ndJsonStream/WS/HTTP) 또는 인프로세스 AgentApp 생성기 */
-  connect: () => Stream | AgentApp | Promise<Stream | AgentApp>;
+export type { AcpQuotaMeter, AcpQuotaPool } from './quota';
+
+export interface AcpPermissionRequest {
+  title?: string;
+  input?: unknown;
+  options: readonly { optionId: string; name: string; kind: string }[];
+}
+
+export type AcpTarget = Stream | AgentApp | { stream: Stream | AgentApp; close(): void };
+
+export interface AcpConnectionOptions {
+  /** 외부 ACP 에이전트 Stream(ndJsonStream/WS/HTTP) 또는 인프로세스 AgentApp 생성기. close를 함께 주면 다 쓴 뒤에 부른다 */
+  connect: () => AcpTarget | Promise<AcpTarget>;
   /** 작업 디렉토리 (session/new에 전달) */
   cwd?: string;
   /** 클라이언트 이름 */
   clientName?: string;
   /** 클라이언트 버전 */
   clientVersion?: string;
-  /** ACP `session/request_permission` 처리기 (없으면 기본 허용 옵션 선택) */
-  onPermission?: (params: { title?: string; options: readonly { optionId: string; name: string; kind: string }[] }) => Promise<string | null>;
+}
+
+export interface AcpProviderOptions extends AcpConnectionOptions {
+  id?: string;
+  /** ACP `session/request_permission` 처리기. 이것도 `requestInteraction`도 없으면 허락하지 않는다 */
+  onPermission?: (params: AcpPermissionRequest) => Promise<string | null>;
+  /** 우리 도구를 외부 에이전트가 부를 수 있게 내놓는다(MCP 서버). 없으면 도구 없이 돈다 */
+  serveTools?: (tools: readonly BoundTool[], onExchange?: OnExchange) => Promise<{ servers: McpServer[]; close(): Promise<void> }>;
+  /** 구독의 남은 양. 에이전트가 알려 줄 때만 온다 */
+  onQuota?: (pools: readonly AcpQuotaPool[]) => void;
+  /** 이 대화가 차지한 크기. 구독의 남은 양과는 다르다 */
+  onContextSize?: (size: { used: number; size: number }) => void;
+}
+
+export interface AcpAgentReport {
+  name: string | null;
+  version: string | null;
+  models: { id: string; label: string }[];
+  /** null이면 이 에이전트는 남은 양을 알려 주지 않는다 */
+  quota: AcpQuotaPool[] | null;
+}
+
+interface ConfigOption {
+  id: string;
+  category?: string | null;
+  currentValue?: unknown;
+  options?: unknown;
+}
+
+const isModelOption = (option: ConfigOption) => option.category === 'model' || option.id === 'model';
+/** 묶음으로 나뉜 것도 한 줄로 편다 */
+function choicesOf({ options }: ConfigOption): { id: string; label: string }[] {
+  if (!Array.isArray(options)) return [];
+  return (options as { value?: string; name?: string; options?: unknown }[]).flatMap((each) =>
+    typeof each.value === 'string' ? [{ id: each.value, label: each.name ?? each.value }] : choicesOf({ id: '', options: each.options }),
+  );
+}
+
+type ClientApp = ReturnType<typeof createAcpClientApp>;
+
+/** 오가는 메시지를 지나가는 대로 보여 준다. 도구 서버의 암호는 가린다 */
+function watch(stream: Stream, onExchange: OnExchange): Stream {
+  const tap = (direction: 'sent' | 'received') =>
+    new TransformStream<AnyMessage, AnyMessage>({
+      transform(message, controller) {
+        const { method, params } = message as { method?: string; params?: { mcpServers?: object[] } };
+        const shown = params?.mcpServers ? { ...message, params: { ...params, mcpServers: params.mcpServers.map((server) => ({ ...server, headers: '(가림)' })) } } : message;
+        onExchange({ direction, channel: 'acp', name: method ?? '답', body: shown });
+        controller.enqueue(message);
+      },
+    });
+  const out = tap('sent');
+  // 저쪽이 먼저 끊긴 것은 잇는 쪽이 알아챈다
+  void out.readable.pipeTo(stream.writable).catch(() => undefined);
+  return { writable: out.writable, readable: stream.readable.pipeThrough(tap('received')) };
+}
+
+/** 잇고 인사까지 한다. 다 쓰면 close */
+async function open(app: ClientApp, options: AcpConnectionOptions, signal?: AbortSignal, onExchange?: OnExchange) {
+  const connected = await options.connect();
+  const { stream: target, close: closeTarget } = 'stream' in connected ? connected : { stream: connected, close: undefined };
+  const connection = 'writable' in target ? app.connect(onExchange ? watch(target, onExchange) : target) : app.connect(target);
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    signal?.removeEventListener('abort', close);
+    connection.close();
+    closeTarget?.();
+  };
+  signal?.addEventListener('abort', close, { once: true });
+  if (signal?.aborted) close();
+  try {
+    const greeting = await connection.agent.request(methods.agent.initialize, {
+      protocolVersion: PROTOCOL_VERSION,
+      clientInfo: { name: options.clientName ?? 'ddstudio', version: options.clientVersion ?? '0.1.0' },
+      clientCapabilities: {},
+    });
+    return { agent: connection.agent, greeting, close };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
+/** 일을 맡기지 않고 이어지는지, 무슨 모델이 있는지, 얼마나 남았는지만 본다 */
+export async function inspectAcpAgent(options: AcpConnectionOptions, signal?: AbortSignal): Promise<AcpAgentReport> {
+  const { agent, greeting, close } = await open(createAcpClientApp(), options, signal);
+  try {
+    const session = await agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: [] });
+    const model = ((session.configOptions ?? []) as ConfigOption[]).find(isModelOption);
+    return { name: greeting.agentInfo?.name ?? null, version: greeting.agentInfo?.version ?? null, models: model ? choicesOf(model) : [], quota: await readQuota(agent, greeting.agentCapabilities) };
+  } finally {
+    close();
+  }
+}
+
+/** 이 규약에는 지시문과 앞 대화를 따로 넘기는 칸이 없다. 한 글로 묶는다 */
+function composePrompt(prompt: string, instruction: string | undefined, history: readonly HistoryTurn[]): string {
+  const parts = [
+    ...(instruction ? [`<instructions>\n${instruction}\n</instructions>`] : []),
+    ...(history.length > 0 ? [`<conversation>\n${history.map(({ role, text }) => `[${role}] ${text}`).join('\n\n')}\n</conversation>`] : []),
+  ];
+  return parts.length === 0 ? prompt : [...parts, prompt].join('\n\n');
 }
 
 /**
@@ -31,26 +147,22 @@ export interface AcpProviderOptions {
 export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
   return {
     id: options.id ?? 'acp',
-    async *run({ prompt, signal, model, requestInteraction }) {
+    async *run({ prompt, instruction, history = [], tools, signal, model, requestInteraction, shouldStop, takeAdditions, onExchange }) {
       const queue: ProviderEvent[] = [];
       let wake: (() => void) | null = null;
       let finished = false;
       let runError: unknown = null;
-
+      const rouse = () => {
+        const w = wake;
+        wake = null;
+        w?.();
+      };
       const push = (event: ProviderEvent) => {
         queue.push(event);
-        const w = wake;
-        wake = null;
-        w?.();
-      };
-      const done = (error?: unknown) => {
-        if (error !== undefined) runError = error;
-        finished = true;
-        const w = wake;
-        wake = null;
-        w?.();
+        rouse();
       };
 
+      const names = new Map<string, string>();
       const app = createAcpClientApp()
         .onNotification(methods.client.session.update, ({ params }: { params: SessionNotification }) => {
           const update = params.update;
@@ -58,24 +170,25 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
             push({ type: 'text', delta: update.content.text });
           } else if (update.sessionUpdate === 'agent_thought_chunk' && update.content.type === 'text') {
             push({ type: 'thought', delta: update.content.text });
+          } else if (update.sessionUpdate === 'usage_update') {
+            options.onContextSize?.({ used: update.used, size: update.size });
           } else if (update.sessionUpdate === 'tool_call') {
+            names.set(update.toolCallId, update.title);
             push({ type: 'tool_call', callId: update.toolCallId, name: update.title, input: update.rawInput ?? {} });
           } else if (update.sessionUpdate === 'tool_call_update' && (update.status === 'completed' || update.status === 'failed')) {
             push({
               type: 'tool_result',
               callId: update.toolCallId,
-              name: update.title ?? update.toolCallId,
+              name: names.get(update.toolCallId) ?? update.title ?? update.toolCallId,
               result: update.status === 'completed' ? { ok: true, output: update.rawOutput ?? null } : { ok: false, error: String(update.rawOutput ?? '도구 실패') },
             });
           }
         })
         .onRequest(methods.client.session.requestPermission, async ({ params }) => {
+          const choices = params.options.map((o) => ({ optionId: o.optionId, name: o.name, kind: o.kind }));
           let chosenId: string | null = null;
           if (options.onPermission) {
-            chosenId = await options.onPermission({
-              title: params.toolCall.title ?? undefined,
-              options: params.options.map((o) => ({ optionId: o.optionId, name: o.name, kind: o.kind })),
-            });
+            chosenId = await options.onPermission({ title: params.toolCall.title ?? undefined, input: params.toolCall.rawInput, options: choices });
           } else if (requestInteraction) {
             const answer = (await requestInteraction('approval', {
               toolName: params.toolCall.title ?? params.toolCall.toolCallId,
@@ -83,87 +196,82 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
               input: params.toolCall.rawInput ?? {},
             })) as { decision?: string } | undefined;
             if (answer?.decision && answer.decision !== 'deny') {
-              chosenId = params.options.find((o) => o.kind === 'allow_once' || o.kind === 'allow_always')?.optionId ?? params.options[0]?.optionId ?? null;
+              chosenId = choices.find((o) => o.kind === 'allow_once' || o.kind === 'allow_always')?.optionId ?? null;
             }
-          } else {
-            chosenId = params.options.find((o) => o.kind === 'allow_once')?.optionId ?? params.options[0]?.optionId ?? null;
           }
-
-          if (!chosenId) return { outcome: { outcome: 'cancelled' } };
-          return { outcome: { outcome: 'selected', optionId: chosenId } };
+          chosenId ??= choices.find((o) => o.kind === 'reject_once')?.optionId ?? null;
+          return { outcome: chosenId === null ? { outcome: 'cancelled' } : { outcome: 'selected', optionId: chosenId } };
         });
 
-      const target = await options.connect();
-      const connection = 'writable' in target ? app.connect(target) : app.connect(target);
-      let activeSessionId: string | undefined;
-
-      const onAbort = () => {
-        if (activeSessionId) {
-          void connection.agent.notify(methods.agent.session.cancel, { sessionId: activeSessionId }).catch(() => undefined);
-        }
-        connection.close();
-      };
-      signal.addEventListener('abort', onAbort, { once: true });
-
-      const runner = (async () => {
+      const work = async () => {
+        const served = tools.length > 0 ? await options.serveTools?.(tools, onExchange) : undefined;
         try {
-          await connection.agent.request(methods.agent.initialize, {
-            protocolVersion: PROTOCOL_VERSION,
-            clientInfo: { name: options.clientName ?? 'ddstudio', version: options.clientVersion ?? '0.1.0' },
-            clientCapabilities: {},
-          });
+          const { agent, greeting, close } = await open(app, options, signal, onExchange);
+          try {
+            if (served && served.servers.some((server) => 'type' in server && server.type === 'http') && !greeting.agentCapabilities?.mcpCapabilities?.http) throw new Error('이 에이전트는 앱의 도구를 쓰는 방식(HTTP MCP)을 지원하지 않습니다');
+            const { sessionId, configOptions } = await agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: served?.servers ?? [] });
+            const modelOption = ((configOptions ?? []) as ConfigOption[]).find(isModelOption);
+            if (model && modelOption && modelOption.currentValue !== model) await agent.request(methods.agent.session.setConfigOption, { sessionId, configId: modelOption.id, value: model });
 
-          const created = await connection.agent.request(methods.agent.session.new, {
-            cwd: options.cwd ?? '/',
-            mcpServers: [],
-          });
-          activeSessionId = created.sessionId;
-
-          const promptResult = await connection.agent.request(methods.agent.session.prompt, {
-            sessionId: created.sessionId,
-            prompt: [{ type: 'text', text: prompt }],
-          });
-
-          const metaUsage = (promptResult._meta?.['usage'] ?? null) as { inputTokens?: number; outputTokens?: number; cachedReadTokens?: number; thoughtTokens?: number } | null;
-          if (metaUsage && (metaUsage.inputTokens !== undefined || metaUsage.outputTokens !== undefined)) {
-            push({
-              type: 'usage',
-              model: model ?? 'acp',
-              usage: {
-                input: metaUsage.inputTokens ?? 0,
-                output: metaUsage.outputTokens ?? 0,
-                cached: metaUsage.cachedReadTokens,
-                reasoning: metaUsage.thoughtTokens,
-              },
-            });
+            // 도는 중에는 말을 더할 수 없는 규약이다. 하던 답을 마치면 이어서 전한다
+            for (let text: string | null = composePrompt(prompt, instruction, history); text !== null; ) {
+              const reply = await agent.request(methods.agent.session.prompt, { sessionId, prompt: [{ type: 'text', text }] });
+              const usage = usageOf(reply);
+              if (usage) push({ type: 'usage', model: model ?? 'acp', usage });
+              if (reply.stopReason === 'refusal') throw new Error('에이전트가 이 부탁을 하지 않겠다고 했습니다');
+              const added = shouldStop?.() ? [] : (takeAdditions?.() ?? []);
+              text = added.length > 0 ? added.map((each) => each.text).join('\n\n') : null;
+            }
+            if (options.onQuota) {
+              const pools = await readQuota(agent, greeting.agentCapabilities);
+              if (pools) options.onQuota(pools);
+            }
+          } finally {
+            close();
           }
-          done();
-        } catch (error) {
-          done(error);
         } finally {
-          signal.removeEventListener('abort', onAbort);
-          connection.close();
+          await served?.close();
         }
-      })();
+      };
+      const working = work()
+        .catch((error: unknown) => void (runError = error ?? new Error('알 수 없는 실패')))
+        .finally(() => {
+          finished = true;
+          rouse();
+        });
 
-      try {
-        while (!finished || queue.length > 0) {
-          if (queue.length > 0) {
-            yield queue.shift()!;
-            continue;
-          }
-          await new Promise<void>((resolve) => {
-            wake = resolve;
-          });
-        }
-        await runner;
-        if (runError !== null) throw runError;
-      } finally {
-        signal.removeEventListener('abort', onAbort);
-        connection.close();
+      while (!finished || queue.length > 0) {
+        const event = queue.shift();
+        if (event) yield event;
+        else await new Promise<void>((resolve) => (wake = resolve));
       }
+      await working;
+      if (runError !== null) throw runError;
     },
   };
+}
+
+interface AcpUsage {
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  cachedReadTokens?: number | null;
+  cachedWriteTokens?: number | null;
+  thoughtTokens?: number | null;
+  totalTokens?: number | null;
+}
+/** 이번 부탁에 쓴 양. 규약의 자리는 답의 usage이고, 아직 _meta로 주는 에이전트도 있다 */
+function usageOf(reply: object) {
+  const { usage: own, _meta: meta } = reply as { usage?: unknown; _meta?: Record<string, unknown> | null };
+  const antigravity = meta?.['antigravity'] as { turnUsage?: unknown } | undefined;
+  const usage = (own ?? meta?.['usage'] ?? antigravity?.turnUsage ?? null) as AcpUsage | null;
+  if (!usage || (typeof usage.inputTokens !== 'number' && typeof usage.outputTokens !== 'number')) return null;
+  const [input, output, cached] = [usage.inputTokens ?? 0, usage.outputTokens ?? 0, usage.cachedReadTokens ?? 0];
+  const allCached = cached + (usage.cachedWriteTokens ?? 0);
+  // 우리의 input에는 캐시에서 읽은 것도 든다. 캐시를 따로 세는 에이전트는 합계로 알아본다
+  const isCacheApart = allCached > 0 && usage.totalTokens === input + output + allCached;
+  // 생각은 받은 양에 들어 있다. 우리는 나누어 센다
+  const reasoning = usage.thoughtTokens ?? 0;
+  return { input: isCacheApart ? input + allCached : input, output: Math.max(0, output - reasoning), cached, reasoning };
 }
 
 /**

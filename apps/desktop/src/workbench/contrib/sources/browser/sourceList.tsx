@@ -9,8 +9,8 @@ import { OpenDocument } from '../../../services/editor/common/editorService';
 import { AddOutsideSource, ISourcesService, KeepAsScrap, RemoveOutsideSource } from '../common/sources';
 import { statusOf } from './sourceStatus';
 
-/** 작업 폴더 밖의 자료. 끌어다 놓아도 들어온다. 원래 파일은 건드리지 않고 사본을 둔다 */
-export function OutsideSources() {
+/** 작업 폴더 밖에서 들인 자료. 끌어다 놓아도 들어온다. 원래 파일은 건드리지 않고 사본을 둔다 */
+export function SourceList() {
   const sources = useService(ISourcesService);
   const commands = useService(ICommandService);
   const notifications = useService(INotificationService);
@@ -19,7 +19,7 @@ export function OutsideSources() {
   const [removing, setRemoving] = useState<string | null>(null);
   return (
     <details
-      className="app-outside"
+      className="app-source-list"
       open
       data-over={over || undefined}
       onDragOver={(event) => {

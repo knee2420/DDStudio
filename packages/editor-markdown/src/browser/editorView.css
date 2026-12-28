@@ -21,6 +21,9 @@
 .dd-editor .tiptap[contenteditable='false'] {
   padding-inline: 0;
 }
+.dd-editor .tiptap ::selection {
+  background: var(--dd-selection);
+}
 .dd-editor .tiptap > * + * {
   margin-block-start: 0.6em;
 }

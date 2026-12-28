@@ -1,0 +1,63 @@
+.app-links {
+  padding: var(--dd-space-3);
+  font-size: var(--dd-ui-size-sm);
+  overflow-wrap: anywhere;
+}
+.app-links h4 {
+  margin: var(--dd-space-2) 0 var(--dd-space-1);
+  font-size: var(--dd-ui-size);
+}
+.app-links p {
+  margin: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  color: var(--dd-muted);
+}
+.app-links [data-broken] {
+  color: var(--dd-warning);
+}
+.app-links article {
+  margin-bottom: var(--dd-space-2);
+}
+.app-links button {
+  display: block;
+  width: 100%;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 0;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: var(--dd-text-secondary);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.app-links button:hover {
+  background: var(--dd-hover);
+}
+.app-links .app-link-name {
+  color: var(--dd-text);
+  font-weight: 600;
+}
+.app-links article > button:not(.app-link-name) {
+  margin-left: var(--dd-space-2);
+  width: calc(100% - var(--dd-space-2));
+  border-left: 2px solid var(--dd-border);
+}
+.app-links small {
+  display: inline-block;
+  margin-right: var(--dd-space-1);
+  color: var(--dd-muted);
+  font-weight: normal;
+}
+.app-links mark {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+.app-links > details {
+  margin-top: var(--dd-space-4);
+  padding-top: var(--dd-space-2);
+  border-top: 1px solid var(--dd-border);
+}
+.app-links summary {
+  cursor: pointer;
+}

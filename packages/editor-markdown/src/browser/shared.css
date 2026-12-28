@@ -99,6 +99,7 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
+  border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius);
   background: var(--dd-background);
   box-shadow: var(--dd-shadow);

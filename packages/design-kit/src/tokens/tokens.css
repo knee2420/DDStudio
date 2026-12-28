@@ -20,6 +20,8 @@
   --dd-accent: #2563eb;
   --dd-accent-hover: #1d4ed8;
   --dd-accent-soft: #eff5ff;
+  --dd-selection: color-mix(in srgb, var(--dd-accent) 20%, transparent);
+  --dd-selection-soft: color-mix(in srgb, var(--dd-accent) 14%, transparent);
   --dd-on-accent: #ffffff;
   --dd-ring: #3b82f6;
 
@@ -110,6 +112,8 @@
   --dd-accent: #4f86f7;
   --dd-accent-hover: #6797fa;
   --dd-accent-soft: rgba(79, 134, 247, 0.16);
+  --dd-selection: color-mix(in srgb, var(--dd-accent) 20%, transparent);
+  --dd-selection-soft: color-mix(in srgb, var(--dd-accent) 14%, transparent);
   --dd-on-accent: #ffffff;
   --dd-ring: #6797fa;
 

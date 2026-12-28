@@ -13,6 +13,8 @@
   --dd-hover: #ececef;
   --dd-accent: #6a00f5;
   --dd-accent-soft: #efe8ff;
+  --dd-selection: color-mix(in srgb, var(--dd-accent) 20%, transparent);
+  --dd-selection-soft: color-mix(in srgb, var(--dd-accent) 14%, transparent);
   --dd-on-color: #ffffff; /* 진한 색 위의 글자 */
   --dd-dim: rgb(0 0 0 / 50%); /* 이미지에서 잘려 나갈 곳 */
   --dd-radius: 8px;
@@ -57,8 +59,8 @@
   --dd-cell-red: #fdebec;
 
   /* 찾기 */
-  --dd-find: #fff3bf;
-  --dd-find-current: #ffd43b;
+  --dd-find: color-mix(in srgb, var(--dd-accent) 25%, transparent);
+  --dd-find-current: var(--dd-accent);
 
   /* Marker */
   --dd-marker-evidence: #0969da;

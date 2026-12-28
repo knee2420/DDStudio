@@ -6,6 +6,7 @@ import type { LocalStore, OpenLocalStoreOptions, RecordRepos, StoreDiagnostics }
 import { LocalStoreError } from '../core/errors';
 import type { StoreMigrations } from '../core/migrations/types';
 import { createConversationRepo } from '../core/repositories/conversationRepo';
+import { createIndexRepo } from '../core/repositories/indexRepo';
 import { createPieceRepo } from '../core/repositories/pieceRepo';
 import { createRecordRepo } from '../core/repositories/recordRepo';
 import { createTaskRepo } from '../core/repositories/taskRepo';
@@ -106,6 +107,7 @@ export async function openStoreWithMigrations(
         (Object.keys(RECORD_TABLES) as RecordTable[]).map((table) => [table, withStoreErrors(createRecordRepo(db, table, now))]),
       ) as unknown as RecordRepos,
       pieces: withStoreErrors(createPieceRepo(db)),
+      index: withStoreErrors(createIndexRepo(db)),
       diagnostics: createDiagnostics(conn, dbPath),
       preMigrationBackup,
       async backup() {

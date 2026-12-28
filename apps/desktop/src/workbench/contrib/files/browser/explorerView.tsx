@@ -14,9 +14,9 @@ import { ILayoutService } from '../../../browser/layout';
 import { IDecorationsService } from '../../../services/decorations/common/decorations';
 import { OpenDocument } from '../../../services/editor/common/editorService';
 import { IFileService } from '../../../services/files/common/fileService';
-import { IWorkspaceService, OpenWorkspace } from '../../../services/workspace/common/workspace';
+import { IWorkspaceService } from '../../../services/workspace/common/workspace';
 import { EXPLORER_VIEW, FILES_DRAG_TYPE, NewDocument, NewFolder, NewOutline, TrashFiles } from '../common/explorer';
-import { getExplorerActions, getExplorerSections } from '../common/explorerExtensions';
+import { getExplorerActions } from '../common/explorerExtensions';
 import { IExplorerService } from './explorerService';
 
 /** 목록은 파일을 다루는 서비스의 모양을 모르므로 여기서 맞춘다 */
@@ -97,7 +97,7 @@ function Explorer({ name }: { name: string }) {
   return (
     <div className="app-explorer">
       <header>
-        <button type="button" className="app-workspace-name" title="다른 작업 폴더 열기" onClick={() => commands.run(OpenWorkspace, { id: null })}>{name}</button>
+        <span className="app-workspace-name" title={name}>{name}</span>
         <Button variant="ghost" size="icon" aria-label="새 문서" title="새 문서" onClick={() => commands.run(NewDocument)}><Icon name="file-plus" /></Button>
         <Button variant="ghost" size="icon" aria-label="새 폴더" title="새 폴더" onClick={() => commands.run(NewFolder)}><Icon name="folder-plus" /></Button>
       </header>
@@ -122,7 +122,6 @@ function Explorer({ name }: { name: string }) {
           empty="아직 파일이 없습니다"
         />
       </div>
-      {getExplorerSections().map(({ id, component: Section }) => <Section key={id} />)}
     </div>
   );
 }

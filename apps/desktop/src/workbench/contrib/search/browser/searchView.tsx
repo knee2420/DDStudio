@@ -4,22 +4,21 @@ import { useMemo } from 'react';
 import { baseName, parentOf } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
-import { SearchFiles } from '../../../../platform/files/common/files';
-import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import { OpenDocument } from '../../../services/editor/common/editorService';
+import { ISearchIndexService } from '../../../services/searchIndex/common/searchIndex';
 
 /** 작업 폴더 전체에서 글 찾기 */
 export function SearchView() {
-  const channel = useService(IWorkbenchChannel);
+  const index = useService(ISearchIndexService);
   const commands = useService(ICommandService);
   const provider = useMemo<SearchProvider>(
     () => ({
       async search({ text, caseSensitive }, signal) {
-        const { groups, truncated } = await channel.call(SearchFiles, { text, matchCase: caseSensitive }, { signal });
+        const { groups, truncated } = await index.search({ text, matchCase: caseSensitive }, signal);
         return { truncated, groups: groups.map(({ uri, matches }) => ({ id: uri, label: baseName(uri), detail: parentOf(uri), matches })) };
       },
     }),
-    [channel],
+    [index],
   );
   return (
     <div className="app-fill">

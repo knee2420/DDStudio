@@ -26,9 +26,13 @@ export const TELEMETRY_PARTS = {
   editor: { maxMB: 5, keep: 3 },
   /** 파일 읽기와 쓰기 */
   files: { maxMB: 3, keep: 3 },
+  /** 작업 폴더 색인하기 */
+  index: { maxMB: 1, keep: 5 },
   commands: { maxMB: 3, keep: 3 },
   /** 화면과 본체 사이의 부탁 */
   ipc: { maxMB: 10, keep: 2 },
+  /** 에이전트에게 맡긴 일, 모델 부르기, 도구. 시킨 말과 답은 남기지 않는다 */
+  agent: { maxMB: 5, keep: 3 },
   /** 화면이 멈칫한 때와 누른 뒤 반응까지 */
   web: { maxMB: 3, keep: 3 },
   /** 모든 파트의 실패. 잰 것이면 제 파트에도 남는다 */
@@ -43,10 +47,14 @@ export function partOf(name: string): TelemetryPartName {
   return Object.hasOwn(TELEMETRY_PARTS, first) ? (first as TelemetryPartName) : 'other';
 }
 
+export interface FlowBeginOptions extends MeasureOptions {
+  /** 끝을 꼭 알려 주는 일. 오래 걸려도 놓지 않는다 */
+  untilEnd?: boolean;
+}
 /** 시작하는 곳과 끝나는 곳이 다른 일. 이름표(key)로 찾아 잇는다 */
 export interface TelemetryFlows {
   /** 같은 이름표의 것이 돌고 있으면 그것은 그만둔 것으로 끝낸다 */
-  begin(key: string, name: string, options?: MeasureOptions): Measurement;
+  begin(key: string, name: string, options?: FlowBeginOptions): Measurement;
   get(key: string): Measurement | undefined;
   /** 돌고 있으면 그 안에서, 아니면 따로 잰다 */
   within(key: string): Measures;
@@ -58,6 +66,7 @@ export interface TelemetryFlows {
 }
 export const APP_FLOW = 'app';
 export const WORKSPACE_FLOW = 'workspace';
+export const agentFlow = (taskId: string): string => `agent:${taskId}`;
 export const documentFlow = (uri: string): string => `document:${uri}`;
 
 /**
@@ -82,7 +91,7 @@ export interface FlowOptions {
 
 /** 재는 도구 위에 흐름을 얹는다 */
 export function toTelemetryService(telemetry: Pick<Telemetry, keyof Measures | 'log'>, { settled = async () => undefined, onFinish }: FlowOptions = {}): ITelemetryService {
-  const live = new Map<string, { measurement: Measurement; timer: ReturnType<typeof setTimeout> }>();
+  const live = new Map<string, { measurement: Measurement; timer: ReturnType<typeof setTimeout> | undefined }>();
   const take = (key: string): Measurement | undefined => {
     const flow = live.get(key);
     if (!flow) return undefined;
@@ -91,11 +100,11 @@ export function toTelemetryService(telemetry: Pick<Telemetry, keyof Measures | '
     return flow.measurement;
   };
   const flows: TelemetryFlows = {
-    begin(key, name, options) {
+    begin(key, name, { untilEnd = false, ...options } = {}) {
       flows.cancel(key);
       const measurement = telemetry.start(name, options);
-      const timer = setTimeout(() => flows.cancel(key), GIVE_UP_MS);
-      (timer as { unref?: () => void }).unref?.();
+      const timer = untilEnd ? undefined : setTimeout(() => flows.cancel(key), GIVE_UP_MS);
+      (timer as { unref?: () => void } | undefined)?.unref?.();
       live.set(key, { measurement, timer });
       return measurement;
     },

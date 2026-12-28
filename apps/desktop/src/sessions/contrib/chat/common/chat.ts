@@ -1,6 +1,7 @@
 import type { Limits, TaskId } from 'contracts';
 import { defineCommand } from '../../../../platform/commands/common/commands';
-import type { NewContextItem, SentExtra } from './chatService';
+import type { NewContextItem } from '../../../services/contextSources/common/contextSources';
+import type { SentExtra } from './chatService';
 
 export const CHAT_VIEW = 'chat';
 

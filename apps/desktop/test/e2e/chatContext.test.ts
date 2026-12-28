@@ -40,7 +40,9 @@ it('파일 목록에서 끌어다 놓으면 조각이 된다', async () => {
 it('컴퓨터의 파일을 붙이면 폴더 밖 자료로 들어온다', async () => {
   await chat().locator('.agent-composer input[type="file"]').setInputFiles({ name: '밖의 글.txt', mimeType: 'text/plain', buffer: Buffer.from('밖에서 온 글\n') });
   await composerChips().getByText('밖의 글.txt').waitFor();
-  await app.page.locator('.app-outside').getByText('밖의 글.txt').waitFor();
+  await app.page.getByRole('tab', { name: '자료' }).click();
+  await app.page.locator('.app-source-list').getByText('밖의 글.txt').waitFor();
+  await app.page.getByRole('tab', { name: /AI 채팅/ }).click();
   await composerChips().getByRole('button', { name: '밖의 글.txt 빼기' }).click();
 });
 
@@ -95,11 +97,15 @@ it('아웃라인을 고치면 저절로 저장된다', async () => {
   await until(() => expect(disk('일.outline')).toContain('둘째 일 더'));
 });
 
+const openFolder = async () => {
+  await app.page.locator('.app-profile-name').click();
+  await app.page.getByRole('menuitem', { name: /작업 폴더 열기/ }).click();
+};
 it('다른 폴더로 가면 대화도 그 폴더의 것이고, 돌아오면 그대로다', async () => {
   await app.electron.evaluate(({ dialog }, folder) => {
     dialog.showOpenDialog = (() => Promise.resolve({ canceled: false, filePaths: [folder] })) as typeof dialog.showOpenDialog;
   }, join(other, '둘째 폴더'));
-  await app.page.getByRole('button', { name: '작업 폴더', exact: true }).click();
+  await openFolder();
   await app.page.getByRole('treeitem', { name: /다른 문서/ }).waitFor();
   if (!(await chat().isVisible())) await app.page.getByRole('button', { name: 'AI 채팅' }).click();
   await chat().getByText('문서와 볼트 자료를 바탕으로 질문해 보세요').waitFor();
@@ -110,7 +116,7 @@ it('다른 폴더로 가면 대화도 그 폴더의 것이고, 돌아오면 그�
   await app.electron.evaluate(({ dialog }, folder) => {
     dialog.showOpenDialog = (() => Promise.resolve({ canceled: false, filePaths: [folder] })) as typeof dialog.showOpenDialog;
   }, app.vault);
-  await app.page.getByRole('button', { name: '둘째 폴더', exact: true }).click();
+  await openFolder();
   await app.page.getByRole('treeitem', { name: /보고/ }).waitFor();
   await replies().getByText('붙인 것을 봄').waitFor();
 });

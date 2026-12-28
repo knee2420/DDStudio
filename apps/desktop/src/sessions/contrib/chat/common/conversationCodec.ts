@@ -1,6 +1,7 @@
 import type { ChatMessage, MessagePart, SavedConversation, ToolRecord } from 'agent-ui';
 import type { Activity, ConversationMessage, TaskId } from 'contracts';
 import { z } from 'zod';
+import type { HistoryMessage } from '../../../../platform/agentHost/common/agentHost';
 import { SentExtra } from './chatService';
 
 const Meta = z.object({
@@ -83,6 +84,13 @@ export function restoreConversation(messages: readonly ConversationMessage[], ac
     tasks,
     cut,
   };
+}
+/** 답도 한 일도 없이 사람이 멈춘 것 */
+const isUntouched = ({ role, end, parts }: ChatMessage, isByModel: (callId: string) => boolean): boolean => role === 'assistant' && end === 'cancelled' && !parts.some((part) => (part.type === 'tool' && isByModel(part.callId)) || ('text' in part && part.type !== 'reasoning' && part.text.trim() !== ''));
+/** 에이전트에게 줄 앞의 대화. 시작도 하기 전에 멈춘 부탁은 거둔 것이라 뺀다. 이어 하기로 되살린 것은 남긴다 */
+export function historyOf(messages: readonly ChatMessage[], isByModel: (callId: string) => boolean): HistoryMessage[] {
+  const withdrawn = new Set(messages.flatMap((message, index) => (isUntouched(message, isByModel) && !SentExtra.safeParse(messages[index + 1]?.extra).data?.resume ? [message.id, message.parentId] : [])));
+  return messages.filter(({ id }) => !withdrawn.has(id)).map((message) => ({ role: message.role, text: textOfMessage(message) }));
 }
 /** 에이전트에게 줄 앞의 말. 한 일은 빼고 글만 */
 export const textOfMessage = ({ parts }: ChatMessage): string => parts.flatMap((part) => (part.type === 'text' || part.type === 'addition' ? [part.text] : [])).join('\n\n');

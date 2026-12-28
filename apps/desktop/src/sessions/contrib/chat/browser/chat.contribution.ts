@@ -17,7 +17,7 @@ import { AddContext, AddMessageToAgent, CancelTask, CHAT_VIEW, NewChat, RecheckC
 import './chatService';
 import './composerContext';
 import { ChatButton, ChatView } from './chatView';
-import { contextOfActive, contextOfFiles } from './contextSources';
+import { contextOfActive, contextOfFiles } from './contextItems';
 
 const workspaceOpen = 'workspaceOpen';
 const show = (accessor: ServicesAccessor) => accessor.get(ILayoutService).showView(CHAT_VIEW);

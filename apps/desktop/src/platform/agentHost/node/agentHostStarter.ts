@@ -1,18 +1,22 @@
 import { createProcessHost, type ProcessHost } from 'process-host';
 import { Emitter, onUnexpectedError } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
+import { CheckBackend, IAgentBackendHostService } from '../../agentBackends/common/agentBackends';
+import { IAgentTraceHostService } from '../../agentTrace/common/agentTrace';
 import { ICommandGate } from '../../agentTasks/node/commandGate';
 import { ITaskHostService } from '../../agentTasks/common/agentTasks';
-import { IEnvironmentService } from '../../environment/common/environment';
 import { hostContributions } from '../../instantiation/common/contributions';
 import { AppError } from '../../ipc/common/appError';
-import { IAgentRelay } from '../../ipc/common/channels';
+import { IAgentRelay, IWindowChannel } from '../../ipc/common/channels';
 import { ContractPeer, type IpcMessage } from '../../ipc/common/ipc';
 import { IJobHostService } from '../../jobs/common/jobs';
 import { ILogService } from '../../log/common/log';
 import { IUtilityProcess } from '../../utilityProcess/node/utilityProcess';
-import { ExecuteCommand, GetCommands, NotifyAgent } from '../common/hostProtocol';
+import { AppendTrace, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, NotifyAgent, ReportUse } from '../common/hostProtocol';
 import { AGENT_MESSAGE, type AgentEnvelope } from './agentHostWorker';
+
+/** 로그인 창을 띄우는 에이전트도 있어 넉넉히 기다린다 */
+const CHECK_TIMEOUT = 60_000;
 
 /**
  * agent 본체를 띄우고 말을 전한다. 처음 맡길 때 띄우므로 앱은 늦게 켜지지 않는다.
@@ -33,8 +37,10 @@ class AgentHostStarter extends Disposable {
     gate: ICommandGate,
     private readonly tasks: ITaskHostService,
     jobs: IJobHostService,
-    private readonly environment: IEnvironmentService,
+    backends: IAgentBackendHostService,
+    window: IWindowChannel,
     log: ILogService,
+    traces: IAgentTraceHostService,
   ) {
     super();
     this.process = createProcessHost({ launch: processes.launcher('agentHost'), startTimeoutMs: 30_000, requestTimeoutMs: 30_000 });
@@ -66,6 +72,21 @@ class AgentHostStarter extends Disposable {
     );
     this.register(peer.handle(ExecuteCommand, async (request, { signal }) => ({ output: await gate.execute(request, signal) })));
     this.register(peer.handle(GetCommands, ({ taskId }) => ({ commands: gate.list(taskId) })));
+    this.register(peer.handle(LaunchBackend, async ({ taskId }) => ({ launch: await backends.launch(taskId), trace: traces.enabled })));
+    this.register(peer.on(AppendTrace, ({ taskId, line }) => traces.append(taskId, line)));
+    this.register(peer.on(ReportUse, ({ use }) => void backends.use(use).catch(onUnexpectedError)));
+    this.register(
+      window.handle(CheckBackend, async ({ id }, { signal }) => {
+        const launch = await backends.prepare(id, 'check');
+        try {
+          const { report } = await peer.call(InspectBackend, { launch }, { signal, timeoutMs: CHECK_TIMEOUT });
+          return { state: await backends.checked(id, { ok: true, report }) };
+        } catch (error) {
+          const { message, hint } = AppError.from(error);
+          return { state: await backends.checked(id, { ok: false, message: hint ? `${message}. ${hint}` : message }) };
+        }
+      }),
+    );
     this.register(
       jobs.onDidChange(({ job, owner }) => {
         // 하는 중의 잦은 바뀜으로는 깨우지 않는다
@@ -77,7 +98,7 @@ class AgentHostStarter extends Disposable {
   private connect(): Promise<void> {
     this.connected ??= (async () => {
       await this.process.start();
-      await this.process.request('connect', { provider: this.environment.agentProvider });
+      await this.process.request('connect', {});
     })();
     return this.connected;
   }
@@ -96,4 +117,4 @@ class AgentHostStarter extends Disposable {
     this.relay.send({ type: 'response', id, error: error.toShape() });
   }
 }
-hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IEnvironmentService, ILogService]);
+hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService]);

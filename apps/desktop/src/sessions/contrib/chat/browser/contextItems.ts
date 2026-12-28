@@ -2,7 +2,7 @@ import type { Target, Uri } from 'contracts';
 import { z } from 'zod';
 import { baseName } from '../../../../base/common/path';
 import type { IEditorService } from '../../../../workbench/services/editor/common/editorService';
-import type { NewContextItem } from '../common/chatService';
+import type { NewContextItem } from '../../../services/contextSources/common/contextSources';
 
 const target = (uri: Uri | null, rest: Partial<Target> = {}): Target => ({ uri, sourceId: null, snapshotId: null, anchor: null, label: uri === null ? '자료' : baseName(uri), ...rest });
 /** 고칠 수 있는 문서만 「고칠 곳」으로 시작한다. 나머지는 재료 */

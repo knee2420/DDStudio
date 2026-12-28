@@ -8,13 +8,18 @@ import '../platform/agentTasks/node/taskService';
 import '../platform/agentTasks/node/approvalService';
 import '../platform/agentTasks/node/activityService';
 import '../platform/agentTasks/node/commandGate';
+import '../platform/agentBackends/node/agentBackendService';
 import '../platform/agentHost/node/agentHostStarter';
+import '../platform/agentHost/node/agentMeter';
+import '../platform/agentTrace/node/agentTraceHostService';
 import '../platform/documentReader/node/documentReaderService';
 import '../platform/images/node/imageService';
 import '../platform/jobs/node/jobService';
 import '../platform/ocr/node/ocrService';
 import '../platform/snapshots/node/snapshotService';
 import '../platform/webContentExtractor/node/webContentService';
+
+import './services/searchIndex/node/searchIndexHostService';
 
 import './contrib/documentTools/node/documentTools.host.contribution';
 import './contrib/screenMarks/node/screenMarks.host.contribution';

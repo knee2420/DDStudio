@@ -13,6 +13,7 @@ import type { IReviewService } from '../../../../workbench/contrib/review/common
 import type { IVersionsService } from '../../../../workbench/contrib/versions/common/versions';
 import type { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import type { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
+import { toRequestContext, type SentContext } from '../../../services/contextSources/common/contextSources';
 import { GetRun, type ITaskViewService } from '../../../services/tasks/common/tasks';
 import { DEFAULT_LIMITS, type SentExtra } from '../common/chatService';
 import { isEnded, isTopLevel, toToolRecord } from '../common/conversationCodec';
@@ -29,7 +30,7 @@ export interface AgentRunServices {
 export interface AgentRunInput {
   conversationId: ConversationId;
   prompt: string;
-  extra: SentExtra;
+  extra: SentExtra & { sent: SentContext };
   history: HistoryMessage[];
 }
 
@@ -97,21 +98,20 @@ export class AgentRun {
   private async createRequest(): Promise<TaskRequest> {
     const { workbench, editors, texts, reviews } = this.services;
     const { conversationId, prompt, extra } = this.input;
+    // 저장하지 않은 글이 있을 수 있어, 알려 주지 않는 탭이라도 사본은 모두 맡긴다
     const uris = [...new Set(editors.tabs.get().flatMap((tab) => tab.uri ?? []))];
     const documents = uris.flatMap((uri) => texts.get(uri) ?? []).map((model) => toLiveSnapshot(model, editors));
     const { snapshots } = await workbench.call(SaveSnapshots, { taskId: this.taskId, documents });
-    const only = extra.context.filter((item) => item.role === 'material' && item.use === 'only').flatMap((item) => item.target.uri ?? []);
+    const seen = toRequestContext(extra.sent, extra.context);
     return {
       taskId: this.taskId,
       conversationId,
       prompt,
-      context: extra.context,
-      activeDocument: editors.active.get()?.uri ?? null,
-      openDocuments: uris,
+      ...seen,
       snapshotIds: snapshots.map(({ snapshotId }) => snapshotId),
       claimId: extra.claimId,
       allowed: [],
-      scope: { uris: only, sourceIds: extra.context.flatMap((item) => item.target.sourceId ?? []), web: extra.web },
+      scope: { ...seen.scope, ...(extra.web !== null && { web: extra.web }) },
       permission: extra.permission,
       limits: extra.limits ?? DEFAULT_LIMITS,
       previousReview: reviews.takeSummaries(),

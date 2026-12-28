@@ -62,8 +62,12 @@
 }
 
 .dd-nav-tree-row[aria-selected='true'] {
-  background: var(--dd-accent-soft);
-  color: var(--dd-accent);
+  background: color-mix(in srgb, var(--dd-accent) 15%, transparent);
+  color: var(--dd-text);
+}
+
+.dd-nav-tree-row[aria-selected='true']:hover {
+  background: color-mix(in srgb, var(--dd-accent) 20%, transparent);
 }
 
 .dd-nav-tree-row:focus-visible,
@@ -178,6 +182,7 @@
   color: var(--dd-text);
   font: inherit;
   outline: none;
+  user-select: text;
 }
 
 .dd-nav-rename input[aria-invalid='true'] {

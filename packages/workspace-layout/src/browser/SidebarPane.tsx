@@ -15,10 +15,12 @@ export interface SidebarPaneProps {
   /** 주면 가장자리를 끌어 너비를 바꿀 수 있다 */
   onResize?: (width: number) => void;
   headerActions?: ReactNode;
+  /** 스크롤하지 않고 맨 아래에 남는 것 */
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-export function SidebarPane({ side, title, width, onClose, onResize, headerActions, children }: SidebarPaneProps) {
+export function SidebarPane({ side, title, width, onClose, onResize, headerActions, footer, children }: SidebarPaneProps) {
   const drag = useRef<{ x: number; width: number } | null>(null);
   const resize = (next: number) => onResize?.(Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, next))));
   const outward = side === 'left' ? 1 : -1;
@@ -69,6 +71,7 @@ export function SidebarPane({ side, title, width, onClose, onResize, headerActio
           <ScrollArea.Thumb />
         </ScrollArea.Scrollbar>
       </ScrollArea.Root>
+      {footer && <div className="dd-ws-sidebar-footer">{footer}</div>}
     </aside>
   );
 }

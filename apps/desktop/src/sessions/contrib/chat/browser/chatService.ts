@@ -1,5 +1,5 @@
 import { createConversation, createConversationList, type AgentPort, type Conversation, type ConversationList, type RunContext, type SavedConversation } from 'agent-ui';
-import type { ConversationId, ConversationInfo, Limits, TaskId } from 'contracts';
+import type { CallId, ConversationId, ConversationInfo, Limits, TaskId } from 'contracts';
 import { z } from 'zod';
 import { Sequencer } from '../../../../base/common/async';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -22,18 +22,19 @@ import { ITextFileService } from '../../../../workbench/services/textfile/common
 import { IWorkspaceService } from '../../../../workbench/services/workspace/common/workspace';
 import { AgentRunningKey } from '../../../common/contextkeys';
 import { AppendConversation, ListConversations, LoadConversation, RemoveConversation, RenameConversation } from '../../../services/conversations/common/conversations';
-import { ITaskViewService } from '../../../services/tasks/common/tasks';
+import { IContextSourcesService } from '../../../browser/contextSources';
+import { ADAPTER_COMMANDS, ITaskViewService } from '../../../services/tasks/common/tasks';
 import { IChatService, IComposerContext, SentExtra, type CurrentTask, type SendOptions } from '../common/chatService';
-import { encodeMessage, restoreConversation, textOfMessage } from '../common/conversationCodec';
+import { encodeMessage, historyOf, restoreConversation } from '../common/conversationCodec';
 import { AgentRun, type AgentRunServices } from './agentRun';
 
 const VIEW_STATE = 'chat';
-const ViewState = z.object({ permission: SentExtra.shape.permission.default('ask'), web: SentExtra.shape.web.default('ask'), archived: z.array(z.string()).default([]) });
+const ViewState = z.object({ permission: SentExtra.shape.permission.default('ask'), archived: z.array(z.string()).default([]) });
 
 class ChatService extends Disposable implements IChatService {
   readonly list = new ObservableValue<ConversationList | null>(null);
   readonly current = new ObservableValue<CurrentTask | null>(null);
-  readonly options = new ObservableValue<SendOptions>({ permission: 'ask', web: 'ask' });
+  readonly options = new ObservableValue<SendOptions>({ permission: 'ask' });
   private readonly services: AgentRunServices;
   /** 대화마다 하나씩만 돈다 */
   private readonly runs = new Map<ConversationId, AgentRun>();
@@ -54,6 +55,7 @@ class ChatService extends Disposable implements IChatService {
     reviews: IReviewService,
     versions: IVersionsService,
     private readonly context: IComposerContext,
+    private readonly sources: IContextSourcesService,
     private readonly layout: ILayoutService,
     private readonly keys: IContextKeyService,
     workspaces: IWorkspaceService,
@@ -63,6 +65,7 @@ class ChatService extends Disposable implements IChatService {
     this.services = { workbench, agent, tasks, texts, editors, reviews, versions };
     this.register(workspaces.onDidOpen(() => void this.open().catch(onUnexpectedError)));
     this.register(workspaces.onWillLeave(() => this.leave()));
+    this.register(workspaces.addLeaveWarning(() => (this.list.get()?.getState().items.some((item) => item.phase !== 'idle') ? '에이전트가 하고 있는 일이 있습니다. 지금 가면 그 일은 멈춥니다. 여기까지 한 것은 대화에 남습니다.' : null)));
     this.register(
       lifecycle.onWillClose(async () => {
         await this.leave();
@@ -128,6 +131,7 @@ class ChatService extends Disposable implements IChatService {
     while (this.pending.size > 0) await Promise.allSettled([...this.pending]);
     this.list.set(null);
     this.current.set(null);
+    this.sources.open(null);
     this.keys.set(AgentRunningKey, false);
   }
 
@@ -190,15 +194,22 @@ class ChatService extends Disposable implements IChatService {
     return status === 'working' || status === 'waiting';
   }
   private run(id: ConversationId, prompt: string, context: RunContext): ReturnType<AgentPort['run']> {
-    const extra = SentExtra.safeParse(context.extra).data ?? { ...this.options.get(), context: [], claimId: null, resume: null, limits: null };
+    const given = SentExtra.safeParse(context.extra).data ?? { ...this.takeOptions(), context: [] };
+    const extra = { ...given, sent: given.sent ?? this.sources.take() };
     const quoted = context.quote ? `> ${context.quote.text.replaceAll('\n', '\n> ')}\n\n${prompt}` : prompt;
-    const run = new AgentRun(this.services, { conversationId: id, prompt: quoted, extra, history: context.history.map((message) => ({ role: message.role, text: textOfMessage(message) })) });
+    const run = new AgentRun(this.services, { conversationId: id, prompt: quoted, extra, history: historyOf(context.history, (callId) => this.isByModel(callId)) });
     this.runs.set(id, run);
     const tasks = this.tasksOf.get(id) ?? new Map<string, TaskId>();
     this.tasksOf.set(id, tasks);
     if (!tasks.has(context.questionId)) tasks.set(context.questionId, run.taskId);
     tasks.set(context.replyId, run.taskId);
     return { events: run.events, cancel: () => run.cancel() };
+  }
+  /** 맡기기 전에 앱이 부른 것이 아닌지. 모르면 모델이 한 일로 본다 */
+  private isByModel(callId: CallId): boolean {
+    const taskId = this.tasks.taskOf(callId);
+    const activity = taskId === null ? undefined : this.tasks.viewOf(taskId).get().activities.find((each) => each.callId === callId);
+    return !activity || !ADAPTER_COMMANDS.has(activity.command);
   }
   /** 보고 있는 대화가 바뀌거나, 그 대화의 일이 시작되고 끝날 때 */
   private follow(list: Pick<ConversationList, 'getState' | 'current'> | null): void {
@@ -210,6 +221,7 @@ class ChatService extends Disposable implements IChatService {
     const before = this.current.get();
     if (before && before.conversationId === next.conversationId && before.taskId === next.taskId && before.running === next.running) return;
     this.current.set(next);
+    if (before?.conversationId !== conversationId) this.sources.open(conversationId);
     this.keys.set(AgentRunningKey, next.running);
   }
   /** 같은 대화의 것은 차례대로. 폴더를 떠나기 전에 모두 끝나기를 기다린다 */
@@ -231,7 +243,10 @@ class ChatService extends Disposable implements IChatService {
     conversation.submit({ text: prompt, extra: { ...base, ...extra, context: [...base.context, ...(extra.context ?? [])] } satisfies SentExtra });
   }
   takeExtra(): SentExtra {
-    return { ...this.options.get(), context: this.context.take(), claimId: null, resume: null, limits: null };
+    return { ...this.takeOptions(), context: this.context.take() };
+  }
+  private takeOptions(): Omit<SentExtra, 'context'> {
+    return { ...this.options.get(), sent: this.sources.take(), web: null, claimId: null, resume: null, limits: null };
   }
   async addMessage(text: string): Promise<void> {
     const conversation = this.require();
@@ -246,7 +261,7 @@ class ChatService extends Disposable implements IChatService {
   resume(taskId: TaskId, limits: Limits | null = null): void {
     const conversation = this.require();
     if (conversation.getState().phase !== 'idle') throw new AppError('conflict', '다른 일을 하고 있습니다');
-    conversation.submit({ text: '이어서 해 줘', extra: { ...this.options.get(), context: [], claimId: null, resume: taskId, limits } satisfies SentExtra });
+    conversation.submit({ text: '이어서 해 줘', extra: { ...this.takeOptions(), context: [], resume: taskId, limits } satisfies SentExtra });
   }
   taskOf(messageId: string): TaskId | null {
     const list = this.list.get();
@@ -265,11 +280,11 @@ class ChatService extends Disposable implements IChatService {
     return ViewState.safeParse(this.layout.viewState(VIEW_STATE)).data ?? ViewState.parse({});
   }
   private readViewState(): void {
-    const { permission, web } = this.viewState();
-    this.options.set({ permission, web });
+    const { permission } = this.viewState();
+    this.options.set({ permission });
   }
   private patchViewState(change: Partial<z.infer<typeof ViewState>>): void {
     this.layout.setViewState(VIEW_STATE, { ...this.viewState(), ...change });
   }
 }
-registerSingleton(IChatService, ChatService, [IWorkbenchChannel, IAgentChannel, ITaskViewService, ITextFileService, IEditorService, IReviewService, IVersionsService, IComposerContext, ILayoutService, IContextKeyService, IWorkspaceService, ILifecycleService]);
+registerSingleton(IChatService, ChatService, [IWorkbenchChannel, IAgentChannel, ITaskViewService, ITextFileService, IEditorService, IReviewService, IVersionsService, IComposerContext, IContextSourcesService, ILayoutService, IContextKeyService, IWorkspaceService, ILifecycleService]);

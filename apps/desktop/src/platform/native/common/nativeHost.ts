@@ -5,7 +5,7 @@ import { createServiceIdentifier } from '../../instantiation/common/instantiatio
 export const INativeHost = createServiceIdentifier<INativeHost>('nativeHost');
 export interface INativeHost {
   /** 취소하면 null */
-  pickFolder(): Promise<string | null>;
+  pickFolder(title: string): Promise<string | null>;
   pickFiles(): Promise<string[]>;
   moveToTrash(path: string): Promise<void>;
   openExternal(url: string): Promise<void>;

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
-import type { ContextPack } from './context';
+import type { ContextPack, HistoryTurn } from './context';
+import type { OnExchange } from './trace';
 import type { SteerMessage, TaskLifecycleState, TokenUsage } from './task';
 
 export type { TokenUsage };
@@ -36,6 +37,8 @@ export interface ToolDefinition<Input extends z.ZodObject = z.ZodObject> {
   /** 모델이 읽는 설명 */
   description: string;
   input: Input;
+  /** 모델에게 보일 입력 모양(JSON Schema). 입력을 다른 곳에서 검사하는 도구만 적는다. 없으면 `input`에서 만든다 */
+  inputSchema?: Readonly<Record<string, unknown>>;
   /** write는 파일·외부 상태를 바꾼다. 실행하기 전에 항상 승인을 받는다 */
   effect: 'read' | 'write';
   /** 도구 출처 (로컬 내장 vs MCP 서버 등) */
@@ -50,6 +53,8 @@ export interface BoundTool {
   name: string;
   description: string;
   input: z.ZodObject;
+  inputSchema?: Readonly<Record<string, unknown>>;
+  effect?: 'read' | 'write';
   source?: string;
   call(input: unknown): Promise<ToolResult>;
 }
@@ -57,6 +62,8 @@ export interface BoundTool {
 export interface ProviderRequest {
   sessionId: string;
   prompt: string;
+  /** 앞에 오간 말. 오래된 것이 앞. 주면 이 실행은 이것만 기억한다. 주지 않으면 provider가 세션별로 기억한 것을 쓴다 */
+  history?: readonly HistoryTurn[];
   tools: readonly BoundTool[];
   signal: AbortSignal;
   /** 실행 단위 모델 오버라이드 (Hot-switch) */
@@ -73,6 +80,8 @@ export interface ProviderRequest {
   shouldStop?: () => boolean;
   /** 실행 중 주입된 추가 지시(Steer) 꺼내기 */
   takeAdditions?: () => readonly SteerMessage[];
+  /** 오간 원문을 볼 때만 준다. 맞게 도는지 살필 때 쓴다 */
+  onExchange?: OnExchange;
   /** 확장 인터랙션 요청(Mark, Evidence, Ask 등) */
   requestInteraction?: (kind: string, payload: unknown) => Promise<unknown>;
 }

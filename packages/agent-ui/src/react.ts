@@ -3,6 +3,8 @@ export { AgentThread, type AgentThreadProps } from './ui/AgentThread';
 export { AgentUiProvider, type AgentUiProviderProps, type Suggestion } from './ui/AgentUiProvider';
 export type { Dictation } from './ui/adapters';
 export { ApprovalBar } from './ui/ApprovalBar';
+export { BackendCard, type BackendCardProps, type BackendStatus } from './ui/BackendCard';
+export { describeQuota, QuotaMeters, type QuotaMeterItem } from './ui/QuotaMeters';
 export type { AgentCommand, ComposerProps, MentionTarget } from './ui/Composer';
 export { ComposerHeader, type ComposerHeaderProps } from './ui/ComposerHeader';
 export { ComposerSettingsBar, type ComposerSettingsBarProps } from './ui/ComposerSettingsBar';

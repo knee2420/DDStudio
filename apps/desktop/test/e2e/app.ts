@@ -19,7 +19,7 @@ export interface RunningApp {
 const root = resolve(import.meta.dirname, '../..');
 
 /** 빌드한 앱을 임시 폴더로 켠다. 창은 보이지 않는다 */
-export async function launchApp(files: Record<string, string | Uint8Array>, options: { args?: string[]; copy?: Record<string, string> } = {}): Promise<RunningApp> {
+export async function launchApp(files: Record<string, string | Uint8Array>, options: { args?: string[]; copy?: Record<string, string>; env?: Record<string, string> } = {}): Promise<RunningApp> {
   const folder = mkdtempSync(join(tmpdir(), 'dd-e2e-'));
   const vault = join(folder, '작업 폴더');
   mkdirSync(vault);
@@ -31,7 +31,7 @@ export async function launchApp(files: Record<string, string | Uint8Array>, opti
 
   const errors: string[] = [];
   const start = async () => {
-    const electron = await _electron.launch({ cwd: root, args: ['.', `--user-data-dir=${join(folder, 'data')}`, `--folder=${vault}`, '--headless-window', ...(options.args ?? [])] });
+    const electron = await _electron.launch({ cwd: root, args: ['.', `--user-data-dir=${join(folder, 'data')}`, `--folder=${vault}`, '--headless-window', ...(options.args ?? [])], ...(options.env && { env: { ...(process.env as Record<string, string>), ...options.env } }) });
     const page = await electron.firstWindow();
     page.setDefaultTimeout(20_000);
     page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
@@ -109,4 +109,28 @@ export async function runScript(page: Page, lines: readonly string[], request: R
       return { status: how, activities };
     },
   };
+}
+
+/** 맨 위 메뉴의 「보기」를 편다 */
+export async function openViewMenu(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /메뉴$/ }).first().click();
+  await page.getByRole('menuitem', { name: '보기', exact: true }).hover();
+  await page.getByRole('menuitem', { name: /에이전트 설정/ }).waitFor();
+}
+/** 들여다보기 탭을 열어 점검의 결과를 읽는다. 이름은 점검의 id */
+/** 부탁을 주면 그 일의 것이 보일 때까지 기다린다 */
+export async function openTrace(page: Page, prompt = ''): Promise<Record<string, string>> {
+  await openViewMenu(page);
+  await page.getByRole('menuitem', { name: '에이전트 들여다보기' }).click();
+  await page.locator('.app-trace').getByRole('button', { name: '새로 읽기' }).click();
+  // 끝났다는 줄은 답이 보인 바로 뒤에 적힌다
+  return until(async () => {
+    const isShown = (await page.locator('.app-trace').getByRole('combobox', { name: '맡긴 일' }).innerText()).includes(prompt);
+    const found = Object.fromEntries(await page.locator('.app-trace [data-check]').evaluateAll((rows) => (rows as unknown as { dataset: { check: string; verdict: string } }[]).map(({ dataset }) => [dataset.check, dataset.verdict])));
+    if (!isShown || found['end'] !== 'ok') {
+      await page.locator('.app-trace').getByRole('button', { name: '새로 읽기' }).click();
+      throw new Error(`아직 끝나지 않음: ${JSON.stringify(found)}`);
+    }
+    return found;
+  });
 }

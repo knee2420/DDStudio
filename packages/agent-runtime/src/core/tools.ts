@@ -33,6 +33,8 @@ export function bindTools(tools: readonly ToolDefinition[], options: BindToolsOp
     name: tool.name,
     description: tool.description,
     input: tool.input,
+    inputSchema: tool.inputSchema,
+    effect: tool.effect,
     source: tool.source,
     async call(raw): Promise<ToolResult> {
       const startedAt = Date.now();

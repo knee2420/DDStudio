@@ -1,12 +1,10 @@
-import { AgentThread, AgentUiProvider, ConversationListPanel, type MentionTarget } from 'agent-ui/react';
+import { AgentThread, AgentUiProvider, ConversationListPanel } from 'agent-ui/react';
 import type { ConversationList, ToolRecord } from 'agent-ui';
-import type { Permission, Scope } from 'contracts';
+import type { Permission } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
-import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
-import { onUnexpectedError } from '../../../../base/common/event';
+import { useCallback, useEffect, useState, type DragEvent } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
-import { baseName } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
@@ -14,15 +12,17 @@ import { Icon } from '../../../../workbench/browser/icons';
 import { ILayoutService } from '../../../../workbench/browser/layout';
 import { FILES_DRAG_TYPE } from '../../../../workbench/contrib/files/common/explorer';
 import { ISourcesService } from '../../../../workbench/contrib/sources/common/sources';
-import { IFileService } from '../../../../workbench/services/files/common/fileService';
-import { IDocumentIndex } from '../../../../workbench/services/files/common/documentIndex';
 import { ActivityRow, RowButton } from '../../../browser/activityRow';
 import { getChatTrays, getToolView } from '../../../browser/chatExtensions';
 import { IChatService, IComposerContext, SentExtra } from '../common/chatService';
 import { ITaskViewService } from '../../../services/tasks/common/tasks';
+import { IAgentBackendsService } from '../../../services/agentBackends/common/agentBackends';
+import { conditionOf, OpenAgentSettings } from '../../agentSettings/common/agentSettings';
 import { CHAT_VIEW, NewChat, ResumeTask, ShowChat } from '../common/chat';
+import { useWorkspacePaths } from '../../../browser/workspacePaths';
+import { ContextBar } from './contextBar';
 import { ComposerChips, SentChips } from './contextChips';
-import { contextOfDrag, contextOfFile } from './contextSources';
+import { contextOfDrag, contextOfFile } from './contextItems';
 
 /** 오른쪽 칸의 대화. 칸을 닫아도 일은 이어진다 */
 export function ChatView() {
@@ -37,7 +37,7 @@ function Chat({ list }: { list: ConversationList }) {
   const context = useService(IComposerContext);
   const sources = useService(ISourcesService);
   const notifications = useService(INotificationService);
-  const mentions = useMentions();
+  const mentions = useWorkspacePaths();
   const current = useObservable(chat.current);
   const [showHistory, setShowHistory] = useState(false);
   // 대화를 고르면 목록을 접는다
@@ -57,7 +57,10 @@ function Chat({ list }: { list: ConversationList }) {
     event.preventDefault();
     contextOfDrag(files).forEach((item) => context.add(item));
   };
-  const renderExtra = useCallback((extra: unknown) => <SentChips items={SentExtra.safeParse(extra).data?.context ?? []} />, []);
+  const renderExtra = useCallback((extra: unknown) => {
+    const sent = SentExtra.safeParse(extra).data;
+    return <SentChips items={sent?.context ?? []} notes={sent?.sent?.notes ?? []} />;
+  }, []);
   const renderTool = useCallback((tool: ToolRecord) => <ToolLine tool={tool} />, []);
   const takeExtra = useCallback(() => chat.takeExtra(), [chat]);
   return (
@@ -78,7 +81,7 @@ function Chat({ list }: { list: ConversationList }) {
           onFiles={addFiles}
           top={<ComposerChips />}
           tools={<Choices />}
-          aboveComposer={<Trays />}
+          aboveComposer={<><Trays /><ContextBar /></>}
         />
       </AgentUiProvider>
     </div>
@@ -118,20 +121,26 @@ const PERMISSIONS: Readonly<Record<Permission, { label: string; detail: string }
   ask: { label: '승인받고 고치기', detail: '고친 곳을 보고 승인하면 파일에 저장합니다' },
   allow_edits: { label: '바로 고치기', detail: '승인을 기다리지 않고 저장합니다' },
 };
-const WEB: Readonly<Record<Scope['web'], { label: string; detail: string }>> = {
-  off: { label: '웹 안 봄', detail: '작업 폴더와 붙인 자료만 봅니다' },
-  ask: { label: '웹은 묻고', detail: '밖으로 보낼 말을 보이고 허락을 받습니다' },
-  on: { label: '웹도 봄', detail: '묻지 않고 찾아봅니다' },
-};
 function Choices() {
   const chat = useService(IChatService);
-  const { permission, web } = useObservable(chat.options);
+  const { permission } = useObservable(chat.options);
   return (
     <>
       <Choice label="고칠 권한" options={PERMISSIONS} value={permission} onChange={(value) => chat.setOptions({ permission: value })} />
-      <Choice label="웹" options={WEB} value={web} onChange={(value) => chat.setOptions({ web: value })} />
+      <BackendButton />
     </>
   );
+}
+/** 무엇으로 도는지. 누르면 고르는 탭이 열린다 */
+function BackendButton() {
+  const backends = useService(IAgentBackendsService);
+  const commands = useService(ICommandService);
+  const state = useObservable(backends.state);
+  const selected = useObservable(backends.selected);
+  if (!state) return null;
+  const model = selected?.models.find(({ id }) => id === selected.model)?.label;
+  const title = state.forced !== null ? `켤 때 정한 것: ${state.forced}` : selected ? [selected.title, model, conditionOf(selected).text].filter(Boolean).join(' · ') : '에이전트를 무엇으로 돌릴지 고릅니다';
+  return <Button className="app-chat-backend" size="xs" variant="ghost" title={title} aria-label={`에이전트 연결: ${title}`} onClick={() => commands.run(OpenAgentSettings)}><Icon name="bot" size={12} /><span>{state.forced ?? selected?.title ?? '연결 고르기'}</span></Button>;
 }
 function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: Readonly<Record<T, { label: string; detail: string }>>; value: T; onChange: (value: T) => void }) {
   return (
@@ -150,28 +159,6 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
       </Menu.Portal>
     </Menu.Root>
   );
-}
-
-/** `@`로 부를 파일과 폴더. 폴더의 번호는 `/`로 끝난다 */
-function useMentions(): readonly MentionTarget[] {
-  const index = useService(IDocumentIndex);
-  const files = useService(IFileService);
-  const [uris, setUris] = useState<readonly string[]>([]);
-  useEffect(() => {
-    let left = false;
-    const load = () => void index.all().then((all) => !left && setUris(all), onUnexpectedError);
-    load();
-    const subscription = files.onDidChange(load);
-    return () => {
-      left = true;
-      subscription.dispose();
-    };
-  }, [index, files]);
-  return useMemo(() => {
-    const folders = new Set(uris.flatMap((uri) => uri.split('/').slice(0, -1).map((_, at, parts) => parts.slice(0, at + 1).join('/'))));
-    const describe = (uri: string) => uri.split('/').slice(0, -1).join('/');
-    return [...uris.map((uri) => ({ id: uri, label: baseName(uri), description: describe(uri) })), ...[...folders].map((uri) => ({ id: `${uri}/`, label: `${baseName(uri)}/`, description: describe(uri) }))];
-  }, [uris]);
 }
 
 /** 대화가 보이지 않을 때 오른쪽 아래의 단추 */

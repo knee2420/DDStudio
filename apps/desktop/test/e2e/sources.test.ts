@@ -54,14 +54,14 @@ it('마킹하면 원문 위에 색으로 보이고, 벌을 숨기고 켠다', as
 });
 
 it('밖의 글을 끌어다 놓으면 사본으로 들어오고, 고른 글을 짚고 지운다', async () => {
-  await app.page.locator('.app-outside').dispatchEvent('drop', {
+  await app.page.locator('.app-source-list').dispatchEvent('drop', {
     dataTransfer: await app.page.evaluateHandle(`(() => {
       const transfer = new DataTransfer();
       transfer.items.add(new File(['# 밖의 글\\n\\n첫 문장은 매출이 1,240억이다. 둘째 문장이다.\\n'], '밖의 글.md'));
       return transfer;
     })()`),
   });
-  await app.page.locator('.app-outside li').locator('button').first().click();
+  await app.page.locator('.app-source-list li').locator('button').first().click();
   const piece = app.page.locator('.app-pieces p').getByText('첫 문장은');
   await piece.waitFor();
   await piece.click({ clickCount: 3 });

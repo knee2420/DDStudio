@@ -48,3 +48,31 @@ describe('글 조각', () => {
     expect((await pieces.search({ terms: ['바로잡은'], sourceIds: ['s1'] })).total).toBe(1);
   });
 });
+
+describe('파일 색인', () => {
+  const entry = (path: string, ...terms: string[]) => ({ path, terms, body: { path } });
+
+  it('조각이 모두 든 파일만 준다. 찾기 문법이 될 글자도 글자로 본다', async () => {
+    const { index } = await temp.open(await temp.createDir());
+    await index.put('w1', [entry('가.md', '계획', '획을', 'ai'), entry('나.md', '계획', '"x')]);
+    await index.put('w2', [entry('가.md', '계획')]);
+    expect(await index.find('w1', ['계획'])).toEqual(['가.md', '나.md']);
+    expect(await index.find('w1', ['계획', '획을'])).toEqual(['가.md']);
+    expect(await index.find('w1', ['"x'])).toEqual(['나.md']);
+    expect(await index.find('w1', ['OR'])).toEqual([]);
+    expect(await index.load('w1')).toEqual([{ path: '가.md' }, { path: '나.md' }]);
+  });
+
+  it('다시 넣고 지우면 조각도 따라 바뀌고, 다른 폴더의 것은 남는다', async () => {
+    const { index } = await temp.open(await temp.createDir());
+    await index.put('w1', [entry('가.md', '옛것'), entry('나.md', '옛것')]);
+    await index.put('w2', [entry('가.md', '옛것')]);
+    await index.put('w1', [entry('가.md', '새것')]);
+    expect(await index.find('w1', ['옛것'])).toEqual(['나.md']);
+    await index.remove('w1', ['나.md']);
+    expect(await index.find('w1', ['옛것'])).toEqual([]);
+    await index.clear('w1');
+    expect(await index.load('w1')).toEqual([]);
+    expect(await index.find('w2', ['옛것'])).toEqual(['가.md']);
+  });
+});

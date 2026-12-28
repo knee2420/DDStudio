@@ -121,6 +121,12 @@
   padding: var(--dd-space-2);
 }
 
+.dd-ws-sidebar-footer {
+  flex-shrink: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-top: 1px solid var(--dd-border);
+}
+
 .dd-ws-center {
   display: flex;
   flex-direction: column;

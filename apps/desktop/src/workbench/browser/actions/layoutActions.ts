@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { defineCommand } from '../../../platform/commands/common/commands';
 import { MenuId, registerAction } from '../../../platform/actions/common/actions';
 import { defineSetting, ISettingsService } from '../../../platform/settings/common/settings';
+import { registerSettingRow } from '../../common/settingPages';
 import { ILayoutService } from '../layout';
 
 export const ToggleLeft = defineCommand('sidebar.toggleLeft');
@@ -12,6 +13,7 @@ export const ReopenTab = defineCommand('tab.reopen');
 export const ToggleTheme = defineCommand('view.toggleTheme');
 
 export const ThemeSetting = defineSetting({ key: 'appearance.theme', title: '화면의 밝기', schema: z.enum(['system', 'light', 'dark']), initial: 'light' as 'system' | 'light' | 'dark' });
+registerSettingRow(ThemeSetting, { page: 'look', order: 1, detail: '「컴퓨터를 따름」이면 윈도우의 밝기 설정을 따라갑니다', choices: [{ value: 'light', label: '밝게' }, { value: 'dark', label: '어둡게' }, { value: 'system', label: '컴퓨터를 따름' }] });
 
 const VIEW = (order: number) => [{ id: MenuId.AppView, group: '1_layout', order }];
 registerAction(ToggleLeft, { title: '왼쪽 사이드바 접기 · 펼치기', icon: 'panel-left', keybinding: 'Ctrl+B', when: '!editorFocus', menus: VIEW(1) }, (accessor) => accessor.get(ILayoutService).toggleLeft());

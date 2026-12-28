@@ -15,7 +15,7 @@ export const checkpointApi = (dir?: string) =>
       const root = dir ?? mkdtempSync(join(tmpdir(), 'ddstudio-checkpoints-'));
       const folder = join(root, 'checkpoints');
       const storage = createDiskStorage(folder);
-      type Input = { [K in keyof CheckpointStorage]: Parameters<CheckpointStorage[K]>[0] };
+      type Input = { [K in keyof CheckpointStorage]-?: Parameters<NonNullable<CheckpointStorage[K]>>[0] };
       return {
         handlers: {
           list: () => storage.list(),

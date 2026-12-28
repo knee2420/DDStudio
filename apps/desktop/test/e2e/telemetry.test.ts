@@ -72,7 +72,7 @@ it('폴더 바꾸기: 고른 뒤부터 새 목록이 보일 때까지 잰다', a
   await app.electron.evaluate(({ dialog }, path) => {
     dialog.showOpenDialog = async () => (await new Promise((resolve) => setTimeout(resolve, 1500)), { canceled: false, filePaths: [path] });
   }, other);
-  await app.page.getByTitle('다른 작업 폴더 열기').click();
+  await app.page.keyboard.press('Control+O');
   await app.page.getByRole('treeitem', { name: /새 글/ }).waitFor();
   const open = await find('workspace.open');
   expect(open.status).toBe('ok');

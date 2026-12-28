@@ -5,6 +5,7 @@ import { createId } from '../../../base/common/ids';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier, IInstantiationService } from '../../instantiation/common/instantiation';
 import { AppError } from '../../ipc/common/appError';
+import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { agentOf, GRANT, IActivityHostService, IApprovalHostService, ITaskHostService, type TaskState } from '../common/agentTasks';
 import { getAgentTool, getAgentTools, toCommandInfo, type AgentTool, type ToolCall, type ToolProgress } from '../common/agentTool';
 import { ToolScope } from '../common/toolScope';
@@ -18,7 +19,7 @@ export interface ICommandGate {
 
 function refusal(tool: AgentTool, { run: { request } }: TaskState): string | null {
   if (tool.access === 'edit' && request.permission === 'read_only') return '읽기만 허락받았습니다';
-  if (tool.access === 'web' && request.scope.web === 'off') return '이 일에서는 웹을 볼 수 없습니다';
+  if (tool.access === 'web' && request.scope.web === 'off') return '이 일에서는 웹을 볼 수 없습니다. 사람이 입력창 위의 「웹」에서 껐습니다';
   return null;
 }
 const describeIssues = (error: z.ZodError) => error.issues.map((issue) => `${issue.path.map(String).join('.') || '(전체)'} ${issue.message}`).join(', ');
@@ -30,6 +31,7 @@ class CommandGate implements ICommandGate {
     private readonly tasks: ITaskHostService,
     private readonly activities: IActivityHostService,
     private readonly approvals: IApprovalHostService,
+    private readonly telemetry: ITelemetryService,
   ) {}
 
   list(taskId: TaskId): CommandInfo[] {
@@ -37,7 +39,20 @@ class CommandGate implements ICommandGate {
     return getAgentTools().filter((tool) => refusal(tool, state) === null).map(toCommandInfo);
   }
 
-  async execute({ taskId, agentId, command, input }: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
+  /** 부른 도구마다 걸린 시간과 실패를 남긴다. 사람의 답을 기다린 시간도 들어 있다 */
+  execute(request: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
+    const name = getAgentTool(request.command) ? request.command : 'unknown';
+    return this.telemetry.flows.within(agentFlow(request.taskId)).measure(`agent.tool.${name}`, async (measurement) => {
+      try {
+        return await this.run(request, signal);
+      } catch (error) {
+        measurement.set({ error_code: AppError.from(error).code });
+        throw error;
+      }
+    });
+  }
+
+  private async run({ taskId, agentId, command, input }: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
     const state = this.tasks.requireRunning(taskId);
     const agent = agentOf(state, agentId);
     if (!agent) throw new AppError('denied', '이 일에 없는 에이전트입니다');
@@ -124,4 +139,4 @@ class CommandGate implements ICommandGate {
     }
   }
 }
-registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService]);
+registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService]);

@@ -1,7 +1,7 @@
-import type { DiffTools, FileContent, FileDiffEntry, FileMeta, WorkspaceHost } from '../contract/types';
-import { normalizePath } from '../lib/paths';
+import type { FileContent, FileDiffEntry, FileMeta, WorkspaceHost } from '../contract/types';
 import { diffWorkspace } from '../review/workspaceDiff';
-import { metaOf, type Checkpoints } from './checkpoints';
+import type { Checkpoints } from './checkpoints';
+import type { WorkspaceIndex } from './workspaceIndex';
 
 export interface ChangeState {
   /** 기준 체크포인트와 다른 파일. 기준이 없으면 비어 있다 */
@@ -16,25 +16,17 @@ export interface ChangeState {
 export interface ChangeTracker {
   getState(): ChangeState;
   subscribe(listener: () => void): () => void;
-  /** 파일 감시가 알려 준 경로만 다시 읽는다. 인자가 없으면 모두 읽는다. 실패는 던지지 않고 error에 담으며, 다음에 다시 시도한다 */
+  /** 파일 감시가 알려 준 경로만 다시 읽는다. 인자가 없으면 모두 살피되, 표시(stamps)가 있으면 달라진 파일만 읽는다. 실패는 던지지 않고 error에 담으며, 다음에 다시 시도한다 */
   refresh(paths?: readonly string[]): Promise<void>;
   /** 무엇과 견줄지. 파일은 다시 읽지 않는다. 없는 체크포인트면 던진다 */
   setBaseline(checkpointId: string | null): Promise<void>;
 }
 
-/** 큰 파일이 한꺼번에 메모리에 올라오지 않도록 */
-const READ_AT_ONCE = 16;
-
-export function createChangeTracker(host: WorkspaceHost, checkpoints: Checkpoints, tools: DiffTools): ChangeTracker {
+export function createChangeTracker(host: WorkspaceHost, checkpoints: Checkpoints, index: WorkspaceIndex): ChangeTracker {
   let state: ChangeState = { changes: [], baselineId: null, isReady: false, error: null };
   const listeners = new Set<() => void>();
   let baseline: Record<string, FileMeta> | null = null;
-  /** 지금 파일의 지문. 내용은 들고 있지 않는다 */
-  const current = new Map<string, FileMeta>();
-  /** 다시 읽을 것 */
-  const waiting = new Set<string>();
-  let isAllWaiting = true;
-  let hasRead = false;
+  const current = index.files;
   /** 이름을 바꾸며 고친 파일을 알아볼 때 읽은 내용. 다음 비교에서도 쓰일 것만 남긴다 */
   let texts = new Map<string, FileContent>();
 
@@ -53,41 +45,9 @@ export function createChangeTracker(host: WorkspaceHost, checkpoints: Checkpoint
     for (const listener of listeners) listener();
   };
 
-  const readAll = async (paths: readonly string[]) => {
-    const left = [...paths];
-    const worker = async () => {
-      for (let path = left.pop(); path !== undefined; path = left.pop()) {
-        const content = await host.read(path);
-        if (content === null) current.delete(path);
-        else current.set(path, metaOf(path, content, tools));
-      }
-    };
-    await Promise.all(Array.from({ length: READ_AT_ONCE }, worker));
-  };
-
-  const readWaiting = async () => {
-    const [isAll, paths] = [isAllWaiting, [...waiting]];
-    if (!isAll && paths.length === 0) return;
-    isAllWaiting = false;
-    waiting.clear();
-    try {
-      const known = paths.filter((path) => current.has(path));
-      await readAll(known);
-      // 아는 파일의 내용만 바뀌었으면 목록을 볼 필요가 없다. 폴더째 생기거나 사라지면 목록으로 알아낸다
-      if (!isAll && known.length === paths.length && known.every((path) => current.has(path))) return;
-      const listed = new Set(await host.list());
-      for (const path of current.keys()) if (!listed.has(path)) current.delete(path);
-      await readAll([...listed].filter((path) => isAll || !current.has(path)));
-    } catch (error) {
-      isAllWaiting ||= isAll;
-      for (const path of paths) waiting.add(path);
-      throw error;
-    }
-  };
-
   const compare = async (): Promise<FileDiffEntry[]> => {
     // 아직 읽지 않았으면 모두 지워진 것처럼 보인다
-    if (!baseline || !hasRead) return [];
+    if (!baseline || !index.hasRead) return [];
     const now = Object.fromEntries(current);
     const gone = Object.values(baseline).filter((meta) => meta.kind === 'text' && !current.has(meta.path));
     const born = [...current.values()].filter((meta) => meta.kind === 'text' && !baseline![meta.path]);
@@ -111,8 +71,7 @@ export function createChangeTracker(host: WorkspaceHost, checkpoints: Checkpoint
 
   const update = async () => {
     try {
-      await readWaiting();
-      hasRead = true;
+      await index.read();
       set({ ...state, changes: await compare(), isReady: true, error: null });
     } catch (error) {
       set({ ...state, error: error instanceof Error ? error.message : String(error) });
@@ -126,8 +85,7 @@ export function createChangeTracker(host: WorkspaceHost, checkpoints: Checkpoint
       return () => void listeners.delete(listener);
     },
     refresh(paths) {
-      if (paths) for (const path of paths) waiting.add(normalizePath(path));
-      else isAllWaiting = true;
+      index.mark(paths);
       return inTurn(update);
     },
     setBaseline: (id) =>

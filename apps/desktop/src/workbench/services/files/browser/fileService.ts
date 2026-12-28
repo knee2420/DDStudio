@@ -1,11 +1,11 @@
 import type { FileChange, FileEntry, Uri } from 'contracts';
-import { Emitter } from '../../../../base/common/event';
+import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
 import { CreateFolder, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
-import { IFileService, type FileMove } from '../common/fileService';
+import { IFileService, type FileMove, type MoveParticipant } from '../common/fileService';
 
 class FileService extends Disposable implements IFileService {
   private readonly changed = this.register(new Emitter<readonly FileChange[]>());
@@ -15,6 +15,7 @@ class FileService extends Disposable implements IFileService {
   private readonly trashed = this.register(new Emitter<readonly Uri[]>());
   readonly onDidTrash = this.trashed.event;
   private readonly participants = new Set<(uris: readonly Uri[]) => Promise<void>>();
+  private readonly moving = new Set<MoveParticipant>();
 
   constructor(private readonly channel: IContractChannel) {
     super();
@@ -24,6 +25,11 @@ class FileService extends Disposable implements IFileService {
   onWillTouch(participant: (uris: readonly Uri[]) => Promise<void>): IDisposable {
     this.participants.add(participant);
     return toDisposable(() => this.participants.delete(participant));
+  }
+
+  onWillMove(participant: MoveParticipant): IDisposable {
+    this.moving.add(participant);
+    return toDisposable(() => this.moving.delete(participant));
   }
 
   async list(uri: Uri, { recursive = false }: { recursive?: boolean } = {}): Promise<FileEntry[]> {
@@ -49,9 +55,16 @@ class FileService extends Disposable implements IFileService {
   }
   async move(from: Uri, to: Uri): Promise<void> {
     if (from === to) return;
+    const move = { from, to };
     await this.prepare([from]);
-    await this.channel.call(MoveFile, { from, to });
-    this.moved.fire({ from, to });
+    const after: (() => Promise<void>)[] = [];
+    for (const participant of this.moving) {
+      const finish = await participant(move).catch(onUnexpectedError);
+      if (finish) after.push(finish);
+    }
+    await this.channel.call(MoveFile, move);
+    this.moved.fire(move);
+    for (const finish of after) await finish().catch(onUnexpectedError);
   }
   async trash(uris: readonly Uri[]): Promise<void> {
     await this.prepare(uris);

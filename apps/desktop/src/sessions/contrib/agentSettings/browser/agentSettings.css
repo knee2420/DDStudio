@@ -1,0 +1,64 @@
+.app-agent-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-4);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  height: 100%;
+  margin: 0 auto;
+  padding: var(--dd-space-5) var(--dd-space-4);
+  overflow: auto;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-agent-settings > * {
+  flex-shrink: 0;
+}
+.app-agent-settings > h2,
+.app-agent-settings > p {
+  margin: 0;
+}
+.app-agent-secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-agent-secret > :first-child {
+  flex: 1;
+  min-width: 240px;
+}
+.app-agent-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-agent-hint {
+  margin: 0;
+  color: var(--dd-muted);
+}
+.app-agent-check > [role='alert'] {
+  color: var(--dd-danger);
+}
+.app-agent-amounts {
+  display: grid;
+  gap: var(--dd-space-1);
+  margin: 0;
+}
+.app-agent-amounts > dt {
+  font-weight: 600;
+}
+.app-agent-amounts > dt > small {
+  margin-left: var(--dd-space-2);
+  color: var(--dd-muted);
+  font-weight: normal;
+}
+.app-agent-amounts > dd {
+  margin: 0 0 var(--dd-space-2);
+}
+.app-agent-amounts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -29,6 +29,8 @@ export type TaskState = z.infer<typeof TaskState>;
 
 export const ITaskHostService = createServiceIdentifier<ITaskHostService>('taskHostService');
 export interface ITaskHostService {
+  /** 맡기기로 했다. 에이전트에게는 아직 가지 않았다 */
+  readonly onDidBegin: Event<{ taskId: TaskId }>;
   readonly onDidEnd: Event<{ taskId: TaskId; how: 'done' | 'stopped' | 'failed' | 'cut' }>;
   /** 지금 하는 일. 끝났거나 없으면 `denied` */
   requireRunning(taskId: TaskId): TaskState;

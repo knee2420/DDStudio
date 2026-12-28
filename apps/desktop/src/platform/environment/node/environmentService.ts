@@ -6,10 +6,13 @@ export class EnvironmentService implements IEnvironmentService {
   readonly backupsPath: string;
   readonly logPath: string;
   readonly telemetryPath: string | null;
+  readonly agentTracePath: string | null;
   readonly snapshotsPath: string;
   readonly sourcesPath: string;
   readonly imagesPath: string;
   readonly versionsPath: string;
+  readonly secretsPath: string;
+  readonly agentWorkPath: string;
   readonly folderToOpen: string | null;
   readonly headless: boolean;
   readonly agentProvider: string | null;
@@ -20,10 +23,13 @@ export class EnvironmentService implements IEnvironmentService {
     this.backupsPath = join(userDataPath, 'backups');
     this.logPath = join(userDataPath, 'logs', 'main.log');
     this.telemetryPath = args.includes('--telemetry') || env['ELECTRON_RENDERER_URL'] ? join(userDataPath, 'telemetry') : null;
+    this.agentTracePath = this.telemetryPath === null ? null : join(userDataPath, 'agent-trace');
     this.snapshotsPath = join(userDataPath, 'snapshots');
     this.sourcesPath = join(userDataPath, 'sources');
     this.imagesPath = join(userDataPath, 'images');
     this.versionsPath = join(userDataPath, 'versions');
+    this.secretsPath = join(userDataPath, 'secrets.json');
+    this.agentWorkPath = join(userDataPath, 'agent-work');
     const folder = option('folder');
     this.folderToOpen = folder ? resolve(folder) : null;
     this.headless = args.includes('--headless-window');

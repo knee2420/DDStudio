@@ -1,24 +1,23 @@
 import type { ContextItem } from 'contracts';
 import { onUnexpectedError } from '../../../../base/common/event';
-import { createId } from '../../../../base/common/ids';
 import { ObservableValue } from '../../../../base/common/observable';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { SummarizeSources } from '../../../../workbench/contrib/sources/common/sources';
-import { IComposerContext, type NewContextItem } from '../common/chatService';
-
-const sameTarget = (a: ContextItem['target'], b: ContextItem['target']) => a.uri === b.uri && a.sourceId === b.sourceId && JSON.stringify(a.anchor) === JSON.stringify(b.anchor);
+import { createContextItem, isSameTarget, type NewContextItem } from '../../../services/contextSources/common/contextSources';
+import { IComposerContext } from '../common/chatService';
 
 class ComposerContext implements IComposerContext {
   readonly items = new ObservableValue<readonly ContextItem[]>([]);
 
   constructor(private readonly channel: IContractChannel) {}
 
-  add({ kind, target, role = kind === 'folder' || kind === 'source' ? 'material' : 'edit', preview = target.label, use = role === 'material' ? 'first' : null, find = null }: NewContextItem): ContextItem {
-    const known = this.items.get().find((item) => item.kind === kind && sameTarget(item.target, target));
+  add(added: NewContextItem): ContextItem {
+    const { kind, target } = added;
+    const known = this.items.get().find((item) => item.kind === kind && isSameTarget(item.target, target));
     if (known) return known;
-    const item: ContextItem = { id: createId('context'), kind, role, target, preview: preview.replaceAll(/\s+/g, ' ').trim().slice(0, 80), use, stats: null, find };
+    const item = createContextItem(added);
     this.items.update((items) => [...items, item]);
     if (kind === 'folder') void this.count(item).catch(onUnexpectedError);
     return item;

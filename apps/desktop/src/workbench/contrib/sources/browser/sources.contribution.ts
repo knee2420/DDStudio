@@ -5,14 +5,11 @@ import { ILayoutService } from '../../../browser/layout';
 import { registerView } from '../../../common/views';
 import { registerSourceBody } from '../../../services/editor/browser/sourceViewModel';
 import { IEditorService } from '../../../services/editor/common/editorService';
-import { registerExplorerSection } from '../../files/common/explorerExtensions';
 import { AddOutsideSource, CorrectSourceText, ISourcesService, KeepAsScrap, RemoveOutsideSource, SOURCE_VIEW, ViewSource } from '../common/sources';
-import { OutsideSources } from './outsideSources';
 import { PieceBody } from './pieceBody';
 import { SourceCard } from './sourceCard';
 import './sourcesService';
 
-registerExplorerSection({ id: 'outsideSources', component: OutsideSources });
 registerSourceBody('text', PieceBody);
 registerView({ id: SOURCE_VIEW, title: '자료', icon: 'library', location: 'right', order: 3, component: SourceCard });
 

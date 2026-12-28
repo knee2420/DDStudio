@@ -162,6 +162,26 @@ export interface PieceRepo {
   search(options: { terms: readonly string[]; sourceIds: readonly string[]; limit?: number }): Promise<{ pieces: unknown[]; total: number }>;
 }
 
+export interface IndexEntry {
+  path: string;
+  /** 찾을 때 쓰는 조각. 넣는 쪽이 자른다. 빈칸이 들면 안 된다 */
+  terms: readonly string[];
+  /** 그대로 돌려줄 내용 */
+  body: unknown;
+}
+
+/** 작업 폴더의 파일에서 뽑아 둔 색인. 본문은 담지 않는다 */
+export interface IndexRepo {
+  load(workspaceId: string): Promise<unknown[]>;
+  /** 같은 경로의 것은 바꾼다 */
+  put(workspaceId: string, entries: readonly IndexEntry[]): Promise<void>;
+  remove(workspaceId: string, paths: readonly string[]): Promise<void>;
+  /** 조각이 모두 든 파일의 경로 */
+  find(workspaceId: string, terms: readonly string[]): Promise<string[]>;
+  /** 그 작업 폴더의 것을 모두 지운다 */
+  clear(workspaceId: string): Promise<void>;
+}
+
 export interface StoreOverview {
   dbPath: string;
   sqliteVersion: string;
@@ -195,6 +215,7 @@ export interface LocalStore {
   readonly workspaces: WorkspaceRepo;
   readonly records: RecordRepos;
   readonly pieces: PieceRepo;
+  readonly index: IndexRepo;
   readonly diagnostics: StoreDiagnostics;
   /** 이번에 열면서 만든 마이그레이션 전 백업 파일. 없으면 null */
   readonly preMigrationBackup: string | null;

@@ -1,5 +1,7 @@
 export type {
   ConversationRepo,
+  IndexEntry,
+  IndexRepo,
   LocalStore,
   Message,
   OpenLocalStoreOptions,

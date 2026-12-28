@@ -7,9 +7,12 @@ import { Icon } from '../../icons';
 import { isMac, useMenuActions } from '../../menuItems';
 
 /** 왼쪽 세로 줄의 아래쪽 단추들 */
-export function Ribbon() {
+export const Ribbon = () => <MenuButtons menu={MenuId.Ribbon} />;
+
+/** 자리에 놓인 것을 아이콘 단추로 */
+export function MenuButtons({ menu }: { menu: MenuId }) {
   const commands = useService(ICommandService);
-  return useMenuActions(MenuId.Ribbon)
+  return useMenuActions(menu)
     .flat()
     .map(({ action, enabled }) => {
       const title = action.keybinding ? `${action.title} (${keysLabel(action.keybinding, isMac)})` : action.title;

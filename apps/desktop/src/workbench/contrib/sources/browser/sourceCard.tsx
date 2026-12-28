@@ -6,16 +6,21 @@ import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
 import { CorrectSourceText, ISourcesService, KeepAsScrap, type SourceKey, type SourceState } from '../common/sources';
+import { SourceList } from './sourceList';
 import { READ_BY, statusOf } from './sourceStatus';
 
 const NOTHING: SourceKey = { uri: null, sourceId: null };
 
-/** 보고 있는 자료의 정체와 뼈대, 알아본 글. 원문과 나란히 놓고 틀린 곳을 바로잡는다 */
+/** 들인 자료의 목록, 그 아래에 보고 있는 자료의 정체와 뼈대, 알아본 글. 원문과 나란히 놓고 틀린 곳을 바로잡는다 */
 export function SourceCard() {
   const active = useObservable(useService(IEditorService).active);
   const state = useObservable(useService(ISourcesService).stateOf(active ?? NOTHING));
-  if (!active || !state?.source) return <p className="app-empty">자료를 열면 무엇인지, 어디까지 읽었는지 여기에 나옵니다</p>;
-  return <Card key={state.source.sourceId} state={state} source={state.source} />;
+  return (
+    <div className="app-source-view">
+      <SourceList />
+      {active && state?.source ? <Card key={state.source.sourceId} state={state} source={state.source} /> : <p className="app-empty">자료를 열면 무엇인지, 어디까지 읽었는지 여기에 나옵니다</p>}
+    </div>
+  );
 }
 
 function Card({ state: { card, cards }, source }: { state: SourceState; source: SourceInfo }) {

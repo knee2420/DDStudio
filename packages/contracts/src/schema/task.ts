@@ -68,6 +68,8 @@ export type Permission = z.infer<typeof Permission>;
 export const Scope = z.object({
   /** 볼 수 있는 폴더와 문서. 비면 작업 폴더 전체 */
   uris: z.array(Uri),
+  /** 켜면 uris가 비어 있어도 전체로 보지 않는다. 적은 것과 붙인 것만 본다 */
+  onlyListed: z.boolean().default(false),
   /** 붙인 작업 폴더 밖의 자료 */
   sourceIds: z.array(SourceId),
   /** 웹을 봐도 되는지 */

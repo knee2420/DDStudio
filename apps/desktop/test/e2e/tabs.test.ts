@@ -51,7 +51,7 @@ const boxOf = async (at: number) => (await groups().nth(at).boundingBox())!;
 
 it('탭이 없으면 할 일을 단추로 보이고, 누르면 된다', async () => {
   const empty = app.page.getByRole('group', { name: '열린 탭이 없습니다' });
-  for (const name of [/새 문서/, /문서 이름으로 열기/, /명령 찾기/]) await empty.getByRole('button', { name }).waitFor();
+  for (const name of [/^새 문서/, /문서 이름으로 열기/, /명령 찾기/]) await empty.getByRole('button', { name }).waitFor();
   await empty.getByRole('button', { name: /문서 이름으로 열기/ }).click();
   await app.page.getByRole('option', { name: /문서1/ }).first().click();
   await until(async () => expect(await tabs()).toEqual(['문서1.md']));

@@ -1,7 +1,8 @@
 import type { BlockConfig } from '@blocknote/core';
 import { Extension, Node } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Selection } from '@tiptap/pm/state';
-import { contentOf, selectedBlocks } from '../../../common/blocks';
+import { childBlocks, contentOf, selectedBlocks } from '../../../common/blocks';
 import { atomBlock, containerBlock } from '../../../common/markdown/tiptapNotation';
 
 declare module '@tiptap/core' {
@@ -9,6 +10,8 @@ declare module '@tiptap/core' {
     syncedBlock: {
       /** 고른 블록을 동기화 블록의 원본으로 감싼다. 이미 원본이거나 id가 문서에 있으면 하지 않는다 */
       wrapInSyncedSource: (id: string) => ReturnType;
+      /** 원본의 틀을 벗긴다. 안의 블록은 그대로 남는다 */
+      unwrapSyncedSource: (id: string) => ReturnType;
     };
   }
 }
@@ -47,6 +50,16 @@ export const SyncedBlockCommands = Extension.create({
       if (!dispatch) return true;
       tr.replaceWith(blocks[0].from, blocks.at(-1)!.to, state.schema.nodes.syncedSource.create({ sourceId: id }, contentOf(blocks)));
       tr.setSelection(Selection.near(tr.doc.resolve(blocks[0].from + 1)));
+      return true;
+    },
+    unwrapSyncedSource: (id) => ({ tr, dispatch }) => {
+      let found: { node: ProseMirrorNode; pos: number } | null = null;
+      tr.doc.descendants((node, pos) => void (node.type.name === 'syncedSource' && node.attrs.sourceId === id && (found ??= { node, pos })));
+      if (!found) return false;
+      if (!dispatch) return true;
+      const { node, pos } = found as { node: ProseMirrorNode; pos: number };
+      tr.replaceWith(pos, pos + node.nodeSize, contentOf(childBlocks(node, pos + 1)));
+      tr.setSelection(Selection.near(tr.doc.resolve(pos + 1)));
       return true;
     },
   }),

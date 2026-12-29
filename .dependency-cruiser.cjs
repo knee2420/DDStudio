@@ -101,6 +101,20 @@ module.exports = {
       to: { path: '^apps/desktop/src/(editor|workbench|sessions)/contrib/', pathNot: ['^apps/desktop/src/$1/contrib/$2/', '^apps/desktop/src/(editor|workbench|sessions)/contrib/[^/]+/common/'] },
     },
     {
+      name: 'app-editor-loads-late',
+      comment: '편집기는 문서를 열 때 불러온다. 이름과 목록만 필요하면 editor-blocknote/light를, 타입만 필요하면 import type을 쓴다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/', pathNot: '^apps/desktop/src/editor/browser/editors/' },
+      to: { path: '^packages/editor-blocknote/src/', pathNot: '^packages/editor-blocknote/src/light\\.ts$', dynamic: false, dependencyTypesNot: ['type-only'] },
+    },
+    {
+      name: 'app-parsers-stay-in-host',
+      comment: '문서를 뜯는 코드는 본체와 일꾼에서만 돈다. 형식의 목록만 필요하면 document-parsers/formats를 쓴다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/', pathNot: '/node/' },
+      to: { path: '^packages/document-parsers/src/', pathNot: '^packages/document-parsers/src/formats\\.ts$', dependencyTypesNot: ['type-only'] },
+    },
+    {
       name: 'not-to-unresolvable',
       comment: '찾을 수 없는 대상을 가져오지 않는다. 패키지의 출구(exports)에 없는 깊은 경로도 여기서 걸린다.',
       severity: 'error',

@@ -1,20 +1,22 @@
 import { AgentThread, AgentUiProvider, ConversationListPanel, useQuote, type ReplyBlock } from 'agent-ui/react';
 import type { ChatMessage, ConversationList, ToolRecord } from 'agent-ui';
 import type { Permission } from 'contracts';
+import { KEEP_SELECTION } from 'editor-blocknote/light';
 import { Button } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useCallback, useEffect, useState, type ComponentProps, type DragEvent } from 'react';
+import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
-import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { useService, useServices } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { Icon } from '../../../../workbench/browser/icons';
 import { PlanNotice } from '../../../../workbench/browser/planNotice';
 import { ILayoutService } from '../../../../workbench/browser/layout';
-import { FILES_DRAG_TYPE } from '../../../../workbench/contrib/files/common/explorer';
 import { ISourcesService } from '../../../../workbench/contrib/sources/common/sources';
 import { ActivityRow, RowButton } from '../../../browser/activityRow';
+import { findComposerDrop } from '../../../browser/composerDrops';
 import { getChatTrays, getReplyFooters, getToolView } from '../../../browser/chatExtensions';
 import { IChatService, IComposerContext, SentExtra } from '../common/chatService';
 import { ITaskViewService } from '../../../services/tasks/common/tasks';
@@ -25,7 +27,7 @@ import { useWorkspacePaths } from '../../../browser/workspacePaths';
 import { ContextBar } from './contextBar';
 import { ComposerChips, SentChips } from './contextChips';
 import { SendButton, SendMenu, type SendRequest } from '../../../browser/sendMenu';
-import { contextOfDrag, contextOfFile } from './contextItems';
+import { contextOfFile } from './contextItems';
 
 /** 오른쪽 칸의 대화. 칸을 닫아도 일은 이어진다 */
 export function ChatView() {
@@ -42,6 +44,7 @@ function Chat({ list }: { list: ConversationList }) {
   const context = useService(IComposerContext);
   const sources = useService(ISourcesService);
   const notifications = useService(INotificationService);
+  const services = useServices();
   const mentions = useWorkspacePaths();
   const current = useObservable(chat.current);
   const [showHistory, setShowHistory] = useState(false);
@@ -56,11 +59,19 @@ function Chat({ list }: { list: ConversationList }) {
       ),
     [sources, context, notifications],
   );
-  const drop = (event: DragEvent) => {
-    const files = event.dataTransfer.getData(FILES_DRAG_TYPE);
-    if (files === '') return;
+  const over = useDragOver();
+  const dragOver = (event: DragEvent) => {
+    if (!findComposerDrop(event.dataTransfer)) return;
     event.preventDefault();
-    contextOfDrag(files).forEach((item) => context.add(item));
+    event.dataTransfer.dropEffect = 'copy';
+    over.enter();
+  };
+  const drop = (event: DragEvent) => {
+    over.end();
+    const found = findComposerDrop(event.dataTransfer);
+    if (!found) return;
+    event.preventDefault();
+    found.read(services, event.dataTransfer.getData(found.type)).forEach((item) => context.add(item));
   };
   const renderExtra = useCallback((extra: unknown) => {
     const sent = SentExtra.safeParse(extra).data;
@@ -76,7 +87,14 @@ function Chat({ list }: { list: ConversationList }) {
   );
   const takeExtra = useCallback(() => chat.takeExtra(), [chat]);
   return (
-    <div className="app-chat" onDragOver={(event) => event.dataTransfer.types.includes(FILES_DRAG_TYPE) && event.preventDefault()} onDrop={drop}>
+    <div
+      className="app-chat"
+      data-drop={over.isOver || undefined}
+      {...{ [KEEP_SELECTION]: '' }}
+      onDragOver={dragOver}
+      onDragLeave={over.leave}
+      onDrop={drop}
+    >
       <AgentUiProvider conversation={list} renderTool={renderTool} renderExtra={renderExtra} takeExtra={takeExtra} renderReplyAction={renderReplyAction} renderBlockAction={renderBlockAction} renderReplyFooter={renderReplyFooter}>
         <header>
           <Button size="sm" variant="ghost" aria-pressed={showHistory} onClick={() => setShowHistory((shown) => !shown)}><Icon name="history" size={14} />대화 기록</Button>
@@ -87,7 +105,7 @@ function Chat({ list }: { list: ConversationList }) {
         <AgentThread
           key={current?.conversationId}
           empty={<p className="app-empty">문서와 볼트 자료를 바탕으로 질문해 보세요</p>}
-          placeholder="AI에게 질문, @로 파일·폴더 언급 또는 파일 끌어다 놓기"
+          placeholder="AI에게 질문, @로 파일·폴더 언급 또는 파일·블록 끌어다 놓기"
           mentions={mentions}
           onMention={({ id }) => context.add(contextOfFile(id.replace(/\/$/, ''), id.endsWith('/')))}
           onFiles={addFiles}
@@ -186,5 +204,5 @@ export function ChatButton() {
   const running = useObservable(chat.current)?.running;
   const isReady = useObservable(chat.list) !== null;
   if (rightOpen || !isReady) return null;
-  return <Button className="app-chat-button" variant="primary" data-view={CHAT_VIEW} onClick={() => commands.run(ShowChat)}><Icon name="chat" />{running ? 'AI가 일하는 중' : 'AI 채팅'}</Button>;
+  return <Button className="app-chat-button" variant="primary" data-view={CHAT_VIEW} {...{ [KEEP_SELECTION]: '' }} onClick={() => commands.run(ShowChat)}><Icon name="chat" />{running ? 'AI가 일하는 중' : 'AI 채팅'}</Button>;
 }

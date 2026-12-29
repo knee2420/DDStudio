@@ -1,18 +1,10 @@
 import type { ParsedDocument } from '../../contract/types';
+import { decodeText } from '../decode';
 import { escapeText, tableOf, trimRows } from '../markdown';
 
 export function parseCsv(bytes: Uint8Array): ParsedDocument {
   const text = decodeText(bytes).replace(/^\ufeff/, '');
   return { title: null, author: null, parts: [{ name: null, markdown: tableOf(trimRows(readRows(text, separatorOf(text)).map((row) => row.map(escapeText)))) }] };
-}
-
-/** 한국의 옛 엑셀은 EUC-KR로 저장한다 */
-function decodeText(bytes: Uint8Array): string {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder('euc-kr').decode(bytes);
-  }
 }
 
 /** 첫 줄에 가장 많이 나오는 것 */

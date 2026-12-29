@@ -12,6 +12,7 @@ import { hashtag } from './contrib/hashtag/common/contribution';
 import { image } from './contrib/image/common/contribution';
 import { inlineSuggestion } from './contrib/inlineSuggestion/common/contribution';
 import { marker } from './contrib/marker/common/contribution';
+import { math } from './contrib/math/common/contribution';
 import { media } from './contrib/media/common/contribution';
 import { mention } from './contrib/mention/common/contribution';
 import { notation } from './contrib/notation/common/contribution';
@@ -23,6 +24,7 @@ import { tabs } from './contrib/tabs/common/contribution';
 import { taskList } from './contrib/taskList/common/contribution';
 import { webEmbed } from './contrib/webEmbed/common/contribution';
 import { textHighlight } from './contrib/textHighlight/common/contribution';
+import { toggle } from './contrib/toggle/common/contribution';
 import { wikilink } from './contrib/wikilink/common/contribution';
 import { wrapSelection } from './contrib/wrapSelection/common/contribution';
 import { wordCount } from './contrib/wordCount/common/contribution';
@@ -35,7 +37,9 @@ export const contributions: Contribution[] = [
   frontmatter,
   callout,
   codeBlock,
+  math,
   taskList,
+  toggle,
   image,
   media,
   webEmbed,

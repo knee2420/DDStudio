@@ -19,6 +19,7 @@ export interface RowHandlers {
 interface OutlineRowProps {
   item: FlattenedNode;
   isSelected: boolean;
+  isMenuOpen?: boolean;
   isDragging: boolean;
   dropPosition: DropPosition | null;
   handlers: RowHandlers;
@@ -27,7 +28,7 @@ interface OutlineRowProps {
 export const INDENT_PX = 24;
 
 export const OutlineRow = memo(
-  function OutlineRow({ item, isSelected, isDragging, dropPosition, handlers }: OutlineRowProps) {
+  function OutlineRow({ item, isSelected, isMenuOpen = false, isDragging, dropPosition, handlers }: OutlineRowProps) {
     const { t } = useOutline();
     const isNoteEditing = useEditorState((s) => s.noteEditingNodeId === item.id);
     const { id, node, depth } = item;
@@ -42,6 +43,7 @@ export const OutlineRow = memo(
         data-done={node.isCompleted || undefined}
         data-dimmed={item.isAncestorCompleted || undefined}
         data-selected={isSelected || undefined}
+        data-menu-open={isMenuOpen || undefined}
         data-dragging={isDragging || undefined}
         onDragOver={(event) => handlers.dragOver(event, id)}
         onDrop={(event) => handlers.drop(event, id)}
@@ -76,6 +78,7 @@ export const OutlineRow = memo(
     before.item.depth === after.item.depth &&
     before.item.isAncestorCompleted === after.item.isAncestorCompleted &&
     before.isSelected === after.isSelected &&
+    before.isMenuOpen === after.isMenuOpen &&
     before.isDragging === after.isDragging &&
     before.dropPosition === after.dropPosition &&
     before.handlers === after.handlers
@@ -111,7 +114,7 @@ function RowControls({ item, handlers }: { item: FlattenedNode; handlers: RowHan
         aria-haspopup="menu"
         onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
-          act(event, () => handlers.openMenu(id, rect.left, rect.bottom));
+          act(event, () => handlers.openMenu(id, rect.left, rect.top));
         }}
       >
         <MoreHorizontal size={14} />
@@ -121,7 +124,7 @@ function RowControls({ item, handlers }: { item: FlattenedNode; handlers: RowHan
           type="button"
           tabIndex={-1}
           className="dd-outline-icon dd-outline-fold"
-          data-reveal={isFolded ? undefined : true}
+          data-reveal
           title={foldLabel}
           aria-label={foldLabel}
           aria-expanded={!isFolded}

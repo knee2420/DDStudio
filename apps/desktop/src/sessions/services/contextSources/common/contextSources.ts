@@ -14,9 +14,9 @@ export const ROLES: Readonly<Record<ContextItem['role'], { label: string; detail
   rule: { label: '지킬 규칙', detail: '일하는 내내 지킵니다' },
 };
 
-export type NewContextItem = Pick<ContextItem, 'kind' | 'target'> & Partial<Pick<ContextItem, 'role' | 'preview' | 'use' | 'find'>>;
-export function createContextItem({ kind, target, role = kind === 'folder' || kind === 'source' ? 'material' : 'edit', preview = target.label, use = role === 'material' ? 'first' : null, find = null }: NewContextItem): ContextItem {
-  return { id: createId('context'), kind, role, target, preview: preview.replaceAll(/\s+/g, ' ').trim().slice(0, 80), use, stats: null, find };
+export type NewContextItem = Pick<ContextItem, 'kind' | 'target'> & Partial<Pick<ContextItem, 'role' | 'preview' | 'use' | 'blocks' | 'find'>>;
+export function createContextItem({ kind, target, role = kind === 'folder' || kind === 'source' ? 'material' : 'edit', preview = target.label, use = role === 'material' ? 'first' : null, blocks = null, find = null }: NewContextItem): ContextItem {
+  return { id: createId('context'), kind, role, target, preview: preview.replaceAll(/\s+/g, ' ').trim().slice(0, 80), use, stats: null, blocks, find };
 }
 export const isSameTarget = (a: ContextItem['target'], b: ContextItem['target']): boolean => a.uri === b.uri && a.sourceId === b.sourceId && JSON.stringify(a.anchor) === JSON.stringify(b.anchor);
 

@@ -4,8 +4,9 @@ import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
-import { MARKDOWN_DRAG_TYPE } from '../../../../editor/browser/documentDrops';
+import { dragMarkdown } from '../../../../editor/browser/documentDrops';
 import { useModelText } from '../../../../editor/browser/useModelText';
 import { nodeAt } from '../../../../editor/common/anchors';
 import { readBlocks } from '../../../../editor/common/documentText';
@@ -71,7 +72,7 @@ function Library({ model, view }: DocumentSideProps) {
   const notifications = useService(INotificationService);
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState<'file' | 'web' | null>(null);
-  const [over, setOver] = useState(false);
+  const over = useDragOver();
   const entries = useEntries(model);
   const near = useNearCursor(view, entries);
   const wanted = query.trim().toLowerCase();
@@ -90,10 +91,10 @@ function Library({ model, view }: DocumentSideProps) {
   ];
   return (
     <div
-      className="app-library" data-over={over || undefined}
-      onDragOver={(event) => { if (event.dataTransfer.types.includes(FILES_DRAG_TYPE)) { event.preventDefault(); setOver(true); } }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(event) => { event.preventDefault(); setOver(false); void drop(event.dataTransfer).catch(report); }}
+      className="app-library" data-over={over.isOver || undefined}
+      onDragOver={(event) => { if (event.dataTransfer.types.includes(FILES_DRAG_TYPE)) { event.preventDefault(); over.enter(); } }}
+      onDragLeave={over.leave}
+      onDrop={(event) => { event.preventDefault(); over.end(); void drop(event.dataTransfer).catch(report); }}
     >
       <div className="app-library-bar"><Input size="sm" type="search" aria-label="서재에서 찾기" placeholder="서재에서 찾기" value={query} onChange={(event) => setQuery(event.target.value)} /><AddMenu model={model} onPick={setAdding} /></div>
       {adding === 'file' && <PickFile model={model} taken={kept} onClose={() => setAdding(null)} />}
@@ -138,7 +139,7 @@ function Row({ entry, isNear, model, view }: { entry: LibraryEntry; isNear: bool
   const written = () => (source.kind === 'excerpt' ? source.excerpt : source.url ? `[${source.title}](${source.url})` : source.fileUri ? `[[${nameOf(source.fileUri)}]]` : source.title);
   const drag = ({ dataTransfer }: DragEvent) => {
     const text = written();
-    dataTransfer.setData(MARKDOWN_DRAG_TYPE, citation ? citations.linkOf(citation) : source.kind === 'excerpt' ? quoteOf(text) : text);
+    dragMarkdown(dataTransfer, citation ? citations.linkOf(citation) : source.kind === 'excerpt' ? quoteOf(text) : text);
     dataTransfer.effectAllowed = 'copy';
   };
   const insert = async () => {

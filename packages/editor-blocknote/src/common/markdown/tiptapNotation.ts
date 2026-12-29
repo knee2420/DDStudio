@@ -5,6 +5,7 @@ import {
   parseAttributes,
   serializeAttributes,
   type JSONContent,
+  type MarkdownToken,
   type MarkdownTokenizer,
 } from '@tiptap/core';
 
@@ -21,8 +22,19 @@ export function containerBlock(name: string, allowedAttributes: string[] = [], e
     const node = spec.parseMarkdown(token, helpers) as JSONContent;
     return node.content?.length ? node : { ...node, content: emptyContent };
   };
-  return { ...spec, parseMarkdown: parse };
+  const { tokenize } = spec.markdownTokenizer;
+  const markdownTokenizer: MarkdownTokenizer = {
+    ...spec.markdownTokenizer,
+    tokenize: (...args) => {
+      const token = tokenize(...args);
+      return token && { ...token, tokens: withParagraphs(token.tokens) };
+    },
+  };
+  return { ...spec, parseMarkdown: parse, markdownTokenizer };
 }
+
+/** 목록 안에서는 문단이 글자 토큰으로 나온다. 그대로 두면 블록이 되지 못하고 글이 사라진다 */
+export const withParagraphs = (tokens: MarkdownToken[] = []): MarkdownToken[] => tokens.map((token) => (token.type === 'text' ? { ...token, type: 'paragraph' } : token));
 
 export const atomBlock = (name: string, allowedAttributes: string[] = []) =>
   createAtomBlockMarkdownSpec({ nodeName: name, allowedAttributes, ...attributes });

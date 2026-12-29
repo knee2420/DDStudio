@@ -3,7 +3,7 @@ import type { ReplyBlock } from 'agent-ui/react';
 import { Button } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import type { DragEvent } from 'react';
-import { MARKDOWN_DRAG_TYPE } from '../../editor/browser/documentDrops';
+import { dragMarkdown } from '../../editor/browser/documentDrops';
 import { BlockedError, IEntitlementService } from '../../platform/entitlement/common/entitlement';
 import type { Feature } from '../../platform/entitlement/common/features';
 import { useService, useServices } from '../../platform/instantiation/browser/serviceContext';
@@ -24,7 +24,7 @@ const TITLES: Readonly<Record<ReplyBlock['kind'] | 'reply', string>> = { section
 export function SendButton({ kind, read, onOpen }: { kind: keyof typeof TITLES; read: () => string; onOpen: (request: SendRequest) => void }) {
   const send = useSend();
   const drag = (event: DragEvent) => {
-    event.dataTransfer.setData(MARKDOWN_DRAG_TYPE, read());
+    dragMarkdown(event.dataTransfer, read());
     event.dataTransfer.setData('text/plain', read());
     event.dataTransfer.effectAllowed = 'copy';
   };

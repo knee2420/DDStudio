@@ -55,15 +55,15 @@ test.each([false, true])('파일 여럿: 저장을 기다리는 동안 앞의 �
   await expect.poll(opened.markdown).toBe('또 더 맨 앞\n\n여기 뒤에 파일\n\n[하나.zip](files/하나.zip)\n\n[둘.zip](files/둘.zip)\n\n[셋.zip](files/셋.zip)\n');
 });
 
-test('끌어 놓은 파일: 맞는 블록이 되고, 없으면 파일 블록이 된다. 파일 블록은 링크로 저장한다', async () => {
+test('끌어 놓은 파일: 맞는 블록이 되고, 없으면 백링크가 된다', async () => {
   const opened = await openEditor('글\n');
   const { x, y } = opened.container.querySelector('[data-content-type=paragraph]')!.getBoundingClientRect();
   const dataTransfer = new DataTransfer();
   for (const [name, type] of [['자료.zip', 'application/zip'], ['a.pdf', 'application/pdf'], ['a.png', 'image/png']]) dataTransfer.items.add(new File(['x'], name, { type }));
   opened.editor.view.dom.dispatchEvent(new DragEvent('drop', { dataTransfer, clientX: x + 5, clientY: y + 5, bubbles: true, cancelable: true }));
   await expect.poll(opened.markdown).toContain('files/a.png');
-  expect(opened.editor.document.map(({ type }) => type)).toEqual(expect.arrayContaining(['file', 'pdf', 'image']));
-  expect(opened.markdown()).toContain('[자료.zip](files/자료.zip)');
+  expect(opened.editor.document.map(({ type }) => type)).toEqual(expect.arrayContaining(['pdf', 'image']));
+  expect(opened.markdown()).toContain('[[files/자료.zip]]');
 });
 
 // 화면 모양을 그대로 내보내면 버튼과 고르는 칸의 글자까지 붙는다

@@ -55,7 +55,7 @@ export class FileHostService extends Disposable implements IFileHostService {
           toDisposable(
             files.watch(null, (events) => {
               const changes = events.map(toChange);
-              if (changes.length > 0) this.telemetry?.count('files.watch_burst', changes.length, 'count');
+              if (changes.length > 0) this.telemetry?.count('files.watch_burst', changes.length);
               this.changed.fire(changes);
             }),
           ),
@@ -95,7 +95,7 @@ export class FileHostService extends Disposable implements IFileHostService {
   saveAttachment(document: Uri, name: string, bytes: Uint8Array, setting: string | null = null): Promise<Uri> {
     if (bytes.byteLength > MAX_ATTACHMENT) throw new AppError('too_large', '100MB가 넘는 파일은 넣을 수 없습니다');
     return withFileErrors(async () => {
-      const folder = await this.attachmentFolder(document, setting);
+      const folder = this.attachmentFolder(document, setting);
       const clean = baseName(name.replaceAll('\\', '/')).replace(/[<>:"|?*\u0000-\u001f]/g, '_') || '파일';
       const entries = (await this.files.exists(folder)) && folder ? await this.files.listDir(folder) : folder ? [] : await this.files.listDir('');
       const names = new Map(entries.map((entry) => [entry.name.toLowerCase(), entry]));
@@ -119,16 +119,9 @@ export class FileHostService extends Disposable implements IFileHostService {
     });
   }
 
-  /** 옵시디언의 설정을 따른다. 없으면 맨 위의 attachments */
-  private async attachmentFolder(document: Uri, chosen: string | null): Promise<Uri> {
-    const text = await this.files.readFile('.obsidian/app.json').then(({ content }) => content, () => '{}');
-    let setting: unknown = chosen;
-    if (chosen === null) try {
-      setting = (JSON.parse(text) as { attachmentFolderPath?: unknown }).attachmentFolderPath;
-    } catch {
-      setting = undefined;
-    }
-    if (typeof setting !== 'string') return 'attachments';
+  /** 비우면 문서와 같은 폴더에 둔다 */
+  private attachmentFolder(document: Uri, setting: string | null): Uri {
+    if (typeof setting !== 'string') return parentOf(document);
     if (setting === '/' || setting === '') return '';
     return setting === '.' || setting.startsWith('./') ? joinPath(parentOf(document), setting.slice(2)) : setting.replace(/^\/|\/$/g, '');
   }

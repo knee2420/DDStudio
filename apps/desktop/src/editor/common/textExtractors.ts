@@ -16,7 +16,7 @@ export function registerTextExtractor(extractor: TextExtractor): void {
   for (const extension of extractor.extensions) extractors.set(extension, extractor);
 }
 /** 뽑는 법을 바꾸면 올린다. 모든 작업 폴더를 다시 색인한다 */
-export const EXTRACTOR_VERSION = '1';
+export const EXTRACTOR_VERSION = '2';
 
 /** 글이 든 파일이 아니면 null */
 export const extractorFor = (uri: Uri): Extractor | null => extractors.get(extensionOf(uri))?.extract ?? (isTextFile(uri) ? plainTextExtractor : null);
@@ -30,10 +30,12 @@ export function toReadable<T extends LineMatch>(uri: Uri, match: T): T {
 }
 
 const LINKS = [WIKI_LINK, MARKDOWN_LINK, MARKDOWN_LINK_IN_BRACKETS];
+/** `:::video {src="영상.mp4"} :::` */
+const MEDIA_BLOCK = /:::(?:video|audio|pdf)[ \t]*\{(?:"[^"\n]*"|[^"}\n])*?\bsrc="(?<target>[^"\n]+)/;
 registerTextExtractor({
   extensions: ['md', 'markdown'],
-  // 문서 이름표, 끼워 넣은 문서, 함께 쓰는 블록
-  extract: createTextExtractor({ links: [...LINKS, /(?:wikilink|documentEmbed|syncedBlock)[^\]\n]*?target="(?<target>[^"#]+)/], markdown: true }),
+  // 문서 이름표, 끼워 넣은 문서, 함께 쓰는 블록. 그다음은 영상, 소리, PDF 블록
+  extract: createTextExtractor({ links: [...LINKS, /(?:wikilink|documentEmbed|syncedBlock)[^\]\n]*?target="(?<target>[^"#]+)/, MEDIA_BLOCK], markdown: true }),
 });
 /** 불릿의 글과 메모가 한 줄에 하나씩 있다 */
 const OUTLINE_LINE = /^(\s*"(?:text|note|title)":\s*")(.*?)"?,?\s*$/;

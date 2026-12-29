@@ -18,7 +18,8 @@ interface CountTarget {
   to: number;
 }
 
-const docCountCache = new WeakMap<ProseMirrorNode, Counts>();
+/** 센 문단. 고치지 않은 문단은 같은 객체로 남으므로 고친 문단만 다시 센다 */
+const counted = new WeakMap<ProseMirrorNode, Counts>();
 
 function countNode(editor: DocumentEditor, node: ProseMirrorNode): Counts {
   const { characterCount } = editor._tiptapEditor.storage;
@@ -30,12 +31,27 @@ function countNode(editor: DocumentEditor, node: ProseMirrorNode): Counts {
 }
 
 function countDocument(editor: DocumentEditor, doc: ProseMirrorNode): Counts {
-  let cached = docCountCache.get(doc);
-  if (!cached) {
-    cached = countNode(editor, doc);
-    docCountCache.set(doc, cached);
-  }
-  return cached;
+  const known = counted.get(doc);
+  if (known) return known;
+  const total: Counts = { words: 0, characters: 0, withoutSpaces: 0 };
+  const add = ({ words, characters, withoutSpaces }: Counts) => {
+    total.words += words;
+    total.characters += characters;
+    total.withoutSpaces += withoutSpaces;
+  };
+  doc.descendants((node) => {
+    if (node.isTextblock) {
+      let own = counted.get(node);
+      if (!own) counted.set(node, (own = countNode(editor, node)));
+      add(own);
+      return false;
+    }
+    // 그림처럼 글이 없는 블록은 한 글자로 센다
+    if (node.isLeaf) add({ words: 0, characters: 1, withoutSpaces: 0 });
+    return true;
+  });
+  counted.set(doc, total);
+  return total;
 }
 
 const sameTarget = (a: CountTarget, b: CountTarget | null): boolean => b !== null && a.doc === b.doc && a.from === b.from && a.to === b.to;

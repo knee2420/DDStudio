@@ -6,9 +6,9 @@ export interface XmlElement {
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
-const decode = (text: string) =>
+export const decodeEntities = (text: string, more: Readonly<Record<string, string>> = {}): string =>
   text.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (whole, hex?: string, decimal?: string, name?: string) => {
-    if (name) return ENTITIES[name] ?? whole;
+    if (name) return ENTITIES[name] ?? more[name] ?? whole;
     const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
   });
@@ -24,12 +24,12 @@ export function parseXml(source: string): XmlElement {
     const parent = open.at(-1)!;
     if (cdata !== undefined) parent.children.push(cdata);
     else if (!name) {
-      if (!token.startsWith('<')) parent.children.push(decode(token));
+      if (!token.startsWith('<')) parent.children.push(decodeEntities(token));
     } else if (closing) {
       if (open.length > 1) open.pop();
     } else {
       const element: XmlElement = { name: local(name), attributes: {}, children: [] };
-      for (const [, key, double, single] of attributes.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) element.attributes[local(key!)] = decode(double ?? single ?? '');
+      for (const [, key, double, single] of attributes.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) element.attributes[local(key!)] = decodeEntities(double ?? single ?? '');
       parent.children.push(element);
       if (!alone) open.push(element);
     }

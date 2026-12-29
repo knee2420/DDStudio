@@ -35,6 +35,14 @@ const sections: { side: string; id: string; component: ComponentType<DocumentSid
 export const registerDocumentSideSection = (section: (typeof sections)[number]): void => void sections.push(section);
 export const getDocumentSideSections = (side: string): readonly (typeof sections)[number][] => sections.filter((section) => section.side === side);
 
-/** 비우면 접고 편다. 칸을 주면 그 칸을 편다 */
-export const ShowDocumentSide = defineCommand<{ side: string } | void>('document.showSide');
-export const DocumentSideSetting = defineSetting({ key: 'document.side', title: '글 옆의 칸', schema: z.object({ open: z.boolean(), side: z.string(), width: z.number().min(220).max(460) }), initial: { open: false, side: 'scaffold', width: 260 } });
+/** 비우면 활성 탭을 접고 편다. 칸을 주면 그 칸을 편다 */
+export const ShowDocumentSide = defineCommand<{ side?: string; tabId?: string } | void>('document.showSide');
+export const DocumentSideState = z.object({ open: z.boolean(), side: z.string(), width: z.number().min(220).max(460) });
+export type DocumentSideState = z.infer<typeof DocumentSideState>;
+export const DEFAULT_DOCUMENT_SIDE: DocumentSideState = { open: false, side: 'scaffold', width: 260 };
+export const DocumentSideStatesSetting = defineSetting({
+  key: 'document.sides',
+  title: '문서별 옆의 칸',
+  schema: z.record(z.string(), DocumentSideState),
+  initial: {} as Record<string, DocumentSideState>,
+});

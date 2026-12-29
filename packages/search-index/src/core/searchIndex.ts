@@ -1,4 +1,4 @@
-import type { Backlinks, IndexedFile, IndexRecord, IndexStatus, SearchIndex, LineMatch, SearchIndexOptions, TextQuery, TextResult } from '../contract/types';
+import type { AskOptions, Backlinks, IndexedFile, IndexRecord, IndexStatus, SearchIndex, LineMatch, SearchIndexOptions, TextQuery, TextResult } from '../contract/types';
 import { findLines, firstLine, placesOf } from './lines';
 import { LinkGraph } from './linkGraph';
 import { parseQuery } from './query';
@@ -6,6 +6,8 @@ import { queryTerms, termsOf } from './terms';
 
 /** 한 번에 읽고 담는 수. 사이마다 다른 일이 끼어들 틈이 생긴다 */
 const BATCH = 32;
+/** 오래 걸리는 색인은 도중에도 링크를 알린다. 처음은 이만큼 뒤에, 그다음부터는 두 배씩 늦춘다 */
+const FIRST_NEWS = 1000;
 /** 이보다 많이 바뀌면 하나씩 보지 않고 전부 다시 훑는다 */
 const MANY = 200;
 const EMPTY = { links: [], headings: [], tags: [] } as const;
@@ -173,15 +175,15 @@ class Index implements SearchIndex {
     }
     return { groups, truncated: left <= 0 };
   }
-  async tags() {
-    await this.settled();
+  async tags(options?: AskOptions) {
+    await this.answerable(options);
     const counts = new Map<string, number>();
     for (const { tags } of this.graph.all) for (const tag of new Set(tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || byPath(a.tag, b.tag));
   }
 
-  async backlinks(path: string, texts?: TextQuery['texts']): Promise<Backlinks[]> {
-    await this.settled();
+  async backlinks(path: string, { texts, ...options }: AskOptions & Pick<TextQuery, 'texts'> = {}): Promise<Backlinks[]> {
+    await this.answerable(options);
     const candidates = new Set([...this.graph.linkedFrom(path), ...(texts?.keys() ?? [])]);
     candidates.delete(path);
     const found = await Promise.all(
@@ -195,17 +197,18 @@ class Index implements SearchIndex {
     );
     return found.filter((item) => item !== null);
   }
-  async links(path: string, text?: string) {
-    await this.settled();
+  async links(path: string, { text: given, ...options }: AskOptions & { text?: string } = {}) {
+    await this.answerable(options);
+    const text = given ?? (this.stale.has(path) ? ((await this.read(path)) ?? undefined) : undefined);
     if (text !== undefined) return this.extract(path, text).links.map(({ target }) => ({ target, path: this.graph.resolve(target, path) }));
     return [...this.graph.linksOf(path)];
   }
-  async allLinks() {
-    await this.settled();
+  async allLinks(options?: AskOptions) {
+    await this.answerable(options);
     return [...this.graph.all].flatMap(({ path: from }) => [...new Set(this.graph.linksOf(from).flatMap((link) => link.path ?? []))].map((to) => ({ from, to })));
   }
-  async brokenLinks() {
-    await this.settled();
+  async brokenLinks(options?: AskOptions) {
+    await this.answerable(options);
     const found: { path: string; targets: string[] }[] = [];
     for (const { path } of this.graph.all) {
       const targets = [...new Set(this.graph.linksOf(path).filter((link) => link.path === null).map((link) => link.target))];
@@ -235,6 +238,11 @@ class Index implements SearchIndex {
     return `${this.options.version}|${file.stamp}`;
   }
 
+  /** 답할 수 있을 때까지. 파일의 이름은 어느 쪽이든 모두 안 뒤에 답한다 */
+  private answerable({ partial = false }: AskOptions = {}): Promise<void> {
+    return partial ? this.listed.promise : this.settled();
+  }
+
   /** 맡긴 일을 모두 마칠 때까지. 앞의 일이 실패했어도 아는 만큼 답한다 */
   private async settled(): Promise<void> {
     await this.listed.promise;
@@ -256,6 +264,8 @@ class Index implements SearchIndex {
   }
 
   private async index(files: readonly IndexedFile[]): Promise<void> {
+    let wait = FIRST_NEWS;
+    let next = performance.now() + wait;
     for (let at = 0; at < files.length && !this.disposed; at += BATCH) {
       this.report({ phase: 'indexing', done: at, total: files.length });
       const read = await Promise.all(files.slice(at, at + BATCH).map(async (file) => ({ file, content: await this.options.files.read(file.path).catch((error: unknown) => (this.options.onError?.(error), undefined)) })));
@@ -270,6 +280,11 @@ class Index implements SearchIndex {
       for (const { record } of entries) {
         this.graph.set(record);
         this.stale.delete(record.path);
+      }
+      if (performance.now() >= next) {
+        this.linksChanged();
+        wait *= 2;
+        next = performance.now() + wait;
       }
       await pause();
     }

@@ -23,6 +23,8 @@ export const MenuId = {
   DocumentMore: 'document.more',
   /** 고른 글 아래에 뜨는 막대 */
   DocumentSelection: 'document.selection',
+  /** 여러 블록이나 틀을 골라 두고 연 블록 메뉴 */
+  DocumentBlocks: 'document.blocks',
   /** 파일 목록의 오른쪽 메뉴 */
   Explorer: 'explorer',
 } as const;

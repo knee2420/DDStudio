@@ -127,8 +127,19 @@
   background: var(--dd-hover);
 }
 
-.dd-outline-row[data-selected] {
+.dd-outline-row[data-selected],
+.dd-outline-row[data-menu-open] {
   background: color-mix(in srgb, var(--dd-accent) 12%, transparent);
+}
+
+.dd-outline-marquee {
+  position: fixed;
+  z-index: var(--dd-z-floating);
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--dd-accent) 36%, transparent);
+  border-radius: var(--dd-radius-xs);
+  background: color-mix(in srgb, var(--dd-accent) 10%, transparent);
+  pointer-events: none;
 }
 
 .dd-outline-row[data-dragging] {
@@ -181,7 +192,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   height: 1lh;
   user-select: none;
 }
@@ -211,7 +222,7 @@
 }
 
 :is(.dd-outline-row, .dd-outline-file, .dd-outline-card-line):hover > .dd-outline-icon[data-reveal],
-.dd-outline-row:hover > .dd-outline-controls > .dd-outline-icon[data-reveal],
+:is(.dd-outline-row:hover, .dd-outline-row[data-menu-open]) > .dd-outline-controls > .dd-outline-icon[data-reveal],
 .dd-outline-icon[data-reveal]:focus-visible {
   opacity: 1;
 }
@@ -532,6 +543,12 @@
   color: var(--dd-accent);
   font-size: var(--dd-ui-size-xs);
   font-weight: 600;
+}
+
+.dd-outline-menu-empty {
+  padding: var(--dd-space-2);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
 }
 
 .dd-outline-suggest {

@@ -8,7 +8,7 @@ import { Icon } from '../../../browser/icons';
 import { isMac, PlanLock, useMenuActions } from '../../../browser/menuItems';
 
 const MIN = 2;
-const GAP = 6;
+const GAP = 8;
 interface Picked {
   words: number;
   top: number;
@@ -26,14 +26,20 @@ function usePicked({ view }: DocumentLayerProps): [Picked | null, (picked: Picke
       const selected = document.getSelection();
       const text = selected?.toString().trim() ?? '';
       const editor = view.element.querySelector('.bn-editor, .dd-outline');
-      // 블록 메뉴가 떠 있으면 덮지 않는다
-      if (isDown || document.querySelector('.bn-menu-dropdown') || !selected || selected.rangeCount === 0 || text.length < MIN || !editor?.contains(selected.anchorNode) || !editor.contains(selected.focusNode)) return setPicked(null);
+      // 블록 메뉴(Markdown·Outline) 또는 마퀴 블록 선택 중에는 덮지 않는다
+      const hasOpenMenu = Boolean(
+        document.querySelector(
+          '.bn-menu-dropdown, .dd-menu-popup, .dd-side-menu[data-menu-open="true"], [data-block-selected="true"], .dd-editor-marquee, .dd-outline-marquee',
+        ),
+      );
+      if (isDown || hasOpenMenu || !selected || selected.rangeCount === 0 || text.length < MIN || !editor?.contains(selected.anchorNode) || !editor.contains(selected.focusNode)) return setPicked(null);
       const box = selected.getRangeAt(0).getBoundingClientRect();
       if (box.width === 0) return setPicked(null);
       const own = view.element.getBoundingClientRect();
       // 위에는 편집기의 글자 모양 막대가 뜨므로 아래에
       const top = box.bottom - own.top + view.element.scrollTop + GAP;
-      setPicked({ words: text.split(/\s+/).length, top, left: Math.max(8, Math.min(box.left - own.left, own.width - 420)) });
+      const left = Math.max(12, Math.min(box.left - own.left, own.width - 420));
+      setPicked({ words: text.split(/\s+/).length, top, left });
     };
     const schedule = () => void (frame ||= requestAnimationFrame(measure));
     const down = ({ target }: MouseEvent) => {

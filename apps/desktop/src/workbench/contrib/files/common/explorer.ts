@@ -18,6 +18,7 @@ export const DuplicateFile = defineCommand<{ uri: Uri }, { uri: Uri }>('files.du
 /** 옮길 폴더를 고르게 한다 */
 export const MoveFiles = defineCommand<{ uris: Uri[] }>('files.moveTo');
 export const CopyFilePath = defineCommand<{ uri: Uri } | void>('files.copyPath');
+export const ImportAsMarkdown = defineCommand<{ uri: Uri }, { uri: Uri }>('files.importAsMarkdown');
 
 export const SORTS = { name: '이름 차례', nameDown: '이름 거꾸로', modifiedDown: '고친 날짜: 새것부터', modified: '고친 날짜: 옛것부터', createdDown: '만든 날짜: 새것부터', created: '만든 날짜: 옛것부터' } as const;
 export type SortOrder = keyof typeof SORTS;

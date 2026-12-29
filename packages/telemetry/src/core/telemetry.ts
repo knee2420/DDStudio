@@ -1,8 +1,8 @@
 import { trace, type ContextManager, type TracerProvider as TracerProviderApi } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { ParentBasedSampler, StackContextManager, TraceIdRatioBasedSampler, TracerProvider } from '@opentelemetry/sdk-trace';
-import { TelemetryRecord, type IncidentCategory, type Level, type ProfileRefRecord } from '../contract/records';
-import type { Sink, SinkStatus } from '../contract/sink';
+import { TelemetryRecord, type IncidentCategory, type Level, type MetricWindow, type ProfileRefRecord } from '../contract/records';
+import type { Processor, Sink, SinkStatus } from '../contract/sink';
 import { describeError, isCancelledError } from './errors';
 import { Hub } from './hub';
 import { createMeasures, type Measures } from './measurement';
@@ -12,6 +12,8 @@ export interface TelemetryOptions {
   /** 이 프로세스의 이름. 예: window, workbench, agent */
   service: string;
   sinks?: readonly Sink[];
+  /** 남길 곳에 나누기 전에 모든 기록이 한 번 거친다. 가리기와 조건 적기를 여기에 둔다 */
+  process?: readonly Processor[];
   /** 걸린 시간을 남길 비율. 0에서 1. 한 흐름은 통째로 남거나 통째로 빠진다 */
   sampleRatio?: number;
   /** 개발자 도구의 Performance 탭에도 이름을 보인다 */
@@ -28,8 +30,18 @@ export interface TelemetryOptions {
 type Given = Readonly<Record<string, unknown>>;
 export type Logger = Record<Exclude<Level, 'error'>, (message: string, attributes?: Given) => void> & { error: (message: string, error?: unknown, attributes?: Given) => void };
 
+/** 값이 언제의 것이고 얼마나 이어졌는지 */
+export interface MetricPlace {
+  /** 시작한 때. 비우면 지금 */
+  at?: number;
+  durationMs?: number;
+  window?: MetricWindow;
+}
+
 export interface IncidentInput {
   name: string;
+  /** 넘은 일이 시작한 때. 비우면 지금 */
+  at?: number;
   severity: 'warn' | 'critical';
   category: IncidentCategory;
   value: number;
@@ -58,12 +70,12 @@ export interface Telemetry extends Measures {
   readonly service: string;
   readonly log: Logger;
   /** 어느 때의 값. 예: `metric('memory', 120, 'MB')` */
-  metric(name: string, value: number, unit?: string, attributes?: Given): void;
+  metric(name: string, value: number, unit?: string, attributes?: Given, place?: MetricPlace): void;
   /** 사람이 기능을 썼다 */
   usage(name: string, attributes?: Given): void;
-  /** 성능 예산 초과·멈칫 사건을 남긴다 */
+  /** 기준을 넘은 일을 남긴다 */
   incident(input: IncidentInput): void;
-  /** 채집한 프로파일·블랙박스 덤프 파일 참조를 남긴다 */
+  /** 따로 저장한 파일이 있다고 남긴다 */
   profile(input: ProfileInput): void;
   /** 다른 프로세스가 남긴 것을 받아 여기의 남길 곳에 남긴다. 모양이 틀린 것은 버리고 그 수를 돌려준다 */
   receive(records: unknown, options?: ReceiveOptions): number;
@@ -83,7 +95,7 @@ export interface Telemetry extends Measures {
 
 export function createTelemetry(options: TelemetryOptions): Telemetry {
   const { service, isCancelled = isCancelledError } = options;
-  const hub = new Hub();
+  const hub = new Hub(options.process);
   options.sinks?.forEach((sink) => hub.add(sink));
   const collector = new SpanCollector(service, (record) => hub.push(record), options.userTimings ?? false);
   const tracerProvider = new TracerProvider({
@@ -111,16 +123,16 @@ export function createTelemetry(options: TelemetryOptions): Telemetry {
       warn: (message, attributes) => write('warn', message, attributes),
       error: (message, error, attributes) => write('error', message, attributes, error),
     },
-    metric: (name, value, unit = '', attributes) => {
-      if (Number.isFinite(value)) hub.push({ kind: 'metric', service, at: Date.now(), name, value, unit, attributes: cleanAttributes(attributes) });
+    metric: (name, value, unit = '', attributes, { at = Date.now(), durationMs, window } = {}) => {
+      if (Number.isFinite(value)) hub.push({ kind: 'metric', service, at, name, value, unit, attributes: cleanAttributes(attributes), ...(durationMs !== undefined && { durationMs }), ...(window && { window }) });
     },
     usage: (name, attributes) => hub.push({ kind: 'usage', service, at: Date.now(), name, attributes: cleanAttributes(attributes) }),
-    incident: ({ name, severity, category, value, threshold, unit = '', traceIds = [], topContributors = [], attributes }) => {
+    incident: ({ name, at = Date.now(), severity, category, value, threshold, unit = '', traceIds = [], topContributors = [], attributes }) => {
       if (!Number.isFinite(value) || !Number.isFinite(threshold)) return;
       hub.push({
         kind: 'incident',
         service,
-        at: Date.now(),
+        at,
         name,
         severity,
         category,
@@ -173,6 +185,8 @@ function isFastRecord(given: unknown): given is TelemetryRecord {
     typeof candidate['at'] === 'number' &&
     typeof candidate['name'] === 'string' &&
     typeof candidate['attributes'] === 'object' &&
-    candidate['attributes'] !== null
+    candidate['attributes'] !== null &&
+    (candidate['kind'] !== 'metric' || typeof candidate['value'] === 'number') &&
+    (candidate['kind'] !== 'span' || typeof candidate['durationMs'] === 'number')
   );
 }

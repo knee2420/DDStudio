@@ -1,4 +1,5 @@
 import './explorer.css';
+import { blockNoteMediaKind } from 'editor-blocknote/light';
 import { Button } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import type { TreeEdgeMark, TreeMark, TreeStore } from 'navigator';
@@ -8,6 +9,8 @@ import { type DragEvent, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
+import { getAction } from '../../../../platform/actions/common/actions';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { APP_FLOW, ITelemetryService, WORKSPACE_FLOW, type TelemetryFlows } from '../../../../platform/telemetry/common/telemetry';
 import { ISettingsService } from '../../../../platform/settings/common/settings';
@@ -18,7 +21,9 @@ import { IDecorationsService } from '../../../services/decorations/common/decora
 import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
 import { IFileService } from '../../../services/files/common/fileService';
 import { IWorkspaceService } from '../../../services/workspace/common/workspace';
-import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, FollowActiveSetting, MoveFiles, NewDocument, NewFolder, NewOutline, SORTS, SortSetting, TrashFiles, type SortOrder } from '../common/explorer';
+import { markInline } from '../../../../editor/browser/documentDrops';
+import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, FollowActiveSetting, ImportAsMarkdown, MoveFiles, NewDocument, NewFolder, NewOutline, SORTS, SortSetting, TrashFiles, type SortOrder } from '../common/explorer';
+import { canConvert } from '../common/fileConversion';
 import { getExplorerActions } from '../common/explorerExtensions';
 import { IExplorerService } from './explorerService';
 import { IFileImporter } from './fileImporter';
@@ -44,7 +49,11 @@ function createProvider(files: IFileService, flows: TelemetryFlows, sort: SortOr
     readFile: (path) => files.read(path),
     rename: (from, to) => files.move(from, to),
     watch: (_, listener) => {
-      const subscription = files.onDidChange((changes) => listener(changes.map(({ uri, oldUri }) => ({ path: uri, ...(oldUri !== null && { oldPath: oldUri }) }))));
+      const subscription = files.onDidChange((changes) => {
+        // 글만 바뀐 파일은 이름 차례의 목록을 바꾸지 않는다. 시각 차례일 때만 다시 읽는다
+        const moved = sort.startsWith('name') ? changes.filter(({ kind }) => kind !== 'changed') : changes;
+        if (moved.length > 0) listener(moved.map(({ uri, oldUri }) => ({ path: uri, ...(oldUri !== null && { oldPath: oldUri }) })));
+      });
       return () => subscription.dispose();
     },
   }, { compare });
@@ -64,6 +73,8 @@ function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
   const follows = useObservable(settings.observe(FollowActiveSetting));
   const importer = useService(IFileImporter);
   const commands = useService(ICommandService);
+  const entitlements = useService(IEntitlementService);
+  useObservable(entitlements.state);
   const files = useService(IFileService);
   const layout = useService(ILayoutService);
   const explorer = useService(IExplorerService);
@@ -102,6 +113,11 @@ function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
   }, [follows, active, explorer]);
   const foreignDrop = useMemo(() => ({ accepts: (data: DataTransfer) => data.types.includes('Files'), onDrop: (data: DataTransfer, folder: string | null) => void importer.importInto(folder ?? '', data) }), [importer]);
 
+  /** 요금제에 없는 일은 눌러 보기 전에 알 수 있게 한다 */
+  const labelOf = (id: string, label: string) => {
+    const feature = getAction(id)?.feature;
+    return feature === undefined || entitlements.has(feature) ? label : `${label} · 요금제에 없음`;
+  };
   const menu = (items: readonly { id: string; isFolder: boolean }[]): TreeMenuEntry[] => {
     const [first] = items;
     const uris = items.map((item) => item.id);
@@ -113,13 +129,14 @@ function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
         ? ([
             { id: 'open', label: '열기', onSelect: () => open(false) },
             { id: 'beside', label: '옆에 열기', onSelect: () => open(true) },
+            ...(canConvert(first.id) ? [{ id: 'importAsMarkdown', label: labelOf(ImportAsMarkdown.id, '문서로 변환해 가져오기'), onSelect: () => commands.run(ImportAsMarkdown, { uri: first.id }) }] : []),
             'separator',
           ] satisfies TreeMenuEntry[])
         : []),
       { id: 'document', label: '새 문서', onSelect: () => commands.run(NewDocument, { folder }) },
       { id: 'outline', label: '새 아웃라인', onSelect: () => commands.run(NewOutline, { folder }) },
       { id: 'folder', label: '새 폴더', onSelect: () => commands.run(NewFolder, { folder }) },
-      ...(extra.length > 0 ? (['separator', ...extra.map((action) => ({ id: action.id, label: action.label, onSelect: () => commands.runById(action.id, action.input(items)) }))] satisfies TreeMenuEntry[]) : []),
+      ...(extra.length > 0 ? (['separator', ...extra.map((action) => ({ id: action.id, label: labelOf(action.id, action.label), onSelect: () => commands.runById(action.id, action.input(items)) }))] satisfies TreeMenuEntry[]) : []),
       ...(first
         ? ([
             'separator',
@@ -139,6 +156,8 @@ function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
     if (id === undefined) return;
     const picked = selected.current.some((item) => item.id === id) ? selected.current : [{ id, isFolder: (event.target as HTMLElement).closest('[aria-expanded]') !== null }];
     event.dataTransfer.setData(FILES_DRAG_TYPE, JSON.stringify(picked.map((item) => ({ id: item.id, isFolder: item.isFolder }))));
+    // BlockNote 지원 미디어는 블록으로, 나머지는 글자 사이 백링크로 들어간다
+    if (picked.every((item) => item.isFolder || blockNoteMediaKind(item.id) === null)) markInline(event.dataTransfer);
     event.dataTransfer.effectAllowed = 'all';
   };
 

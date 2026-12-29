@@ -1,6 +1,5 @@
 import type { Anchor } from 'contracts';
 import { useEffect, useState } from 'react';
-import { getActiveTelemetry } from '../../platform/telemetry/common/telemetry';
 import type { DocumentViewHandle } from './documentViewHandle';
 
 export interface AnchorPlace {
@@ -21,8 +20,7 @@ export function useAnchorPlaces(view: DocumentViewHandle, anchors: readonly (Anc
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const telemetry = getActiveTelemetry();
-      const startedAt = telemetry?.enabled ? performance.now() : 0;
+      const startedAt = performance.now();
       const known = anchors.filter((anchor) => anchor !== null);
       const ranges = view.rangesOf(known)[Symbol.iterator]();
       const own = view.element.getBoundingClientRect();
@@ -33,9 +31,7 @@ export function useAnchorPlaces(view: DocumentViewHandle, anchors: readonly (Anc
         const box = range.getBoundingClientRect();
         return { range, top: box.top - own.top + scrollTop, bottom: box.bottom - own.top + scrollTop, left: box.left - own.left + scrollLeft, right: box.right - own.left + scrollLeft, position: view.positionOf(range) };
       });
-      if (telemetry?.enabled && known.length > 0) {
-        telemetry.recordBurst('render.anchor_measure_ms', performance.now() - startedAt, { anchors: known.length });
-      }
+      if (known.length > 0) view.telemetry?.observe('render.anchor_measure_ms', performance.now() - startedAt, { about: { anchors: known.length } });
       setPlaces(next);
     };
     // 한 번에 여러 번 바뀌어도 그릴 때 한 번만 잰다

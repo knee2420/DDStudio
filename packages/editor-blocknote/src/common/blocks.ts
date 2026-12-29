@@ -19,6 +19,8 @@ const FRAME_PARTS = ['column', 'tab'];
 /** BlockNote가 블록으로 다루는 노드. 상자(blockContainer)이거나 블록을 담는 틀이다 */
 export const isBlockNode = (node: ProseMirrorNode) => node.type.isInGroup('bnBlock');
 export const isFrame = (node: ProseMirrorNode) => FRAMES.includes(node.type.name);
+/** 안의 블록을 늘어놓기만 하는 블록의 종류인지 */
+export const isFrameType = (type: string) => FRAMES.includes(type);
 const isFramePart = (node: ProseMirrorNode) => FRAME_PARTS.includes(node.type.name);
 
 /** 블록의 종류를 정하는 노드. 상자면 그 안의 내용이다 */

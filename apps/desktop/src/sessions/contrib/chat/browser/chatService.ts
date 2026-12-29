@@ -239,11 +239,12 @@ class ChatService extends Disposable implements IChatService {
   }
   send(prompt: string, extra: Partial<SentExtra> = {}): void {
     const conversation = this.require();
-    const base = this.takeExtra();
+    // 앱의 다른 곳에서 시킨 일이다. 우연히 골라 둔 글이 딸려 가지 않는다
+    const base = { ...this.takeOptions(), context: this.context.take() };
     conversation.submit({ text: prompt, extra: { ...base, ...extra, context: [...base.context, ...(extra.context ?? [])] } satisfies SentExtra });
   }
   takeExtra(): SentExtra {
-    return { ...this.takeOptions(), context: this.context.take() };
+    return { ...this.takeOptions(), context: [...this.context.take(), ...this.context.takePicked()] };
   }
   private takeOptions(): Omit<SentExtra, 'context'> {
     return { ...this.options.get(), sent: this.sources.take(), web: null, claimId: null, resume: null, limits: null };

@@ -1,10 +1,11 @@
 import type { Anchor, Uri } from 'contracts';
 import type { DocumentLocation, EditorServices, Measure } from 'editor-blocknote';
-import { extensionOf, joinPath, parentOf } from '../../../../base/common/path';
+import { baseName, extensionOf, freeName, joinPath, parentOf } from '../../../../base/common/path';
 import type { EditorHost } from '../../../../editor/browser/editorPane';
 import { partOptions } from '../../../../editor/browser/embeds';
 import { renderDiagram, renderMath } from '../../../../editor/browser/notations';
 import { isMarkdown, isOutline } from '../../../../editor/common/editorRegistry';
+import { documentName } from '../../../../editor/common/linkResolver';
 import { getMenuActions, MenuId } from '../../../../platform/actions/common/actions';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey';
@@ -28,6 +29,8 @@ import { ITextFileService } from '../../textfile/common/textfiles';
 import { IEditorService } from '../common/editorService';
 import { IEditorHost } from './editorHostIdentifier';
 import { mountEmbed } from './embedMount';
+import { renderPdfBlock } from './pdfReaderPane';
+import { findSyncedPlaces } from './syncedPlaces';
 
 export { IEditorHost };
 
@@ -65,8 +68,7 @@ class EditorHostService implements EditorHost {
       openLink: (href) => this.openLink(href, uri),
       readDocument: async (target) => {
         const found = await this.index.resolve(target, uri);
-        if (!found) return null;
-        return this.texts.get(found)?.text ?? (await this.files.read(found)).content;
+        return found && this.readText(found);
       },
       watchDocument: (target, onChange) => {
         const touched = (changed: Uri) => this.index.resolveNow(target, uri) === changed && onChange();
@@ -84,6 +86,17 @@ class EditorHostService implements EditorHost {
           reference.dispose();
         }
       },
+      findSyncedPlaces: async ({ target, block }) => {
+        const original = target === '' ? uri : await this.index.resolve(target, uri);
+        if (!original || !block) return null;
+        return findSyncedPlaces(original, block, {
+          linksTo: async (document) => (await this.links.linksOf(document)).from,
+          read: (document) => this.readText(document),
+          resolve: (name, from) => this.index.resolve(name, from),
+          describe: async (document) => ({ target: await this.index.linkTo(document), name: documentName(document), detail: parentOf(document), isCurrent: document === uri }),
+        });
+      },
+      createDocument: (name, markdown) => this.createDocument(name, markdown, uri),
       saveFile: async (file) => (await this.saveFiles([file], uri))[0]!,
       isMissing: (target) => this.index.isMissing(target, uri),
       watchDocuments: (onChange) => {
@@ -94,8 +107,9 @@ class EditorHostService implements EditorHost {
       mountEmbed: (embed, element) => (embed.target === '' || (!this.index.isMissing(embed.target, uri) && isMarkdown(this.index.resolveNow(embed.target, uri))) ? null : mountEmbed(this.instantiation, uri, embed, element)),
       renderMath,
       renderDiagram,
+      renderPdf: (props) => renderPdfBlock(this.instantiation, this.index, uri, props),
       // 글을 골랐을 때 하는 일을 블록에도 한다
-      blockActions: () => getMenuActions(MenuId.DocumentSelection).flat().flatMap(({ action, when, showWhen }) => {
+      blockActions: (isMulti) => getMenuActions(isMulti ? MenuId.DocumentBlocks : MenuId.DocumentSelection).flat().flatMap(({ action, when, showWhen }) => {
         if (!this.contextKeys.matches(when) || !this.contextKeys.matches(showWhen)) return [];
         const isLocked = action.feature !== undefined && !this.entitlements.has(action.feature);
         return [{ id: action.id, isBlocked: isLocked, label: isLocked ? `${action.title} · 요금제에 없음` : action.title, run: () => this.commands.runById(action.id) }];
@@ -139,6 +153,24 @@ class EditorHostService implements EditorHost {
       reader.onerror = () => reject(reader.error ?? new Error('그림을 읽지 못했습니다'));
       reader.readAsDataURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
     });
+  }
+  /** 열려 있으면 아직 저장하지 않은 것까지 */
+  private async readText(uri: Uri): Promise<string> {
+    return this.texts.get(uri)?.text ?? (await this.files.read(uri)).content;
+  }
+  /** 글 옆에 새 문서를 만들고 링크에 적을 이름을 돌려준다. 같은 이름이 있으면 번호를 붙인다 */
+  private async createDocument(name: string, markdown: string, from: Uri): Promise<string | null> {
+    try {
+      const folder = parentOf(from);
+      const taken = new Set((await this.files.list(folder)).map(({ uri }) => baseName(uri).toLowerCase()));
+      const clean = name.replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '') || '새 문서';
+      const uri = joinPath(folder, freeName(`${clean}.md`, (candidate) => taken.has(candidate.toLowerCase())));
+      await this.files.write(uri, markdown, null);
+      return await this.index.linkTo(uri);
+    } catch (error) {
+      this.notifications.error(error, '새 문서를 만들지 못했습니다');
+      return null;
+    }
   }
   async rename(uri: Uri, title: string): Promise<boolean> {
     const to = joinPath(parentOf(uri), `${title}.${extensionOf(uri)}`);

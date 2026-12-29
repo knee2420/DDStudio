@@ -5,7 +5,7 @@ import { launchApp, runScript, until, type RunningApp } from './app';
 
 let app: RunningApp;
 beforeAll(async () => {
-  app = await launchApp({ '회의록.md': '# 결정\n\n예산은 그대로 둔다.\n', '일/계획.md': '# 다음 할 것\n\n[[회의록]]을 보고 봄예산을 짠다. #일/봄\n\n[[없는 글]]\n', '일/메모.outline': '' }, { args: ['--agent-provider=scripted'] });
+  app = await launchApp({ '회의록.md': '# 결정\n\n예산은 그대로 둔다.\n', '일/계획.md': '# 다음 할 것\n\n[[회의록]]을 보고 봄예산을 짠다. #일/봄\n\n[[없는 글]]\n', '일/메모.outline': '', '모음.md': ':::video {src="매체/영상.mp4"} :::\n\n:::audio {src="매체/소리.mp3" controls preload="metadata"} :::\n\n:::pdf {src="매체/보고서.pdf"} :::\n\n![그림](매체/그림.png)\n', '매체/영상.mp4': 'x', '매체/소리.mp3': 'x', '매체/보고서.pdf': 'x', '매체/그림.png': 'x' }, { args: ['--agent-provider=scripted'] });
   await app.page.getByRole('treeitem', { name: /회의록/ }).click();
 });
 afterAll(() => app?.close());
@@ -46,6 +46,16 @@ it('이름을 바꾸면 열려 있는 문서의 링크까지 새 이름을 가�
   await app.page.locator('.app-document').getByText('주간 회의').first().waitFor();
   await app.page.getByRole('treeitem', { name: /주간 회의/ }).click();
   await links().getByRole('region', { name: '이 문서를 이은 문서' }).getByText('다음 할 것').waitFor();
+});
+
+it('폴더 이름을 바꾸면 그림, 영상, 소리, PDF 블록이 모두 따라간다', async () => {
+  await app.page.getByRole('treeitem', { name: /^매체/ }).click({ button: 'right' });
+  await app.page.getByRole('menuitem', { name: /이름 바꾸기/ }).click();
+  await app.page.getByRole('tree').getByRole('textbox').waitFor();
+  await app.page.keyboard.press('Control+A');
+  await app.page.keyboard.type('새 자료');
+  await app.page.keyboard.press('Enter');
+  await until(() => expect(disk('모음.md')).toBe(':::video {src="새 자료/영상.mp4"} :::\n\n:::audio {src="새 자료/소리.mp3" controls preload="metadata"} :::\n\n:::pdf {src="새 자료/보고서.pdf"} :::\n\n![그림](새%20자료/그림.png)\n'));
 });
 
 it('에이전트도 태그와 이어진 문서를 찾는다', async () => {

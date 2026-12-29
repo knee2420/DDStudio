@@ -1,7 +1,7 @@
 import { createInlineContentSpec, type BlockConfig } from '@blocknote/core';
 import { Extension, Node } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
-import { TextSelection } from '@tiptap/pm/state';
+import { Plugin, TextSelection } from '@tiptap/pm/state';
 import { bodyKeyboard } from '../../../common/blockSpec';
 
 declare module '@tiptap/core' {
@@ -42,11 +42,41 @@ export const FootnoteCommands = Extension.create({
       tr.replaceSelectionWith(footnoteReference.create({ label }), false);
       const at = tr.doc.content.size - 1;
       tr.insert(at, blockContainer.create(null, footnote.create({ label })));
-      tr.setSelection(TextSelection.create(tr.doc, at + 2));
+      tr.setSelection(TextSelection.create(tr.doc, at + 2)).scrollIntoView();
       return true;
     },
   }),
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        props: {
+          handleClickOn: (view, _pos, node, _nodePos, _event, direct) => {
+            if (!direct || node.type.name !== 'footnoteReference') return false;
+            const target = findFootnotePos(view.state.doc, String(node.attrs.label ?? ''));
+            if (target === null) return false;
+            if (view.editable) {
+              view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(target))).scrollIntoView());
+              view.focus();
+            }
+            if (typeof Element !== 'undefined') {
+              const dom = view.domAtPos(target).node;
+              (dom instanceof Element ? dom : dom.parentElement)?.closest('.dd-footnote')?.scrollIntoView({ block: 'nearest' });
+            }
+            return true;
+          },
+        },
+      }),
+    ];
+  },
 });
+
+function findFootnotePos(doc: ProseMirrorNode, label: string): number | null {
+  let found: number | null = null;
+  doc.descendants((node, pos) => {
+    if (found === null && node.type.name === 'footnote' && String(node.attrs.label ?? '') === label) found = pos + 1;
+  });
+  return found;
+}
 
 /** 비어 있는 가장 작은 번호 */
 function nextLabel(doc: ProseMirrorNode): string {

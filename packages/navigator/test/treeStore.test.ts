@@ -29,6 +29,23 @@ it('비었다가 나중에 채워져도 보인다', () => {
   expect(labels()).toEqual(['나중']);
 });
 
+it('다시 읽어도 그대로면 알리지 않는다', async () => {
+  provider.setDelay(10);
+  store = createTreeStore(provider);
+  store.connect();
+  await vi.advanceTimersByTimeAsync(50);
+  const before = store.getState();
+  const told = vi.fn();
+  store.subscribe(told);
+  store.refresh([null]);
+  await vi.advanceTimersByTimeAsync(50);
+  expect(told).not.toHaveBeenCalled();
+  expect(store.getState()).toBe(before);
+  provider.add(null, 'd');
+  await vi.advanceTimersByTimeAsync(50);
+  expect(labels()).toEqual(['a', 'b', 'c', 'd']);
+});
+
 it('펼칠 때만 하위를 읽는다', () => {
   expect(labels()).toEqual(['a', 'b', 'c']);
   expect(labels(id('a'))).toBeUndefined();

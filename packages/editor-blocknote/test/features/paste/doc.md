@@ -1,6 +1,6 @@
 ## 들어 있는 것
 
-- 웹 페이지와 파일은 BlockNote가 처리합니다. 맞는 블록이 없는 파일은 BlockNote의 `file` 블록이 됩니다.
+- 웹 페이지와 파일은 BlockNote가 처리합니다. 맞는 블록이 없는 파일은 붙여 넣으면 BlockNote의 `file` 블록이, 끌어 놓으면 백링크가 됩니다.
 - 우리가 더한 것은 `src/browser/paste.ts` 하나입니다. 글자만 있으면 우리 저장 표기까지 아는 변환기로 Markdown을 읽습니다.
 - 다른 프로그램에 붙일 모양은 블록마다 `toExternalHTML`로 정합니다. 버튼과 입력 칸은 빠집니다.
 

@@ -4,11 +4,18 @@ import { useEditorState, useOutline } from './context';
 import { isOverlay, isTextField, rowIdOf } from './dom';
 import { useActions } from './useActions';
 
+const MARQUEE_THRESHOLD = 4;
+
 /**
- * 여러 불릿 고르기. 한 줄 안에서 끌면 글자가 골라지고, 다른 줄로 넘어가면 불릿을 고른다.
- * 고른 동안에는 트리 상자가 초점을 가지므로 키와 클립보드가 이 편집기에만 온다.
+ * 여러 불릿 고르기.
+ * - 한 줄 안에서 끌면 글자가 골라지고, 다른 줄로 넘어가거나 여백에서 끌면 마퀴 사각형과 함께 불릿을 고른다.
+ * - 고른 동안에는 트리 상자가 초점을 가지므로 키와 클립보드가 이 편집기에만 온다.
  */
-export function useRowSelection(tree: RefObject<HTMLDivElement | null>, getRows: () => readonly FlattenedNode[]) {
+export function useRowSelection(
+  scroller: RefObject<HTMLDivElement | null>,
+  tree: RefObject<HTMLDivElement | null>,
+  getRows: () => readonly FlattenedNode[]
+) {
   const { store } = useOutline();
   const actions = useActions();
   const hasSelection = useEditorState((s) => s.selectedNodeIds.length > 0);
@@ -24,36 +31,111 @@ export function useRowSelection(tree: RefObject<HTMLDivElement | null>, getRows:
     if (a >= 0) store.getState().selectNodes(ids.slice(a, b + 1));
   };
 
-  const onMouseDown = (event: MouseEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    if (event.button !== 0 || target.closest('[data-row-control]')) return;
-    const rowId = rowIdOf(target);
-    if (event.shiftKey && anchor.current && rowId) {
-      event.preventDefault();
-      selectRange(anchor.current, rowId);
-      return;
-    }
-    store.getState().clearSelection();
-    anchor.current = rowId;
-    if (!rowId) return;
+  useEffect(() => {
+    const scrollerEl = scroller.current;
+    const treeEl = tree.current;
+    if (!scrollerEl || !treeEl) return;
 
-    let selecting = false;
-    const move = (e: globalThis.MouseEvent) => {
-      const current = rowIdOf(document.elementFromPoint(e.clientX, e.clientY));
-      if (!current || !tree.current?.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
-      if (!selecting && current === rowId) return;
-      selecting = true;
-      e.preventDefault();
-      window.getSelection()?.removeAllRanges();
-      selectRange(rowId, current);
+    let marqueeEl: HTMLDivElement | null = null;
+    const removeMarquee = () => {
+      marqueeEl?.remove();
+      marqueeEl = null;
     };
-    const up = () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mouseup', up);
+
+    const onMouseDown = (event: globalThis.MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || event.button !== 0 || target.closest('[data-row-control], .dd-outline-selection, .dd-outline-add')) return;
+      const rowId = rowIdOf(target);
+      if (event.shiftKey && anchor.current && rowId) {
+        event.preventDefault();
+        selectRange(anchor.current, rowId);
+        return;
+      }
+
+      store.getState().clearSelection();
+      anchor.current = rowId;
+
+      const startX = event.clientX;
+      const startY = event.clientY;
+      let selecting = false;
+
+      if (!rowId) event.preventDefault();
+
+      const updateMarquee = (clientX: number, clientY: number) => {
+        if (!marqueeEl) {
+          marqueeEl = document.createElement('div');
+          marqueeEl.className = 'dd-outline-marquee';
+          document.body.appendChild(marqueeEl);
+        }
+        const left = Math.min(startX, clientX);
+        const top = Math.min(startY, clientY);
+        const right = Math.max(startX, clientX);
+        const bottom = Math.max(startY, clientY);
+        marqueeEl.style.left = `${left}px`;
+        marqueeEl.style.top = `${top}px`;
+        marqueeEl.style.width = `${right - left}px`;
+        marqueeEl.style.height = `${bottom - top}px`;
+        return { left, top, right, bottom };
+      };
+
+      const rowsInMarquee = (top: number, bottom: number): NodeId[] => {
+        const hit: NodeId[] = [];
+        for (const el of treeEl.querySelectorAll<HTMLElement>('[data-row-id]')) {
+          const id = el.dataset.rowId;
+          if (!id) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.bottom >= top && rect.top <= bottom) hit.push(id);
+        }
+        return hit;
+      };
+
+      const move = (e: globalThis.MouseEvent) => {
+        if ((e.buttons & 1) === 0) {
+          up();
+          return;
+        }
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        if (!rowId) {
+          if (!selecting && dist < MARQUEE_THRESHOLD) return;
+          selecting = true;
+          e.preventDefault();
+          window.getSelection()?.removeAllRanges();
+          const box = updateMarquee(e.clientX, e.clientY);
+          const hits = rowsInMarquee(box.top, box.bottom);
+          if (hits.length > 0) store.getState().selectNodes(hits);
+          else store.getState().clearSelection();
+          return;
+        }
+
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const current = rowIdOf(under);
+        if (!current || !treeEl.contains(under)) return;
+        if (!selecting && current === rowId) return;
+        selecting = true;
+        e.preventDefault();
+        window.getSelection()?.removeAllRanges();
+        updateMarquee(e.clientX, e.clientY);
+        selectRange(rowId, current);
+      };
+
+      const up = () => {
+        removeMarquee();
+        window.removeEventListener('mousemove', move);
+        window.removeEventListener('mouseup', up);
+        window.removeEventListener('blur', up);
+      };
+
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', up);
+      window.addEventListener('blur', up);
     };
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', up);
-  };
+
+    scrollerEl.addEventListener('mousedown', onMouseDown);
+    return () => {
+      removeMarquee();
+      scrollerEl.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [scroller, tree, store, getRows]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const state = store.getState();
@@ -116,5 +198,6 @@ export function useRowSelection(tree: RefObject<HTMLDivElement | null>, getRows:
     store.getState().clearSelection();
   };
 
-  return { onMouseDown, onKeyDown, onCopy, onCut: onCopy, onPaste, onBlur };
+  const onMouseDownNoop = (_event: MouseEvent<HTMLElement>) => undefined;
+  return { onMouseDown: onMouseDownNoop, onKeyDown, onCopy, onCut: onCopy, onPaste, onBlur };
 }

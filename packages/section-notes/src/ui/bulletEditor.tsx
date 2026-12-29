@@ -226,7 +226,7 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
   };
   return (
     <div
-      ref={box} className="sn-bullets" role="group" aria-label="지침" tabIndex={-1} onKeyDown={keyOnPicked}
+      ref={box} className="sn-bullets" data-own-drop={canEdit ? '' : undefined} role="group" aria-label="지침" tabIndex={-1} onKeyDown={keyOnPicked}
       onDragOver={(event: DragEvent) => { event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect = 'copy'; }}
       onDrop={(event: DragEvent) => {
         event.preventDefault();

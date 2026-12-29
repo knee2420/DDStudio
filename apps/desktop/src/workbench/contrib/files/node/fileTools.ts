@@ -77,8 +77,8 @@ registerAgentTool({
       else {
         call.scope.requireRead(query);
         const { content } = await accessor.get(ISnapshotHostService).read(call.taskId, query);
-        const out = new Set((await index.links(query, content)).flatMap(({ path }) => (path !== null && path !== query && accepts(path) ? [path] : [])));
-        const back = (await index.backlinks(query, await copiesOf(accessor, call, accepts))).filter(({ path }) => accepts(path));
+        const out = new Set((await index.links(query, { text: content })).flatMap(({ path }) => (path !== null && path !== query && accepts(path) ? [path] : [])));
+        const back = (await index.backlinks(query, { texts: await copiesOf(accessor, call, accepts) })).filter(({ path }) => accepts(path));
         hits = [...[...out].map((uri) => hitAt(uri, '이 문서가 이은 문서')), ...back.flatMap(({ path, places }) => hitsOf(path, '이 문서를 이은 문서', places))];
       }
     }

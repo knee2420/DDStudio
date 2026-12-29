@@ -2,6 +2,21 @@
 
 export const escapeText = (text: string): string => text.replace(/[\\`*_[\]<]/g, '\\$&').replace(/^(\s*)(#{1,6}\s|[-+]\s|>|\d+[.)]\s)/, (_, space: string, mark: string) => `${space}\\${mark}`);
 
+/** 링크와 그림의 주소. 빈칸과 괄호가 있으면 `< >`로 감싼다 */
+export const addressOf = (address: string): string => (/[\s()<>]/.test(address) ? `<${address.replace(/[<>\n]/g, encodeURIComponent)}>` : address);
+
+/** 글 안에 있는 `보다 하나 더 긴 울타리로 감싼다 */
+const fenceFor = (text: string, least: number) => '`'.repeat(Math.max(least, ...[...text.matchAll(/`+/g)].map(([marks]) => marks.length + 1)));
+export function codeBlock(text: string, language = ''): string {
+  const fence = fenceFor(text, 3);
+  return `${fence}${language}\n${text}\n${fence}`;
+}
+export function codeSpan(text: string): string {
+  const fence = fenceFor(text, 1);
+  const space = /^`|`$/.test(text) ? ' ' : '';
+  return text.trim() ? `${fence}${space}${text.replace(/\s+/g, ' ')}${space}${fence}` : '';
+}
+
 /** 서식을 붙인다. 앞뒤 빈칸은 밖에 둔다. 안에 두면 서식으로 읽히지 않는다 */
 export function wrap(text: string, mark: string): string {
   const inner = text.trim();

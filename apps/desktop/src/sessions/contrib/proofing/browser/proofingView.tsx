@@ -1,7 +1,7 @@
 import type { Uri } from 'contracts';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
 import { useModelText } from '../../../../editor/browser/useModelText';
@@ -9,7 +9,7 @@ import { isMarkdown } from '../../../../editor/common/editorRegistry';
 import type { ITextModel } from '../../../../editor/common/textModel';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
-import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { useService, useServices } from '../../../../platform/instantiation/browser/serviceContext';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { Icon } from '../../../../workbench/browser/icons';
@@ -18,7 +18,7 @@ import { IEditorService, OpenDocument } from '../../../../workbench/services/edi
 import { useTextModel } from '../../../../workbench/services/textfile/browser/useTextModel';
 import { ShowChat } from '../../chat/common/chat';
 import { IComposerContext } from '../../chat/common/chatService';
-import { getProofChecks, placeOf, proofBlocks, runIdOf, type Finding, type ProofCheck, type ProofRun } from '../common/checks';
+import { getProofChecks, onDidChangeProofChecks, placeOf, proofBlocks, runIdOf, type Finding, type ProofCheck, type ProofRun } from '../common/checks';
 import { IProofingService } from './proofingService';
 
 /** 열려 있는 문서를 갈래마다 살피고, 찾은 것을 하나씩 받거나 넘긴다 */
@@ -38,6 +38,7 @@ export function ProofingView() {
 function Proofing({ model }: { model: ITextModel }) {
   const { uri } = model;
   const proofing = useService(IProofingService);
+  const services = useServices();
   const notifications = useService(INotificationService);
   const commands = useService(ICommandService);
   const context = useService(IComposerContext);
@@ -55,7 +56,12 @@ function Proofing({ model }: { model: ITextModel }) {
     context.add({ kind: 'document', role: 'verify', target: { uri, sourceId: null, snapshotId: null, anchor: null, label: baseName(uri) } });
     commands.run(ShowChat);
   };
-  const checks = getProofChecks();
+  const [checksVersion, setChecksVersion] = useState(0);
+  useEffect(() => {
+    const sub = onDidChangeProofChecks(() => setChecksVersion((v) => v + 1));
+    return () => sub.dispose();
+  }, []);
+  const checks = useMemo(() => getProofChecks(services, uri, text), [services, uri, text, checksVersion]);
   const isBusy = checks.some(({ id }) => running.has(runIdOf(uri, id)));
   return (
     <div className="app-proofing">

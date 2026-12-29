@@ -28,7 +28,7 @@ export function mountEmbed(services: IInstantiationService, from: Uri, { target,
       <EmbedBody target={target} from={from} part={heading || null} label={label || null} />
     </ServiceProvider>,
   );
-  if (telemetry.enabled) telemetry.recordBurst('features.embeds.mount', performance.now() - startedAt);
+  if (telemetry.enabled) telemetry.observe('features.embeds.mount', performance.now() - startedAt);
   // 편집기가 그리는 중일 수 있다
   return () => queueMicrotask(() => root.unmount());
 }

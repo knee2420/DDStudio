@@ -13,3 +13,9 @@ test('이미 있는 이름은 더하지 않고, 읽을 수 없는 속성은 고�
   const broken = '---\na: [\n---\n\n글\n';
   expect(editMarkdown(broken, (editor) => expect(editor.commands.setProperties({ b: 1 })).toBe(false))).toBe(broken);
 });
+
+test('속성의 이름을 바꾸고 순서를 옮긴다', () => {
+  const markdown = '---\na: 1 # 주석\nb: 2\n---\n\n글\n';
+  expect(editMarkdown(markdown, (editor) => editor.commands.renameProperty({ from: 'a', to: 'alpha' }))).toBe('---\nalpha: 1 # 주석\nb: 2\n---\n\n글\n');
+  expect(editMarkdown(markdown, (editor) => editor.commands.moveProperty({ from: 'b', to: 'a' }))).toBe('---\nb: 2\na: 1 # 주석\n---\n\n글\n');
+});

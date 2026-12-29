@@ -1,3 +1,4 @@
+import { sameEntries } from '../../../../base/common/collections';
 import { toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
 import { ObservableValue, type IObservable } from '../../../../base/common/observable';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
@@ -31,12 +32,10 @@ class TabDecorationsService implements ITabDecorationsService {
         merged.set(key, below ? mergeTabDecoration(below, own) : own);
       }
     }
-    this.decorations.set(merged);
+    // 저장할 때마다 같은 표시가 다시 온다. 달라졌을 때만 알려야 목록을 다시 그리지 않는다
+    if (!sameEntries(merged, this.decorations.get())) this.decorations.set(merged);
     if (this.telemetry?.enabled) {
-      this.telemetry.recordBurst('render.tab_decorations_ms', performance.now() - startedAt, {
-        entries: merged.size,
-        providers: this.providers.size,
-      });
+      this.telemetry.observe('render.tab_decorations_ms', performance.now() - startedAt, { about: { entries: merged.size, providers: this.providers.size } });
     }
   }
 }

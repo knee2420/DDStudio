@@ -1,5 +1,8 @@
 /* 문서 안에 보여 주는 다른 문서 */
-:is(.dd-document-embed, .dd-synced-block) {
+.dd-document-embed {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   padding: 8px 14px;
   border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius);
@@ -12,4 +15,14 @@
   justify-content: space-between;
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-small);
+}
+/* 안의 편집기는 새 문서다. 바깥 문서의 들여쓰기와 그 세로줄, 맨 끝의 글 쓸 자리를 물려받지 않는다 */
+.dd-editor :is(.dd-document-embed, .dd-synced-block) .bn-editor > .bn-block-group {
+  margin-inline-start: 0;
+}
+.dd-editor :is(.dd-document-embed, .dd-synced-block) .bn-editor > .bn-block-group > .bn-block-outer::before {
+  content: none;
+}
+.dd-editor :is(.dd-document-embed, .dd-synced-block) .bn-trailing-block {
+  display: none;
 }

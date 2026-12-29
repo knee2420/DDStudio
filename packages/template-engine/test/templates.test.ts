@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { checkValues, createDocuments, defaultValues, findTemplate, isOutdated, readKits, templateOf } from '../src/index';
+import { checkValues, createDocuments, defaultValues, extractTemplateDraft, findTemplate, isOutdated, mergeKits, readKits, templateOf, validateTemplate } from '../src/index';
 
 const FILES = {
   'my/kit.json': '{"title":"내 틀"}',
@@ -52,4 +52,45 @@ it('우리가 넣어 둔 틀이 모두 바르다', () => {
     const values = { ...defaultValues(template, { today }), ...Object.fromEntries(template.inputs.map(({ id, options }) => [id, options[0] ?? '값'])) };
     for (const { path, text } of createDocuments(template, values, { today })) expect(path + text).not.toMatch(/\{\{|\n{4}/);
   }
+});
+
+it('내장 키트와 작업 폴더 커스텀 키트를 병합하고, boolean 입력과 역방향 추출·검증을 지원한다', () => {
+  const custom = readKits(
+    {
+      'my/kit.json': '{"title":"내 커스텀 틀","order":1}',
+      'my/note/template.json': JSON.stringify({
+        title: '덮어쓴 메모',
+        version: 3,
+        tags: ['회의', '커스텀'],
+        inputs: [
+          { id: 'title', label: '제목', required: true },
+          { id: 'withExtra', label: '별첨 포함', type: 'boolean' },
+        ],
+        files: [
+          { from: 'files/a.md', to: '{{title}}.md' },
+          { from: 'files/extra.md', to: '{{title}} 별첨.md', when: 'withExtra' },
+        ],
+        sectionNotes: [{ heading: '요약', note: '핵심 결정 3줄' }],
+      }),
+      'my/note/files/a.md': '# {{title}}\n{{#withExtra}}\n별첨 있음\n{{/withExtra}}\n',
+      'my/note/files/extra.md': '별첨 내용\n',
+    },
+    { source: 'workspace' },
+  );
+  expect(custom.problems).toEqual([]);
+  const merged = mergeKits(kits, custom.kits);
+  const overridden = findTemplate(merged, 'my/note')!;
+  expect(overridden.source).toBe('workspace');
+  expect(overridden.title).toBe('덮어쓴 메모');
+  expect(overridden.tags).toEqual(['회의', '커스텀']);
+  expect(overridden.sectionNotes).toEqual([{ heading: '요약', note: '핵심 결정 3줄' }]);
+  expect(validateTemplate(overridden)).toEqual([]);
+
+  expect(createDocuments(overridden, { title: '테스트', withExtra: 'false' }, { today })).toHaveLength(1);
+  expect(createDocuments(overridden, { title: '테스트', withExtra: 'true' }, { today })).toHaveLength(2);
+
+  const draft = extractTemplateDraft({ title: '주간 보고.md', markdown: '---\ntemplate: basic-kit/report@1\nauthor: kim\n---\n\n# {{title}}\n\n담당: {{owner}}\n' });
+  expect(draft.title).toBe('주간 보고');
+  expect(draft.inputs.map((i) => i.id)).toEqual(['title', 'owner']);
+  expect(draft.body).not.toContain('template:');
 });

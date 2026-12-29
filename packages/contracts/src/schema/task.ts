@@ -44,6 +44,8 @@ export const ContextItem = z.object({
   use: z.enum(['only', 'first']).nullable().default(null),
   /** 폴더일 때. 자료와 쪽의 수 */
   stats: SourceStats.nullable().default(null),
+  /** 블록으로 골랐을 때. 몇 개인지 */
+  blocks: z.int().positive().nullable().default(null),
   /** 찾아 바꾸기일 때. 찾을 말과 조건 */
   find: FindOptions.nullable().default(null),
 });

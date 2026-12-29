@@ -42,7 +42,7 @@ const back = async () => {
 
 it('수식과 다이어그램을 그리고, 형광펜과 콜아웃을 읽는다', async () => {
   await editor().locator('.dd-rendered-math .katex').waitFor();
-  await editor().locator('.dd-rendered-mathBlock .katex-display').waitFor();
+  await editor().locator('.dd-math .katex-display').waitFor();
   await editor().locator('.dd-rendered-diagram svg').waitFor();
   await editor().locator('mark', { hasText: '칠한 글' }).waitFor();
   await editor().locator('.dd-callout[data-callout="tip"]').getByText('접힌 글').waitFor();
@@ -138,4 +138,45 @@ it('글을 골라 형광펜을 칠하면 == ==로 저장되고 나머지는 그�
   await app.page.getByRole('button', { name: '형광펜' }).click();
   await until(() => expect(disk('모음.md')).toBe(NOTE.replace('값은', '==값==은')));
   expect(app.errors.filter((error) => !/Autofill|ERR_/.test(error))).toEqual([]);
+});
+
+it('BlockNote PDF 블록도 우리 렌더러로 적힌 쪽과 높이대로 그린다', async () => {
+  writeFileSync(join(app.vault, 'pdf블록.md'), ':::pdf {src="보고서.pdf" page="2" height="320"} :::\n');
+  await app.page.getByRole('treeitem', { name: /^pdf블록/ }).click();
+  const host = editor().locator('.dd-pdf-host');
+  await host.locator('.renderer-stage img, .renderer-stage canvas').first().waitFor();
+  expect(await host.locator('iframe').count()).toBe(0);
+  expect(await host.locator('.app-embed-pdf').evaluate((element) => (element as unknown as { offsetHeight: number }).offsetHeight)).toBe(320);
+  await until(async () => expect(await host.locator('input').first().inputValue()).toBe('2'));
+});
+
+it('PDF 블록을 넘겨 읽고 쪽을 적어 옮겨도 문서는 그대로다', async () => {
+  const before = disk('pdf블록.md');
+  const host = editor().locator('.dd-pdf-host');
+  const page = host.locator('input').first();
+  const stage = (await host.locator('.renderer-stage').boundingBox())!;
+  await app.page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+  for (let turn = 0; turn < 12; turn += 1) await app.page.mouse.wheel(0, 400);
+  await until(async () => expect(await page.inputValue()).not.toBe('2'));
+  await page.click();
+  await app.page.keyboard.press('Control+A');
+  await app.page.keyboard.press('Backspace');
+  await app.page.keyboard.type('1');
+  await app.page.keyboard.press('Enter');
+  await until(async () => expect(await page.inputValue()).toBe('1'));
+  // 저장은 글이 바뀐 뒤 잠깐 있다가 된다
+  await app.page.waitForTimeout(1500);
+  expect(disk('pdf블록.md')).toBe(before);
+  await app.page.screenshot({ path: 'out/e2e/pdf-block-read.png' });
+});
+
+it('한 문서에 같은 PDF를 여러 번 넣어도 모두 그려진다', async () => {
+  writeFileSync(join(app.vault, '두 번.md'), '![[보고서.pdf#height=200]]\n\n![[보고서.pdf#height=200]]\n\n:::pdf {src="보고서.pdf" height="200"} :::\n\n:::pdf {src="보고서.pdf" height="200"} :::\n');
+  await app.page.getByRole('treeitem', { name: /^두 번/ }).click();
+  await until(async () => expect(await editor().locator('.app-embed-pdf').count()).toBe(4));
+  for (const box of await editor().locator('.app-embed-pdf').all()) {
+    await box.scrollIntoViewIfNeeded();
+    await box.locator('.renderer-stage img, .renderer-stage canvas').first().waitFor();
+  }
+  await app.page.screenshot({ path: 'out/e2e/pdf-twice.png' });
 });

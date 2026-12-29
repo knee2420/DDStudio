@@ -112,8 +112,12 @@ export interface MenuItem {
   /** 이름 말고도 찾을 수 있는 말 */
   keywords: string[];
   run: (editor: DocumentEditor) => void;
-  /** 지금 블록을 바꿀 블록의 종류. 적으면 블록 전환 메뉴에도 나온다 */
-  turnInto?: string;
+  /** 지금 블록을 바꿀 블록의 종류. 적으면 블록 전환 메뉴에도 나온다. 감싸기처럼 종류만 바꿔서 안 되는 일은 함수로 적는다. 커서를 그 블록에 두고 부른다 */
+  turnInto?: string | ((editor: DocumentEditor) => void);
+  /** / 메뉴에 BlockNote의 항목이 이미 있으면 true */
+  isInSlashMenu?: boolean;
+  /** 앱이 넣어 준 기능이 있어야 하는 일이면, 지금 보일지 */
+  isShown?: (editor: DocumentEditor) => boolean;
   /** 고른 글자에도 할 수 있으면 true. 글자를 고르면 뜨는 메뉴에도 나온다 */
   onText?: boolean;
   /** 블록에 하는 일이면 true. 블록 손잡이(⋮⋮)의 메뉴에도 나온다 */

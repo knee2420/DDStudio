@@ -2,6 +2,7 @@ import { net, protocol } from 'electron';
 import { extname, join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { extensionOf } from '../../../base/common/path';
+import { MEDIA_TYPES } from '../../files/common/mediaTypes';
 import { WORKSPACE_SCHEME } from '../../files/common/files';
 import type { IFileHostService } from '../../files/node/fileService';
 import { isAppError } from '../../ipc/common/appError';
@@ -25,10 +26,6 @@ const POLICY = [
   "form-action 'none'",
 ].join('; ');
 
-const TYPES: Readonly<Record<string, string>> = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', svg: 'image/svg+xml',
-  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', pdf: 'application/pdf',
-};
 const PAGE_TYPES: Readonly<Record<string, string>> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm' };
 
 /** `app.whenReady()`보다 먼저 불러야 한다 */
@@ -58,7 +55,7 @@ export function serveApp(folder: string): void {
 export function serveWorkspaceFiles(files: IFileHostService): void {
   protocol.handle(WORKSPACE_SCHEME, async (request) => {
     const uri = decodeURIComponent(new URL(request.url).pathname).replace(/^\//, '');
-    const type = TYPES[extensionOf(uri)];
+    const type = MEDIA_TYPES[extensionOf(uri)];
     // 그림과 소리만 준다. HTML을 주면 이 주소로 스크립트가 돌 수 있다
     if (!type) return new Response(null, { status: 415 });
     try {

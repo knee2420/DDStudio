@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { EditorServices, Measure } from 'editor-blocknote';
 import type { Uri } from 'contracts';
+import type { ServicesAccessor } from '../../platform/instantiation/common/instantiation';
 import type { IDocumentWriting } from '../common/documentWriting';
 import type { ITextModel } from '../common/textModel';
 
@@ -38,6 +39,26 @@ export interface EditorPaneProps {
   onLayout(): void;
   /** 딸린 그림과 PDF의 크기. 아웃라인에만 있다 */
   fileDisplay?: 'title' | 'small' | 'large';
+  /** 설정 저장 등 앱 서비스가 필요한 편집기만 쓴다 */
+  services?: ServicesAccessor;
+}
+
+/** 이어진 블록들 */
+export interface PickedRun {
+  ids: readonly string[];
+  markdown: string;
+  text: string;
+  first: Element;
+  last: Element;
+  /** 똑같이 적힌 블록 가운데 몇 번째인지 */
+  nth: number;
+}
+/** 블록을 골라 둘 수 있는 편집기만 */
+export interface BlockPicker {
+  picked(): readonly string[];
+  read(ids: readonly string[]): readonly PickedRun[];
+  watch(listener: () => void): () => void;
+  clear(): void;
 }
 
 export interface EditorControls {
@@ -46,6 +67,7 @@ export interface EditorControls {
   find?(): void;
   /** 쓰는 자리에 글을 넣을 수 있는 편집기만 */
   writing?: IDocumentWriting;
+  blocks?: BlockPicker;
   /** 편집기 위에 놓을 것 */
   header?: ReactNode;
 }

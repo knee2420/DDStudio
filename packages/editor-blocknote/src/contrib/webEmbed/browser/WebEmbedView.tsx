@@ -1,10 +1,10 @@
 import { AddressButton, AddressHtml } from '../../../browser/AddressButton';
 import { blockWithView, updateProps, type BlockViewProps } from '../../../browser/blockView';
+import { OnDemandFrame } from '../../../browser/OnDemandFrame';
 import { addressRules } from '../../../common/blockSpec';
 import type { DocumentEditor } from '../../../common/DocumentEditor';
 import { isWebUrl } from '../../../common/webUrl';
 import { bookmarkConfig, embedConfig } from '../common/WebEmbed';
-import '../../../browser/media.css';
 import './webEmbedView.css';
 
 function BookmarkView({ block, editor }: BlockViewProps<typeof bookmarkConfig>) {
@@ -25,12 +25,7 @@ const frameUrl = (url: string) => url.replace(/^https?:\/\/(?:www\.)?vimeo\.com\
 const EmbedView = ({ block, editor }: BlockViewProps<typeof embedConfig>) => {
   const { url } = block.props;
   if (!url) return <AddressButton block={block} editor={editor} />;
-  return (
-    <div className="dd-media" data-media="embed">
-      {isWebUrl(url) && <iframe src={frameUrl(url)} title={url} loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" />}
-      <div className="dd-media-name">{url}</div>
-    </div>
-  );
+  return <OnDemandFrame src={isWebUrl(url) ? frameUrl(url) : undefined} address={url} openLabel="embed.open" services={editor.services} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" />;
 };
 
 /** 다른 프로그램에 붙이면 제목에 링크를 건다 */

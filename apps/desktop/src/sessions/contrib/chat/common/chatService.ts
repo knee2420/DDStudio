@@ -58,9 +58,17 @@ export const IComposerContext = createServiceIdentifier<IComposerContext>('compo
 /** state.context. 입력칸에 붙인 조각. 보내면 메시지로 옮겨 간다 */
 export interface IComposerContext {
   readonly items: IObservable<readonly ContextItem[]>;
+  /** 지금 문서에서 골라 둔 것. 고른 것을 따라 바뀌고, 말을 보내면 함께 간다 */
+  readonly picked: IObservable<readonly ContextItem[]>;
   /** 같은 자리를 또 붙이면 하나로 둔다 */
   add(item: NewContextItem): ContextItem;
   update(id: string, change: Partial<Pick<ContextItem, 'role' | 'use'>>): void;
   remove(id: string): void;
+  /** 고른 것을 조각으로 붙여 두고 선택을 푼다. 이어서 다른 곳을 더 고를 수 있다 */
+  keepPicked(change?: { id: string; role: ContextItem['role'] }): void;
+  dropPicked(): void;
+  /** 붙여 둔 것만 꺼낸다 */
   take(): ContextItem[];
+  /** 골라 둔 것을 꺼내고 선택을 푼다 */
+  takePicked(): ContextItem[];
 }

@@ -8,7 +8,7 @@ import { isOutline } from '../../../../editor/common/editorRegistry';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { errorTitle } from '../../../../platform/notification/common/notification';
-import { MARKDOWN_DRAG_TYPE } from '../../../../editor/browser/documentDrops';
+import { dragMarkdown } from '../../../../editor/browser/documentDrops';
 import { IDocumentIndex } from '../../../services/files/common/documentIndex';
 import { linkToDocument } from '../../../services/files/common/documentLinks';
 import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
@@ -59,13 +59,15 @@ function LinksOf({ uri }: { uri: Uri }) {
 
 function Links({ links: { from, to } }: { links: DocumentLinks }) {
   const commands = useService(ICommandService);
+  // 색인이 덜 되었으면 아직 못 찾은 것이지 없는 것이 아니다
+  const isReading = useObservable(useService(ISearchIndexService).status).phase === 'indexing';
   const found = [...new Set(to.flatMap((link) => link.uri ?? []))];
   const missing = [...new Set(to.filter((link) => link.uri === null).map((link) => link.target))];
   return (
     <>
       <section aria-label="이 문서를 이은 문서">
         <h4>이 문서를 이은 문서 <span className="app-count">{from.length}</span></h4>
-        {from.length === 0 && <p>아직 없습니다</p>}
+        {from.length === 0 && <p>{isReading ? '찾는 중입니다' : '아직 없습니다'}</p>}
         {from.map(({ uri, places }) => (
           <article key={uri}>
             <OpenButton uri={uri} />
@@ -96,7 +98,7 @@ function OpenButton({ uri }: { uri: Uri }) {
   const commands = useService(ICommandService);
   const documents = useService(IDocumentIndex);
   return (
-    <button type="button" className="app-link-name" title={uri} draggable onDragStart={({ dataTransfer }) => dataTransfer.setData(MARKDOWN_DRAG_TYPE, linkToDocument(documents, uri))} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
+    <button type="button" className="app-link-name" title={uri} draggable onDragStart={({ dataTransfer }) => dragMarkdown(dataTransfer, linkToDocument(documents, uri))} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
       {documentName(uri)} <small>{parentOf(uri)}</small>
     </button>
   );

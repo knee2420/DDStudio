@@ -1,53 +1,34 @@
 import { join } from 'node:path';
-import {
-  createBudgetWatcher,
-  createFlightRecorder,
-  createRouterSink,
-  createTelemetry,
-  redact,
-  type Attributes,
-  type FlightBundle,
-  type Processor,
-  type TelemetryRecord,
-} from 'telemetry';
-import { asyncContext, captureCpuProfile, createFileSink, sampleProcess, writeFlightBundle, type CapturedArtifact, type Reading } from 'telemetry/node';
-import { partOf, TELEMETRY_PARTS, toTelemetryService, type ITelemetryService, type TelemetryPartName } from '../common/telemetry';
-
-export interface ProcessMetricEntry {
-  type: string;
-  pid: number;
-  cpuPercent: number;
-  memoryMB: number;
-}
+import { createAggregator, createBudgetWatcher, createFlightRecorder, createRouterSink, createTelemetry, redact, type Attributes, type Processor, type TelemetryRecord } from 'telemetry';
+import { asyncContext, createCaptureStore, createFileSink, createIncidentCapture, sampleProcess, type Capture, type Reading } from 'telemetry/node';
+import { APP_SIGNALS } from '../common/signals';
+import { partOf, TELEMETRY_PARTS, toTelemetryService, type Diagnostics, type ITelemetryService, type TelemetryPartName } from '../common/telemetry';
+import { diagnose } from './diagnose';
 
 export interface TelemetryHostOptions {
   /** 이 안에 파트마다 폴더가 생긴다 */
   folder: string;
   /** 모든 줄에 적는 조건. 커밋, 켠 번호, 개발 서버인지 */
   attributes: Attributes;
-  /** Electron app.getAppMetrics() 등 모든 프로세스(Main·Renderer·GPU·Utility) 상태 읽기 */
-  readProcesses?: () => readonly ProcessMetricEntry[];
-  /** 프로세스 샘플링 주기(ms). 기본 5000ms */
-  processSampleMs?: number;
+  /** 앱의 프로세스마다 CPU와 메모리. Electron의 `app.getAppMetrics()` */
+  readProcesses?: () => Diagnostics['processes'];
 }
 
 export interface TelemetryHost {
   readonly service: ITelemetryService;
   /** 화면이 보낸 것을 받아 함께 남긴다 */
   receive(records: unknown): void;
-  /** 직전 30초 블랙박스 덤프를 incidents 폴더에 저장한다 */
-  dump(reason?: string, rendererBundle?: unknown): Promise<{ path: string; bytes: number; incidents: number }>;
-  /** 본체 V8 CPU 프로파일(.cpuprofile)을 채집한다 */
-  captureProfile(durationMs?: number): Promise<CapturedArtifact>;
-  /** 실시간 프로세스별 CPU/메모리 스냅샷 */
-  processSnapshot(): { processes: ProcessMetricEntry[]; mainHeapMB: number; mainRssMB: number; recentIncidents: number };
+  /** 직전 30초를 captures 폴더에 남긴다 */
+  capture(reason: string): Promise<Capture>;
+  captureCpu(durationMs?: number): Promise<Capture>;
+  diagnostics(): Diagnostics;
   /** 남은 것을 쓰고 닫는다 */
   dispose(): Promise<void>;
 }
 
 const hasFailed = (record: TelemetryRecord): boolean => (record.kind === 'span' ? record.status === 'error' : record.kind === 'log' && record.level === 'error');
 
-/** 레코드 1건이 저장될 파트 목록을 O(1)로 결정한다 */
+/** 기록 하나가 갈 파트. 실패는 제 파트와 errors에 모두 둔다 */
 function routesOf(record: TelemetryRecord): TelemetryPartName[] {
   if (record.kind === 'incident' || record.kind === 'profile') return ['incidents'];
   if (hasFailed(record)) {
@@ -65,88 +46,81 @@ const hideNames: Processor = (record) => {
   return { ...record, error: { type: 'AppError', message: '', stack } };
 };
 
-const MB = 1024 * 1024;
+/**
+ * 본체 쪽. 화면과 본체의 기록이 모두 여기로 모인다.
+ *
+ *   들어온 기록 → 가리기·조건 적기(한 번) → 파일(파트마다)
+ *                                        → 최근 30초(메모리)
+ *                                        → 기준 견주기 → 사건 → 심각하면 앞뒤를 captures에
+ */
+/** 하나라도 모르면 더하지 않는다. 모자란 합계는 줄어든 것처럼 보인다 */
+function privateTotal(processes: Diagnostics['processes']): number | null {
+  if (processes.length === 0 || processes.some(({ privateMB }) => privateMB === null)) return null;
+  return Math.round(processes.reduce((sum, { privateMB }) => sum + privateMB!, 0));
+}
 
-/** 본체 쪽. 단일 RouterSink + FlightRecorder + BudgetWatcher + ProcessSampler로 저부하 통합 수집한다 */
-export function createTelemetryHost({ folder, attributes, readProcesses, processSampleMs = 5000 }: TelemetryHostOptions): TelemetryHost {
+export function createTelemetryHost({ folder, attributes, readProcesses }: TelemetryHostOptions): TelemetryHost {
   const stamp: Processor = (record) => ({ ...record, attributes: { ...record.attributes, ...attributes } });
-  const recorder = createFlightRecorder({ windowMs: 30_000, maxRecords: 4_000 });
-  const router = createRouterSink<TelemetryPartName>({
-    id: 'parts-router',
-    flushMs: 1000,
-    batchSize: 500,
+  const recorder = createFlightRecorder();
+  const files = createRouterSink<TelemetryPartName>({
+    id: 'files',
     route: routesOf,
-    process: [hideNames, redact(), stamp],
     create: (part) => {
       const { maxMB, keep } = TELEMETRY_PARTS[part];
-      return createFileSink({ id: part, file: join(folder, part, 'records.jsonl'), maxBytes: maxMB * MB, keep });
+      return createFileSink({ id: part, file: join(folder, part, 'records.jsonl'), maxBytes: maxMB * 1024 * 1024, keep });
     },
   });
+  const telemetry = createTelemetry({ service: 'main', context: asyncContext(), process: [hideNames, redact(), stamp], sinks: [files, recorder.sink] });
 
-  const telemetry = createTelemetry({
-    service: 'main',
-    context: asyncContext(),
-    sinks: [router, recorder.sink],
-  });
+  const captures = createCaptureStore({ folder: join(folder, 'captures'), telemetry });
+  const incidentCapture = createIncidentCapture({ recorder, captures, onError: (error) => telemetry.log.warn('묶음을 쓰지 못했습니다', { reason: String(error) }) });
+  telemetry.addSink(
+    createBudgetWatcher(telemetry, {
+      signals: APP_SIGNALS,
+      explain: ({ at, durationMs = 0, ...record }) =>
+        recorder
+          .during(at, at + durationMs)
+          .filter(({ span }) => !('spanId' in record) || span.spanId !== record.spanId)
+          .slice(0, 5)
+          .map(({ span, overlapMs }) => ({ name: span.name, value: Math.round(overlapMs), unit: 'ms' })),
+      onIncident: incidentCapture.onIncident,
+    }),
+  );
 
-  const incidentsFolder = join(folder, 'incidents');
-  let lastAutoDumpAt = 0;
-  const budgetSink = createBudgetWatcher(telemetry, {
-    cooldownMs: 5_000,
-    onIncident: (inc) => {
-      if (inc.severity !== 'critical') return;
-      const now = Date.now();
-      // 심각 사건(critical)은 최소 30초 간격으로 블랙박스 덤프를 자동 보존한다
-      if (now - lastAutoDumpAt < 30_000) return;
-      lastAutoDumpAt = now;
-      void writeFlightBundle(incidentsFolder, recorder.snapshot(`auto-${inc.category}`), telemetry).catch(() => undefined);
-    },
-  });
-  telemetry.addSink(budgetSink);
-
-  const more = readProcesses
-    ? (): readonly Reading[] =>
-        readProcesses().flatMap(({ type, pid, cpuPercent, memoryMB }) => [
-          { name: 'process.cpu', value: Number(cpuPercent.toFixed(2)), unit: '%', attributes: { process_type: type, pid } },
-          { name: 'process.memory', value: Number(memoryMB.toFixed(1)), unit: 'MB', attributes: { process_type: type, pid } },
-        ])
-    : undefined;
-  const stopProcessSampler = sampleProcess(telemetry, { everyMs: processSampleMs, more });
-
-  const service = toTelemetryService(telemetry, {
-    dumpBundle: (reason) => recorder.snapshot(reason),
-  });
+  // 본체는 스스로 재는 값(process.*)이 더 자세하므로 뺀다. 혼자 쓰는 메모리만은 밖에서 재야 안다
+  const others = (): readonly Reading[] => {
+    const processes = readProcesses?.() ?? [];
+    const total = privateTotal(processes);
+    const readings = processes.flatMap(({ type, pid, cpuPercent, memoryMB, privateMB }): Reading[] => {
+      const from = { attributes: { process_type: type, pid } };
+      const own = privateMB === null ? [] : [{ name: 'process.private', value: Number(privateMB.toFixed(1)), unit: 'MB', ...from }];
+      return type === 'Browser' ? own : [{ name: 'process.cpu', value: Number(cpuPercent.toFixed(2)), unit: '%', ...from }, { name: 'process.memory', value: Number(memoryMB.toFixed(1)), unit: 'MB', ...from }, ...own];
+    });
+    return total === null ? readings : [...readings, { name: 'process.private_total', value: total, unit: 'MB', attributes: { processes: processes.length } }];
+  };
+  const stopSampling = sampleProcess(telemetry, { attributes: { process_type: 'Browser', pid: process.pid }, more: others });
+  const service = toTelemetryService(telemetry, createAggregator(telemetry));
 
   return {
     service,
-    // 내부 렌더러 IPC는 trusted fast-path로 메인 이벤트 루프의 동기 Zod 파싱 부하를 피한다
+    // 우리 화면이 만든 것이라 모양만 빠르게 본다
     receive: (records) => void telemetry.receive(records, { trusted: true }),
-    async dump(reason = 'manual', rendererBundle = null) {
-      const mainBundle = recorder.snapshot(reason);
-      const merged: FlightBundle =
-        rendererBundle && typeof rendererBundle === 'object' && Array.isArray((rendererBundle as FlightBundle).records)
-          ? {
-              ...mainBundle,
-              records: [...mainBundle.records, ...(rendererBundle as FlightBundle).records].sort((a, b) => a.at - b.at),
-              recordCount: mainBundle.recordCount + (rendererBundle as FlightBundle).records.length,
-              incidents: [...mainBundle.incidents, ...((rendererBundle as FlightBundle).incidents ?? [])],
-            }
-          : mainBundle;
-      const saved = await writeFlightBundle(incidentsFolder, merged, telemetry);
-      return { path: saved.path, bytes: saved.bytes, incidents: merged.incidents.length };
-    },
-    captureProfile: (durationMs = 5000) => captureCpuProfile({ durationMs, folder: incidentsFolder, telemetry }),
-    processSnapshot() {
-      const { rss, heapUsed } = process.memoryUsage();
+    capture: (reason) => captures.saveBundle(recorder.snapshot(reason)),
+    captureCpu: (durationMs) => captures.captureCpu(durationMs),
+    diagnostics: () => {
+      const processes = readProcesses?.() ?? [];
       return {
-        processes: readProcesses ? [...readProcesses()] : [],
-        mainHeapMB: Number((heapUsed / MB).toFixed(1)),
-        mainRssMB: Number((rss / MB).toFixed(1)),
-        recentIncidents: recorder.recentIncidents(20).length,
+        ...diagnose(recorder.recent()),
+        mainMemoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+        processes,
+        privateMemoryMB: privateTotal(processes),
+        dropped: telemetry.status().reduce((sum, { dropped }) => sum + dropped, 0),
       };
     },
     async dispose() {
-      stopProcessSampler();
+      stopSampling();
+      await service.flush();
+      await incidentCapture.dispose();
       await telemetry.dispose();
     },
   };

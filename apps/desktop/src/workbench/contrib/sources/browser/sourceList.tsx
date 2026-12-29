@@ -1,5 +1,6 @@
 import { Button } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
+import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
@@ -15,22 +16,22 @@ export function SourceList() {
   const commands = useService(ICommandService);
   const notifications = useService(INotificationService);
   const outside = useObservable(sources.outside);
-  const [over, setOver] = useState(false);
+  const over = useDragOver();
   const [removing, setRemoving] = useState<string | null>(null);
   return (
     <details
       className="app-source-list"
       open
-      data-over={over || undefined}
+      data-over={over.isOver || undefined}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes('Files')) return;
         event.preventDefault();
-        setOver(true);
+        over.enter();
       }}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={over.leave}
       onDrop={(event) => {
         event.preventDefault();
-        setOver(false);
+        over.end();
         void sources.add([...event.dataTransfer.files]).catch((error: unknown) => notifications.error(error, '자료를 넣지 못했습니다'));
       }}
     >

@@ -27,8 +27,8 @@ import { ISecretStorage } from '../../platform/secrets/common/secrets';
 import { SecretStorageMainService } from '../../platform/secrets/electron-main/secretStorageMainService';
 import { IDatabase } from '../../platform/storage/common/storage';
 import { openDatabase } from '../../platform/storage/node/databaseService';
-import { setStorageTelemetry } from '../../platform/storage/node/recordStore';
-import { APP_FLOW, AppendTelemetry, AppShown, CaptureCpuProfile, createIpcMeter, DumpTelemetry, GetProcessSnapshot, ITelemetryService, NoTelemetry } from '../../platform/telemetry/common/telemetry';
+import { measureRecords } from '../../platform/storage/node/measuredRecords';
+import { APP_FLOW, AppendTelemetry, AppShown, CaptureCpuProfile, createIpcMeter, GetDiagnostics, ITelemetryService, NoTelemetry, SaveCapture } from '../../platform/telemetry/common/telemetry';
 import type { TelemetryHost } from '../../platform/telemetry/node/telemetryHostService';
 import { IUtilityProcess } from '../../platform/utilityProcess/node/utilityProcess';
 import { UtilityProcessMainService } from '../../platform/utilityProcess/electron-main/utilityProcessMainService';
@@ -47,7 +47,6 @@ export class Application {
     const log = new FileLogService(environment.logPath);
     const startedAt = Date.now();
     const telemetry = await this.startTelemetry(environment.telemetryPath);
-    setStorageTelemetry(telemetry);
     const unexpected = (error: unknown) => {
       log.error('받는 곳이 없는 실패', error);
       telemetry.log.error('받는 곳이 없는 실패', error);
@@ -78,25 +77,16 @@ export class Application {
     const ipc = this.store.add(new IpcMainService(createIpcMeter(telemetry)));
     ipc.on(AppendTelemetry, ({ records }) => this.telemetryHost?.receive(records));
     ipc.on(AppShown, () => telemetry.flows.finish(APP_FLOW));
-    ipc.handle(DumpTelemetry, async ({ reason, rendererBundle }) => {
-      if (!this.telemetryHost) return { path: '', bytes: 0, incidents: 0 };
-      return this.telemetryHost.dump(reason, rendererBundle);
-    });
-    ipc.handle(CaptureCpuProfile, async ({ durationMs }) => {
-      if (!this.telemetryHost) return { path: '', durationMs: 0, bytes: 0 };
-      return this.telemetryHost.captureProfile(durationMs);
-    });
-    ipc.handle(GetProcessSnapshot, () => {
-      if (!this.telemetryHost) return { processes: [], mainHeapMB: 0, mainRssMB: 0, recentIncidents: 0 };
-      return this.telemetryHost.processSnapshot();
-    });
+    ipc.handle(SaveCapture, async ({ reason }) => ({ capture: (await this.telemetryHost?.capture(reason)) ?? null }));
+    ipc.handle(CaptureCpuProfile, async ({ durationMs }) => ({ capture: (await this.telemetryHost?.captureCpu(durationMs)) ?? null }));
+    ipc.handle(GetDiagnostics, () => ({ diagnostics: this.telemetryHost?.diagnostics() ?? null }));
     const preparing = opening.start('app.services');
     const services = this.store.add(
       new InstantiationService(getSingletonServices(), [
         [IEnvironmentService, environment],
         [ILogService, log],
         [ITelemetryService, telemetry],
-        [IDatabase, this.database],
+        [IDatabase, measureRecords(this.database, telemetry)],
         [IWindowChannel, ipc],
         [IAgentRelay, ipc.agentRelay],
         [INativeHost, new NativeHostMainService()],
@@ -143,8 +133,9 @@ export class Application {
           pid: metric.pid,
           cpuPercent: metric.cpu.percentCPUUsage,
           memoryMB: metric.memory.workingSetSize / 1024,
+          // Windows에서만 알려 준다
+          privateMB: metric.memory.privateBytes === undefined ? null : metric.memory.privateBytes / 1024,
         })),
-      processSampleMs: 5000,
     });
     return this.telemetryHost.service;
   }

@@ -20,6 +20,7 @@ import { ThemeSetting } from './actions/layoutActions';
 import { Icon } from './icons';
 import { ILayoutService } from './layout';
 import { isMac } from './menuItems';
+import { isDropClaimed } from '../../base/browser/dropClaims';
 import { findTabDrop, type TabDropPlace } from '../common/tabDrops';
 import { getOverlays } from './overlays';
 import { UpgradeDialog } from './parts/dialogs/upgradeDialog';
@@ -83,7 +84,7 @@ function Shell() {
     [layout],
   );
   useEffect(() => void services.get(IWorkspaceService).restore(), [services]);
-  const externalDrop = useMemo(() => ({ accepts: (data: DataTransfer) => findTabDrop(data) !== undefined, onDrop: (data: DataTransfer, to: TabDropPlace) => { const found = findTabDrop(data); if (found) void found.open(services, data.getData(found.type), to); } }), [services]);
+  const externalDrop = useMemo(() => ({ accepts: (event: DragEvent) => event.dataTransfer !== null && findTabDrop(event.dataTransfer) !== undefined && !isDropClaimed(event), onDrop: (data: DataTransfer, to: TabDropPlace) => { const found = findTabDrop(data); if (found) void found.open(services, data.getData(found.type), to); } }), [services]);
   return (
     <WorkspaceShell
       className="app-shell"
@@ -128,7 +129,7 @@ function EmptyTabs() {
     </div>
   );
 }
-const EMPTY_ACTIONS = ['files.newDocument', 'files.newOutline', 'palette.showFiles', 'palette.showCommands', 'tab.reopen'];
+const EMPTY_ACTIONS = ['files.newDocument', 'files.newOutline', 'template.open', 'palette.showFiles', 'palette.showCommands', 'tab.reopen'];
 
 /** 작업 폴더가 없을 때 */
 function Welcome() {

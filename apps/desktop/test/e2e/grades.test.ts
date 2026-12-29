@@ -19,6 +19,7 @@ const ENTRY: Record<Feature, string | null> = {
   reader: '자료 요약',
   webViewer: '웹 보기',
   office: null, // 파일을 열 때. formats가 본다
+  convert: null, // 파일 목록의 메뉴. fileConversion이 본다
   scaffold: '목차를 아웃라인으로 보내기',
   noteGraph: '그래프 보기',
   export: '내보내기…',
@@ -99,6 +100,7 @@ it('화면을 거치지 않고 본체에 바로 적어도 등급을 따른다', 
     ['library', 'workbench.library.save', { records: [{ documentSourceId: 'src_1', uri: '글.md', kind: 'web', title: '자료', url: 'https://example.org/', createdAt: now, updatedAt: now }] }],
     ['export', 'workbench.export.preview', { document: { title: '글', chapters: [{ uri: '글.md', title: '글', markdown: '# 글' }], paper: 'A4', contents: false } }],
     ['templates', 'workbench.templates.create', { templateId: 'x', values: {}, folder: '', today: '2026-12-29' }],
+    ['convert', 'workbench.files.convert', { uri: '글.csv' }],
     ['citations', 'workbench.citations.search', { query: 'x', openAccessOnly: false }],
   ];
   await signIn('무료');

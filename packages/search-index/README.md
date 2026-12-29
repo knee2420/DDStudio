@@ -23,6 +23,7 @@ await index.open();
 | 찾기 칸에 적은 말로 찾기 | `query({ text })`. 낱말은 모두 든 글만, `-뺄말`, `"그대로"`, `tag:` `path:` `file:` |
 | 쓰인 태그 | `tags()` |
 | 이 글을 이은 글, 이 글이 이은 글 | `backlinks(path)`, `links(path)` |
+| 색인이 덜 되었을 때 된 만큼 먼저 | `backlinks(path, { partial: true })`. `links`, `allLinks`, `brokenLinks`, `tags`도 같다. 더 찾으면 `onDidChangeLinks`로 알린다 |
 | 끊긴 링크, 태그 | `brokenLinks()`, `tagged(tag)` |
 | 바뀐 파일 다시 보기 | `refresh(paths)` |
 | 이름을 바꾸면 고칠 곳 | `planMove(moves)`로 계획하고 `rewriteLinks(text, extract, replace)`로 고친다 |

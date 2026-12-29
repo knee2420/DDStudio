@@ -6,6 +6,7 @@ export default packageBoundaries({
   layers: {
     contract: { path: 'src/contract' },
     core: { path: 'src/core', uses: ['contract'], modules: ['fflate'] },
+    adapter: { path: 'src/adapter', uses: ['contract', 'core'] },
   },
-  entries: { index: { path: 'src/index.ts', uses: ['contract', 'core'] } },
+  entries: { index: { path: 'src/index.ts', uses: ['contract', 'core', 'adapter'] }, formats: { path: 'src/formats.ts', uses: ['core'] } },
 });

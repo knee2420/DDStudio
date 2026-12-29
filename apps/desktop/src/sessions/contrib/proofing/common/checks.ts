@@ -1,9 +1,11 @@
 import { Anchor, Uri } from 'contracts';
 import { z } from 'zod';
+import { Emitter } from '../../../../base/common/event';
 import { hashText } from '../../../../base/common/ids';
 import { findQuote, quoteAt } from '../../../../editor/common/anchors';
 import { splitText } from '../../../../editor/common/documentText';
 import { defineCommand } from '../../../../platform/commands/common/commands';
+import type { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation';
 import { defineRecords } from '../../../../platform/storage/common/records';
 
 export const PROOF_VIEW = 'proofing';
@@ -51,7 +53,25 @@ export function registerProofCheck(check: ProofCheck): void {
   if (checks.has(check.id)) throw new Error(`검토의 갈래가 겹칩니다: ${check.id}`);
   checks.set(check.id, check);
 }
-export const getProofChecks = (): ProofCheck[] => [...checks.values()].sort((a, b) => a.order - b.order);
+export type DynamicProofCheckProvider = (accessor: ServicesAccessor, uri: Uri, text: string) => ProofCheck | null;
+const dynamicChecks: DynamicProofCheckProvider[] = [];
+const checksChanged = new Emitter<void>();
+export const onDidChangeProofChecks = checksChanged.event;
+export const notifyProofChecksChanged = (): void => checksChanged.fire();
+export function registerDynamicProofCheck(provider: DynamicProofCheckProvider): void {
+  dynamicChecks.push(provider);
+  checksChanged.fire();
+}
+export function getProofChecks(accessor?: ServicesAccessor, uri?: Uri, text?: string): ProofCheck[] {
+  const list = [...checks.values()];
+  if (accessor && uri !== undefined && text !== undefined) {
+    for (const provide of dynamicChecks) {
+      const check = provide(accessor, uri, text);
+      if (check && !list.some((each) => each.id === check.id)) list.push(check);
+    }
+  }
+  return list.sort((a, b) => a.order - b.order);
+}
 
 export interface ProofBlock {
   hash: string;

@@ -1,5 +1,9 @@
 .dd-footnote-reference {
   color: var(--dd-accent);
+  cursor: pointer;
+}
+.dd-footnote-reference:hover {
+  text-decoration: underline;
 }
 .dd-footnote {
   position: relative;
@@ -15,4 +19,21 @@
 }
 .dd-footnote .bn-block-group {
   margin-inline-start: 0;
+}
+.dd-footnote-content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.dd-footnote-content:has(.ProseMirror-trailingBreak:only-child)::after,
+.dd-footnote-content:empty::after {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  color: var(--dd-placeholder);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+.dd-footnote > .bn-block > .bn-block-content[data-content-type='footnote']::after {
+  content: none;
 }

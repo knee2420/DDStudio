@@ -1,13 +1,5 @@
-import {
-  createMetricAggregator,
-  type FlightBundle,
-  type IncidentInput,
-  type Logger,
-  type Measurement,
-  type MeasureOptions,
-  type Measures,
-  type Telemetry,
-} from 'telemetry';
+// 재지 않는 앱도 이 파일을 읽는다. 재는 도구는 모양(type)만 가져온다
+import type { Aggregator, Logger, Measurement, MeasureOptions, Measures, Telemetry } from 'telemetry';
 import { z } from 'zod';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier } from '../../instantiation/common/instantiation';
@@ -46,13 +38,13 @@ export const TELEMETRY_PARTS = {
   ipc: { maxMB: 10, keep: 2 },
   /** 에이전트에게 맡긴 일, 모델 부르기, 도구. 시킨 말과 답은 남기지 않는다 */
   agent: { maxMB: 5, keep: 3 },
-  /** 화면이 멈칫한 때(LoAF)와 누른 뒤 반응(INP) */
+  /** 화면이 멈칫한 때와 누른 뒤 반응 */
   web: { maxMB: 3, keep: 3 },
-  /** 렌더러 FPS, 프레임 p95, React 커밋, DOM/앵커/데코레이션 폭주 */
+  /** 그리는 간격, React 화면 갱신, 자리 다시 재기 */
   render: { maxMB: 5, keep: 3 },
-  /** Main · Renderer · GPU · Utility 프로세스 CPU, 메모리, GC, 이벤트 루프 지연 */
+  /** 프로세스마다의 CPU와 메모리, 본체가 멈춘 시간 */
   process: { maxMB: 5, keep: 3 },
-  /** 성능 예산 위반 사건, 블랙박스 덤프·CPU 프로파일 참조 */
+  /** 기준을 넘은 일. 그때의 묶음과 프로파일은 captures 폴더에 있다 */
   incidents: { maxMB: 3, keep: 5 },
   /** 모든 파트의 실패. 잰 것이면 제 파트에도 남는다 */
   errors: { maxMB: 3, keep: 5 },
@@ -88,59 +80,25 @@ export const WORKSPACE_FLOW = 'workspace';
 export const agentFlow = (taskId: string): string => `agent:${taskId}`;
 export const documentFlow = (uri: string): string => `document:${uri}`;
 
-export interface LiveTelemetrySnapshot {
-  enabled: boolean;
-  fps: number;
-  frameP50Ms: number;
-  frameP95Ms: number;
-  frameMaxMs: number;
-  jankFrames: number;
-  droppedFrames: number;
-  heapMB: number | null;
-  domNodes: number;
-  topRegions: readonly { id: string; commits: number; p95Ms: number; maxMs: number; totalMs: number }[];
-  recentIncidents: readonly { at: number; name: string; severity: 'warn' | 'critical'; value: number; threshold: number; unit: string }[];
-  runningSpans: readonly { name: string; elapsedMs: number }[];
-}
-
-const EMPTY_SNAPSHOT: LiveTelemetrySnapshot = {
-  enabled: false,
-  fps: 0,
-  frameP50Ms: 0,
-  frameP95Ms: 0,
-  frameMaxMs: 0,
-  jankFrames: 0,
-  droppedFrames: 0,
-  heapMB: null,
-  domNodes: 0,
-  topRegions: [],
-  recentIncidents: [],
-  runningSpans: [],
-};
-
 /**
- * 걸린 시간, 성능 지표, 사건, 실패를 남긴다. 꺼져 있으면 하던 일만 그대로 한다.
- * 문서의 글, 파일의 이름과 경로는 넘기지 않는다
+ * 걸린 시간, 값, 실패를 남긴다. 꺼져 있으면 하던 일만 그대로 한다.
+ * 문서의 글, 파일의 이름과 경로는 넘기지 않는다. 남기는 이름은 `signals.ts`에 등록한다
  */
 export const ITelemetryService = createServiceIdentifier<ITelemetryService>('telemetryService');
 export interface ITelemetryService extends Measures {
   readonly enabled: boolean;
   readonly log: Logger;
   readonly flows: TelemetryFlows;
+  /** 한때의 값 하나 */
   metric(name: string, value: number, unit?: string, attributes?: Readonly<Record<string, unknown>>): void;
-  /** 고빈도 측정값을 시간 창으로 압축 집계해 남긴다 */
-  observe(name: string, value: number, unit?: string, attributes?: Readonly<Record<string, unknown>>): void;
-  /** 고빈도 횟수를 시간 창으로 합산해 남긴다 */
-  count(name: string, delta?: number, unit?: string, attributes?: Readonly<Record<string, unknown>>): void;
-  incident(input: IncidentInput): void;
-  /** React <Profiler onRender> 콜백 */
-  onReactRender(id: string, phase: 'mount' | 'update' | 'nested-update', actualDuration: number, baseDuration: number): void;
-  /** Observable·Decoration·Anchor 등 고빈도 재계산 버스트 계측 */
-  recordBurst(name: string, durationMs: number, attributes?: Readonly<Record<string, unknown>>): void;
-  /** 인앱 실시간 Perf HUD 스냅샷 */
-  liveSnapshot(): LiveTelemetrySnapshot;
-  /** 직전 30초 블랙박스 덤프 추출 */
-  dumpBundle(reason?: string): FlightBundle | null;
+  /** 자주 일어나는 일. 2초씩 모아 한 줄로 남긴다 */
+  readonly observe: Aggregator['observe'];
+  /** 자주 일어나는 일의 횟수. 2초씩 더해 한 줄로 남긴다 */
+  readonly count: Aggregator['count'];
+  /** React의 `<Profiler onRender>`에 그대로 넘긴다 */
+  readonly onReactRender: (id: string, phase: string, actualMs: number, baseMs: number) => void;
+  /** 모으던 것까지 지금 남긴다 */
+  flush(): Promise<void>;
 }
 
 /** 끝나지 않는 흐름을 이만큼 뒤에 놓는다. 끝을 알려 줄 화면이 닫혀 있을 때다 */
@@ -150,18 +108,10 @@ export interface FlowOptions {
   /** 끝내기 전에 기다릴 것 */
   settled?: () => Promise<void>;
   onFinish?: (key: string) => void;
-  onReactRender?: ITelemetryService['onReactRender'];
-  recordBurst?: ITelemetryService['recordBurst'];
-  liveSnapshot?: () => LiveTelemetrySnapshot;
-  dumpBundle?: (reason?: string) => FlightBundle | null;
 }
 
-/** 재는 도구 위에 흐름과 창 집계기를 얹는다 */
-export function toTelemetryService(
-  telemetry: Pick<Telemetry, keyof Measures | 'log' | 'metric' | 'incident'>,
-  { settled = async () => undefined, onFinish, onReactRender, recordBurst, liveSnapshot, dumpBundle }: FlowOptions = {},
-): ITelemetryService {
-  const aggregator = createMetricAggregator(telemetry, { windowMs: 2000 });
+/** 재는 도구에 흐름과 모으기를 얹는다 */
+export function toTelemetryService(telemetry: Pick<Telemetry, keyof Measures | 'log' | 'metric' | 'flush'>, aggregator: Aggregator, { settled = async () => undefined, onFinish }: FlowOptions = {}): ITelemetryService {
   const live = new Map<string, { measurement: Measurement; timer: ReturnType<typeof setTimeout> | undefined }>();
   const take = (key: string): Measurement | undefined => {
     const flow = live.get(key);
@@ -201,14 +151,14 @@ export function toTelemetryService(
     measureStream: telemetry.measureStream,
     start: telemetry.start,
     flows,
-    metric: telemetry.metric,
+    metric: (name, value, unit, attributes) => telemetry.metric(name, value, unit, attributes),
     observe: aggregator.observe,
     count: aggregator.count,
-    incident: telemetry.incident,
-    onReactRender: onReactRender ?? nothing,
-    recordBurst: recordBurst ?? ((name, durationMs, attributes) => aggregator.observe(name, durationMs, 'ms', attributes)),
-    liveSnapshot: liveSnapshot ?? (() => ({ ...EMPTY_SNAPSHOT, enabled: true })),
-    dumpBundle: dumpBundle ?? (() => null),
+    onReactRender: (id, phase, actualMs, baseMs) => aggregator.observe('render.commit_ms', actualMs, { by: { id }, about: { phase, base_ms: Number(baseMs.toFixed(2)) } }),
+    flush() {
+      aggregator.flush();
+      return telemetry.flush();
+    },
   };
 }
 
@@ -233,11 +183,8 @@ export class NoTelemetry implements ITelemetryService {
   readonly metric = nothing;
   readonly observe = nothing;
   readonly count = nothing;
-  readonly incident = nothing;
   readonly onReactRender = nothing;
-  readonly recordBurst = nothing;
-  readonly liveSnapshot = () => EMPTY_SNAPSHOT;
-  readonly dumpBundle = () => null;
+  readonly flush = async () => undefined;
 }
 registerSingleton(ITelemetryService, NoTelemetry, []);
 
@@ -245,42 +192,35 @@ registerSingleton(ITelemetryService, NoTelemetry, []);
 export const AppendTelemetry = defineNotice('telemetry.append', { records: z.array(z.unknown()) });
 /** 앱을 켠 뒤 쓸 수 있는 화면이 보였다 */
 export const AppShown = defineNotice('telemetry.appShown', {});
-/** 블랙박스 30초 덤프를 파일로 저장한다 */
-export const DumpTelemetry = defineRequest(
-  'telemetry.dump',
-  { reason: z.string().default('manual'), rendererBundle: z.unknown().nullable().default(null) },
-  { path: z.string(), bytes: z.number(), incidents: z.number() },
-);
-/** 본체 V8 CPU 프로파일(.cpuprofile)을 채집한다 */
-export const CaptureCpuProfile = defineRequest(
-  'telemetry.cpuProfile',
-  { durationMs: z.number().int().positive().max(30_000).default(5000) },
-  { path: z.string(), durationMs: z.number(), bytes: z.number() },
-);
-/** 인앱 Perf HUD용 프로세스별 CPU/메모리 실시간 스냅샷 */
-export const GetProcessSnapshot = defineRequest(
-  'telemetry.processSnapshot',
-  {},
-  {
-    processes: z.array(z.object({ type: z.string(), pid: z.number(), cpuPercent: z.number(), memoryMB: z.number() })),
-    mainHeapMB: z.number(),
-    mainRssMB: z.number(),
-    recentIncidents: z.number(),
-  },
-);
+/** 직전 30초를 파일로 남긴다. 재고 있지 않으면 null */
+export const SaveCapture = defineRequest('telemetry.capture', { reason: z.string().default('manual') }, { capture: z.object({ path: z.string(), bytes: z.number() }).nullable() });
+/** 본체의 CPU 프로파일을 남긴다. 재고 있지 않으면 null */
+export const CaptureCpuProfile = defineRequest('telemetry.cpuProfile', { durationMs: z.number().int().positive().max(30_000).default(5000) }, { capture: z.object({ path: z.string(), bytes: z.number() }).nullable() });
+
+const Level = z.enum(['warn', 'critical']).nullable();
+const Diagnostics = z.object({
+  /** 쓰는 동안만 잰다. 요즘 쓰지 않았으면 null */
+  frames: z.object({ fps: z.number(), fpsLevel: Level, p95Ms: z.number(), p95Level: Level, late: z.number(), missed: z.number() }).nullable(),
+  heapMB: z.number().nullable(),
+  domNodes: z.number().nullable(),
+  mainMemoryMB: z.number(),
+  /** memoryMB에는 프로세스들이 함께 쓰는 몫이 겹쳐 든다. 모두 더하려면 privateMB로 */
+  processes: z.array(z.object({ type: z.string(), pid: z.number(), cpuPercent: z.number(), memoryMB: z.number(), privateMB: z.number().nullable() })),
+  /** 앱만 쓰는 메모리를 모두 더한 것. 알 수 없는 운영체제면 null */
+  privateMemoryMB: z.number().nullable(),
+  /** 화면의 영역마다 다시 그리는 데 쓴 시간. 많이 쓴 것이 앞 */
+  regions: z.array(z.object({ id: z.string(), commits: z.number(), p95Ms: z.number(), maxMs: z.number(), totalMs: z.number() })),
+  incidents: z.array(z.object({ at: z.number(), name: z.string(), severity: z.enum(['warn', 'critical']), value: z.number(), unit: z.string() })),
+  /** 남기지 못하고 버린 기록 */
+  dropped: z.number(),
+});
+export type Diagnostics = z.infer<typeof Diagnostics>;
+/** 진단 창이 보는 요즘의 상태. 재고 있지 않으면 null */
+export const GetDiagnostics = defineRequest('telemetry.diagnostics', {}, { diagnostics: Diagnostics.nullable() });
 /** 화면의 주소에 붙는 이름. 있으면 재고, 값은 앱 켜기에 잇는 이음표다 */
 export const TELEMETRY_PARAM = 'telemetry';
 
-let activeTelemetry: ITelemetryService | null = null;
-/** 현재 프로세스의 활성 telemetry를 등록한다 (React Context 밖의 핫 패스 계측용) */
-export function setActiveTelemetry(telemetry: ITelemetryService | null): void {
-  activeTelemetry = telemetry;
-}
-export function getActiveTelemetry(): ITelemetryService | null {
-  return activeTelemetry;
-}
-
-/** 대용량 페이로드 추정 (초저부하 얕은 검사: Uint8Array·긴 문자열·큰 배열만 빠르게 산출) */
+/** 크기를 어림잡는다. 다 세면 그것이 느린 일이 되므로 앞의 몇 개와 얕은 곳만 본다 */
 function roughBytes(value: unknown, depth = 0): number {
   if (value === null || value === undefined || depth > 2) return 0;
   if (typeof value === 'string') return value.length * 2;
@@ -299,43 +239,25 @@ function roughBytes(value: unknown, depth = 0): number {
   return 8;
 }
 
-/** 통로의 부탁마다 부른 쪽과 맡은 쪽을 하나의 흐름으로 재고, 2초 창으로 IPC 폭주율과 대용량 페이로드를 감시한다 */
+const RATE_WINDOW_MS = 2000;
+const LARGE_BYTES = 64 * 1024;
+
+/** 통로의 부탁마다 부른 쪽과 맡은 쪽을 하나의 흐름으로 잰다. 한꺼번에 몰리는지와 큰 답도 본다 */
 export function createIpcMeter(telemetry: ITelemetryService): IpcMeter | undefined {
   if (!telemetry.enabled) return undefined;
-  let windowCalls = 0;
-  const channelCounts = new Map<string, number>();
-  const RATE_WINDOW_MS = 2000;
-  const timer = setInterval(() => {
-    if (windowCalls === 0) return;
-    const rate = Number((windowCalls / (RATE_WINDOW_MS / 1000)).toFixed(1));
-    let topChannel = '';
-    let topCount = 0;
-    for (const [ch, count] of channelCounts) {
-      if (count > topCount) {
-        topChannel = ch;
-        topCount = count;
-      }
-    }
-    telemetry.metric('ipc.rate', rate, 'req/s', { top_channel: topChannel, top_count: topCount, channels: channelCounts.size });
-    windowCalls = 0;
-    channelCounts.clear();
-  }, RATE_WINDOW_MS);
-  (timer as { unref?: () => void }).unref?.();
-
-  const recordChannel = (name: string) => {
-    windowCalls += 1;
-    channelCounts.set(name, (channelCounts.get(name) ?? 0) + 1);
+  const calls = new Map<string, number>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const report = () => {
+    timer = undefined;
+    const [top] = [...calls].sort((a, b) => b[1] - a[1]);
+    const total = [...calls.values()].reduce((sum, count) => sum + count, 0);
+    telemetry.metric('ipc.rate', total / (RATE_WINDOW_MS / 1000), 'req/s', { top_channel: top?.[0], top_count: top?.[1], channels: calls.size });
+    calls.clear();
   };
-
-  const withCode = async <T>(name: string, direction: 'call' | 'handle', measurement: Measurement, work: Promise<T>): Promise<T> => {
+  const withCode = async <T>(measurement: Measurement, work: Promise<T>, onResult?: (result: T) => void): Promise<T> => {
     try {
       const result = await work;
-      const bytes = roughBytes(result);
-      if (bytes >= 64 * 1024) {
-        const kb = Number((bytes / 1024).toFixed(1));
-        measurement.set({ payload_kb: kb });
-        telemetry.metric('ipc.payload_kb', kb, 'KB', { channel: name, direction });
-      }
+      onResult?.(result);
       return result;
     } catch (error) {
       if (error instanceof AppError) measurement.set({ error_code: error.code });
@@ -343,10 +265,21 @@ export function createIpcMeter(telemetry: ITelemetryService): IpcMeter | undefin
     }
   };
   return {
-    call: (name, work) => {
-      recordChannel(name);
-      return telemetry.measure(`ipc.call.${name}`, (measurement) => withCode(name, 'call', measurement, work(measurement.carrier())));
+    call(name, work) {
+      calls.set(name, (calls.get(name) ?? 0) + 1);
+      if (timer === undefined) {
+        timer = setTimeout(report, RATE_WINDOW_MS);
+        (timer as { unref?: () => void }).unref?.();
+      }
+      return telemetry.measure(`ipc.call.${name}`, (measurement) => withCode(measurement, work(measurement.carrier())));
     },
-    handle: (name, carrier, work) => telemetry.measure(`ipc.handle.${name}`, { parent: carrier ?? null }, (measurement) => withCode(name, 'handle', measurement, work())),
+    handle: (name, carrier, work) =>
+      telemetry.measure(`ipc.handle.${name}`, { parent: carrier ?? null }, (measurement) =>
+        withCode(measurement, work(), (result) => {
+          // 답을 만든 쪽에서만 센다. 받는 쪽도 세면 하나가 둘이 된다
+          const bytes = roughBytes(result);
+          if (bytes >= LARGE_BYTES) telemetry.metric('ipc.payload_kb', Math.round(bytes / 1024), 'KB', { channel: name });
+        }),
+      ),
   };
 }

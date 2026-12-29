@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 const styles = import.meta.glob<string>('../src/**/*.css', { query: '?raw', import: 'default', eager: true });
-const sources = import.meta.glob<string>('../src/**/browser/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
+const sources = import.meta.glob<string>('../src/**/browser/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
 const TOKENS = '../src/browser/tokens.css';
 const tokens = styles[TOKENS];
 const rules = Object.entries(styles).filter(([path]) => path !== TOKENS);
@@ -25,7 +25,7 @@ test('색과 글꼴은 tokens.css에만 적는다', () => {
 
 test('쓰는 토큰은 모두 tokens.css에 있다', () => {
   // 앱이 정할 때만 있는 것(--dd-font), 종류마다 규칙이 정하는 것, 요소마다 화면이 정하는 것
-  const local = ['--dd-font', '--dd-callout', '--dd-marker', '--dd-marker-target', '--dd-marker-before'];
+  const local = ['--dd-font', '--dd-text-font', '--dd-heading-size', '--dd-heading-weight', '--dd-heading-letter-spacing', '--dd-heading-line-height', '--dd-heading-gap', '--dd-callout', '--dd-marker', '--dd-marker-target', '--dd-marker-before'];
   const used = [...new Set(rules.flatMap(([, text]) => text.match(/(?<=var\()--dd-[\w-]+/g) ?? []))];
   expect(used.filter((name) => !local.includes(name) && !tokens.includes(`${name}:`))).toEqual([]);
 });

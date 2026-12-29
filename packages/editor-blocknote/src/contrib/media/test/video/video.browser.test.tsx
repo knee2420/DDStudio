@@ -5,7 +5,10 @@ import { addUrl, chooseBlock, openEditor } from '../../../../../test/openEditor'
 test('화면에 띄운다', async () => {
   const markdown = ':::youtube {src="https://www.youtube.com/watch?v=aqz-KE-bpKQ" width="640" height="480" start="0"} :::\n\n:::video {src="영상.mp4"} :::\n';
   const opened = await openEditor(markdown);
-  await expect.poll(() => opened.container.querySelectorAll('iframe, video').length).toBe(2);
+  await expect.poll(() => opened.container.querySelectorAll('video').length).toBe(1);
+  expect(opened.container.querySelectorAll('iframe')).toHaveLength(0);
+  await userEvent.click(page.getByRole('button', { name: /^영상 열기/ }));
+  await expect.poll(() => opened.container.querySelector('iframe')?.src).toContain('/embed/aqz-KE-bpKQ');
   expect(opened.markdown()).toBe(markdown);
 });
 

@@ -11,6 +11,8 @@ export interface Reading {
 export interface ProcessSamplerOptions {
   /** 기본 10초 */
   everyMs?: number;
+  /** 이 프로세스의 이름. `more`로 더하는 다른 프로세스와 가른다. 예: { process_type: 'Browser' } */
+  attributes?: Record<string, unknown>;
   /** 함께 남길 것. Electron에서는 `app.getAppMetrics()`로 화면과 GPU 프로세스를 더한다 */
   more?: () => readonly Reading[] | Promise<readonly Reading[]>;
 }
@@ -18,7 +20,7 @@ export interface ProcessSamplerOptions {
 const MB = 1024 * 1024;
 
 /** 이 프로세스의 CPU, 메모리, GC, 이벤트 루프 지연을 정한 간격으로 남긴다. 돌려준 함수로 그친다 */
-export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { everyMs = 10_000, more }: ProcessSamplerOptions = {}): () => void {
+export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { everyMs = 10_000, attributes: own = {}, more }: ProcessSamplerOptions = {}): () => void {
   const delay = monitorEventLoopDelay({ resolution: 20 });
   delay.enable();
   let cpu = process.cpuUsage();
@@ -44,26 +46,29 @@ export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { ev
   }
 
   const sample = async () => {
-    const [used, now] = [process.cpuUsage(cpu), performance.now()];
+    const [total, now] = [process.cpuUsage(), performance.now()];
+    const usedMs = (total.user - cpu.user + total.system - cpu.system) / 1000;
     const elapsed = Math.max(1, now - at);
+    // 지난번부터 지금까지의 값이다
+    const place = { at: Date.now() - elapsed, durationMs: elapsed };
     const { rss, heapUsed, external, arrayBuffers } = process.memoryUsage();
     const p95Delay = Number((delay.percentile(95) / 1e6).toFixed(2));
     const maxDelay = Number((delay.max / 1e6).toFixed(2));
-    telemetry.metric('process.cpu', Number((((used.user + used.system) / 1000 / elapsed) * 100).toFixed(2)), '%');
-    telemetry.metric('process.memory', Number((rss / MB).toFixed(1)), 'MB');
+    telemetry.metric('process.cpu', Number(((usedMs / elapsed) * 100).toFixed(2)), '%', own, place);
+    telemetry.metric('process.memory', Number((rss / MB).toFixed(1)), 'MB', own);
     telemetry.metric('process.heap', Number((heapUsed / MB).toFixed(1)), 'MB', {
       external_mb: Number((external / MB).toFixed(1)),
       array_buffers_mb: Number((arrayBuffers / MB).toFixed(1)),
     });
-    telemetry.metric('process.loop_delay_max', maxDelay, 'ms', { p95_ms: p95Delay });
+    telemetry.metric('process.loop_delay_max', maxDelay, 'ms', { p95_ms: p95Delay }, place);
     if (gcCount > 0) {
-      telemetry.metric('process.gc_ms', Number(gcMs.toFixed(2)), 'ms', { count: gcCount, major_count: majorGcCount });
+      telemetry.metric('process.gc_ms', Number(gcMs.toFixed(2)), 'ms', { count: gcCount, major_count: majorGcCount }, place);
       gcMs = 0;
       gcCount = 0;
       majorGcCount = 0;
     }
     delay.reset();
-    [cpu, at] = [process.cpuUsage(), now];
+    [cpu, at] = [total, now];
     try {
       for (const { name, value, unit, attributes } of (await more?.()) ?? []) telemetry.metric(name, value, unit, attributes);
     } catch (error) {

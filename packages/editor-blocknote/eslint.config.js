@@ -48,6 +48,7 @@ export default [
         { pattern: 'src/editor.all.ts', category: 'assembly' },
         { pattern: 'src/editor.all.browser.ts', category: 'assembly-browser' },
         { pattern: 'src/index.ts', category: 'entry-common' },
+        { pattern: 'src/light.ts', category: 'entry-common' },
         { pattern: 'src/react.ts', category: 'entry-browser' },
       ],
     },

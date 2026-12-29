@@ -39,6 +39,44 @@ describe('찾기', () => {
   });
 });
 
+describe('덜 된 색인', () => {
+  const many = () => createFolder({ ...Object.fromEntries(Array.from({ length: 100 }, (_, n) => [`${n}.md`, `[[가]] #일`])), '가.md': '첫 글', '힣.md': '[[가]] [[없음]]' });
+
+  it('화면에 보일 것은 된 만큼 바로 답하고, 이 문서가 이은 것은 빠뜨리지 않는다', async () => {
+    const index = indexOf(many());
+    const opening = index.open();
+    const [back, all] = await Promise.all([index.backlinks('가.md', { partial: true }), index.allLinks({ partial: true })]);
+    expect(index.status.phase).toBe('indexing');
+    expect(back.length).toBeLessThan(101);
+    expect(all.length).toBeLessThan(101);
+    expect(await index.links('힣.md', { partial: true })).toEqual([{ target: '가', path: '가.md' }, { target: '없음', path: null }]);
+    expect(index.status.phase).toBe('indexing');
+    const changed = new Promise<void>((resolve) => index.onDidChangeLinks(resolve));
+    await Promise.all([opening, changed]);
+    expect((await index.backlinks('가.md', { partial: true })).length).toBe(101);
+  });
+  it('오래 걸리면 도중에도 더 찾았다고 알린다', async () => {
+    const now = vi.spyOn(performance, 'now');
+    let clock = 0;
+    now.mockImplementation(() => (clock += 600));
+    const index = indexOf(many());
+    const phases: string[] = [];
+    index.onDidChangeLinks(() => phases.push(index.status.phase));
+    await index.open();
+    now.mockRestore();
+    expect(phases[0]).toBe('indexing');
+    expect(phases.at(-1)).toBe('ready');
+  });
+  it('고르지 않으면 다 될 때까지 기다린다. 링크를 고칠 계획은 언제나 기다린다', async () => {
+    const index = indexOf(many());
+    const opening = index.open();
+    const [back, plan] = await Promise.all([index.backlinks('가.md'), index.planMove([{ from: '가.md', to: '나.md' }])]);
+    expect(back.length).toBe(101);
+    expect(plan.length).toBe(101);
+    await opening;
+  });
+});
+
 describe('다시 색인', () => {
   it('다시 켜면 바뀐 파일만 읽고, 없어진 것은 잊는다', async () => {
     const folder = createFolder({ '가.md': '하나 #일', '나.md': '둘 [[가]]', '다.md': '셋' });
@@ -121,8 +159,8 @@ describe('링크', () => {
     const index = indexOf(createFolder({ '가.md': '', '나.md': '[[가]]', '다.md': '' }));
     await index.open();
     const texts = new Map([['나.md', '지움'], ['다.md', '새로 [[가]]']]);
-    expect((await index.backlinks('가.md', texts)).map(({ path }) => path)).toEqual(['다.md']);
-    expect(await index.links('다.md', '[[나]] [[없음]]')).toEqual([{ target: '나', path: '나.md' }, { target: '없음', path: null }]);
+    expect((await index.backlinks('가.md', { texts })).map(({ path }) => path)).toEqual(['다.md']);
+    expect(await index.links('다.md', { text: '[[나]] [[없음]]' })).toEqual([{ target: '나', path: '나.md' }, { target: '없음', path: null }]);
   });
   it('파일이 생기면 끊겼던 링크가 이어진다', async () => {
     const folder = createFolder({ '가.md': '[[나]]' });

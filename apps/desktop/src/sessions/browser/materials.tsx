@@ -5,6 +5,7 @@ import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
+import { OWN_DROP } from '../../base/browser/dropClaims';
 import { workspaceFileUrl } from '../../platform/files/common/files';
 import { useService } from '../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../platform/notification/common/notification';
@@ -39,6 +40,7 @@ export function MaterialList({ materials, view = 'list', onRemove }: { materials
 
 /** 파일 목록에서 끌어 온 것을 받는 자리 */
 export const materialDrop = (onDrop: (materials: CommentMaterial[]) => void) => ({
+  [OWN_DROP]: '',
   onDragOver: (event: DragEvent) => { if (event.dataTransfer.types.includes(FILES_DRAG_TYPE)) event.preventDefault(); },
   onDrop: (event: DragEvent) => {
     const dropped = materialsOfDrag(event.dataTransfer.getData(FILES_DRAG_TYPE));

@@ -46,3 +46,32 @@ test('종류를 바꾸고, 복제하고, 앱의 일은 그 블록의 글을 고�
   await choose('둘째', '복제');
   await expect.poll(opened.markdown).toBe('## 첫째\n\n- 둘째\n  - 하위\n- 둘째\n  - 하위\n');
 });
+
+test('메뉴를 열면 대상 블록이 강조되고 작업 검색으로 항목을 걸러낸다', async () => {
+  const opened = await openEditor('첫째 블록\n\n둘째 블록\n');
+  await userEvent.hover(page.getByText('둘째 블록'));
+  await userEvent.click(handle());
+  const blockOuter = opened.editor.domElement?.querySelector('.bn-block-outer[data-menu-open="true"]');
+  expect(blockOuter?.textContent).toContain('둘째 블록');
+  const search = page.getByRole('searchbox', { name: '작업 검색…' });
+  await userEvent.fill(search, '복제');
+  expect(page.getByRole('menuitem', { name: '복제' }).elements()).toHaveLength(1);
+  expect(page.getByRole('menuitem', { name: '삭제' }).elements()).toHaveLength(0);
+});
+
+test('메뉴를 열면 바로 찾고, 화살표로 내려가고, Enter로 고른다', async () => {
+  const opened = await openEditor('첫째\n\n둘째\n');
+  const open = async () => {
+    await userEvent.hover(page.getByText('첫째').first());
+    await userEvent.click(handle());
+    await expect.element(page.getByRole('searchbox', { name: '작업 검색…' })).toHaveFocus();
+  };
+  await open();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(page.getByRole('menuitem').first()).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(() => page.getByRole('menuitem').elements().length).toBe(0);
+  await open();
+  await userEvent.keyboard('복제{Enter}');
+  await expect.poll(opened.markdown).toBe('첫째\n\n첫째\n\n둘째\n');
+});

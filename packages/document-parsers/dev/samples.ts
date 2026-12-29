@@ -66,3 +66,11 @@ export const SAMPLES: Record<DocumentFormat, { name: string; bytes: Uint8Array; 
     expected: ['# 첫 장\n\n글 *하나* & 둘\n\n- 가\n   - 나', '## 끝 장\n\n> 옮긴 말'],
   },
 };
+
+export const PICTURE = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (letter) => letter.charCodeAt(0));
+/** 글 사이에 그림이 하나 든 워드 파일 */
+export const DOCX_WITH_PICTURE = zipSync({
+  'word/document.xml': strToU8(`<w:document><w:body>${p('앞 문단')}<w:p><w:r><w:drawing><a:blip r:embed="r1"/></w:drawing></w:r></w:p>${p('뒤 문단')}</w:body></w:document>`),
+  'word/_rels/document.xml.rels': strToU8(rels({ r1: 'media/점 하나.png' })),
+  'word/media/점 하나.png': PICTURE,
+});

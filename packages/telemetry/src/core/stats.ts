@@ -95,23 +95,30 @@ export interface MetricSummary {
   latest: number;
 }
 
-/** 메트릭 이름마다 분포와 최근 값을 모은다. 최악값(p95) 순으로 정렬한다 */
+/** 개수만큼 무게를 두고 줄 세웠을 때 그 자리의 값 */
+function weightedPercentile(values: readonly { value: number; count: number }[], ratio: number): number {
+  const sorted = [...values].sort((a, b) => a.value - b.value);
+  let left = sorted.reduce((sum, { count }) => sum + count, 0) * ratio;
+  return (sorted.find(({ count }) => (left -= count) <= 0) ?? sorted.at(-1))?.value ?? 0;
+}
+
+/** 이름마다 분포와 최근 값. 모아서 남긴 것은 모은 개수만큼 센다. 그때의 median과 p95는 묶음끼리 견준 어림값이다 */
 export function summarizeMetrics(records: readonly TelemetryRecord[]): MetricSummary[] {
   return [...groupBy(records.filter(isMetric), (metric) => metric.name)]
     .map(([name, list]) => {
-      const values = list.map((m) => m.value);
-      const sortedByTime = [...list].sort((a, b) => a.at - b.at);
-      const sum = values.reduce((acc, v) => acc + v, 0);
+      const pick = (of: 'p50' | 'p95' | 'max') => list.map(({ value, window }) => ({ value: window?.[of] ?? value, count: window?.count ?? 1 }));
+      const count = list.reduce((total, { window }) => total + (window?.count ?? 1), 0);
+      const latest = list.reduce((newest, metric) => (metric.at >= newest.at ? metric : newest));
       return {
         name,
-        unit: sortedByTime.at(-1)?.unit ?? '',
-        count: values.length,
-        min: Math.min(...values),
-        median: percentile(values, 0.5),
-        p95: percentile(values, 0.95),
-        max: Math.max(...values),
-        avg: sum / values.length,
-        latest: sortedByTime.at(-1)!.value,
+        unit: latest.unit,
+        count,
+        min: list.reduce((least, { value, window }) => Math.min(least, window?.p50 ?? value), Infinity),
+        median: weightedPercentile(pick('p50'), 0.5),
+        p95: weightedPercentile(pick('p95'), 0.95),
+        max: pick('max').reduce((most, { value }) => Math.max(most, value), -Infinity),
+        avg: list.reduce((total, { value, window }) => total + (window?.sum ?? value), 0) / count,
+        latest: latest.value,
       };
     })
     .sort((a, b) => b.p95 - a.p95);
@@ -158,7 +165,7 @@ export function buildTimeline(records: readonly TelemetryRecord[], bucketMs = 20
         if (isSpan(item)) {
           spans += 1;
           if (item.status === 'error') errors += 1;
-          if (item.name.startsWith('ipc.')) ipcCount += 1;
+          if (item.name.startsWith('ipc.call.')) ipcCount += 1;
           if (item.durationMs > maxSpanMs) {
             maxSpanMs = item.durationMs;
             topSpan = item.name;
@@ -169,14 +176,12 @@ export function buildTimeline(records: readonly TelemetryRecord[], bucketMs = 20
             if (item.value > maxLongTaskMs) maxLongTaskMs = item.value;
           } else if (item.name === 'render.fps') {
             fps = fps === null ? item.value : Math.min(fps, item.value);
-          } else if (item.name === 'render.frame_p95') {
+          } else if (item.name === 'render.frame_ms') {
             frameP95Ms = frameP95Ms === null ? item.value : Math.max(frameP95Ms, item.value);
           } else if (item.name === 'process.loop_delay_max') {
             loopLagMs = loopLagMs === null ? item.value : Math.max(loopLagMs, item.value);
-          } else if (item.name === 'process.memory' || item.name === 'render.heap_mb') {
+          } else if (item.name === 'render.heap_mb') {
             heapMB = heapMB === null ? item.value : Math.max(heapMB, item.value);
-          } else if (item.name === 'ipc.rate') {
-            ipcCount = Math.max(ipcCount, Math.round(item.value * (bucketMs / 1000)));
           }
         } else if (isIncident(item)) {
           incidents += 1;

@@ -1,16 +1,13 @@
 import { Spinner } from 'design-kit/core/display/spinner';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { baseName } from '../../../../base/common/path';
 import { partOptions, type EmbedProps } from '../../../../editor/browser/embeds';
-import type { IDocumentView } from '../../../../editor/common/documentView';
 import { workspaceFileUrl } from '../../../../platform/files/common/files';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
-import { errorTitle } from '../../../../platform/notification/common/notification';
 import { IEditorHost } from '../../../services/editor/browser/editorHostIdentifier';
-import { IFileService } from '../../../services/files/common/fileService';
+import { PdfReaderPane } from '../../../services/editor/browser/pdfReaderPane';
 import { useTextModel } from '../../../services/textfile/browser/useTextModel';
 
-const SourceView = lazy(() => import('../../../../editor/browser/editors/sourceView'));
 const OutlineEditor = lazy(() => import('../../../../editor/browser/editors/outlineEditor'));
 const MarkdownPreview = lazy(() => import('../../../../editor/browser/editors/markdownPreview'));
 
@@ -25,28 +22,8 @@ export const AudioEmbed = ({ uri }: EmbedProps) => <audio src={workspaceFileUrl(
 export const VideoEmbed = ({ uri, label }: EmbedProps) => <video src={workspaceFileUrl(uri)} controls aria-label={baseName(uri)} {...sizeOf(label)} />;
 
 export function PdfEmbed({ uri, part }: EmbedProps) {
-  const files = useService(IFileService);
-  const [bytes, setBytes] = useState<Uint8Array | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [view, setView] = useState<IDocumentView | null>(null);
-  useEffect(() => {
-    let isLeft = false;
-    files.readBytes({ uri }).then((read) => !isLeft && setBytes(read.bytes), (reason: unknown) => !isLeft && setError(reason));
-    return () => void (isLeft = true);
-  }, [files, uri]);
   const options = partOptions(part);
-  const page = Number(options.get('page')) || 1;
-  const source = useMemo(() => bytes && { id: `embed:${uri}`, name: baseName(uri), bytes }, [bytes, uri]);
-  const onView = useCallback((next: IDocumentView | null) => setView(next), []);
-  useEffect(() => {
-    if (view && page > 1) view.reveal({ kind: 'page', parts: [{ page, region: { x: 0, y: 0, width: 1, height: 0.01 } }] });
-  }, [view, page]);
-  if (error) return <p className="app-embed-missing">{errorTitle(error)}</p>;
-  return (
-    <div className="app-embed-pdf" style={{ height: Number(options.get('height')) || 400 }}>
-      <Suspense fallback={<Spinner label="PDF 여는 중" />}>{source && <SourceView uri={uri} source={source} onView={onView} />}</Suspense>
-    </div>
-  );
+  return <PdfReaderPane uri={uri} page={Number(options.get('page')) || 1} height={Number(options.get('height')) || 400} />;
 }
 
 const nothing = () => undefined;

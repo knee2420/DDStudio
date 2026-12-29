@@ -1,3 +1,4 @@
+import { insertBlock } from '../../../common/blockActions';
 import type { Contribution } from '../../../common/DocumentEditor';
 import { codeColors, createCodeBlock, StoredCodeBlock } from './CodeBlock';
 
@@ -7,4 +8,5 @@ export const codeBlock: Contribution = {
   blocks: { codeBlock: createCodeBlock() },
   extensions: [codeColors],
   storage: [StoredCodeBlock],
+  menuItems: [{ id: 'codeBlock', group: 'text', label: 'block.codeBlock', icon: '</>', keywords: ['code'], turnInto: 'codeBlock', isInSlashMenu: true, run: (editor) => insertBlock(editor, { type: 'codeBlock' }) }],
 };

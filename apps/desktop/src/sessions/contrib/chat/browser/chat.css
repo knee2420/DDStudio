@@ -76,6 +76,23 @@
   background: var(--dd-bg);
   color: var(--dd-text);
 }
+.app-chips > li > small {
+  flex-shrink: 0;
+}
+/* 문서에서 지금 골라 둔 것. 아직 붙여 두지 않아서 고른 것을 따라 바뀐다 */
+.app-chips > li[data-picked] {
+  border: 1px dashed var(--dd-agent);
+  background: var(--dd-agent-soft);
+}
+/* 붙은 자리는 문서 위에도 보인다 */
+::highlight(app-attached) {
+  background: var(--dd-agent-soft);
+  text-decoration: underline 1px var(--dd-agent);
+}
+.app-chat[data-drop] .agent-composer {
+  border-color: var(--dd-agent);
+  background: var(--dd-agent-soft);
+}
 .app-chips .app-link {
   overflow: hidden;
   text-overflow: ellipsis;

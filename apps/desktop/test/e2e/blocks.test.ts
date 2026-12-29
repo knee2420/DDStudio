@@ -80,7 +80,7 @@ it('손잡이를 끌면 딸린 항목까지 옮겨지고, 놓일 자리에 선�
   await app.page.mouse.move(from.x + 14, from.y + 14, { steps: 4 });
   await app.page.mouse.move(to.x + 60, to.y + to.height - 2, { steps: 10 });
   await app.page.waitForTimeout(100);
-  expect(await app.page.locator('.prosemirror-dropcursor-block, .bn-drop-cursor, .prosemirror-dropcursor-inline').count()).toBeGreaterThan(0);
+  expect(await app.page.locator('.dd-drop-line').count()).toBeGreaterThan(0);
   await app.page.mouse.up();
   await until(() => expect(saved()).toMatch(/- 이웃\n\n끝 문단\n\n- 부모\n {2}- 자식\n$/));
 });

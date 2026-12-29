@@ -1,39 +1,57 @@
+import { blockNoteMediaKind } from 'editor-blocknote/light';
 import { createEmptyOutline, serializeOutline } from 'editor-outline';
 import { baseName, parentOf } from '../../../../base/common/path';
 import { registerDocumentDrop } from '../../../../editor/browser/documentDrops';
-import { isMarkdown, isOutline } from '../../../../editor/common/editorRegistry';
 import { MenuId, registerAction } from '../../../../platform/actions/common/actions';
 import type { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation';
+import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import { INotificationService } from '../../../../platform/notification/common/notification';
+import { ISettingsService } from '../../../../platform/settings/common/settings';
 import { registerView } from '../../../common/views';
 import { IEditorService } from '../../../services/editor/common/editorService';
 import { IDocumentIndex } from '../../../services/files/common/documentIndex';
 import { IFileService } from '../../../services/files/common/fileService';
-import { AttachmentSetting } from '../../../services/files/common/attachments';
+import { ATTACHMENT_FOLDERS, AttachmentSetting } from '../../../services/files/common/attachments';
+import { ITextFileService } from '../../../services/textfile/common/textfiles';
 import { ILayoutService } from '../../../browser/layout';
 import { registerTabDrop } from '../../../common/tabDrops';
 import { registerOverlay } from '../../../browser/overlays';
 import { registerSettingRow } from '../../../common/settingPages';
-import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, MoveFiles, NewDocument, NewFolder, NewOutline, RevealInExplorer, TrashFiles } from '../common/explorer';
+import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, ImportAsMarkdown, MoveFiles, NewDocument, NewFolder, NewOutline, RevealInExplorer, TrashFiles } from '../common/explorer';
+import { ConvertFile } from '../common/fileConversion';
 import { MoveDialog, moving } from './moveDialog';
 import { IExplorerService } from './explorerService';
 import { ExplorerView } from './explorerView';
 
 registerView({ id: EXPLORER_VIEW, title: '파일', icon: 'folder', location: 'left', order: 1, component: ExplorerView });
 
-/** 문서는 링크로, 나머지는 보이도록 넣는다. Alt를 누르고 놓으면 그 칸에서 연다 */
+const stripExt = (name: string) => name.replace(/\.[^./\\]+$/, '') || name;
+const escapeAlt = (text: string) => text.replace(/[\\[\]]/g, '\\$&');
+const wrapPath = (uri: string) => (/[\s()]/.test(uri) ? `<${uri}>` : uri);
+const escapeAttr = (text: string) => text.replace(/["\\]/g, '\\$&');
+
+async function dropItem(uri: string, index: IDocumentIndex): Promise<{ isBlock: boolean; markdown: string }> {
+  const kind = blockNoteMediaKind(uri);
+  if (kind === 'image') return { isBlock: true, markdown: `![${escapeAlt(stripExt(baseName(uri)))}](${wrapPath(uri)})` };
+  if (kind === 'video') return { isBlock: true, markdown: `:::video {src="${escapeAttr(uri)}"} :::` };
+  if (kind === 'audio') return { isBlock: true, markdown: `:::audio {src="${escapeAttr(uri)}" controls preload="metadata"} :::` };
+  if (kind === 'pdf') return { isBlock: true, markdown: `:::pdf {src="${escapeAttr(uri)}"} :::` };
+  return { isBlock: false, markdown: `[[${await index.linkTo(uri)}]]` };
+}
+
+/** BlockNote 지원 미디어는 해당 블록으로, 나머지(.md, .outline, 오피스, 기타 파일)는 백링크로 넣는다. Alt를 누르면 탭으로 연다 */
 registerDocumentDrop({
   type: FILES_DRAG_TYPE,
-  leavesEdge: true,
-  read: async (accessor, data, { alt }) => {
+  opensTab: true,
+  read: async (accessor, data) => {
     const uris = (JSON.parse(data) as { id: string; isFolder: boolean }[]).flatMap(({ id, isFolder }) => (isFolder ? [] : [id]));
-    if (alt) {
-      for (const uri of uris) await accessor.get(IEditorService).open({ uri, sourceId: null, anchor: null });
+    if (uris.length === 0) {
+      accessor.get(INotificationService).info('폴더는 글에 넣을 수 없습니다. 안의 파일을 골라 끌어 주세요.');
       return null;
     }
     const index = accessor.get(IDocumentIndex);
-    const links = await Promise.all(uris.map(async (uri) => ({ isEmbed: !isMarkdown(uri) && !isOutline(uri), link: `[[${await index.linkTo(uri)}]]` })));
-    return links.some(({ isEmbed }) => isEmbed) ? `\n\n${links.map(({ isEmbed, link }) => (isEmbed ? `!${link}` : link)).join('\n\n')}\n\n` : links.map(({ link }) => link).join(' ');
+    const items = await Promise.all(uris.map((uri) => dropItem(uri, index)));
+    return items.some(({ isBlock }) => isBlock) ? `\n\n${items.map(({ markdown }) => markdown).join('\n\n')}\n\n` : items.map(({ markdown }) => markdown).join(' ');
   },
 });
 
@@ -106,7 +124,27 @@ registerAction(CopyFilePath, { title: '경로 복사', icon: 'copy', when: 'docu
   await navigator.clipboard.writeText(uri);
   notifications.info('경로를 복사했습니다', { detail: uri });
 });
+registerAction(ImportAsMarkdown, { title: '문서로 변환해 가져오기', icon: 'file-plus', feature: 'convert', palette: false }, async (accessor, { uri }) => {
+  const explorer = accessor.get(IExplorerService);
+  const editors = accessor.get(IEditorService);
+  const notifications = accessor.get(INotificationService);
+  const texts = accessor.get(ITextFileService);
+  const channel = accessor.get(IWorkbenchChannel);
+  const folder = ATTACHMENT_FOLDERS[accessor.get(ISettingsService).observe(AttachmentSetting).get()];
+  // 쓰던 글까지 담기게 먼저 저장한다
+  if (texts.get(uri)) await texts.save(uri);
+  const { uri: made, images } = await channel.call(ConvertFile, { uri, folder });
+  await editors.open({ uri: made, sourceId: null, anchor: null });
+  void explorer.reveal(made);
+  notifications.info(`「${baseName(made)}」 문서로 변환했습니다`, images > 0 ? { detail: `안의 그림 ${images}개도 꺼내 두었습니다` } : {});
+  return { uri: made };
+});
 registerSettingRow(AttachmentSetting, {
   page: 'documents', order: 5, detail: '글에 붙여 넣거나 끌어 놓은 파일을 이곳에 복사합니다',
-  choices: [{ value: 'obsidian', label: '옵시디언 설정을 따름' }, { value: 'root', label: '맨 위' }, { value: 'folder', label: 'attachments 폴더' }, { value: 'beside', label: '문서와 같은 폴더' }, { value: 'under', label: '문서 아래 attachments' }],
+  choices: [
+    { value: 'beside', label: '문서와 같은 폴더' },
+    { value: 'under', label: '문서 아래 attachments' },
+    { value: 'folder', label: 'attachments 폴더' },
+    { value: 'root', label: '맨 위' },
+  ],
 });

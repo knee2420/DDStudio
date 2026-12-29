@@ -1,5 +1,5 @@
 import { useEditorState } from '@blocknote/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { message } from '../../../browser/messages';
 import { ViewFrame } from '../../../browser/ViewFrame';
 import type { DocumentEditor } from '../../../common/DocumentEditor';
@@ -7,61 +7,276 @@ import { getProperties, type PropertyValue } from '../common/frontmatter';
 import { parseProperty, PROPERTY_KINDS, propertyKind, type PropertyKind } from '../common/propertyKind';
 import './propertiesView.css';
 
+export interface PropertiesViewProps {
+  editor: DocumentEditor;
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+}
+
 /** 문서 속성(frontmatter). 앱이 문서 위에 놓는다. 속성이 없으면 추가 버튼만 보인다 */
-export function PropertiesView({ editor }: { editor: DocumentEditor }) {
+export function PropertiesView({ editor, collapsed, defaultCollapsed = false, onCollapsedChange }: PropertiesViewProps) {
   const { services } = editor;
   const { source, editable } = useEditorState({
     editor,
     selector: () => ({ source: editor.state.doc.attrs.frontmatter as string, editable: editor.isEditable }),
     equalityFn: (a, b) => b !== null && a.source === b.source && a.editable === b.editable,
   });
+  const [innerCollapsed, setInnerCollapsed] = useState(defaultCollapsed);
+  const isCollapsed = collapsed ?? innerCollapsed;
+  const setCollapsed = (next: boolean) => {
+    if (next) setMenuFor(null);
+    if (collapsed === undefined) setInnerCollapsed(next);
+    onCollapsedChange?.(next);
+  };
+  const onCollapsedRef = useRef(onCollapsedChange);
+  onCollapsedRef.current = onCollapsedChange;
+
   const [adding, setAdding] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dropOver, setDropOver] = useState<string | null>(null);
+  const [kindOverrides, setKindOverrides] = useState<Record<string, PropertyKind>>({});
   const properties = source ? getProperties(editor) : {};
 
   // 맨 위에서 ---를 쳐서 빈 속성이 생기면 바로 이름을 받는다
   const empty = source !== '' && properties !== null && Object.keys(properties).length === 0;
   useEffect(() => {
-    if (empty && editor.isEditable) setAdding(true);
+    if (!empty || !editor.isEditable) return;
+    setAdding(true);
+    setInnerCollapsed(false);
+    onCollapsedRef.current?.(false);
   }, [empty, editor]);
 
   useEffect(() => {
     const { dom } = editor.view;
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== ';' || !(event.ctrlKey || event.metaKey) || !editor.isEditable) return;
       event.preventDefault();
       setAdding(true);
+      setInnerCollapsed(false);
+      onCollapsedRef.current?.(false);
     };
     dom.addEventListener('keydown', onKeyDown);
     return () => dom.removeEventListener('keydown', onKeyDown);
   }, [editor]);
 
+  useEffect(() => {
+    if (!menuFor) return;
+    const close = (event: MouseEvent) => {
+      if (!(event.target as Element | null)?.closest('.dd-property-name')) setMenuFor(null);
+    };
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuFor(null);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuFor]);
+
   if (properties === null) return <p className="dd-controls dd-properties">{message(services, 'properties.invalid')}</p>;
   const entries = Object.entries(properties);
   if (!editable && entries.length === 0) return null;
 
+  const existingNames = new Set(entries.map(([key]) => key));
+
+  const resolveKind = (name: string, value: PropertyValue): PropertyKind | null => {
+    const inferred = propertyKind(name, value);
+    if ((value === '' || value === null || value === undefined) && kindOverrides[name]) return kindOverrides[name]!;
+    return inferred;
+  };
+
+  const duplicateProperty = (name: string, value: PropertyValue, kind: PropertyKind | null) => {
+    let index = 2;
+    while (existingNames.has(`${name} (${index})`)) index += 1;
+    const copyName = `${name} (${index})`;
+    editor.commands.setProperties({ [copyName]: structuredClone(value) });
+    if (kind) setKindOverrides((prev) => ({ ...prev, [copyName]: kind }));
+    setMenuFor(null);
+  };
+
+  const changeKind = (name: string, value: PropertyValue, nextKind: PropertyKind) => {
+    setKindOverrides((prev) => ({ ...prev, [name]: nextKind }));
+    editor.commands.setProperties({ [name]: convertValue(value, nextKind) });
+    setMenuFor(null);
+  };
+
   return (
-    <ViewFrame editor={editor} view="properties" className="dd-controls dd-properties">
-      {entries.map(([name, value]) => {
-        const kind = propertyKind(name, value);
+    <ViewFrame editor={editor} view="properties" className="dd-controls dd-properties" data-collapsed={isCollapsed || undefined}>
+      {(entries.length > 0 || adding) && (
+        <button
+          type="button"
+          className="dd-properties-toggle"
+          aria-expanded={!isCollapsed}
+          onClick={() => setCollapsed(!isCollapsed)}
+        >
+          <ChevronIcon />
+          <span>{message(services, 'properties.title')}</span>
+          {isCollapsed && <span className="dd-properties-count">{entries.length}</span>}
+        </button>
+      )}
+      {!isCollapsed && entries.map(([name, value]) => {
+        const kind = resolveKind(name, value);
+        const isMenuOpen = menuFor === name;
+        const isRenaming = renaming === name;
         return (
-          <div key={name} className="dd-property">
-            <span>{name}</span>
-            {kind ? <PropertyInput name={name} kind={kind} value={value} readOnly={!editable} onChange={(next) => editor.commands.setProperties({ [name]: next })} /> : <code>{JSON.stringify(value)}</code>}
-            {editable && (
-              <button type="button" aria-label={`${message(services, 'properties.remove')}: ${name}`} onClick={() => editor.commands.setProperties({ [name]: undefined })}>
-                ×
-              </button>
-            )}
+          <div
+            key={name}
+            className="dd-property"
+            data-dragging={dragging === name || undefined}
+            data-drop-target={dropOver === name && dragging !== name ? true : undefined}
+            onDragOver={(event) => {
+              if (!editable || !dragging || dragging === name) return;
+              event.preventDefault();
+              setDropOver(name);
+            }}
+            onDragLeave={() => {
+              if (dropOver === name) setDropOver(null);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              if (dragging && dragging !== name) editor.commands.moveProperty({ from: dragging, to: name });
+              setDragging(null);
+              setDropOver(null);
+            }}
+          >
+            <div className="dd-property-name" data-menu-open={isMenuOpen || undefined}>
+              {editable && (
+                <span
+                  className="dd-property-drag"
+                  draggable
+                  title={message(services, 'properties.drag')}
+                  aria-hidden
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', name);
+                    setDragging(name);
+                    setMenuFor(null);
+                  }}
+                  onDragEnd={() => {
+                    setDragging(null);
+                    setDropOver(null);
+                  }}
+                >
+                  <GripIcon />
+                </span>
+              )}
+              {isRenaming ? (
+                <RenameInput
+                  initial={name}
+                  label={message(services, 'properties.rename')}
+                  onCommit={(next) => {
+                    setRenaming(null);
+                    if (!next || next === name || existingNames.has(next)) return;
+                    if (editor.commands.renameProperty({ from: name, to: next }) && kindOverrides[name]) {
+                      setKindOverrides((prev) => {
+                        const copy = { ...prev, [next]: prev[name]! };
+                        delete copy[name];
+                        return copy;
+                      });
+                    }
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="dd-property-key"
+                  disabled={!editable}
+                  aria-expanded={editable ? isMenuOpen : undefined}
+                  onClick={() => editable && setMenuFor(isMenuOpen ? null : name)}
+                >
+                  <PropertyKindIcon kind={kind} />
+                  <span>{name}</span>
+                </button>
+              )}
+
+              {editable && isMenuOpen && (
+                <div className="dd-property-menu" role="menu" aria-label={name}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuFor(null);
+                      setRenaming(name);
+                    }}
+                  >
+                    {message(services, 'properties.rename')}
+                  </button>
+                  <div className="dd-property-menu-sep" />
+                  <div className="dd-property-menu-label">{message(services, 'properties.kind')}</div>
+                  <div className="dd-property-kind-grid">
+                    {PROPERTY_KINDS.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="menuitem"
+                        aria-current={kind === option || undefined}
+                        onClick={() => changeKind(name, value, option)}
+                      >
+                        <PropertyKindIcon kind={option} />
+                        <span>{message(services, `kind.${option}`)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="dd-property-menu-sep" />
+                  <button type="button" role="menuitem" onClick={() => duplicateProperty(name, value, kind)}>
+                    {message(services, 'properties.duplicate')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-variant="danger"
+                    onClick={() => {
+                      setMenuFor(null);
+                      editor.commands.setProperties({ [name]: undefined });
+                    }}
+                  >
+                    {message(services, 'properties.remove')}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="dd-property-value">
+              {kind === 'list' || kind === 'tags' ? (
+                <ChipsInput
+                  name={name}
+                  kind={kind}
+                  value={value}
+                  placeholder={message(services, 'properties.placeholder')}
+                  readOnly={!editable}
+                  onChange={(next) => editor.commands.setProperties({ [name]: next })}
+                />
+              ) : kind ? (
+                <PropertyInput
+                  name={name}
+                  kind={kind}
+                  value={value}
+                  placeholder={message(services, 'properties.placeholder')}
+                  readOnly={!editable}
+                  onChange={(next) => editor.commands.setProperties({ [name]: next })}
+                />
+              ) : (
+                <code>{JSON.stringify(value)}</code>
+              )}
+            </div>
           </div>
         );
       })}
-      {editable &&
+      {!isCollapsed && editable &&
         (adding ? (
           <NewProperty
             editor={editor}
             onDone={(name, kind) => {
               setAdding(false);
-              if (name) editor.commands.addProperty({ name, kind });
+              if (name) {
+                setKindOverrides((prev) => ({ ...prev, [name]: kind }));
+                editor.commands.addProperty({ name, kind });
+              }
             }}
           />
         ) : (
@@ -73,28 +288,52 @@ export function PropertiesView({ editor }: { editor: DocumentEditor }) {
   );
 }
 
+function RenameInput({ initial, label, onCommit }: { initial: string; label: string; onCommit: (next: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <input
+      ref={ref}
+      type="text"
+      autoFocus
+      className="dd-property-rename"
+      defaultValue={initial}
+      aria-label={label}
+      onBlur={() => onCommit(ref.current?.value.trim() ?? '')}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') event.currentTarget.blur();
+        else if (event.key === 'Escape') onCommit('');
+      }}
+    />
+  );
+}
+
 function NewProperty({ editor, onDone }: { editor: DocumentEditor; onDone: (name: string, kind: PropertyKind) => void }) {
   const { services } = editor;
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<PropertyKind>('text');
+  const [pickedKind, setPickedKind] = useState<PropertyKind | null>(null);
+  const kind: PropertyKind = pickedKind ?? (name.trim() === 'tags' ? 'tags' : 'text');
   return (
     <form
-      className="dd-property"
+      className="dd-property dd-property-new"
       onSubmit={(event) => {
         event.preventDefault();
         onDone(name.trim(), kind);
       }}
       onKeyDown={(event) => event.key === 'Escape' && onDone('', kind)}
     >
-      <input autoFocus value={name} placeholder={message(services, 'properties.name')} aria-label={message(services, 'properties.name')} onChange={(event) => setName(event.target.value)} />
-      <select value={kind} aria-label={message(services, 'properties.kind')} onChange={(event) => setKind(event.target.value as PropertyKind)}>
-        {PROPERTY_KINDS.map((option) => (
-          <option key={option} value={option}>
-            {message(services, `kind.${option}`)}
-          </option>
-        ))}
-      </select>
-      <button type="submit">{message(services, 'properties.add')}</button>
+      <div className="dd-property-name">
+        <input autoFocus value={name} placeholder={message(services, 'properties.name')} aria-label={message(services, 'properties.name')} onChange={(event) => setName(event.target.value)} />
+      </div>
+      <div className="dd-property-new-actions">
+        <select value={kind} aria-label={message(services, 'properties.kind')} onChange={(event) => setPickedKind(event.target.value as PropertyKind)}>
+          {PROPERTY_KINDS.map((option) => (
+            <option key={option} value={option}>
+              {message(services, `kind.${option}`)}
+            </option>
+          ))}
+        </select>
+        <button type="submit">{message(services, 'properties.add')}</button>
+      </div>
     </form>
   );
 }
@@ -103,12 +342,13 @@ interface PropertyInputProps {
   name: string;
   kind: PropertyKind;
   value: PropertyValue;
+  placeholder: string;
   readOnly: boolean;
   onChange: (value: PropertyValue) => void;
 }
 
 /** 입력을 마칠 때(초점이 나가거나 Enter) 한 번 바꾼다. 글자마다 바꾸면 되돌리기가 잘게 쪼개진다 */
-function PropertyInput({ name, kind, value, readOnly, onChange }: PropertyInputProps) {
+function PropertyInput({ name, kind, value, placeholder, readOnly, onChange }: PropertyInputProps) {
   const shown = Array.isArray(value) ? value.join(', ') : String(value ?? '');
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -122,5 +362,155 @@ function PropertyInput({ name, kind, value, readOnly, onChange }: PropertyInputP
     if (text !== shown) onChange(parseProperty(kind, text));
   };
   const type = { number: 'number', date: 'date', datetime: 'datetime-local' }[kind as string] ?? 'text';
-  return <input ref={input} type={type} aria-label={name} defaultValue={shown} readOnly={readOnly} onBlur={commit} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />;
+  return <input ref={input} type={type} aria-label={name} placeholder={placeholder} defaultValue={shown} readOnly={readOnly} onBlur={commit} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />;
+}
+
+function ChipsInput({ name, kind, value, placeholder, readOnly, onChange }: PropertyInputProps) {
+  const items = Array.isArray(value) ? value.map(String).filter(Boolean) : value ? [String(value)] : [];
+  const input = useRef<HTMLInputElement>(null);
+
+  const commitInput = () => {
+    const raw = input.current?.value.trim() ?? '';
+    if (!raw) return;
+    const added = parseProperty(kind, raw) as string[];
+    input.current!.value = '';
+    if (added.length > 0) onChange([...items, ...added]);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' || event.key === ',') {
+      event.preventDefault();
+      commitInput();
+    } else if (event.key === 'Backspace' && !event.currentTarget.value && items.length > 0) {
+      event.preventDefault();
+      onChange(items.slice(0, -1));
+    }
+  };
+
+  return (
+    <div className="dd-property-chips" data-tag={kind === 'tags' || undefined} onClick={() => !readOnly && input.current?.focus()}>
+      {items.map((item, index) => (
+        <span key={`${item}-${index}`} className="dd-property-chip">
+          <span>{item}</span>
+          {!readOnly && (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={`${item} 제거`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onChange(items.filter((_, i) => i !== index));
+              }}
+            >
+              ×
+            </button>
+          )}
+        </span>
+      ))}
+      <input
+        ref={input}
+        type="text"
+        aria-label={name}
+        placeholder={items.length === 0 ? placeholder : undefined}
+        readOnly={readOnly}
+        onBlur={commitInput}
+        onKeyDown={onKeyDown}
+      />
+    </div>
+  );
+}
+
+function convertValue(value: PropertyValue, kind: PropertyKind): PropertyValue {
+  if (kind === 'checkbox') return value === true || value === 'true';
+  if (kind === 'number') {
+    if (typeof value === 'number') return value;
+    const parsed = Number(String(value ?? '').replace(/,/g, ''));
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (kind === 'list' || kind === 'tags') {
+    if (Array.isArray(value)) return value.map(String);
+    return value ? parseProperty(kind, String(value)) : [];
+  }
+  if (kind === 'date' || kind === 'datetime') {
+    const str = String(value ?? '');
+    return propertyKind('', str) === kind ? str : '';
+  }
+  return Array.isArray(value) ? value.join(', ') : String(value ?? '');
+}
+
+const GripIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+    <circle cx="5.5" cy="3.5" r="1.2" />
+    <circle cx="10.5" cy="3.5" r="1.2" />
+    <circle cx="5.5" cy="8" r="1.2" />
+    <circle cx="10.5" cy="8" r="1.2" />
+    <circle cx="5.5" cy="12.5" r="1.2" />
+    <circle cx="10.5" cy="12.5" r="1.2" />
+  </svg>
+);
+
+function PropertyKindIcon({ kind }: { kind: PropertyKind | null }) {
+  const props = { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  switch (kind) {
+    case 'number':
+      return (
+        <svg {...props}>
+          <line x1="4" y1="9" x2="20" y2="9" />
+          <line x1="4" y1="15" x2="20" y2="15" />
+          <line x1="10" y1="3" x2="8" y2="21" />
+          <line x1="16" y1="3" x2="14" y2="21" />
+        </svg>
+      );
+    case 'checkbox':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+    case 'date':
+    case 'datetime':
+      return (
+        <svg {...props}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case 'list':
+      return (
+        <svg {...props}>
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+      );
+    case 'tags':
+      return (
+        <svg {...props}>
+          <path d="M12 2H2v10l9.29 9.29a2.4 2.4 0 0 0 3.42 0l6.58-6.58a2.4 2.4 0 0 0 0-3.42L12 2Z" />
+          <path d="M7 7h.01" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...props}>
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="15" y2="12" />
+          <line x1="3" y1="18" x2="18" y2="18" />
+        </svg>
+      );
+  }
+}
+
+function ChevronIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
 }

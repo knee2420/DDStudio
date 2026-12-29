@@ -143,7 +143,7 @@ it('원문을 그대로 보고 고치고, 다른 문서로 가도 그대로다',
 
 it('설정에서 줄 길이를 풀고, 밝기를 바꾼다', async () => {
   const width = () => app.page.locator('.app-block-page:visible').first().evaluate((element) => getComputedStyle(element).maxWidth);
-  expect(await width()).toBe('860px');
+  expect(await width()).toBe('820px');
   await app.page.keyboard.press('Control+,');
   await app.page.getByRole('switch', { name: '읽기 좋은 줄 길이' }).click();
   await open('보고서.md');

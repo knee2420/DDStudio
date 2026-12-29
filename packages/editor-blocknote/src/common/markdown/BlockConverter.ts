@@ -6,7 +6,7 @@ import type { BlockShape, Reading, StorageRules, Writing } from './blockShape';
 export const LISTS = ['bulletList', 'orderedList', 'taskList'];
 
 /** 하위 블록을 적을 표기가 있는 블록. BlockNote는 어느 블록 아래에나 들여 쓸 수 있어서, 나머지는 바로 아래에 이어 적는다 */
-const PARENTS = ['bulletListItem', 'numberedListItem', 'checkListItem', 'quote', 'callout', 'footnote'];
+const PARENTS = ['bulletListItem', 'numberedListItem', 'checkListItem', 'quote', 'callout', 'footnote', 'toggleListItem'];
 
 /** 저장 모양(Tiptap의 Markdown 노드)과 편집기 문서(BlockNote의 노드)를 서로 옮긴다 */
 export class BlockConverter {

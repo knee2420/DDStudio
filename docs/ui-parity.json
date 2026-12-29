@@ -1535,7 +1535,7 @@
     "what": "`⋮⋮` 끌기: 끄는 블록은 흐려지고, 포인터에 블록 글이 따라오고, 놓일 자리에 점 달린 선",
     "source": "docs/parity/checklist.md",
     "status": "done",
-    "test": "e2e/blocks#손잡이를 끌면",
+    "test": "e2e/blockDrag#손잡이를 잡고 곧장",
     "note": null
   },
   {

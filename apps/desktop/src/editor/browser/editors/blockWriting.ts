@@ -1,7 +1,8 @@
 import { getInlineSuggestion, readMarkdown, readSelectedRange, readWritingPlace, watchWriting, type DocumentEditor } from 'editor-blocknote';
+import { dropMarkdownAt, showDropAt } from 'editor-blocknote/react';
 import { Emitter } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
-import type { IDocumentWriting, ScreenBox, WritingPlace, WritingRange } from '../../common/documentWriting';
+import type { IDocumentWriting, ScreenBox, ScreenPoint, WritingPlace, WritingRange } from '../../common/documentWriting';
 
 /** Markdown 편집기에서 */
 export class BlockWriting extends Disposable implements IDocumentWriting {
@@ -48,6 +49,13 @@ export class BlockWriting extends Disposable implements IDocumentWriting {
     const { $head } = this.editor.state.selection;
     const at = $head.parent.isTextblock ? $head.pos : this.editor.state.doc.content.size - 1;
     return this.replace({ from: at, to: at }, markdown);
+  }
+  showDrop(point: ScreenPoint, isInline: boolean): void {
+    showDropAt(this.editor, point, isInline);
+  }
+  dropAt(point: ScreenPoint, markdown: string, isInline: boolean): void {
+    dropMarkdownAt(this.editor, point, markdown, isInline);
+    this.editor.focus();
   }
   caretAt(container: object, offset: number): void {
     this.editor.commands.setTextSelection(this.editor.view.posAtDOM(container as Node, offset));

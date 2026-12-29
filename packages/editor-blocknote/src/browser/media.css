@@ -15,8 +15,88 @@
 .dd-pdf {
   height: 480px;
 }
+.dd-pdf-frame {
+  position: relative;
+  width: 100%;
+}
+.dd-pdf-host {
+  width: 100%;
+  border: 1px solid var(--dd-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--dd-panel);
+}
+.dd-pdf-resize-handle {
+  display: none;
+  position: absolute;
+  left: 50%;
+  width: 30px;
+  height: 8px;
+  transform: translateX(-50%);
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background-color: #000;
+  cursor: ns-resize;
+  z-index: 3;
+}
+.dd-pdf-resize-handle[data-edge='top'] {
+  top: 4px;
+}
+.dd-pdf-resize-handle[data-edge='bottom'] {
+  bottom: 4px;
+}
+.bn-visual-media-wrapper:hover .dd-pdf-resize-handle,
+.dd-pdf-frame:hover .dd-pdf-resize-handle,
+.dd-pdf-frame[data-resizing='true'] .dd-pdf-resize-handle {
+  display: block;
+}
+.dd-pdf-resize-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: ns-resize;
+}
+[data-content-type='pdf'] .bn-file-block-content-wrapper:not([style*='width']) {
+  width: 100%;
+}
+/* 아직 띄우지 않은 바깥 페이지. 누르면 이 자리에 띄운다 */
+.dd-media-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 24px 14px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+  background: var(--dd-panel);
+  color: var(--dd-text);
+  font: inherit;
+  cursor: pointer;
+}
+.dd-media-open:is(:hover, :focus-visible) {
+  background: var(--dd-hover);
+}
+.dd-media-open span {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+.dd-media-name button {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  cursor: pointer;
+}
 /* 재생 화면은 클릭을 가져가서, 블록을 고를 자리를 따로 둔다 */
 .dd-media-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
   padding: 4px 0;
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-small);

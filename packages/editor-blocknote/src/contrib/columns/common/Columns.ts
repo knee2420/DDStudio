@@ -1,5 +1,7 @@
 import type { BlockConfig } from '@blocknote/core';
 import { Extension, findParentNodeClosestToPos, Node } from '@tiptap/core';
+import { Selection } from '@tiptap/pm/state';
+import { contentOf, selectedBlocks } from '../../../common/blocks';
 import { containerBlock } from '../../../common/markdown/tiptapNotation';
 
 declare module '@tiptap/core' {
@@ -7,6 +9,8 @@ declare module '@tiptap/core' {
     columns: {
       /** 열의 너비 비율(%)을 왼쪽부터 정한다. pos는 열 나누기의 위치. 없으면 커서가 든 것 */
       setColumnWidths: (options: { widths: number[]; pos?: number }) => ReturnType;
+      /** 고른 블록을 첫 열에 담고, 빈 열을 더해 count개로 나눈다 */
+      wrapInColumns: (count: number) => ReturnType;
     };
   }
 }
@@ -32,6 +36,18 @@ export const ColumnCommands = Extension.create({
       const columns = at === undefined ? null : tr.doc.nodeAt(at);
       if (columns?.type.name !== 'columns' || columns.childCount !== widths.length) return false;
       if (dispatch) columns.forEach((_column, offset, index) => tr.setNodeAttribute(at! + 1 + offset, 'width', String(widths[index])));
+      return true;
+    },
+    wrapInColumns: (count) => ({ tr, state, dispatch }) => {
+      const blocks = selectedBlocks(tr.selection);
+      // 단계가 다른 블록은 한 열에 담을 수 없다
+      const together = blocks.every((block, index) => index === 0 || block.from === blocks[index - 1].to);
+      if (count < 2 || blocks.length === 0 || !together) return false;
+      if (!dispatch) return true;
+      const { columns, column } = state.schema.nodes;
+      const empty = Array.from({ length: count - 1 }, () => column.createAndFill()!);
+      tr.replaceWith(blocks[0].from, blocks.at(-1)!.to, columns.create(null, [column.create(null, contentOf(blocks)), ...empty]));
+      tr.setSelection(Selection.near(tr.doc.resolve(blocks[0].from + 1)));
       return true;
     },
   }),

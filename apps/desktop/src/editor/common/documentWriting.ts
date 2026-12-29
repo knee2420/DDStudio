@@ -14,6 +14,10 @@ export interface WritingRange {
   from: number;
   to: number;
 }
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
 export interface ScreenBox {
   left: number;
   top: number;
@@ -42,6 +46,10 @@ export interface IDocumentWriting {
   replace(range: WritingRange, markdown: string): WritingRange | null;
   /** 커서 자리에 넣는다. 커서를 둔 적이 없으면 문서 끝에 */
   insert(markdown: string): WritingRange | null;
+  /** 끌어 온 것이 화면의 그 점에서 놓일 자리를 선으로 보인다. isInline이면 글자 사이에, 아니면 블록 사이에 */
+  showDrop(point: ScreenPoint, isInline: boolean): void;
+  /** 보인 그 자리에 넣는다 */
+  dropAt(point: ScreenPoint, markdown: string, isInline: boolean): void;
   /** 그려진 글의 한 점에 커서를 둔다. container는 DOM의 마디다 */
   caretAt(container: object, offset: number): void;
   /** 그 점이 든 블록 바로 아래의 빈 줄에 커서를 둔다. 빈 줄이 없으면 만든다 */

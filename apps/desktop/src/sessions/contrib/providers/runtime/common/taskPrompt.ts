@@ -18,10 +18,11 @@ const list = (title: string, lines: readonly string[]): string[] => (lines.lengt
 /** 자리는 도구에 그대로 넣을 수 있게 적는다 */
 const place = ({ label, uri, sourceId, snapshotId, anchor }: Target): string =>
   [label, ...Object.entries({ uri, sourceId, snapshotId }).flatMap(([key, value]) => (value === null ? [] : [`${key}=${value}`])), ...(anchor === null ? [] : [`anchor=${JSON.stringify(anchor)}`])].join(' · ');
-const describeItem = ({ role, target, preview, use, find }: ContextItem): string =>
+const describeItem = ({ role, target, preview, use, blocks, find }: ContextItem): string =>
   [
     `[${ROLES[role]}] ${place(target)}`,
     ...(use === 'only' ? ['이것만 본다'] : use === 'first' ? ['이것부터 본다'] : []),
+    ...(blocks !== null ? [`이어진 블록 ${blocks}개`] : []),
     ...(preview && preview !== target.label ? [`글: ${JSON.stringify(preview)}`] : []),
     ...(find ? [`찾기: ${JSON.stringify(find)}`] : []),
   ].join(' · ');

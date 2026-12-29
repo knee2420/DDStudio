@@ -15,6 +15,19 @@ export interface DocumentLocation {
   block?: string | null;
 }
 
+/** 동기화 블록이 놓인 문서 */
+export interface SyncedPlace extends DocumentItem {
+  /** 화면에 보일 짧은 이름 */
+  name: string;
+  /** 지금 편집하는 문서인지 */
+  isCurrent: boolean;
+}
+export interface SyncedPlaces {
+  original: SyncedPlace;
+  /** 원본을 넣은 문서. 원본과 같은 문서에도 넣었으면 그 문서도 들어 있다 */
+  copies: SyncedPlace[];
+}
+
 /** 멘션할 수 있는 사람이나 에이전트 */
 export interface MentionItem {
   id: string;
@@ -22,6 +35,15 @@ export interface MentionItem {
   label: string;
   /** 목록에 흐리게 보일 설명 */
   detail?: string;
+}
+
+/** PDF 블록이 앱의 뷰어에 알려 주는 것 */
+export interface PdfRenderProps {
+  /** Markdown에 적힌 그대로 */
+  url: string;
+  /** 처음 여는 쪽 */
+  page?: number;
+  height?: number;
 }
 
 /**
@@ -48,6 +70,12 @@ export interface EditorServices {
   /** 문서의 Markdown을 저장한다. 동기화 블록을 고쳤을 때 쓴다 */
   writeDocument?: (target: string, markdown: string) => Promise<void>;
 
+  /** 원본(`block`)이 어디에 이어져 있는지. 원본 문서가 없으면 null. 넣지 않으면 동기화 블록의 도구에서 문서 목록이 빠진다 */
+  findSyncedPlaces?: (location: DocumentLocation) => Promise<SyncedPlaces | null>;
+
+  /** 지금 문서 옆에 새 문서를 만들고, 링크에 적을 이름을 돌려준다. name이 비면 앱이 정한다. 만들지 못하면 앱이 알리고 null */
+  createDocument?: (name: string, markdown: string) => Promise<string | null>;
+
   /** 가리키는 문서가 없는지. 없는 문서로 가는 링크는 흐리게 보인다 */
   isMissing?: (target: string) => boolean;
   /** 문서가 생기거나 없어지면 알려 준다 */
@@ -61,9 +89,14 @@ export interface EditorServices {
   /** 수식(LaTeX)과 다이어그램(Mermaid)을 element 안에 그린다. 없으면 원문이 그대로 보인다 */
   renderMath?: (source: string, element: HTMLElement, isBlock: boolean) => void | Promise<void>;
   renderDiagram?: (source: string, element: HTMLElement, isBlock: boolean) => void | Promise<void>;
+  /** PDF 블록의 본문을 앱의 뷰어로 그린다. 돌려주는 것은 React 노드다(common은 React를 모른다). null이면 Chromium의 PDF 보기를 쓴다 */
+  renderPdf?: (props: PdfRenderProps) => unknown;
 
-  /** 블록 메뉴(⋮⋮)의 끝에 놓을 앱의 일. 메뉴를 열 때마다 묻는다. isBlocked가 아니면 그 블록의 글을 고른 다음에 부른다 */
-  blockActions?: () => { id: string; label: string; isBlocked?: boolean; run: () => void }[];
+  /**
+   * 블록 메뉴(⋮⋮)의 끝에 놓을 앱의 일. 메뉴를 열 때마다 묻는다. isBlocked가 아니면 그 블록의 글을 고른 다음에 부른다.
+   * 여러 블록이나 틀을 골라 두고 열었으면 isMulti이고, 고른 그대로 두고 부른다
+   */
+  blockActions?: (isMulti: boolean) => { id: string; label: string; isBlocked?: boolean; run: () => void }[];
 
   /** `#` 목록 */
   searchTags?: (query: string) => Promise<string[]>;

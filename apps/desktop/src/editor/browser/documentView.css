@@ -35,13 +35,13 @@
   flex: 1;
   box-sizing: border-box;
   width: 100%;
-  max-width: 820px;
+  max-width: var(--app-page-width, 820px);
   margin: 0 auto;
-  padding: var(--dd-space-5) 0 20vh;
+  padding: var(--dd-space-5) var(--dd-space-6) 20vh 64px;
 }
 [data-wide] .app-block-page {
   max-width: none;
-  padding-inline: var(--dd-space-5) 84px;
+  padding-inline: 64px 84px;
 }
 /* 글이 아직 없으면 글 끝도 없다 */
 .app-document-scroll:has(> .app-empty) > .app-document-end {
@@ -137,13 +137,13 @@
   width: 100%;
   max-width: 820px;
   margin: 0 auto;
-  padding: var(--dd-space-3) 40px 20vh 40px;
+  padding: var(--dd-space-3) 40px 20vh 56px;
 }
 [data-wide] .app-outline-editor .dd-outline-header > nav,
 [data-wide] .app-outline-editor .dd-outline-heading,
 [data-wide] .app-outline-editor .dd-outline-tree {
   max-width: none;
-  padding-inline: 44px;
+  padding-inline: 56px;
 }
 [data-wide] .app-outline-editor .dd-outline-tree {
   padding-inline-end: 84px;

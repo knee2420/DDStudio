@@ -13,6 +13,11 @@
   --dd-hover: #ececef;
   --dd-accent: #6a00f5;
   --dd-accent-soft: #efe8ff;
+  --dd-block-selected: color-mix(in srgb, var(--dd-accent) 11%, transparent);
+  --dd-block-selected-border: color-mix(in srgb, var(--dd-accent) 22%, transparent);
+  --dd-marquee-bg: color-mix(in srgb, var(--dd-accent) 10%, transparent);
+  --dd-marquee-border: color-mix(in srgb, var(--dd-accent) 36%, transparent);
+  --dd-handle-active-bg: var(--dd-hover);
   --dd-on-color: #ffffff; /* 진한 색 위의 글자 */
   --dd-dim: rgb(0 0 0 / 50%); /* 이미지에서 잘려 나갈 곳 */
   --dd-radius: 8px;
@@ -20,8 +25,44 @@
 
   /* 글꼴과 크기. --dd-font는 적지 않으면 앱의 글꼴을 따른다 */
   --dd-font-code: ui-monospace, Consolas, monospace;
-  --dd-text-size: 15px;
-  --dd-code-size: 13px;
+  /* 본문의 모양. 처음 값은 BlockNote의 기본과 같다. --dd-text-font를 적으면 메뉴는 그대로 두고 본문의 글꼴만 바뀐다 */
+  --dd-text-size: 16px;
+  --dd-letter-spacing: 0em;
+  --dd-line-height: 1.5;
+  --dd-block-gap: 2px;
+  --dd-code-scale: 1; /* 코드 크기의 배율 */
+  --dd-text-code-font: monospace; /* 본문 안의 코드 */
+  /* 제목1~6. 크기는 본문에 대한 비율, gap은 제목 위의 간격 */
+  --dd-h1-size: 3em;
+  --dd-h1-weight: 700;
+  --dd-h1-letter-spacing: 0em;
+  --dd-h1-line-height: 1.5;
+  --dd-h1-gap: 18px;
+  --dd-h2-size: 2em;
+  --dd-h2-weight: 700;
+  --dd-h2-letter-spacing: 0em;
+  --dd-h2-line-height: 1.5;
+  --dd-h2-gap: 18px;
+  --dd-h3-size: 1.3em;
+  --dd-h3-weight: 700;
+  --dd-h3-letter-spacing: 0em;
+  --dd-h3-line-height: 1.5;
+  --dd-h3-gap: 18px;
+  --dd-h4-size: 1em;
+  --dd-h4-weight: 700;
+  --dd-h4-letter-spacing: 0em;
+  --dd-h4-line-height: 1.5;
+  --dd-h4-gap: 18px;
+  --dd-h5-size: 0.9em;
+  --dd-h5-weight: 700;
+  --dd-h5-letter-spacing: 0em;
+  --dd-h5-line-height: 1.5;
+  --dd-h5-gap: 18px;
+  --dd-h6-size: 0.8em;
+  --dd-h6-weight: 700;
+  --dd-h6-letter-spacing: 0em;
+  --dd-h6-line-height: 1.5;
+  --dd-h6-gap: 18px;
   --dd-ui-size: 13px;
   --dd-ui-size-small: 12px;
 
@@ -30,6 +71,10 @@
   --dd-insert-soft: #e6f6ec;
   --dd-delete: #b42318;
   --dd-delete-soft: #fdecec;
+
+  /* 동기화 블록의 테두리. 고르거나 마우스를 올렸을 때 */
+  --dd-synced: color-mix(in srgb, #b5672d 42%, transparent);
+  --dd-synced-soft: color-mix(in srgb, #b5672d 6%, transparent);
 
   /* 콜아웃 */
   --dd-callout-note: #0969da;
@@ -40,6 +85,7 @@
 
   /* 코드 */
   --dd-code: #f2f2f4;
+  --dd-code-block: #161616; /* 코드 블록의 바탕. BlockNote의 색과 같다 */
 
 
   /* 찾기 */

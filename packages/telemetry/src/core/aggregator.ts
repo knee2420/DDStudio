@@ -1,114 +1,98 @@
 import type { Telemetry } from './telemetry';
 import { percentile } from './stats';
 
-export interface MetricAggregatorOptions {
-  /** 집계 창(ms). 기본 2000ms */
+type Given = Readonly<Record<string, unknown>>;
+
+export interface ObserveOptions {
+  /** 기본 ms */
+  unit?: string;
+  /** 이 값이 다르면 따로 모은다. 종류가 적은 것만 넣는다 */
+  by?: Given;
+  /** 가장 나빴던 한 번의 사정. 모으는 데는 쓰지 않으므로 매번 달라도 된다 */
+  about?: Given;
+}
+
+export interface AggregatorOptions {
+  /** 이만큼씩 모은다. 기본 2000 */
   windowMs?: number;
-  /** 창당 보관할 최대 샘플 수 (메모리 상한). 기본 512 */
-  maxSamplesPerKey?: number;
+  /** 모으는 동안 들고 있을 값의 개수. 넘으면 고르게 골라 남긴다. 기본 512 */
+  maxSamples?: number;
 }
 
-interface SampleBucket {
+interface Samples {
   name: string;
   unit: string;
-  attributes: Record<string, unknown>;
+  by: Given;
+  about: Given;
   values: number[];
-  sum: number;
   count: number;
-  max: number;
-}
-
-interface CounterBucket {
-  name: string;
-  unit: string;
-  attributes: Record<string, unknown>;
   sum: number;
+  max: number;
+  at: number;
 }
 
-export interface MetricAggregator {
-  /** 고빈도 측정값(예: 커밋 시간, 쿼리 시간)을 창 단위로 모아 p50/p95/max로 내보낸다 */
-  observe(name: string, value: number, unit?: string, attributes?: Readonly<Record<string, unknown>>): void;
-  /** 고빈도 횟수(예: IPC 요청 수, 알림 수)를 창 단위로 합산해 내보낸다 */
-  count(name: string, delta?: number, unit?: string, attributes?: Readonly<Record<string, unknown>>): void;
-  /** 현재까지 쌓인 창을 즉시 내보낸다 */
+/** 자주 일어나는 일을 모아 가끔 한 줄로 남긴다. 아무 일도 없으면 타이머도 없다 */
+export interface Aggregator {
+  observe(name: string, value: number, options?: ObserveOptions): void;
+  count(name: string, delta?: number, by?: Given): void;
+  /** 모으던 것을 지금 남긴다 */
   flush(): void;
-  /** 타이머 정리 및 마지막 창 플러시 */
   dispose(): void;
 }
 
-const bucketKey = (name: string, attributes?: Readonly<Record<string, unknown>>): string => {
-  if (!attributes) return name;
-  const keys = Object.keys(attributes).sort();
-  if (keys.length === 0) return name;
-  return `${name}|${keys.map((k) => `${k}=${String(attributes[k])}`).join('&')}`;
-};
+const keyOf = (name: string, by: Given) => `${name}|${Object.keys(by).sort().map((key) => `${key}=${String(by[key])}`).join('&')}`;
+const short = (value: number) => Number(value.toFixed(2));
 
-/** 초고빈도 메트릭·카운터를 시간 창(windowMs) 단위로 압축해 telemetry 자기부하를 차단한다 */
-export function createMetricAggregator(
-  telemetry: Pick<Telemetry, 'metric'>,
-  { windowMs = 2000, maxSamplesPerKey = 512 }: MetricAggregatorOptions = {},
-): MetricAggregator {
-  const samples = new Map<string, SampleBucket>();
-  const counters = new Map<string, CounterBucket>();
+export function createAggregator(telemetry: Pick<Telemetry, 'metric'>, { windowMs = 2000, maxSamples = 512 }: AggregatorOptions = {}): Aggregator {
+  const samples = new Map<string, Samples>();
+  const counts = new Map<string, { name: string; by: Given; sum: number; at: number }>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   const flush = () => {
-    for (const bucket of samples.values()) {
-      const p50 = percentile(bucket.values, 0.5);
-      const p95 = percentile(bucket.values, 0.95);
-      telemetry.metric(bucket.name, p95, bucket.unit, {
-        ...bucket.attributes,
-        count: bucket.count,
-        p50_ms: Number(p50.toFixed(2)),
-        p95_ms: Number(p95.toFixed(2)),
-        max_ms: Number(bucket.max.toFixed(2)),
-        sum: Number(bucket.sum.toFixed(2)),
-      });
+    clearTimeout(timer);
+    timer = undefined;
+    const now = Date.now();
+    for (const { name, unit, by, about, values, count, sum, max, at } of samples.values()) {
+      const [p50, p95] = [percentile(values, 0.5), percentile(values, 0.95)].map(short) as [number, number];
+      telemetry.metric(name, p95, unit, { ...about, ...by }, { at, durationMs: now - at, window: { count, sum: short(sum), p50, p95, max: short(max) } });
     }
+    for (const { name, by, sum, at } of counts.values()) telemetry.metric(name, sum, 'count', by, { at, durationMs: now - at });
     samples.clear();
-
-    for (const bucket of counters.values()) {
-      telemetry.metric(bucket.name, bucket.sum, bucket.unit, bucket.attributes);
-    }
-    counters.clear();
+    counts.clear();
+  };
+  const schedule = () => {
+    if (timer !== undefined) return;
+    timer = setTimeout(flush, windowMs);
+    // Node에서는 이것 때문에 프로세스가 끝나지 못하면 안 된다
+    (timer as { unref?: () => void }).unref?.();
   };
 
-  const timer = setInterval(flush, windowMs);
-  (timer as { unref?: () => void }).unref?.();
-
   return {
-    observe(name, value, unit = 'ms', attributes = {}) {
+    observe(name, value, { unit = 'ms', by = {}, about = {} } = {}) {
       if (!Number.isFinite(value)) return;
-      const key = bucketKey(name, attributes);
-      let bucket = samples.get(key);
-      if (!bucket) {
-        bucket = { name, unit, attributes: { ...attributes }, values: [], sum: 0, count: 0, max: -Infinity };
-        samples.set(key, bucket);
+      const key = keyOf(name, by);
+      let own = samples.get(key);
+      if (!own) samples.set(key, (own = { name, unit, by, about, values: [], count: 0, sum: 0, max: -Infinity, at: Date.now() }));
+      own.count += 1;
+      own.sum += value;
+      if (value > own.max) [own.max, own.about] = [value, about];
+      if (own.values.length < maxSamples) own.values.push(value);
+      else {
+        // 먼저 온 것만 남으면 치우친다. 온 것마다 남을 확률이 같게 한다
+        const slot = Math.floor(Math.random() * own.count);
+        if (slot < maxSamples) own.values[slot] = value;
       }
-      bucket.count += 1;
-      bucket.sum += value;
-      if (value > bucket.max) bucket.max = value;
-      if (bucket.values.length < maxSamplesPerKey) {
-        bucket.values.push(value);
-      } else {
-        // 저수지 샘플링으로 메모리 상한 유지
-        const slot = Math.floor(Math.random() * bucket.count);
-        if (slot < maxSamplesPerKey) bucket.values[slot] = value;
-      }
+      schedule();
     },
-    count(name, delta = 1, unit = 'count', attributes = {}) {
+    count(name, delta = 1, by = {}) {
       if (!Number.isFinite(delta) || delta === 0) return;
-      const key = bucketKey(name, attributes);
-      let bucket = counters.get(key);
-      if (!bucket) {
-        bucket = { name, unit, attributes: { ...attributes }, sum: 0 };
-        counters.set(key, bucket);
-      }
-      bucket.sum += delta;
+      const key = keyOf(name, by);
+      const own = counts.get(key);
+      if (own) own.sum += delta;
+      else counts.set(key, { name, by, sum: delta, at: Date.now() });
+      schedule();
     },
     flush,
-    dispose() {
-      clearInterval(timer);
-      flush();
-    },
+    dispose: flush,
   };
 }

@@ -27,7 +27,8 @@
   --dv-sash-color: var(--dd-border);
   --dv-border-radius: var(--dd-radius-sm);
   --dv-tab-border-radius: var(--dd-radius-xs);
-  --dv-drag-over-background-color: var(--dd-accent-soft);
+  /* 아래의 글이 비쳐 보여야 어디에 놓는지 안다 */
+  --dv-drag-over-background-color: color-mix(in srgb, var(--dd-accent) 14%, transparent);
   --dv-drag-over-border-color: var(--dd-accent);
   --dv-dnd-compass-color: var(--dd-accent);
   --dv-dnd-compass-cell-color: var(--dd-elevated);
@@ -52,8 +53,4 @@
 /* 나눈 칸이 여럿이면 지금 쓰는 칸의 탭을 또렷하게 */
 .dockview-theme-ddstudio .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container {
   opacity: 0.65;
-}
-
-.dd-ws-dock-host[data-external-drag='content'] :is([class*='dv-drop-target-anchor'], .dv-drop-target-dropzone) {
-  display: none !important;
 }

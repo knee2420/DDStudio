@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { SpanRecord, TelemetryRecord } from 'telemetry';
+import type { MetricRecord, SpanRecord, TelemetryRecord } from 'telemetry';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { launchApp, until, type RunningApp } from './app';
 
@@ -19,6 +19,7 @@ const read = (part: string): TelemetryRecord[] => {
 };
 const all = () => (existsSync(folder) ? readdirSync(folder).flatMap(read) : []);
 const spans = () => all().filter((record): record is SpanRecord => record.kind === 'span');
+const captures = () => (existsSync(join(folder, 'captures')) ? readdirSync(join(folder, 'captures')) : []);
 const find = (name: string) => until(() => {
   const found = spans().filter((span) => span.name === name).at(-1);
   if (!found) throw new Error(`아직 없습니다: ${name}`);
@@ -83,28 +84,53 @@ it('폴더 바꾸기: 고른 뒤부터 새 목록이 보일 때까지 잰다', a
   await inFlow(open, ['workspace.leave', 'workspace.refresh', 'workspace.provider', 'workspace.release']);
 });
 
-it('성능 진단 HUD: Ctrl+Shift+Alt+P로 열고, 블랙박스 덤프와 CPU 프로파일을 채집한다', { timeout: 30_000 }, async () => {
+it('화면이 멈추면 한 번만 남고, 멈춘 때와 코드의 이름이 있다. 심각하면 앞뒤가 저절로 저장된다', { timeout: 30_000 }, async () => {
+  const at = await app.page.evaluate(() => new Promise<number>((resolve) => {
+    setTimeout(function holdTheScreen() {
+      const from = Date.now();
+      while (Date.now() < from + 1500);
+      resolve(from);
+    });
+  }));
+  const own = () => read('web').filter((record): record is MetricRecord => record.kind === 'metric' && record.name === 'web.long_task' && record.value >= 1400);
+  await until(() => expect(own()).toHaveLength(1));
+  await app.page.waitForTimeout(1500);
+  expect(own()).toHaveLength(1);
+  expect(Math.abs(own()[0]!.at - at)).toBeLessThan(150);
+  expect(own()[0]!.attributes).toMatchObject({ from: 'frame', run: expect.any(String) });
+  expect(JSON.stringify(own())).not.toMatch(/<메일>|<주소>/);
+  const incidents = read('incidents').filter((record) => record.kind === 'incident' && record.name === 'web.long_task' && record.value >= 1400);
+  expect(incidents).toHaveLength(1);
+  await until(() => expect(captures().some((name) => name.startsWith('bundle-'))).toBe(true));
+});
+
+it('가만히 두면 그리는 간격을 재지 않는다', async () => {
+  await app.page.waitForTimeout(2500);
+  const count = () => read('render').filter(({ name }) => name === 'render.frame_ms').length;
+  const before = count();
+  await app.page.waitForTimeout(4000);
+  expect(count()).toBe(before);
+  await app.page.mouse.move(300, 300, { steps: 20 });
+  await until(() => expect(count()).toBeGreaterThan(before));
+});
+
+it('성능 진단: Ctrl+Shift+Alt+P로 열어 요즘의 상태를 보고, 묶음과 CPU 프로파일을 남긴다', { timeout: 40_000 }, async () => {
   await app.page.keyboard.press('Control+Shift+Alt+P');
-  const hud = app.page.getByRole('complementary', { name: '성능 진단 HUD' });
-  await hud.waitFor();
-  await hud.getByText('FPS').waitFor();
-  await hud.getByText('Main RSS').waitFor();
-  await hud.getByText('Processes (CPU / RAM)').waitFor();
-
-  await hud.getByRole('button', { name: '30초 블랙박스 덤프' }).click();
-  await until(() => {
-    const dir = join(folder, 'incidents');
-    expect(existsSync(dir) && readdirSync(dir).some((f) => f.startsWith('bundle-') && f.endsWith('.json'))).toBe(true);
-  });
-
-  await hud.getByRole('button', { name: '5초 CPU 프로파일' }).click();
-  await until(() => {
-    const dir = join(folder, 'incidents');
-    expect(existsSync(dir) && readdirSync(dir).some((f) => f.startsWith('cpu-') && f.endsWith('.cpuprofile'))).toBe(true);
-  }, 15_000);
-
+  const panel = app.page.getByRole('complementary', { name: '성능 진단' });
+  await panel.getByText('본체 메모리').waitFor();
+  await panel.getByText('프로세스', { exact: true }).waitFor();
+  await panel.getByText('web.long_task').first().waitFor();
+  await app.page.screenshot({ path: 'out/e2e/perf-panel.png' });
+  await panel.getByRole('button', { name: '직전 30초 저장' }).click();
+  await until(() => expect(captures().some((name) => name.endsWith('-manual.json'))).toBe(true));
+  await panel.getByRole('button', { name: '본체 CPU 5초 재기' }).click();
+  await app.page.waitForTimeout(5000);
+  await until(() => expect(captures().some((name) => name.endsWith('.cpuprofile'))).toBe(true));
   await app.page.keyboard.press('Control+Shift+Alt+P');
-  await until(async () => expect(await hud.count()).toBe(0));
+  await until(async () => expect(await panel.count()).toBe(0));
+  // 묶음에도 문서의 글과 이름, 이 컴퓨터의 경로가 없다
+  const bundles = captures().filter((name) => name.startsWith('bundle-')).map((name) => readFileSync(join(folder, 'captures', name), 'utf8')).join();
+  for (const secret of ['비밀', '아무도', '새 글', '작업 폴더', 'localhost', ':\\\\']) expect(bundles).not.toContain(secret);
 });
 
 it('닫을 때까지 남긴 것에 실패가 없고, 문서의 글과 이름은 없다', async () => {

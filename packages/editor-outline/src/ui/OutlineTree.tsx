@@ -39,7 +39,7 @@ export function OutlineTree() {
   const scroller = useRef<HTMLDivElement>(null);
   const tree = useRef<HTMLDivElement>(null);
   const drag = useRowDrag(getAllRows);
-  const selection = useRowSelection(tree, getAllRows);
+  const selection = useRowSelection(scroller, tree, getAllRows);
 
   const openMenu = useCallback(
     (nodeId: NodeId, x: number, y: number) => {
@@ -115,6 +115,7 @@ export function OutlineTree() {
                 <OutlineRow
                   item={item}
                   isSelected={selected.has(item.id)}
+                  isMenuOpen={menu !== null && menu.ids.includes(item.id)}
                   isDragging={dragged.size > 0 && item.path.some((id) => dragged.has(id))}
                   dropPosition={drag.dropTarget?.id === item.id ? drag.dropTarget.position : null}
                   handlers={handlers}

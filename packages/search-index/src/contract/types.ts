@@ -95,6 +95,15 @@ export interface TextResult {
   truncated: boolean;
 }
 
+/** 기다릴지 고른다 */
+export interface AskOptions {
+  /**
+   * true면 색인이 덜 되었어도 지금까지 뽑은 것으로 바로 답한다. 화면에 보일 때만 쓴다.
+   * 더 찾거나 다 되면 onDidChangeLinks로 알리므로 그때 다시 묻는다. 비우면 끝날 때까지 기다린다
+   */
+  partial?: boolean;
+}
+
 /** 링크 하나가 적힌 자리 */
 export interface LinkPlace extends LineMatch {
   /** 링크가 든 제목 */
@@ -140,16 +149,17 @@ export interface SearchIndex {
    */
   query(query: TextQuery, signal?: AbortSignal): Promise<TextResult>;
   /** 쓰인 태그와 쓰인 글의 수. 많이 쓴 것부터 */
-  tags(): Promise<{ tag: string; count: number }[]>;
-  backlinks(path: string, texts?: TextQuery['texts']): Promise<Backlinks[]>;
-  /** text를 주면 파일 대신 그 글에서 */
-  links(path: string, text?: string): Promise<OutgoingLink[]>;
+  tags(options?: AskOptions): Promise<{ tag: string; count: number }[]>;
+  backlinks(path: string, options?: AskOptions & Pick<TextQuery, 'texts'>): Promise<Backlinks[]>;
+  /** text를 주면 파일 대신 그 글에서. 아직 뽑지 못한 파일은 partial이어도 직접 읽어 빠뜨리지 않는다 */
+  links(path: string, options?: AskOptions & { text?: string }): Promise<OutgoingLink[]>;
   /** 있는 파일끼리 이어진 것 모두 */
-  allLinks(): Promise<{ from: string; to: string }[]>;
+  allLinks(options?: AskOptions): Promise<{ from: string; to: string }[]>;
   /** 없는 파일을 가리키는 링크 */
-  brokenLinks(): Promise<{ path: string; targets: string[] }[]>;
+  brokenLinks(options?: AskOptions): Promise<{ path: string; targets: string[] }[]>;
   /** 태그가 붙은 파일. 아래 태그(`일/회의`)까지 본다 */
   tagged(tag: string): Promise<string[]>;
+  /** 하나라도 빠지면 링크가 끊기므로 언제나 색인이 끝난 뒤에 답한다 */
   planMove(moves: readonly PathMove[]): Promise<LinkRewrite[]>;
   dispose(): void;
 }

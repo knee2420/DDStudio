@@ -1,12 +1,13 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { SpanRecord, TelemetryRecord } from 'telemetry';
+import { createSignalLookup, type SpanRecord, type TelemetryRecord } from 'telemetry';
 import { z } from 'zod';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EnvironmentService } from '../../src/platform/environment/node/environmentService';
 import { AppError } from '../../src/platform/ipc/common/appError';
 import { ContractPeer, createTransportPair, defineNotice, defineRequest, type IpcMessage } from '../../src/platform/ipc/common/ipc';
+import { APP_SIGNALS } from '../../src/platform/telemetry/common/signals';
 import { createIpcMeter, NoTelemetry, partOf } from '../../src/platform/telemetry/common/telemetry';
 import { createTelemetryHost, type TelemetryHost } from '../../src/platform/telemetry/node/telemetryHostService';
 
@@ -131,41 +132,74 @@ describe('통로 재기', () => {
   });
 });
 
-describe('성능 개편 체계 (신규 파트 · 블랙박스 · 프로파일 · 스냅샷)', () => {
-  it('render · process · storage · features · incidents 파트를 O(1) 라우팅해 저장한다', async () => {
-    host.service.metric('render.fps', 59, 'fps');
-    host.service.metric('process.cpu', 18, '%');
-    host.service.measure('storage.record.list', () => 1);
-    host.service.measure('features.noteGraph.build', { attributes: { nodes: 120 } }, () => 1);
-    host.service.incident({ name: 'budget.frame.drop', severity: 'warn', category: 'frame', value: 28, threshold: 45, unit: 'fps' });
+describe('본체 한 곳에서 거르고, 견주고, 남긴다', () => {
+  const stall = (value: number, attributes = {}) => ({ kind: 'metric', service: 'window', at: Date.now() - value, name: 'web.long_task', value, unit: 'ms', durationMs: value, attributes });
+
+  it('화면이 보낸 멈춤 하나는 사건도 하나다. 그때 돌던 일과 조건이 함께 있다', async () => {
+    host.service.measure('files.read', { at: Date.now() - 300 } as never, () => 1);
+    host.receive([stall(400)]);
     await host.dispose();
-
-    expect(names('render')).toEqual(['render.fps']);
-    expect(names('process')).toEqual(['process.cpu']);
-    expect(names('storage')).toEqual(['storage.record.list']);
-    expect(names('features')).toEqual(['features.noteGraph.build']);
-    expect(names('incidents')).toEqual(['budget.frame.drop']);
+    expect(read('web')).toHaveLength(1);
+    expect(read('incidents').filter(({ kind }) => kind === 'incident')).toMatchObject([{ name: 'web.long_task', severity: 'critical', service: 'main', topContributors: [{ name: 'files.read' }], attributes: { run: 'r1' } }]);
   });
+  it('심각하면 앞뒤를 captures에 남긴다. 묶음도 가려져 있고 조건이 적혀 있다', async () => {
+    host.receive([stall(400, { file: 'C:\\Users\\kim\\비밀.md' })]);
+    await host.dispose();
+    const files = readdirSync(join(folder, 'captures'));
+    expect(files).toHaveLength(1);
+    const bundle = JSON.parse(readFileSync(join(folder, 'captures', files[0]!), 'utf8')) as { records: TelemetryRecord[] };
+    expect(JSON.stringify(bundle)).not.toMatch(/kim|비밀/);
+    expect(bundle.records.length).toBeGreaterThan(0);
+    expect(bundle.records.every(({ attributes }) => attributes['commit'] === 'abc' && attributes['run'] === 'r1')).toBe(true);
+  });
+  it('자주 일어나는 일은 모아서 남기고, 닫을 때 모으던 것도 남긴다', async () => {
+    for (const ms of [2, 3, 90]) host.service.onReactRender('editor.pane', ms > 50 ? 'mount' : 'update', ms, ms);
+    host.service.count('files.watch_burst', 4);
+    await host.dispose();
+    expect(read('render')).toMatchObject([{ name: 'render.commit_ms', window: { count: 3, max: 90 }, attributes: { id: 'editor.pane', phase: 'mount' } }]);
+    expect(read('files')).toMatchObject([{ name: 'files.watch_burst', value: 4, unit: 'count' }]);
+    expect(read('incidents')).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'render.commit_ms', severity: 'critical', value: 90 })]));
+  });
+  it('진단 창은 최근 기록에서 뽑는다. 요즘 쓰지 않았으면 그리는 간격이 없다', async () => {
+    host.receive([stall(120)]);
+    host.service.onReactRender('editor.pane', 'update', 5, 5);
+    await host.service.flush();
+    expect(host.diagnostics()).toMatchObject({ frames: null, regions: [{ id: 'editor.pane', commits: 1 }], incidents: [{ name: 'web.long_task', severity: 'warn' }], dropped: 0 });
+    const place = { at: Date.now(), attributes: { late: 9, missed: 12 }, kind: 'metric', service: 'window' };
+    host.receive([{ ...place, name: 'render.fps', value: 28, unit: 'fps' }, { ...place, name: 'render.frame_ms', value: 20, unit: 'ms' }]);
+    expect(host.diagnostics().frames).toEqual({ fps: 28, fpsLevel: 'critical', p95Ms: 20, p95Level: null, late: 9, missed: 12 });
+    await host.dispose();
+  });
+  it('큰 답은 답을 만든 쪽에서 한 번만 센다', async () => {
+    const [a, b] = createTransportPair();
+    const meter = createIpcMeter(host.service);
+    const [window, main] = [new ContractPeer(a, meter), new ContractPeer(b, meter)];
+    const Big = defineRequest('test.big', {}, { text: z.string() });
+    main.handle(Big, () => ({ text: 'ㄱ'.repeat(100_000) }));
+    await window.call(Big, {});
+    await host.dispose();
+    expect(read('ipc').filter(({ name }) => name === 'ipc.payload_kb')).toMatchObject([{ value: 195, attributes: { channel: 'test.big' } }]);
+  });
+});
 
-  it('30초 블랙박스 덤프, V8 CPU 프로파일 채집, 프로세스 스냅샷이 정상 동작한다', async () => {
-    const customHost = createTelemetryHost({
-      folder,
-      attributes: { commit: 'abc', run: 'r2', build: 'dev' },
-      readProcesses: () => [{ type: 'Browser', pid: 100, cpuPercent: 4.5, memoryMB: 180 }],
-    });
-    customHost.service.measure('features.export.run', () => 1);
-    const snap = customHost.processSnapshot();
-    expect(snap.processes).toEqual([{ type: 'Browser', pid: 100, cpuPercent: 4.5, memoryMB: 180 }]);
-    expect(snap.mainRssMB).toBeGreaterThan(0);
+describe('등록표', () => {
+  const root = join(import.meta.dirname, '../../src');
+  const sources = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((path) => /\.tsx?$/.test(path)).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }));
 
-    const dumped = await customHost.dump('verify');
-    expect(existsSync(dumped.path)).toBe(true);
-    expect(dumped.bytes).toBeGreaterThan(50);
-
-    const cpu = await customHost.captureProfile(30);
-    expect(existsSync(cpu.path)).toBe(true);
-    expect(cpu.bytes).toBeGreaterThan(50);
-
-    await customHost.dispose();
+  it('앱이 남기는 값은 모두 등록되어 있고, 등록한 모양으로만 남긴다', () => {
+    const find = createSignalLookup(APP_SIGNALS);
+    const shapes = { metric: 'point', observe: 'window', count: 'count' } as const;
+    const used = sources.flatMap(({ path, text }) => [...text.matchAll(/(?:telemetry|aggregator)\??\.(metric|observe|count)\(\s*'([^']+)'/g)].map(([, how, name]) => ({ path, name: name!, shape: shapes[how as keyof typeof shapes] })));
+    expect(used.length).toBeGreaterThan(8);
+    expect(used.filter(({ name, shape }) => find('metric', name)?.shape !== shape)).toEqual([]);
+  });
+  it('모든 값의 파트가 있다', () => {
+    expect(APP_SIGNALS.filter(({ name }) => partOf(name) === 'other')).toEqual([]);
+  });
+  it('재지 않는 앱은 재는 도구를 불러오지 않는다', () => {
+    const loads = sources.filter(({ text }) => /import (?!type )[^;]*from 'telemetry(\/\w+)?'/.test(text)).map(({ path }) => path.replaceAll('\\', '/'));
+    // 앞의 셋은 켤 때만 부르는 것(telemetryService, telemetryHostService)이 부른다. agentHost는 제 프로세스에서 따로 정한다
+    expect(loads.filter((path) => !path.startsWith('platform/agentHost/')).sort()).toEqual(['platform/telemetry/browser/telemetryService.ts', 'platform/telemetry/common/signals.ts', 'platform/telemetry/node/diagnose.ts', 'platform/telemetry/node/telemetryHostService.ts']);
+    expect(sources.filter(({ text }) => /import (?!type )[^;]*common\/signals'/.test(text)).map(({ path }) => path.replaceAll('\\', '/')).sort()).toEqual(['platform/telemetry/node/diagnose.ts', 'platform/telemetry/node/telemetryHostService.ts']);
   });
 });

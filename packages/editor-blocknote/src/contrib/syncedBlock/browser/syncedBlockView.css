@@ -1,10 +1,97 @@
-.dd-synced-source {
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--dd-accent);
+/* 원본과 넣은 것이 같은 모양이다. 글 폭을 다 쓰고, 평소에는 옅은 테두리만 보인다 */
+.dd-synced {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--dd-border);
+  border-radius: 6px;
+  transition: border-color 0.12s;
 }
-.dd-synced-source .bn-block-group {
-  margin-inline-start: 0;
+.dd-synced:is(:hover, :focus-within, :has(> [data-open])),
+.ProseMirror-focused .dd-synced[data-active] {
+  border-color: var(--dd-synced);
 }
-.dd-synced-block {
-  border-color: var(--dd-accent);
+
+/* 도구. 상자와 사이가 뜨지 않게 아래를 채워, 마우스가 넘어가도 사라지지 않는다 */
+.dd-synced-bar {
+  position: absolute;
+  z-index: 5;
+  right: -1px;
+  bottom: 100%;
+  max-width: 100%;
+  padding-bottom: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.dd-synced:is(:hover, :focus-within) > .dd-synced-bar,
+.ProseMirror-focused .dd-synced[data-active] > .dd-synced-bar,
+.dd-synced-bar[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dd-synced-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--dd-border);
+  border-radius: 7px;
+  background: var(--dd-background);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.dd-synced-tools button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+}
+.dd-synced-tools .dd-synced-title {
+  min-width: 0;
+}
+.dd-synced-title > span {
+  overflow: hidden;
+  max-width: 280px;
+  text-overflow: ellipsis;
+}
+.dd-synced-tools [role='status'] {
+  padding-inline-end: 6px;
+}
+.dd-synced-place {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dd-synced-place small {
+  color: var(--dd-muted);
+}
+.dd-synced-block > p {
+  margin: 4px 6px;
+  color: var(--dd-muted);
+}
+
+/* 원본과 왼쪽 끝을 맞춘다 */
+.dd-editor .bn-block-content[data-content-type='syncedBlock'] {
+  padding-inline: 0;
+}
+/* 바깥 편집기가 이 블록을 통째로 골라 두면 안의 커서까지 투명해지고 바탕이 칠해진다. 안에서 글을 쓰는 동안은 둘 다 하지 않는다 */
+.ProseMirror-hideselection .dd-synced-block .bn-editor:not(.ProseMirror-hideselection),
+.ProseMirror-hideselection .dd-synced-block .bn-editor:not(.ProseMirror-hideselection) * {
+  caret-color: var(--dd-text);
+}
+.ProseMirror-hideselection .dd-synced-block .bn-editor:not(.ProseMirror-hideselection) ::selection {
+  background: Highlight;
+}
+.dd-editor .ProseMirror-selectednode > .bn-block-content > .dd-synced-block:is(:focus-within, :has(> [data-open]))::after {
+  content: none;
+}
+/* 통째로 골랐을 때도 테두리와 같은 색을 옅게 쓴다 */
+.dd-editor .ProseMirror-selectednode > .bn-block-content > .dd-synced-block::after {
+  background-color: var(--dd-synced-soft);
 }

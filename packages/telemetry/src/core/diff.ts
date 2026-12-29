@@ -1,4 +1,5 @@
 import type { IncidentRecord, TelemetryRecord } from '../contract/records';
+import { createSignalLookup, type Signal } from '../contract/signals';
 import { summarize, summarizeMetrics, type MetricSummary, type NameSummary } from './stats';
 
 export interface DiffEntry {
@@ -18,6 +19,8 @@ export interface DiffOptions {
   thresholdPct?: number;
   /** 노이즈를 거르기 위한 최소 절대 변화량. 기본 2 */
   minDelta?: number;
+  /** 어느 쪽이 나쁜지 아는 등록표. 비우면 모두 클수록 나쁘다 */
+  signals?: readonly Signal[];
 }
 
 export interface RunDiffReport {
@@ -29,9 +32,6 @@ export interface RunDiffReport {
   afterIncidents: number;
 }
 
-/** 낮을수록 나쁜 지표(예: FPS)는 증가가 개선, 감소가 악화다 */
-const LOWER_IS_WORSE = new Set(['render.fps']);
-
 function comparePair(
   name: string,
   unit: string,
@@ -41,10 +41,10 @@ function comparePair(
   afterCount: number,
   thresholdPct: number,
   minDelta: number,
+  lowerIsWorse: boolean,
 ): DiffEntry {
   const delta = afterVal - beforeVal;
   const deltaPct = beforeVal === 0 ? (afterVal === 0 ? 0 : 100) : (delta / Math.abs(beforeVal)) * 100;
-  const lowerIsWorse = LOWER_IS_WORSE.has(name);
   const effectiveDelta = lowerIsWorse ? -delta : delta;
   const effectivePct = lowerIsWorse ? -deltaPct : deltaPct;
   let status: DiffEntry['status'] = 'unchanged';
@@ -65,7 +65,8 @@ function comparePair(
 }
 
 /** 두 실행(또는 커밋)의 기록을 견주어 회귀(악화)와 개선을 뽑는다 */
-export function compareRuns(before: readonly TelemetryRecord[], after: readonly TelemetryRecord[], { thresholdPct = 15, minDelta = 2 }: DiffOptions = {}): RunDiffReport {
+export function compareRuns(before: readonly TelemetryRecord[], after: readonly TelemetryRecord[], { thresholdPct = 15, minDelta = 2, signals = [] }: DiffOptions = {}): RunDiffReport {
+  const find = createSignalLookup(signals);
   const beforeSpans = new Map<string, NameSummary>(summarize(before).map((s) => [s.name, s]));
   const afterSpans = new Map<string, NameSummary>(summarize(after).map((s) => [s.name, s]));
   const spanNames = new Set([...beforeSpans.keys(), ...afterSpans.keys()]);
@@ -73,7 +74,7 @@ export function compareRuns(before: readonly TelemetryRecord[], after: readonly 
     .map((name) => {
       const b = beforeSpans.get(name);
       const a = afterSpans.get(name);
-      return comparePair(name, 'ms', b?.p95Ms ?? 0, a?.p95Ms ?? 0, b?.count ?? 0, a?.count ?? 0, thresholdPct, minDelta);
+      return comparePair(name, 'ms', b?.p95Ms ?? 0, a?.p95Ms ?? 0, b?.count ?? 0, a?.count ?? 0, thresholdPct, minDelta, false);
     })
     .sort((a, b) => b.delta - a.delta);
 
@@ -84,7 +85,7 @@ export function compareRuns(before: readonly TelemetryRecord[], after: readonly 
     .map((name) => {
       const b = beforeMetrics.get(name);
       const a = afterMetrics.get(name);
-      return comparePair(name, a?.unit ?? b?.unit ?? '', b?.p95 ?? 0, a?.p95 ?? 0, b?.count ?? 0, a?.count ?? 0, thresholdPct, minDelta);
+      return comparePair(name, a?.unit ?? b?.unit ?? '', b?.p95 ?? 0, a?.p95 ?? 0, b?.count ?? 0, a?.count ?? 0, thresholdPct, minDelta, find('metric', name)?.worse === 'low');
     })
     .sort((a, b) => Math.abs(b.deltaPct) - Math.abs(a.deltaPct));
 

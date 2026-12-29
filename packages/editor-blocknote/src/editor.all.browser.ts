@@ -8,6 +8,7 @@ import { footnoteView } from './contrib/footnote/browser/contribution';
 import { hashtagView } from './contrib/hashtag/browser/contribution';
 import { inlineSuggestionView } from './contrib/inlineSuggestion/browser/contribution';
 import { markerView } from './contrib/marker/browser/contribution';
+import { mathView } from './contrib/math/browser/contribution';
 import { mediaView } from './contrib/media/browser/contribution';
 import { mentionView } from './contrib/mention/browser/contribution';
 import { notationView } from './contrib/notation/browser/contribution';
@@ -23,6 +24,7 @@ import { contributions } from './editor.all';
 const viewContributions: ViewContribution[] = [
   calloutView,
   footnoteView,
+  mathView,
   mediaView,
   webEmbedView,
   tabsView,

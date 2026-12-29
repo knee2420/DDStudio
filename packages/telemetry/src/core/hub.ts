@@ -1,5 +1,5 @@
 import { LEVELS, type TelemetryRecord } from '../contract/records';
-import type { Sink, SinkStatus } from '../contract/sink';
+import type { Processor, Sink, SinkStatus } from '../contract/sink';
 
 const MAX_WAIT_MS = 60_000;
 
@@ -119,6 +119,11 @@ class SinkQueue {
 /** 받은 것을 남길 곳마다 나누어 준다 */
 export class Hub {
   private queues: SinkQueue[] = [];
+  private refused = 0;
+  private lastError: string | null = null;
+
+  /** `entry`는 들어오는 문에서 한 번만 거친다. 어느 남길 곳도 거치지 않은 것을 볼 수 없다 */
+  constructor(private readonly entry: readonly Processor[] = []) {}
 
   add(sink: Sink): () => Promise<void> {
     if (this.queues.some((queue) => queue.sink.id === sink.id)) throw new Error(`같은 이름의 남길 곳이 있습니다: ${sink.id}`);
@@ -130,13 +135,26 @@ export class Hub {
     };
   }
   push(record: TelemetryRecord): void {
-    for (const queue of this.queues) queue.push(record);
+    let kept: TelemetryRecord | null = record;
+    try {
+      for (const step of this.entry) {
+        kept = step(kept);
+        if (!kept) return;
+      }
+    } catch (error) {
+      // 가리지 못한 채로 들이지 않는다
+      this.refused += 1;
+      this.lastError = String(error);
+      return;
+    }
+    for (const queue of this.queues) queue.push(kept);
   }
   async flush(): Promise<void> {
     await Promise.all(this.queues.map((queue) => queue.flush()));
   }
   status(): SinkStatus[] {
-    return this.queues.map((queue) => queue.status());
+    const refused = this.refused > 0 ? [{ id: 'entry', waiting: 0, written: 0, dropped: this.refused, lastError: this.lastError }] : [];
+    return [...refused, ...this.queues.map((queue) => queue.status())];
   }
   async dispose(): Promise<void> {
     const { queues } = this;

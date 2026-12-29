@@ -16,6 +16,9 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 import { IWorkspaceHostService, type HostWorkspace } from '../../../../platform/workspaces/common/workspaces';
 import { FixLinks, GetAllLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, GetTags, IndexStatusChanged, LinksChanged, PlanLinkFixes, QueryFiles, RebuildIndex, SearchFiles, type LinkFix } from '../common/searchIndex';
 
+/** 화면은 색인이 덜 되었어도 된 만큼 먼저 보인다. 더 찾거나 끝나면 `LinksChanged`를 받고 다시 묻는다 */
+const SHOW = { partial: true } as const;
+
 /** 열린 작업 폴더의 색인. 찾기와 문서 사이의 링크는 모두 여기에 묻는다 */
 export const ISearchIndexHostService = createServiceIdentifier<ISearchIndexHostService>('searchIndexHostService');
 export interface ISearchIndexHostService {
@@ -153,20 +156,20 @@ class SearchIndexHost extends Disposable {
     const toFound = ({ groups, truncated }: TextResult) => ({ groups: groups.map(({ path, matches }) => ({ uri: path, matches: matches.map((match) => toReadable(path, match)) })), truncated });
     this.register(channel.handle(SearchFiles, async (query, { signal }) => telemetry.measure('index.search', async () => toFound(await indexes.current.search(query, signal)))));
     this.register(channel.handle(QueryFiles, async (query, { signal }) => telemetry.measure('index.query', async () => toFound(await indexes.current.query(query, signal)))));
-    this.register(channel.handle(GetTags, async () => telemetry.measure('index.tags', async () => ({ tags: await indexes.current.tags() }))));
+    this.register(channel.handle(GetTags, async () => telemetry.measure('index.tags', async () => ({ tags: await indexes.current.tags(SHOW) }))));
     this.register(
       channel.handle(GetDocumentLinks, async ({ uri }) =>
         telemetry.measure('index.links', async () => {
-          const [from, to] = await Promise.all([indexes.current.backlinks(uri), indexes.current.links(uri)]);
+          const [from, to] = await Promise.all([indexes.current.backlinks(uri, SHOW), indexes.current.links(uri, SHOW)]);
           return { links: { from: from.map(({ path, places }) => ({ uri: path, places: places.map((place) => toReadable(path, place)) })), to: to.map(({ target, path }) => ({ target, uri: path })) } };
         }),
       ),
     );
     this.register(channel.handle(RebuildIndex, () => indexes.rebuild()));
-    this.register(channel.handle(GetAllLinks, async () => telemetry.measure('index.allLinks', async () => ({ links: await indexes.current.allLinks() }))));
+    this.register(channel.handle(GetAllLinks, async () => telemetry.measure('index.allLinks', async () => ({ links: await indexes.current.allLinks(SHOW) }))));
     this.register(
       channel.handle(GetBrokenLinks, async () =>
-        telemetry.measure('index.brokenLinks', async () => ({ broken: (await indexes.current.brokenLinks()).map(({ path, targets }) => ({ uri: path, targets })) })),
+        telemetry.measure('index.brokenLinks', async () => ({ broken: (await indexes.current.brokenLinks(SHOW)).map(({ path, targets }) => ({ uri: path, targets })) })),
       ),
     );
     this.register(channel.handle(GetIndexStatus, () => ({ status: workspaces.current ? indexes.current.status : { phase: 'ready' as const, done: 0, total: 0 } })));

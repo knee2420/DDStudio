@@ -1,17 +1,307 @@
-/* 왼쪽은 본문의 글자와 맞춘다 */
+/* 본문 시작선(padding-inline: 54px + 6px)에 맞춰 속성 목록을 정렬한다 */
 .dd-properties {
-  padding-inline: 48px 24px;
+  padding-inline: 54px 24px;
+  padding-block: 4px 10px;
   color: var(--dd-muted);
   font-size: var(--dd-ui-size);
 }
-.dd-property {
-  padding-inline-start: 8px;
-  display: grid;
-  grid-template-columns: 140px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  padding-block: 2px;
+
+.dd-properties[data-collapsed='true'] {
+  padding-block: 4px 4px;
 }
-.dd-property input[type='checkbox'] {
-  justify-self: start;
+
+.dd-properties-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  margin-inline-start: 6px;
+  padding: 3px 8px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+  font-weight: 500;
+}
+
+.dd-properties-toggle > svg {
+  flex: none;
+  opacity: 0.75;
+  transition: transform 0.14s ease;
+}
+
+.dd-properties-toggle[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+
+.dd-properties-count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--dd-panel);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+  line-height: 1.4;
+}
+
+.dd-property {
+  position: relative;
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding-inline-start: 6px;
+  border-radius: 6px;
+}
+
+.dd-property[data-dragging='true'] {
+  opacity: 0.45;
+}
+
+.dd-property[data-drop-target='true'] {
+  box-shadow: 0 -2px 0 var(--dd-accent);
+}
+
+/* 왼쪽 속성명 + 종류 아이콘 + 드래그 손잡이 */
+.dd-property-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.dd-property-drag {
+  position: absolute;
+  left: -18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--dd-muted);
+  opacity: 0;
+  cursor: grab;
+}
+
+.dd-property:hover .dd-property-drag,
+.dd-property-name[data-menu-open='true'] .dd-property-drag {
+  opacity: 0.8;
+}
+
+.dd-property-drag:hover {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+  opacity: 1;
+}
+
+.dd-property-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  text-align: left;
+  color: var(--dd-muted);
+}
+
+.dd-property-key > svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.dd-property-key > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-property-name[data-menu-open='true'] .dd-property-key {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+}
+
+.dd-property-key:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.dd-property-key:disabled:hover {
+  background: transparent;
+}
+
+.dd-property-rename {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  color: var(--dd-text);
+}
+
+/* 속성명 클릭 컨텍스트 메뉴 */
+.dd-property-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+  background: var(--dd-background);
+  box-shadow: var(--dd-shadow);
+  color: var(--dd-text);
+  font-size: var(--dd-ui-size);
+}
+
+.dd-property-menu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.dd-property-menu button[data-variant='danger'] {
+  color: var(--dd-delete);
+}
+
+.dd-property-menu button[data-variant='danger']:hover {
+  background: var(--dd-delete-soft);
+}
+
+.dd-property-menu button[aria-current='true'] {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+  font-weight: 600;
+}
+
+.dd-property-menu-label {
+  padding: 4px 8px 2px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+
+.dd-property-menu-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--dd-border);
+}
+
+.dd-property-kind-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+/* 오른쪽 값: 평상시에는 borderless로 보이고 호버·포커스에만 영역이 드러난다 */
+.dd-property-value {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.dd-properties .dd-property-value input:where(:not([type='checkbox'])) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dd-text);
+}
+
+.dd-properties .dd-property-value input:where(:not([type='checkbox']))::placeholder {
+  color: var(--dd-placeholder);
+}
+
+.dd-properties .dd-property-value input:where(:not([type='checkbox'])):hover {
+  background: var(--dd-hover);
+}
+
+.dd-properties .dd-property-value input:where(:not([type='checkbox'])):focus {
+  background: var(--dd-background);
+  box-shadow: inset 0 0 0 1px var(--dd-accent);
+  outline: none;
+}
+
+.dd-property-value input[type='checkbox'] {
+  margin-inline-start: 8px;
+}
+
+/* 태그 / 목록 칩 입력 */
+.dd-property-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 6px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  cursor: text;
+}
+
+.dd-property-chips:hover {
+  background: var(--dd-hover);
+}
+
+.dd-property-chips:focus-within {
+  background: var(--dd-background);
+  box-shadow: inset 0 0 0 1px var(--dd-accent);
+}
+
+.dd-properties .dd-property-chips > input {
+  flex: 1;
+  min-width: 72px;
+  width: auto;
+  padding: 2px;
+  box-shadow: none;
+}
+
+.dd-properties .dd-property-chips > input:hover,
+.dd-properties .dd-property-chips > input:focus {
+  background: transparent;
+  box-shadow: none;
+}
+
+.dd-property-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--dd-panel);
+  color: var(--dd-text);
+  font-size: var(--dd-ui-size-small);
+}
+
+.dd-property-chips[data-tag] .dd-property-chip {
+  background: var(--dd-accent-soft);
+  color: var(--dd-accent);
+}
+
+.dd-property-chip > button {
+  padding: 0 2px;
+  line-height: 1;
+  opacity: 0.65;
+}
+
+.dd-property-chip > button:hover {
+  opacity: 1;
+}
+
+.dd-property-new-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dd-property-add {
+  margin-top: 2px;
+  margin-inline-start: 6px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
 }

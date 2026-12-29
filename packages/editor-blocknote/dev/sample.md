@@ -173,6 +173,21 @@ export function greet(name: string): string {
 
 :::embed {url="https://example.com"} :::
 
+토글은 제목만 보이게 접습니다.
+
+<details>
+<summary>눌러서 펼치기</summary>
+
+접어 둔 내용입니다.
+
+</details>
+
+수식을 누르면 원문을 고칩니다.
+
+$$
+e^{i\pi} + 1 = 0
+$$
+
 ## 참조
 
 다른 편집기가 적은 [[여행 계획#준비물|준비물]]과 #여행 도 읽고, ==형광펜==으로 칠합니다.

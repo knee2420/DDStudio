@@ -118,8 +118,8 @@ export interface WorkspaceShellProps {
   onNewPanel?: () => void;
   /** 열린 탭이 없을 때 보일 것. 비우면 단축키 안내 */
   emptyContent?: ReactNode;
-  /** 바깥에서 끌어 온 것을 탭 줄이나 칸 가장자리에 놓을 때. direction이 within이면 그 칸의 탭으로 */
-  externalDrop?: { accepts: (data: DataTransfer) => boolean; onDrop: (data: DataTransfer, to: { groupId?: string; direction: 'within' | 'left' | 'right' | 'above' | 'below' }) => void };
+  /** 바깥에서 끌어 온 것을 탭 줄이나 칸에 놓을 때. direction이 within이면 그 칸의 탭으로. 패널의 내용이 스스로 받을 자리에서는 accepts가 false여야 그 위를 덮지 않는다 */
+  externalDrop?: { accepts: (event: DragEvent) => boolean; onDrop: (data: DataTransfer, to: { groupId?: string; direction: 'within' | 'left' | 'right' | 'above' | 'below' }) => void };
   /** 탭 id 또는 문서 uri별 상단 강조 표시 (레이아웃 저장에 섞이지 않는다) */
   tabAccents?: ReadonlyMap<string, TabAccent>;
   className?: string;
@@ -598,20 +598,23 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
 
   const dropRef = useRef(externalDrop);
   dropRef.current = externalDrop;
-  // 패널의 내용이 끌어 온 것을 직접 받으면 dockview는 더 듣지 못해, 그려 둔 놓을 자리를 지우지 않는다.
-  // 먼저 숨겨 두고, dockview가 받겠다고 한 때만 보인다
+  const isCovered = useRef(false);
+  // dockview는 끌기가 끝난 것을 제 안에서 시작한 끌기만 듣는다. 바깥(파일 목록)에서 시작해 Esc로 그만두면 덮은 것이 남으므로 알려 준다
   useEffect(() => {
-    const host = dockHost.current;
-    if (!host) return;
-    const hide = ({ dataTransfer }: DragEvent) => {
-      if (dataTransfer && dropRef.current?.accepts(dataTransfer)) host.setAttribute('data-external-drag', 'content');
-      else host.removeAttribute('data-external-drag');
+    const uncover = () => {
+      if (!isCovered.current) return;
+      isCovered.current = false;
+      for (const zone of dockHost.current?.querySelectorAll('.dv-drop-target-dropzone') ?? []) zone.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
     };
-    host.addEventListener('dragover', hide, true);
-    host.addEventListener('drop', hide, true);
+    // 끌던 것이 화면에서 사라지면 dragend가 오지 않는다. 단추를 뗀 채 움직이면 끝난 것이다
+    const onPointerMove = ({ buttons }: PointerEvent) => {
+      if (buttons === 0) uncover();
+    };
+    window.addEventListener('dragend', uncover, true);
+    window.addEventListener('pointermove', onPointerMove, true);
     return () => {
-      host.removeEventListener('dragover', hide, true);
-      host.removeEventListener('drop', hide, true);
+      window.removeEventListener('dragend', uncover, true);
+      window.removeEventListener('pointermove', onPointerMove, true);
     };
   }, []);
   const handleDockviewReady = useCallback(
@@ -619,16 +622,14 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
       apiRef.current = event.api;
       event.api.onDidActivePanelChange((e) => services?.onActivePanelChange?.(e.panel?.id));
       event.api.onDidLayoutChange(() => emitSnapshot());
-      const dataOf = (native: Event) => (native instanceof DragEvent ? native.dataTransfer : null);
+      const takes = (native: Event): native is DragEvent => native instanceof DragEvent && dropRef.current?.accepts(native) === true;
       event.api.onUnhandledDragOver((over) => {
-        const data = dataOf(over.nativeEvent);
-        if (!data || !dropRef.current?.accepts(data)) return;
+        if (!takes(over.nativeEvent)) return;
+        isCovered.current = true;
         over.accept();
-        dockHost.current?.setAttribute('data-external-drag', 'panel');
       });
-      event.api.onDidDrop((dropped) => {
-        const data = dataOf(dropped.nativeEvent);
-        if (data && dropRef.current?.accepts(data)) dropRef.current.onDrop(data, { groupId: dropped.group?.id, direction: DIRECTIONS[dropped.position] });
+      event.api.onDidDrop(({ nativeEvent, group, position }) => {
+        if (takes(nativeEvent) && nativeEvent.dataTransfer) dropRef.current?.onDrop(nativeEvent.dataTransfer, { groupId: group?.id, direction: DIRECTIONS[position] });
       });
       onReady?.(handleRef.current);
     },

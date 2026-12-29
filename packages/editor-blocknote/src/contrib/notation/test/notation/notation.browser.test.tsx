@@ -8,7 +8,7 @@ test('수식은 그린 모양으로, 커서를 두면 원문으로 보인다', a
   const services = Object.assign(sampleServices(), { renderMath: (source: string, element: HTMLElement) => void (element.textContent = `그림(${source.length})`) });
   const { container, editor, markdown: saved } = await openEditor(markdown, { services });
   await expect.element(page.getByText('그림(3)')).toBeVisible();
-  expect(container.querySelectorAll('.dd-rendered')).toHaveLength(2);
+  expect(container.querySelectorAll('.dd-rendered')).toHaveLength(1);
   expect(container.querySelector('span.dd-notation-source')?.textContent).toBe('$x^2$');
   editor.commands.focus();
   editor.commands.setTextSelection(6);

@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./light": "./src/light.ts",
     "./react": "./src/react.ts"
   },
   "scripts": {

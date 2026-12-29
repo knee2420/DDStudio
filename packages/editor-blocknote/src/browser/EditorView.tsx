@@ -1,7 +1,7 @@
 import { FilePanelController, useEditorState } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/mantine';
 import type { EditorEvents } from '@tiptap/core';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hasUnknownContent } from '../common/collaboration';
 import type { CollaborationSession } from '../common/collaborationSession';
 import type { Contribution, DocumentEditor } from '../common/DocumentEditor';
@@ -9,10 +9,12 @@ import { isMarkdownUpdate } from '../common/markdownEditing';
 import { withoutMeasure, type Measure } from '../common/measure';
 import { openDocumentEditor } from '../common/openDocumentEditor';
 import { AddressPanel } from './AddressPanel';
+import { useBlockDrag } from './blockDrag/blockDrag';
 import { editorDictionary } from './dictionary';
 import { BlockSideMenu, EmojiPicker, SelectionMenu, SlashMenu } from './menus';
 import { message } from './messages';
 import { pasteHandler } from './paste';
+import { removeUnusedStyles } from './unusedStyles';
 import { useSelectionBehavior } from './useSelectionBehavior';
 import { viewContributionsOf } from './viewContribution';
 import './editorView.css';
@@ -36,14 +38,29 @@ export interface EditorViewProps {
 
 /** 편집 화면 (BlockNote의 화면에 우리 기능의 화면을 더한 것) */
 export function EditorView({ markdown, extensions = [], collaboration, onChange, onReady, editable = true, measure = withoutMeasure }: EditorViewProps) {
-  const [meter] = useState(() => measure);
-  const [editor] = useState(() => open({ markdown, extensions, collaboration, editable, measure: meter }));
+  const [editor, setEditor] = useState<DocumentEditor | null>(null);
+  const isOpened = useRef(false);
+  // 그리는 도중에 만들면, React가 그리다 말고 다시 시작할 때마다 편집기를 새로 만든다. 화면에 놓인 뒤에 한 번만 만든다
+  useLayoutEffect(() => {
+    if (isOpened.current) return;
+    isOpened.current = true;
+    removeUnusedStyles();
+    setEditor(open({ markdown, extensions, collaboration, editable, measure }));
+  }, []);
+  return editor && <OpenedEditor editor={editor} editable={editable} measure={measure} onChange={onChange} onReady={onReady} />;
+}
 
+function OpenedEditor({ editor, editable, measure, onChange, onReady }: Required<Pick<EditorViewProps, 'editable' | 'measure'>> & Pick<EditorViewProps, 'onChange' | 'onReady'> & { editor: DocumentEditor }) {
+  const [meter] = useState(() => measure);
   const change = useRef(onChange);
   change.current = onChange;
   useEffect(() => {
     // 마지막으로 알려 준 Markdown. 저장할 내용이 그대로인 변경은 알리지 않는다
     let last: string | null = null;
+    // 견줄 글은 한가할 때 미리 만든다. 첫 글자를 칠 때 만들면 그 글자가 늦는다
+    const idle = requestIdleCallback(() => {
+      if (!hasUnknownContent(editor)) last ??= meter('markdown.serialize', () => editor.getMarkdown());
+    });
     const onUpdate = ({ transaction }: EditorEvents['update']) => {
       // 모르는 내용이 빠진 채로 저장되지 않게 알리지 않는다
       if (hasUnknownContent(editor)) return;
@@ -54,13 +71,17 @@ export function EditorView({ markdown, extensions = [], collaboration, onChange,
       if (!isMarkdownUpdate(transaction)) change.current?.(next);
     };
     editor._tiptapEditor.on('update', onUpdate);
-    return () => void editor._tiptapEditor.off('update', onUpdate);
+    return () => {
+      cancelIdleCallback(idle);
+      editor._tiptapEditor.off('update', onUpdate);
+    };
   }, [editor, meter]);
 
   const ready = useRef(onReady);
   ready.current = onReady;
   useEffect(() => ready.current?.(editor), [editor]);
   useSelectionBehavior(editor);
+  useBlockDrag(editor);
 
   const paused = useEditorState({ editor, selector: () => hasUnknownContent(editor) });
   return (
@@ -85,7 +106,7 @@ export function EditorView({ markdown, extensions = [], collaboration, onChange,
 
 function open({ editable, ...given }: Required<Pick<EditorViewProps, 'markdown' | 'extensions' | 'editable' | 'measure'>> & Pick<EditorViewProps, 'collaboration'>): DocumentEditor {
   const services = given.extensions.find((contribution) => contribution.services)?.services ?? {};
-  const editor = openDocumentEditor({ ...given, dictionary: editorDictionary(services), options: { uploadFile: services.saveFile, resolveFileUrl: async (path) => services.resolveFile?.(path) ?? path, pasteHandler } });
+  const editor = openDocumentEditor({ ...given, dictionary: editorDictionary(services), options: { uploadFile: services.saveFile, dropCursor: { width: 2, color: 'var(--dd-accent)' }, resolveFileUrl: async (path) => services.resolveFile?.(path) ?? path, pasteHandler } });
   editor.isEditable = editable;
   const { mount } = editor;
   editor.mount = (element) => given.measure('editor.mount', () => mount(element));

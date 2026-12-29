@@ -70,7 +70,7 @@ export function CommentLayer(props: DocumentLayerProps) {
     nextTop = top + PIN_HEIGHT + PIN_GAP;
     return { ...item, top };
   });
-  if (layoutStartedAt > 0) telemetry.recordBurst('features.comments.layout', performance.now() - layoutStartedAt, { pins: placed.length });
+  if (layoutStartedAt > 0) telemetry.observe('features.comments.layout', performance.now() - layoutStartedAt, { about: { pins: placed.length } });
   const popoverLeft = Math.max(8, gutterLeft - WIDTH - 8);
   return (
     <>

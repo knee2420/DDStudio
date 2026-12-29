@@ -3,9 +3,11 @@ import { readElementText } from '../../base/browser/dom';
 import { setHighlight } from '../../base/browser/highlights';
 import { Emitter } from '../../base/common/event';
 import { ObservableValue } from '../../base/common/observable';
+import type { ITelemetryService } from '../../platform/telemetry/common/telemetry';
 import { countBefore, findPlain, locate, nodeAt, plainOf, plainOfMarkdown, quoteAt, type TextSpan } from '../common/anchors';
 import type { IDocumentWriting } from '../common/documentWriting';
 import type { DocumentCaret, DocumentSelection, IDocumentView } from '../common/documentView';
+import { DocumentPicks } from './documentPicks';
 import { readBlocks } from '../common/documentText';
 import { isMarkdown, isOutline } from '../common/editorRegistry';
 import type { ITextModel } from '../common/textModel';
@@ -31,12 +33,26 @@ export class DocumentViewHandle implements IDocumentView {
     if (near && this.content.contains(near)) this.line = lineIdOf(near.closest<HTMLElement>(LINE)) ?? this.line;
   };
 
+  readonly picks: DocumentPicks;
+
   constructor(
     private readonly model: ITextModel,
     /** 스크롤되는 상자 */
     readonly element: HTMLElement,
+    /** 비우면 재지 않는다. 앱 밖의 창(찍기)이 그렇다 */
+    readonly telemetry?: Pick<ITelemetryService, 'observe'>,
   ) {
     document.addEventListener('selectionchange', this.remember);
+    const own = () => this.content;
+    this.picks = new DocumentPicks(model, {
+      get content() {
+        return own();
+      },
+      spanOf: (range) => this.spanOf(range),
+      selection: () => this.selection(),
+      selectedRange: () => this.selectedRange(),
+      has: ({ anchor }) => this.sourceText().locate(anchor) !== null,
+    });
   }
 
   get controls(): EditorControls | null {
@@ -45,12 +61,14 @@ export class DocumentViewHandle implements IDocumentView {
   set controls(controls: EditorControls | null) {
     this.ready = controls;
     this.writing.set(controls?.writing ?? null);
+    this.picks.setPicker(controls?.blocks ?? null);
   }
   get uri(): Uri {
     return this.model.uri;
   }
   layout(): void {
     this.laidOut.fire();
+    this.picks.refresh();
   }
 
   /** 자리마다 화면의 범위. 못 찾은 것은 null */
@@ -145,20 +163,32 @@ export class DocumentViewHandle implements IDocumentView {
     return { ...this.selectionOf(range, written.textContent.trim()), isBelow: written !== line };
   }
 
-  /** 그려진 글의 범위를 파일의 자리로 */
-  private selectionOf(range: Range, text: string): DocumentSelection {
+  private selectedRange(): Range | null {
+    const selected = document.getSelection();
+    return !this.sourceArea && !isOutline(this.uri) && selected && selected.rangeCount > 0 && this.content.contains(selected.anchorNode) ? selected.getRangeAt(0) : null;
+  }
+  /** 그려진 글의 범위에서 보이는 글자만. 그 글이 앞에 몇 번 더 나오는지도 */
+  private shownIn(range: Range): { wanted: string; nth: number } {
     const shown = readElementText(this.content);
     const start = shown.offsetOf(range.startContainer, range.startOffset);
     const end = shown.offsetOf(range.endContainer, range.endOffset);
-    const plainShown = plainOf(shown.text);
-    const from = plainShown.at.findIndex((at) => at >= start);
-    const wanted = from < 0 ? '' : plainShown.text.slice(from, plainShown.at.findLastIndex((at) => at < end) + 1);
+    const plain = plainOf(shown.text);
+    const from = plain.at.findIndex((at) => at >= start);
+    const wanted = from < 0 ? '' : plain.text.slice(from, plain.at.findLastIndex((at) => at < end) + 1);
+    return { wanted, nth: countBefore(plain.text, wanted, from) + 1 };
+  }
+  private spanOf(range: Range): TextSpan | null {
+    const { wanted, nth } = this.shownIn(range);
+    return findPlain(plainOfMarkdown(this.model.text), wanted, nth);
+  }
+  /** 그려진 글의 범위를 파일의 자리로 */
+  private selectionOf(range: Range, text: string): DocumentSelection {
+    const { wanted, nth } = this.shownIn(range);
     if (isOutline(this.uri)) {
       const block = readBlocks(this.uri, this.model.text).find((candidate) => plainOf(candidate.text).text.includes(wanted));
       return { text, anchor: block ? { kind: 'node', nodeId: block.nodeId, range: null } : { kind: 'quote', exact: text, prefix: '', suffix: '' } };
     }
-    const plainSource = plainOfMarkdown(this.model.text);
-    const span = findPlain(plainSource, wanted, countBefore(plainShown.text, wanted, from) + 1);
+    const span = findPlain(plainOfMarkdown(this.model.text), wanted, nth);
     return span ? this.toSelection(text, span) : { text, anchor: { kind: 'quote', exact: text, prefix: '', suffix: '' } };
   }
 
@@ -178,6 +208,7 @@ export class DocumentViewHandle implements IDocumentView {
     return this.controls?.find !== undefined;
   }
   dispose(): void {
+    this.picks.dispose();
     this.laidOut.dispose();
     document.removeEventListener('selectionchange', this.remember);
   }

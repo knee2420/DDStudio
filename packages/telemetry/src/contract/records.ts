@@ -40,8 +40,21 @@ export type Level = (typeof LEVELS)[number];
 export const LogRecord = z.object({ kind: z.literal('log'), ...common, ...place, level: z.enum(LEVELS), error: ErrorInfo.nullable() });
 export type LogRecord = z.infer<typeof LogRecord>;
 
-/** 어느 때의 값 하나. CPU, 메모리, 화면 반응 */
-export const MetricRecord = z.object({ kind: z.literal('metric'), ...common, value: z.number(), unit: z.string() });
+/** 한동안 잰 여러 값을 모은 것 */
+export const MetricWindow = z.object({ count: z.number(), sum: z.number(), p50: z.number(), p95: z.number(), max: z.number() });
+export type MetricWindow = z.infer<typeof MetricWindow>;
+
+/** 값 하나. `at`은 일이 시작한 때이고, 남긴 때가 아니다 */
+export const MetricRecord = z.object({
+  kind: z.literal('metric'),
+  ...common,
+  /** `window`가 있으면 그 p95다 */
+  value: z.number(),
+  unit: z.string(),
+  /** 이만큼 이어진 일이거나, 이만큼 모은 값이다. 한때의 값이면 없다 */
+  durationMs: z.number().optional(),
+  window: MetricWindow.optional(),
+});
 export type MetricRecord = z.infer<typeof MetricRecord>;
 
 /** 사람이 어떤 기능을 썼는지 */
@@ -51,7 +64,7 @@ export type UsageRecord = z.infer<typeof UsageRecord>;
 export const INCIDENT_CATEGORIES = ['frame', 'loop', 'ipc', 'memory', 'render', 'storage', 'budget'] as const;
 export type IncidentCategory = (typeof INCIDENT_CATEGORIES)[number];
 
-/** 성능 예산 초과 또는 멈칫 사건 하나 */
+/** 정한 기준을 넘은 일 하나 */
 export const IncidentRecord = z.object({
   kind: z.literal('incident'),
   ...common,
@@ -65,11 +78,12 @@ export const IncidentRecord = z.object({
 });
 export type IncidentRecord = z.infer<typeof IncidentRecord>;
 
-/** 채집한 프로파일 또는 블랙박스 덤프 파일 참조 */
+/** 따로 저장한 파일(프로파일, 30초 묶음)이 있다는 표시 */
 export const ProfileRefRecord = z.object({
   kind: z.literal('profile'),
   ...common,
   profileKind: z.enum(['cpu', 'heap', 'trace', 'bundle']),
+  /** 보관 폴더 안의 이름. 컴퓨터의 경로는 적지 않는다 */
   path: z.string(),
   durationMs: z.number(),
   bytes: z.number(),

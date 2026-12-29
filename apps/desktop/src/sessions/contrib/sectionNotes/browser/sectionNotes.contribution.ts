@@ -7,6 +7,7 @@ import type { ServicesAccessor } from '../../../../platform/instantiation/common
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { registerOverlay } from '../../../../workbench/browser/overlays';
 import { registerDocumentSide, ShowDocumentSide } from '../../../../workbench/common/documentSides';
+import { registerTemplateSeeder } from '../../../../workbench/contrib/templates/common/templates';
 import type { IDocumentView } from '../../../../editor/common/documentView';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import { FillHere, ISectionNotesService, NOTES_SIDE, OpenNoteHere, ShowNotes } from '../common/sectionNotes';
@@ -18,6 +19,18 @@ import './sectionNotesService';
 registerDocumentSide({ id: NOTES_SIDE, title: '노트', order: 3, component: NotesView, badge: NotesBadge });
 registerDocumentLayer({ id: 'notes', place: 'over', order: 5, component: NoteLayer });
 registerOverlay({ id: 'notePicture', component: PictureDialog });
+registerTemplateSeeder({
+  id: 'sectionNotes',
+  async run(accessor, { template, uris }) {
+    if (template.sectionNotes.length === 0 || uris.length === 0) return;
+    const notes = accessor.get(ISectionNotesService);
+    const target = uris[0]!;
+    for (const seed of template.sectionNotes) {
+      const body = seed.heading ? `[${seed.heading}] ${seed.note}` : seed.note;
+      await notes.addText(target, body);
+    }
+  },
+});
 
 const viewOf = (accessor: ServicesAccessor): IDocumentView => {
   const view = accessor.get(IEditorService).activeView.get();

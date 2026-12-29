@@ -8,6 +8,7 @@ import { createLinkResolver } from '../../src/editor/common/linkResolver';
 import { extractorFor, toReadable } from '../../src/editor/common/textExtractors';
 import { FileHostService } from '../../src/platform/files/node/fileService';
 import type { HostWorkspace, IWorkspaceHostService } from '../../src/platform/workspaces/common/workspaces';
+import { NoTelemetry } from '../../src/platform/telemetry/common/telemetry';
 import { IndexStorageService } from '../../src/platform/storage/node/indexStorageService';
 import { SearchIndexHostService } from '../../src/workbench/services/searchIndex/node/searchIndexHostService';
 
@@ -47,6 +48,7 @@ it('앱의 문법과 아웃라인에서도 뽑는다', () => {
   const at = line.indexOf('가');
   expect(toReadable('일.outline', { line: 5, text: line, ranges: [[at, at + 1]] })).toEqual({ line: 5, text: '[[가]] 보기 #급함', ranges: [[2, 3]] });
   expect(extractorFor('그림.png')).toBeNull();
+  expect(targets('글.md', ':::video {src="폴더/내 영상 #1.mp4"} :::\n\n:::audio {title="a } b" src="소리.mp3" controls} :::\n\n:::pdf {src="보고서.pdf" page="3"} :::\n\n:::video {src="https://a.b/c.mp4"} :::')).toEqual(['폴더/내 영상 #1.mp4', '소리.mp3', '보고서.pdf']);
 });
 
 const cleanups: (() => Promise<void> | void)[] = [];
@@ -74,7 +76,7 @@ async function startIndex(files: Record<string, string>) {
   const workspaces = { onDidChange: changed.event, get current() { return state.current; }, require: () => state.current! } as unknown as IWorkspaceHostService;
   const host = new FileHostService(workspaces);
   const notify = vi.fn();
-  const service = new SearchIndexHostService(workspaces, host, storage, { measure: (_: string, work: () => unknown) => work() } as never, { notify });
+  const service = new SearchIndexHostService(workspaces, host, storage, new NoTelemetry(), { notify });
   cleanups.push(() => { service.dispose(); host.dispose(); });
   return {
     service,

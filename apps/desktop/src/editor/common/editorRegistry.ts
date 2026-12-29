@@ -1,5 +1,7 @@
 import type { EditorInfo, FormatInfo } from 'contracts';
+import { IMAGE_EXTENSIONS, PDF_EXTENSIONS } from 'editor-blocknote/light';
 import { extensionOf } from '../../base/common/path';
+import { SOURCE_FORMATS } from '../../platform/documentReader/common/documentReader';
 
 /** 어느 파일을 어느 편집기로 여는지. 편집기를 더하면 여기에 한 줄이 는다 */
 const editors = new Map<string, EditorInfo>();
@@ -51,6 +53,7 @@ editorRegistry.register({
   anchors: ['node', 'quote', 'text'],
   shapes: [],
 });
-formatRegistry.register({ id: 'pdf', extensions: ['pdf'], anchor: 'page', can: ['open', 'pieces', 'locate', 'capture', 'draw'] });
-formatRegistry.register({ id: 'image', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg'], anchor: 'page', can: ['open', 'draw'] });
-formatRegistry.register({ id: 'office', extensions: ['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm', 'hwpx', 'epub'], anchor: 'text', can: ['open', 'pieces', 'locate', 'draw'] });
+const officeExtensions = SOURCE_FORMATS.find((format) => format.id === 'office')?.extensions ?? [];
+formatRegistry.register({ id: 'pdf', extensions: [...PDF_EXTENSIONS], anchor: 'page', can: ['open', 'pieces', 'locate', 'capture', 'draw'] });
+formatRegistry.register({ id: 'image', extensions: [...IMAGE_EXTENSIONS], anchor: 'page', can: ['open', 'draw'] });
+formatRegistry.register({ id: 'office', extensions: [...officeExtensions], anchor: 'text', can: ['open', 'pieces', 'locate', 'draw'] });

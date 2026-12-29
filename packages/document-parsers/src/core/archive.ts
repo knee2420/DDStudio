@@ -5,27 +5,23 @@ import { find, findAll, parseXml, textOf, type XmlElement } from './xml';
 const MOST_BYTES = 200 * 1024 * 1024;
 /** 암호가 걸린 오피스 파일은 zip이 아니라 옛 상자(CFB)에 담긴다 */
 const CFB = [0xd0, 0xcf, 0x11, 0xe0];
+const IMAGE_TYPES: Readonly<Record<string, string>> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  avif: 'image/avif',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
+};
 
 /** 글이 든 파일만 푼다. 그림은 풀지 않는다 */
 export class Archive {
   private readonly files: Record<string, Uint8Array>;
 
   constructor(bytes: Uint8Array) {
-    if (CFB.every((byte, index) => bytes[index] === byte)) throw new ParseError('locked', '암호가 걸렸거나 옛 형식의 파일입니다');
-    let total = 0;
-    try {
-      this.files = unzipSync(bytes, {
-        filter: ({ name, originalSize }) => {
-          if (!/\.(?:xml|rels|opf|ncx|x?html?|hpf)$|^mimetype$/i.test(name)) return false;
-          total += originalSize;
-          if (total > MOST_BYTES) throw new ParseError('too_large', '풀면 너무 큰 파일입니다');
-          return true;
-        },
-      });
-    } catch (error) {
-      if (error instanceof ParseError) throw error;
-      throw new ParseError('broken', '파일이 깨졌습니다', { cause: error });
-    }
+    this.files = unzip(bytes, (path) => /\.(?:xml|rels|opf|ncx|x?html?|hpf)$|^mimetype$/i.test(path));
   }
 
   get names(): string[] {
@@ -64,4 +60,29 @@ export function resolvePath(folder: string, target: string): string {
     else if (part !== '.' && part !== '') parts.push(part);
   }
   return parts.join('/');
+}
+
+/** 문서 안의 그림. 화면에 보일 수 있는 형식만 */
+export function readImages(bytes: Uint8Array, wanted: (path: string) => boolean): { path: string; name: string; mimeType: string; bytes: Uint8Array }[] {
+  const mimeOf = (path: string) => IMAGE_TYPES[/\.([^./\\]+)$/.exec(path)?.[1]?.toLowerCase() ?? ''];
+  const files = unzip(bytes, (path) => mimeOf(path) !== undefined && wanted(path));
+  return Object.entries(files).flatMap(([path, data]) => (data.byteLength > 0 ? [{ path, name: path.slice(path.lastIndexOf('/') + 1), mimeType: mimeOf(path)!, bytes: data }] : []));
+}
+
+function unzip(bytes: Uint8Array, wanted: (path: string) => boolean): Record<string, Uint8Array> {
+  if (CFB.every((byte, index) => bytes[index] === byte)) throw new ParseError('locked', '암호가 걸렸거나 옛 형식의 파일입니다');
+  let total = 0;
+  try {
+    return unzipSync(bytes, {
+      filter: ({ name, originalSize }) => {
+        if (!wanted(name)) return false;
+        total += originalSize;
+        if (total > MOST_BYTES) throw new ParseError('too_large', '풀면 너무 큰 파일입니다');
+        return true;
+      },
+    });
+  } catch (error) {
+    if (error instanceof ParseError) throw error;
+    throw new ParseError('broken', '파일이 깨졌습니다', { cause: error });
+  }
 }

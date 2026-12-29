@@ -19,6 +19,7 @@ import { linkToDocument } from '../../../services/files/common/documentLinks';
 import { IFileService } from '../../../services/files/common/fileService';
 import { ITextFileService } from '../../../services/textfile/common/textfiles';
 import { ILibraryService, nameOf } from '../../library/common/library';
+import { registerTemplateSeeder } from '../../templates/common/templates';
 import { IMirrorsService, SCAFFOLD_SIDE, SendToDocument, SendToOutline } from '../common/scaffold';
 import './mirrorsService';
 import { HEADING_DRAG_TYPE, ScaffoldView } from './scaffoldView';
@@ -28,6 +29,21 @@ registerDocumentSide({ id: SCAFFOLD_SIDE, title: '목차', order: 1, component: 
 registerDocumentLayer({ id: 'sectionZoom', place: 'top', order: 1, component: SectionZoomBar });
 // 화면을 켤 때부터 글이 바뀌는 것을 지켜본다
 windowContributions.register('mirrors', class { constructor(readonly mirrors: IMirrorsService) {} }, [IMirrorsService]);
+
+registerTemplateSeeder({
+  id: 'scaffold',
+  async run(accessor, { uris }) {
+    const outlineUri = uris.find(isOutline);
+    const documentUri = uris.find(isMarkdown);
+    if (!outlineUri || !documentUri) return;
+    const files = accessor.get(IFileService);
+    const [outlineFile, docFile] = await Promise.all([files.read(outlineUri), files.read(documentUri)]);
+    const blocks = readBlocks(outlineUri, outlineFile.content).filter((block) => block.text.trim() !== '');
+    const titles = new Set(readHeadings(docFile.content).map(({ title }) => title));
+    const pairs = blocks.filter((block) => titles.has(block.text)).map((block) => ({ outlineUri, nodeId: block.nodeId, documentUri, text: block.text }));
+    if (pairs.length > 0) await accessor.get(IMirrorsService).add(pairs);
+  },
+});
 
 const activeOf = (accessor: ServicesAccessor, is: (uri: Uri) => boolean, name: string): { uri: Uri; text: string } => {
   const uri = accessor.get(IEditorService).active.get()?.uri;

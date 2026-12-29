@@ -1,11 +1,12 @@
-import type { ParsedDocument } from '../../contract/types';
+import type { ParsedDocument, ParseOptions } from '../../contract/types';
 import { Archive } from '../archive';
+import { picturesIn } from '../pictures';
 import { escapeText, joinBlocks, tableOf, wrap, type Block } from '../markdown';
 import { child, elements, find, findAll, type XmlElement } from '../xml';
 
 const isOn = (element: XmlElement | undefined) => element !== undefined && !['0', 'false', 'none'].includes(element.attributes['val'] ?? '');
 
-export function parseDocx(bytes: Uint8Array): ParsedDocument {
+export function parseDocx(bytes: Uint8Array, { imageAt }: ParseOptions = {}): ParsedDocument {
   const archive = new Archive(bytes);
   const body = find(archive.need('word/document.xml'), 'body');
   const links = archive.links('word/document.xml');
@@ -25,11 +26,12 @@ export function parseDocx(bytes: Uint8Array): ParsedDocument {
         return ['del', 'moveFrom', 'pPr'].includes(element.name) ? '' : ['ins', 'moveTo', 'smartTag', 'sdt', 'sdtContent', 'fldSimple'].includes(element.name) ? inline(element) : '';
       })
       .join('');
+  const pictures = (element: XmlElement) => (imageAt ? picturesIn(element).map(({ link, alt }) => (links.has(link) ? imageAt(links.get(link)!, alt) : '')).join('') : '');
   const run = (element: XmlElement): string => {
     const text = elements(element).map(({ name, children }) => (name === 't' ? escapeText(children.join('')) : name === 'tab' ? ' ' : name === 'br' || name === 'cr' ? '\n' : name === 'noBreakHyphen' ? '-' : '')).join('');
     const style = child(element, 'rPr');
     if (isOn(child(style, 'vanish'))) return '';
-    return [['strike', '~~'], ['i', '*'], ['b', '**']].reduce((made, [name, mark]) => (isOn(child(style, name!)) ? wrap(made, mark!) : made), text);
+    return [['strike', '~~'], ['i', '*'], ['b', '**']].reduce((made, [name, mark]) => (isOn(child(style, name!)) ? wrap(made, mark!) : made), text) + pictures(element);
   };
   const paragraph = (element: XmlElement): Block => {
     const properties = child(element, 'pPr');

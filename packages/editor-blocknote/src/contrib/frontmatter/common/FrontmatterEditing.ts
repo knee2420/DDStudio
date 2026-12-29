@@ -1,6 +1,6 @@
 import { Extension, InputRule } from '@tiptap/core';
 import { typeOf } from '../../../common/blocks';
-import { readFrontmatter, updateFrontmatter, type PropertyValue } from './frontmatter';
+import { moveFrontmatterKey, readFrontmatter, renameFrontmatterKey, updateFrontmatter, type PropertyValue } from './frontmatter';
 import { EMPTY_VALUES, type PropertyKind } from './propertyKind';
 
 declare module '@tiptap/core' {
@@ -10,6 +10,10 @@ declare module '@tiptap/core' {
       setProperties: (changes: Record<string, PropertyValue | undefined>) => ReturnType;
       /** 그 종류의 빈 속성을 더한다. 이미 있는 이름이면 하지 않는다 */
       addProperty: (options: { name: string; kind: PropertyKind }) => ReturnType;
+      /** 속성의 이름을 바꾼다. 이미 있는 이름이면 하지 않는다 */
+      renameProperty: (options: { from: string; to: string }) => ReturnType;
+      /** 속성의 자리를 다른 속성 자리로 옮긴다 */
+      moveProperty: (options: { from: string; to: string }) => ReturnType;
     };
   }
 }
@@ -30,6 +34,18 @@ export const FrontmatterEditing = Extension.create({
       const { frontmatter } = tr.doc.attrs;
       const exists = frontmatter && name in (readFrontmatter(frontmatter) ?? {});
       return !exists && commands.setProperties({ [name]: EMPTY_VALUES[kind] });
+    },
+    renameProperty: ({ from, to }) => ({ tr, dispatch }) => {
+      const next = renameFrontmatterKey(tr.doc.attrs.frontmatter, from, to);
+      if (next === null) return false;
+      if (dispatch) tr.setDocAttribute('frontmatter', next);
+      return true;
+    },
+    moveProperty: ({ from, to }) => ({ tr, dispatch }) => {
+      const next = moveFrontmatterKey(tr.doc.attrs.frontmatter, from, to);
+      if (next === null) return false;
+      if (dispatch) tr.setDocAttribute('frontmatter', next);
+      return true;
     },
   }),
   addInputRules: () => [

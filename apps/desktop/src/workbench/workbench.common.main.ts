@@ -29,6 +29,7 @@ import './contrib/files/browser/files.contribution';
 import './contrib/embeds/browser/embeds.contribution';
 import './contrib/readingView/browser/readingView.contribution';
 import './contrib/readingView/browser/documentLook.contribution';
+import './contrib/editorLook/browser/editorLook.contribution';
 import './contrib/opener/browser/opener.contribution';
 import './contrib/quickaccess/browser/quickAccess.contribution';
 import './contrib/search/browser/search.contribution';

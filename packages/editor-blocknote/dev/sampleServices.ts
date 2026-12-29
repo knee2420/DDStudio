@@ -39,6 +39,16 @@ export function sampleServices(options: Partial<EditorServices> = {}): SampleSer
       documents.set(target, markdown);
       watchers.get(target)?.forEach((notify) => notify());
     },
+    findSyncedPlaces: async ({ target, block }) => {
+      const place = (name: string) => ({ target: name, name, isCurrent: name === '지금 문서' });
+      const holders = [...documents].filter(([, text]) => text.includes(`:::syncedBlock {target="${target}" block="${block}"}`));
+      return { original: place(target), copies: holders.map(([name]) => place(name)) };
+    },
+    createDocument: async (name, markdown) => {
+      const target = name || '새 문서';
+      documents.set(target, markdown);
+      return target;
+    },
     watchDocument: (target, onChange) => {
       const set = watchers.get(target) ?? new Set();
       watchers.set(target, set.add(onChange));

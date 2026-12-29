@@ -53,6 +53,53 @@
   gap: var(--dd-space-5);
   border-top: 1px solid var(--dd-border);
 }
+.app-settings-page h3 {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--dd-space-6) var(--dd-space-4) var(--dd-space-2);
+  font-size: var(--dd-ui-size);
+}
+.app-setting-tabs {
+  box-sizing: border-box;
+  display: flex;
+  max-width: 688px;
+  margin: 0 auto var(--dd-space-3);
+}
+.app-setting-tabs > * {
+  flex: 1;
+}
+.app-setting-value {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-setting-reset {
+  display: flex;
+  padding: var(--dd-space-1);
+  border: 0;
+  border-radius: var(--dd-radius-sm);
+  background: none;
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+.app-setting-reset:hover {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+}
+.app-setting-value .dd-number-field-input {
+  border: 0;
+  text-align: right;
+  width: 44px;
+}
+.app-setting-unit {
+  align-self: center;
+  min-width: 18px;
+  padding: 0 var(--dd-space-2) 0 3px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}
 .app-setting p {
   margin: var(--dd-space-1) 0 0;
   color: var(--dd-text-secondary);

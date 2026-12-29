@@ -6,7 +6,7 @@ import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import { ChevronRight, FileText, Folder, FolderOpen, X } from 'lucide-react';
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { markFolders, type TreeEdgeMark, type TreeMark } from '../core/marks';
 import { createTreeStore, type TreeNode, type TreeStore } from '../core/treeStore';
 import type { TreeItem, TreeProvider } from '../core/types';
@@ -130,13 +130,16 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
   // 바탕 트리는 내용이 바뀐 것을 스스로 알지 못한다
   useLayoutEffect(() => tree.rebuildTree(), [tree, state.folders, state.items]);
 
-  const rows = tree.getItems().filter((item) => state.items.has(item.getId()));
+  // 색이나 표시만 바뀌면 줄은 그대로다. 줄이 수천 개일 때 모두 다시 셈하지 않는다
+  const all = tree.getItems();
+  const rows = useMemo(() => all.filter((item) => state.items.has(item.getId())), [all, state.items]);
+  const keyOf = useCallback((index: number) => rows[index]!.getId(), [rows]);
   const virtual = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroller.current,
     estimateSize: () => 28,
     overscan: 12,
-    getItemKey: (index) => rows[index]!.getId(),
+    getItemKey: keyOf,
   });
 
   // 찾아간 항목이나 이름을 바꿀 항목이 화면 밖에 있으면 데려온다

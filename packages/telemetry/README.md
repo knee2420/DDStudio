@@ -4,10 +4,10 @@
 
 | 출구 | 쓰는 곳 |
 |---|---|
-| `.` | 재기, 로그, 가리기, 남길 곳, 모아 보기. 화면과 Node 어디서나 |
+| `.` | 재기, 로그, 가리기, 남길 곳, 이름의 등록표, 기준 견주기, 최근 30초, 모아 보기. 화면과 Node 어디서나 |
 | `./agent` | 하네스 재기: 에이전트, 모델, 도구, 승인, 평가 |
-| `./browser` | 화면이 멈칫한 일, 반응 시간, 받는 곳이 없는 오류 |
-| `./node` | 파일에 남기기, CPU와 메모리, ADK처럼 스스로 재는 라이브러리 잇기 |
+| `./browser` | 화면이 멈칫한 일, 반응 시간, 그리는 간격, 받는 곳이 없는 오류 |
+| `./node` | 파일에 남기기, CPU와 메모리, 묶음과 CPU 프로파일 저장, ADK처럼 스스로 재는 라이브러리 잇기 |
 | `./react` | 잰 것을 보는 화면 `TraceView`, `SummaryTable` |
 
 ## 쓰는 법
@@ -53,6 +53,36 @@ recordEvaluation(measurement, { name: '원문과 견주기', score: 0.9, round: 
 summarizeAgentRun(records, traceId); // 모델, 도구, 사람을 기다린 시간과 토큰 수
 ```
 
+## 느려진 때를 잡기
+
+```
+화면   재서 보내기만 한다 ─────┐
+본체   잰다 ───────────────┤
+                         ▼
+        들어오는 문: 가리기, 조건(커밋, 켠 번호) 적기. 여기서 한 번만
+                         ├─ 파일 (파트마다)
+                         ├─ 최근 30초 (메모리)
+                         └─ 기준 견주기 → 사건 → 심각하면 앞뒤를 captures에
+```
+
+```ts
+const recorder = createFlightRecorder();
+const telemetry = createTelemetry({ service: 'main', process: [redact(), stamp], sinks: [files, recorder.sink] });
+const captures = createCaptureStore({ folder, telemetry });               // 묶음 10개, 프로파일 5개까지만 둔다
+const capture = createIncidentCapture({ recorder, captures });            // 1분에 한 번까지
+telemetry.addSink(createBudgetWatcher(telemetry, { signals, onIncident: capture.onIncident }));
+
+const often = createAggregator(telemetry);                                // 자주 일어나는 일
+often.observe('render.commit_ms', ms, { by: { id }, about: { phase } });  // 2초마다 한 줄. by마다 따로 모은다
+```
+
+- **이름의 등록표(`Signal`)가 뜻, 모양, 기준을 정한다.** 새 값은 한 줄을 더한다. 흔한 것은 `BASE_SIGNALS`에 있다.
+- **한 이름은 한 모양이다.** `point`(한때의 값), `window`(모은 것. 대표값은 p95, 개수와 최대는 `window`에), `count`(횟수). 섞으면 견줄 수 없다.
+- `at`은 끝난 때가 아니라 **시작한 때**이고, `durationMs`는 이어진 길이다. 그래서 겹친 일을 찾을 수 있다.
+- 브라우저는 멈춤 하나를 두 가지로 알려 준다. 겹치는 것은 하나로 본다.
+- 그리는 간격은 사람이 쓰는 동안만 잰다. 가만히 두면 멈춘다.
+- CPU 프로파일은 만들어진 그대로라 이 컴퓨터의 코드 경로가 들어 있다. 밖으로 보내지 않는다.
+
 ## 남길 곳 만들기
 
 `{ id, write(records) }`만 있으면 됩니다. `kinds`, `minLevel`, `allowed`, `process`, `batchSize`, `flushMs`, `queueSize`는 고를 수 있습니다. 쓰기가 느리거나 실패해도 앱은 기다리지 않습니다. 실패하면 간격을 늘려 다시 쓰고, 자리가 차면 오래된 것부터 버립니다. 버린 수는 `status()`에 있습니다.
@@ -77,15 +107,21 @@ summarizeAgentRun(records, traceId); // 모델, 도구, 사람을 기다린 시�
 
 ## 앱에 단 모양
 
-`apps/desktop`은 개발 서버(`pnpm dev`)로 켜거나 `--telemetry`를 붙여 켰을 때만 잰다. 아니면 이 패키지를 불러오지도 않는다.
+`apps/desktop`은 개발 서버(`pnpm dev`)로 켜거나 `--telemetry`를 붙여 켰을 때만 잰다. 아니면 재는 도구를 불러오지 않고, 하던 일만 그대로 한다. 화면은 보내기만 하고, 가리고 견주고 남기는 일은 본체의 `telemetryHostService` 한 곳에서 한다.
 
 ```
 %APPDATA%/DDStudio/telemetry/
-  app/ workspace/ editor/ files/ commands/ ipc/ web/   이름의 첫마디가 폴더다
+  app/ workspace/ editor/ files/ commands/ ipc/ web/
+  render/ process/ features/ storage/ index/ …         이름의 첫마디가 폴더다
+  incidents/ 기준을 넘은 일
+  captures/  심각했던 때의 앞뒤 30초와 CPU 프로파일. 오래된 것부터 지운다
   errors/    모든 실패. 잰 것이면 제 파트에도 있다
   other/     파트를 정하지 않은 이름
 ```
 
+- 값의 등록표는 `platform/telemetry/common/signals.ts`의 `APP_SIGNALS`다. 등록하지 않은 이름을 남기면 시험이 막는다.
+- 자주 일어나는 일은 `ITelemetryService.observe`와 `count`, 한때의 값은 `metric`으로 남긴다.
+- `Ctrl+Shift+Alt+P`로 요즘의 상태를 보고, 직전 30초와 CPU 프로파일을 저장한다.
 - 파트와 크기의 등록표는 `platform/telemetry/common/telemetry.ts`의 `TELEMETRY_PARTS`다. 새 파트는 한 줄을 더한다.
 - 줄 맨 앞의 `time`은 이 컴퓨터의 시간으로 적은 `at`이다. 사람이 읽으라고 적은 것이고, 읽어 들일 때는 버린다.
 - 줄마다 `commit`(커밋하지 않은 것이 있으면 끝에 `+`), `run`(켠 번호), `build`(`dev`, `built`)가 있다.

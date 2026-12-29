@@ -1,12 +1,13 @@
 import './documentView.css';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Profiler, Suspense, useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
+import { claimDrop } from '../../base/browser/dropClaims';
 import { onUnexpectedError } from '../../base/common/event';
 import type { ServicesAccessor } from '../../platform/instantiation/common/instantiation';
 import { ITelemetryService } from '../../platform/telemetry/common/telemetry';
 import { editorRegistry } from '../common/editorRegistry';
 import type { ITextModel } from '../common/textModel';
-import { findDocumentDrop, insertAt } from './documentDrops';
+import { findDocumentDrop, isInlineDrag } from './documentDrops';
 import { getDocumentLayers, type DocumentLayer } from './documentLayers';
 import { DocumentViewHandle } from './documentViewHandle';
 import type { EditorHost, EditorPaneProps } from './editorPane';
@@ -31,11 +32,12 @@ export function DocumentView({ model, host, editable = true, isRaw = false, file
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [view, setView] = useState<DocumentViewHandle | null>(null);
   const report = useRef(onView);
+  const telemetry = services?.get(ITelemetryService);
   report.current = onView;
 
   useEffect(() => {
     if (!box) return;
-    const handle = new DocumentViewHandle(model, box);
+    const handle = new DocumentViewHandle(model, box, telemetry);
     setView(handle);
     const resize = new ResizeObserver(() => handle.layout());
     resize.observe(box);
@@ -45,7 +47,7 @@ export function DocumentView({ model, host, editable = true, isRaw = false, file
       handle.dispose();
       setView(null);
     };
-  }, [box, model]);
+  }, [box, model, telemetry]);
 
   const onLayout = useCallback(() => view?.layout(), [view]);
   const onReady = useCallback(
@@ -56,32 +58,41 @@ export function DocumentView({ model, host, editable = true, isRaw = false, file
     },
     [view],
   );
-  // 편집기보다 먼저 받는다. 편집기는 모르는 것을 끌어 오면 아무것도 하지 않거나 글자로 넣는다
-  // 글 위에 뜬 댓글 같은 것은 스스로 받는다
-  // 칸의 가장자리는 화면 나누기가 받는다
-  const isAtEdge = ({ clientX, clientY, currentTarget, dataTransfer }: DragEvent) => {
-    const { left, right, bottom } = currentTarget.getBoundingClientRect();
-    return findDocumentDrop(dataTransfer)?.leavesEdge === true && (clientX < left + EDGE || clientX > right - EDGE || clientY > bottom - EDGE);
+  /** 이 자리에서 본문이 받을지. 글 위에 뜬 댓글 같은 것은 스스로 받고, 칸의 가장자리와 Alt는 화면을 나누는 틀에 남긴다 */
+  const takes = ({ target, dataTransfer, clientX, clientY, altKey }: globalThis.DragEvent): boolean => {
+    const found = dataTransfer && findDocumentDrop(dataTransfer);
+    if (!box || !found || !services || !editable || !view?.writing.get()) return false;
+    if (target !== box && !(target as Element).closest('.app-block-editor')) return false;
+    const { left, right, bottom } = box.getBoundingClientRect();
+    return !found.opensTab || (!altKey && clientX >= left + EDGE && clientX <= right - EDGE && clientY <= bottom - EDGE);
   };
-  const isOnText = ({ target, currentTarget }: DragEvent) => target === currentTarget || (target as Element).closest('.app-block-editor') !== null;
+  const takesNow = useRef(takes);
+  takesNow.current = takes;
+  useEffect(() => {
+    if (!box) return;
+    const claim = claimDrop(box, (event) => takesNow.current(event));
+    return () => claim.dispose();
+  }, [box]);
+  // 편집기보다 먼저 받는다. 편집기는 모르는 것을 끌어 오면 아무것도 하지 않거나 글자로 넣는다
   const dragOver = (event: DragEvent) => {
-    if (!services || !editable || !isOnText(event) || isAtEdge(event) || !view?.writing.get() || !findDocumentDrop(event.dataTransfer)) return;
+    if (!takes(event.nativeEvent)) return;
+    view!.writing.get()!.showDrop({ x: event.clientX, y: event.clientY }, isInlineDrag(event.dataTransfer));
     event.preventDefault();
     event.stopPropagation();
   };
   const drop = (event: DragEvent) => {
-    const writing = view?.writing.get();
-    const found = findDocumentDrop(event.dataTransfer);
-    if (!services || !editable || !isOnText(event) || isAtEdge(event) || !view || !writing || !found) return;
+    if (!takes(event.nativeEvent)) return;
     event.preventDefault();
     event.stopPropagation();
+    const writing = view!.writing.get()!;
+    const found = findDocumentDrop(event.dataTransfer)!;
     const point = { x: event.clientX, y: event.clientY };
-    Promise.resolve(found.read(services, event.dataTransfer.getData(found.type), { uri: model.uri, alt: event.altKey }))
-      .then((markdown) => markdown && insertAt(writing, view.element, point, markdown))
+    const isInline = isInlineDrag(event.dataTransfer);
+    Promise.resolve(found.read(services!, event.dataTransfer.getData(found.type), { uri: model.uri }))
+      .then((markdown) => markdown && writing.dropAt(point, markdown, isInline))
       .catch(onUnexpectedError);
   };
   const Pane = getEditorPane((isRaw ? null : editorRegistry.forUri(model.uri)?.id) ?? 'text', (load) => (host.measureLoad ? host.measureLoad(model.uri, load) : load()))!;
-  const telemetry = services?.get(ITelemetryService);
   const onRender = telemetry?.onReactRender ?? (() => undefined);
   return (
     <div className="app-document" onFocus={() => host.onFocusChange(true)} onBlur={() => host.onFocusChange(false)}>
@@ -91,7 +102,7 @@ export function DocumentView({ model, host, editable = true, isRaw = false, file
           <Suspense fallback={<div className="app-empty"><Spinner label="문서 여는 중" /></div>}>
             {view && (
               <Profiler id="editor.pane" onRender={onRender}>
-                <Pane model={model} editable={editable} host={host} fileDisplay={fileDisplay} onReady={onReady} onLayout={onLayout} />
+                <Pane model={model} editable={editable} host={host} fileDisplay={fileDisplay} services={services} onReady={onReady} onLayout={onLayout} />
               </Profiler>
             )}
           </Suspense>

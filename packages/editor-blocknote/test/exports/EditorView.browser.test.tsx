@@ -63,13 +63,13 @@ describe('EditorView', () => {
     render({ markdown: '# 제목\n', measure });
     await userEvent.click(heading('제목'));
     const pair = (name: string) => [name, `/${name}`];
-    expect(order).toEqual(['editor.create', ...pair('markdown.prepare'), ...pair('editor.schema'), ...pair('markdown.parse'), '/editor.create', ...pair('editor.mount')]);
+    // 견줄 바탕은 연 뒤 한가할 때 미리 바꿔 둔다
+    await expect.poll(() => order).toEqual(['editor.create', ...pair('markdown.prepare'), ...pair('editor.schema'), ...pair('markdown.parse'), '/editor.create', ...pair('editor.mount'), ...pair('markdown.serialize')]);
 
     order.length = 0;
     await userEvent.keyboard('{End}!');
     await expect.element(heading('제목!')).toBeVisible();
-    // 처음 고칠 때는 견줄 바탕도 한 번 바꾼다
-    expect(order).toEqual([...pair('markdown.serialize'), ...pair('markdown.serialize')]);
+    expect(order).toEqual(pair('markdown.serialize'));
   });
 
   test('extensions: 꽂은 확장이 화면에 그려지고 그 표기로 저장된다', async () => {

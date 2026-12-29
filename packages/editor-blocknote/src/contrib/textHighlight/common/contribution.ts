@@ -6,5 +6,5 @@ export const textHighlight: Contribution = {
   name: 'textHighlight',
   styles: { textHighlight: textHighlightStyle },
   storage: [StoredTextHighlight],
-  menuItems: [{ id: 'textHighlight', group: 'action', label: 'inline.textHighlight', icon: '형', keywords: ['highlight', '강조', '형광펜'], run: toggleTextHighlight, onText: true, onBlock: true }],
+  menuItems: [{ id: 'textHighlight', group: 'action', label: 'inline.textHighlight', icon: 'highlighter', keywords: ['highlight', '강조', '형광펜'], run: toggleTextHighlight, onText: true, onBlock: true }],
 };

@@ -94,7 +94,7 @@ const center = (el: Element) => {
 /** 한 불릿에서 다른 불릿까지 마우스로 끌어 고른다 */
 export async function dragSelect(t: T, from: string, to: string) {
   await t.act(`「${from}」에서 「${to}」까지 끌기`, () => input(t, from), (el) => {
-    const mouse = (type: string, target: EventTarget, at: Element) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...center(at) }));
+    const mouse = (type: string, target: EventTarget, at: Element) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'mouseup' ? 0 : 1, ...center(at) }));
     mouse('mousedown', el, el);
     mouse('mousemove', window, input(t, to)!);
     mouse('mouseup', window, input(t, to)!);

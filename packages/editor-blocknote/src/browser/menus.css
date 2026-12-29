@@ -2,3 +2,67 @@
 .dd-menu-icon {
   font-size: var(--dd-ui-size);
 }
+
+/* 사이드 핸들(+ ⋮⋮)을 블록 왼쪽 경계에 바짝 붙이고, 메뉴가 열리면 활성 핸들만 남긴다 */
+.dd-side-menu .bn-side-menu {
+  gap: 1px;
+  /* 첫 줄의 높이에 맞춘다 */
+  height: calc(var(--dd-text-size) * var(--dd-line-height) + 2px);
+  margin-inline-end: 2px;
+  align-items: center;
+}
+
+.dd-side-menu .bn-side-menu-button {
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border-radius: 4px;
+}
+
+.dd-side-menu[data-menu-open='true'] .bn-side-menu > :first-child:not(:last-child) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dd-side-menu[data-menu-open='true'] .dd-drag-handle {
+  background-color: var(--dd-handle-active-bg);
+  color: var(--dd-text);
+}
+
+/* 블록 컨텍스트 메뉴 상단 검색 입력과 빈 결과 안내 */
+.dd-drag-handle-menu {
+  min-width: 210px;
+}
+
+.dd-menu-search-wrap {
+  padding: 4px 6px 6px;
+}
+
+.dd-menu-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--dd-border);
+  border-radius: 5px;
+  background: var(--dd-background);
+  color: var(--dd-text);
+  font: inherit;
+  font-size: var(--dd-ui-size-small);
+  outline: none;
+}
+
+.dd-menu-search:focus {
+  border-color: var(--dd-accent);
+}
+
+.dd-menu-empty {
+  padding: 8px 10px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+
+/* 열 안에서는 사이가 좁다. 너비 조절선을 덮지 않게 ⋮⋮만 좁게 둔다 */
+.dd-side-menu[data-narrow] .bn-side-menu-button {
+  width: 14px;
+  min-width: 14px;
+}

@@ -1,5 +1,6 @@
 import './sources.css';
 import { registerEmbed } from '../../../../editor/browser/embeds';
+import { formatRegistry } from '../../../../editor/common/editorRegistry';
 import { registerAction } from '../../../../platform/actions/common/actions';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { ILayoutService } from '../../../browser/layout';
@@ -14,7 +15,7 @@ import './sourcesService';
 
 registerSourceBody('text', PieceBody);
 registerSourceBody('office', OfficeBody);
-registerEmbed(['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm', 'hwpx', 'epub'], OfficeEmbed);
+registerEmbed(formatRegistry.list().find((format) => format.id === 'office')?.extensions ?? [], OfficeEmbed);
 registerView({ id: SOURCE_VIEW, title: '자료', icon: 'library', location: 'right', order: 3, component: SourceCard });
 
 registerAction(ViewSource, { title: '자료 보기', palette: false }, async (accessor, { target }) => {

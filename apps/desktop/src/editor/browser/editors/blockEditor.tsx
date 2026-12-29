@@ -1,17 +1,37 @@
 import type { DocumentEditor } from 'editor-blocknote';
-import { contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, PropertiesView, WordCount } from 'editor-blocknote/react';
+import { clearPickedBlocks, contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, PropertiesView, readBlockRuns, readPickedBlocks, watchPickedBlocks, WordCount } from 'editor-blocknote/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ISettingsService } from '../../../platform/settings/common/settings';
+import { DocumentPropertiesCollapsedSetting } from '../../common/documentProperties';
 import type { EditorPaneProps } from '../editorPane';
 import { BlockWriting } from './blockWriting';
 
 /** Markdown 문서 */
-export default function BlockEditor({ model, editable, host, onReady, onLayout }: EditorPaneProps) {
+export default function BlockEditor({ model, editable, host, services, onReady, onLayout }: EditorPaneProps) {
   const [editor, setEditor] = useState<DocumentEditor | null>(null);
   const extensions = useMemo(() => contribViewExtensions(host.services(model.uri)), [host, model]);
   const [initial] = useState(() => model.text);
   const [measure] = useState(() => host.measureFor?.(model.uri));
   // 이 화면이 고친 것을 스스로에게 다시 돌려주지 않으려고 쓰는 이름표
   const view = useRef({}).current;
+  const settings = services?.get(ISettingsService);
+  const [propertiesState, setPropertiesState] = useState<{ uri: string; collapsed: boolean }>(() => ({
+    uri: model.uri,
+    collapsed: settings?.observe(DocumentPropertiesCollapsedSetting).get()[model.uri] ?? false,
+  }));
+  const propertiesCollapsed =
+    propertiesState.uri === model.uri
+      ? propertiesState.collapsed
+      : (settings?.observe(DocumentPropertiesCollapsedSetting).get()[model.uri] ?? false);
+
+  const onPropertiesCollapsedChange = (next: boolean) => {
+    setPropertiesState({ uri: model.uri, collapsed: next });
+    if (settings) {
+      const all = settings.observe(DocumentPropertiesCollapsedSetting).get();
+      settings.set(DocumentPropertiesCollapsedSetting, { ...all, [model.uri]: next });
+    }
+    requestAnimationFrame(onLayout);
+  };
 
   useEffect(() => {
     if (!editor) return;
@@ -22,7 +42,7 @@ export default function BlockEditor({ model, editable, host, onReady, onLayout }
       requestAnimationFrame(onLayout);
     });
     const writing = editable ? new BlockWriting(editor) : undefined;
-    onReady({ focus: () => editor.focus(), find: () => openFind(editor), writing });
+    onReady({ focus: () => editor.focus(), find: () => openFind(editor), writing, blocks: { picked: () => readPickedBlocks(editor), read: (ids) => readBlockRuns(editor, ids), watch: (listener) => watchPickedBlocks(editor, listener), clear: () => clearPickedBlocks(editor) } });
     requestAnimationFrame(onLayout);
     return () => {
       subscription.dispose();
@@ -35,7 +55,7 @@ export default function BlockEditor({ model, editable, host, onReady, onLayout }
     <div className="app-block-editor" data-editable={editable || undefined}>
       {editor && <FindReplacePanel editor={editor} />}
       <div className="app-block-page">
-        {editor && <PropertiesView editor={editor} />}
+        {editor && <PropertiesView editor={editor} collapsed={propertiesCollapsed} onCollapsedChange={onPropertiesCollapsedChange} />}
         <EditorView markdown={initial} extensions={extensions} editable={editable} measure={measure} onReady={setEditor} onChange={(markdown) => model.setText(keepEnding(model.text, markdown), { origin: 'person', view })} />
       </div>
       {editor && <DocumentOutline editor={editor} />}

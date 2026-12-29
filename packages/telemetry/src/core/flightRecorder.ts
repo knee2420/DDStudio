@@ -1,88 +1,62 @@
-import type { IncidentRecord, TelemetryRecord } from '../contract/records';
+import type { SpanRecord, TelemetryRecord } from '../contract/records';
 import type { Sink } from '../contract/sink';
-import { buildTimeline, summarize, summarizeMetrics, type MetricSummary, type NameSummary, type TimelineBucket } from './stats';
 
 export interface FlightRecorderOptions {
   id?: string;
-  /** 최근 몇 ms 기록을 메모리에 유지할지. 기본 30초 */
+  /** 들고 있을 시간. 기본 30초 */
   windowMs?: number;
-  /** 메모리 상한 레코드 수. 기본 4000 */
+  /** 들고 있을 개수. 기본 4000 */
   maxRecords?: number;
 }
 
+/** 어느 때의 앞뒤 기록 묶음. 요약은 읽는 쪽이 `records`에서 낸다 */
 export interface FlightBundle {
-  schemaVersion: 1;
+  schemaVersion: 2;
   capturedAt: number;
   windowMs: number;
   reason: string;
-  recordCount: number;
-  topSpans: NameSummary[];
-  topMetrics: MetricSummary[];
-  incidents: IncidentRecord[];
-  timeline: TimelineBucket[];
-  records: TelemetryRecord[];
+  records: readonly TelemetryRecord[];
 }
 
 export interface FlightRecorder {
-  /** telemetry.addSink(recorder.sink) 또는 sinks 배열에 바로 넣는다 */
   readonly sink: Sink;
-  /** 최근 windowMs 동안의 기록을 원형 버퍼에서 스냅샷으로 꺼낸다 */
-  snapshot(reason?: string, now?: number): FlightBundle;
-  /** 최근 사건 목록만 빠르게 조회 */
-  recentIncidents(limit?: number): IncidentRecord[];
-  clear(): void;
+  /** 지금 들고 있는 것 */
+  recent(): readonly TelemetryRecord[];
+  /** 그 시간과 겹쳐 돈 일. 시작과 끝이 비슷할수록 앞이다. 내내 켜져 있던 긴 일은 뒤로 간다 */
+  during(from: number, to: number): { span: SpanRecord; overlapMs: number }[];
+  snapshot(reason: string): FlightBundle;
 }
 
+const endOf = (record: TelemetryRecord) => record.at + ('durationMs' in record ? (record.durationMs ?? 0) : 0);
+
 /**
- * 블랙박스 비행기록장치.
- * 평소에는 메모리 링 버퍼에만 초저부하로 보관하다가, 성능 드랍 감지·수동 덤프 시 직전 30초 맥락을 통째로 꺼낸다.
+ * 최근 것만 메모리에 두었다가, 일이 생기면 그 앞뒤를 꺼낸다.
+ * 가리지 않은 것이 섞이지 않게, 가리기는 `createTelemetry`의 `process`에서 먼저 한다
  */
-export function createFlightRecorder({ id = 'flight-recorder', windowMs = 30_000, maxRecords = 4_000 }: FlightRecorderOptions = {}): FlightRecorder {
+export function createFlightRecorder({ id = 'flight-recorder', windowMs = 30_000, maxRecords = 4000 }: FlightRecorderOptions = {}): FlightRecorder {
   let ring: TelemetryRecord[] = [];
-
-  const prune = (now: number) => {
-    const cutoff = now - windowMs;
-    let drop = 0;
-    while (drop < ring.length && ring[drop]!.at < cutoff) drop += 1;
-    if (ring.length - drop > maxRecords) drop = ring.length - maxRecords;
-    if (drop > 0) ring = ring.slice(drop);
+  const recent = () => {
+    const from = Date.now() - windowMs;
+    return ring.slice(-maxRecords).filter((record) => endOf(record) >= from);
   };
-
-  const sink: Sink = {
-    id,
-    flushMs: 0,
-    batchSize: 500,
-    write(records) {
-      for (const record of records) ring.push(record);
-      prune(records.at(-1)?.at ?? Date.now());
-    },
-  };
-
   return {
-    sink,
-    snapshot(reason = 'manual', now = Date.now()) {
-      prune(now);
-      const records = [...ring];
-      const incidents = records.filter((r): r is IncidentRecord => r.kind === 'incident');
-      return {
-        schemaVersion: 1,
-        capturedAt: now,
-        windowMs,
-        reason,
-        recordCount: records.length,
-        topSpans: summarize(records).slice(0, 20),
-        topMetrics: summarizeMetrics(records).slice(0, 20),
-        incidents,
-        timeline: buildTimeline(records, 1000),
-        records,
-      };
+    sink: {
+      id,
+      flushMs: 0,
+      write(records) {
+        ring.push(...records);
+        // 올 때마다 옮겨 담으면 재는 일이 무거워진다. 두 배가 되면 한 번에 덜어 낸다
+        if (ring.length >= maxRecords * 2) ring = ring.slice(-maxRecords);
+      },
     },
-    recentIncidents(limit = 20) {
-      const list = ring.filter((r): r is IncidentRecord => r.kind === 'incident');
-      return list.slice(-limit).reverse();
-    },
-    clear() {
-      ring = [];
-    },
+    recent,
+    during: (from, to) =>
+      recent()
+        .flatMap((span) => (span.kind === 'span' ? [{ span, overlapMs: Math.min(to, span.at + span.durationMs) - Math.max(from, span.at) }] : []))
+        .filter(({ overlapMs }) => overlapMs > 0)
+        .map((found) => ({ ...found, fit: found.overlapMs / (to - from + found.span.durationMs - found.overlapMs) }))
+        .sort((a, b) => b.fit - a.fit)
+        .map(({ span, overlapMs }) => ({ span, overlapMs })),
+    snapshot: (reason) => ({ schemaVersion: 2, capturedAt: Date.now(), windowMs, reason, records: recent() }),
   };
 }

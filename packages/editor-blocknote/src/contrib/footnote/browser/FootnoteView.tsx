@@ -1,8 +1,11 @@
 import { blockWithView, type BlockViewProps } from '../../../browser/blockView';
+import { message } from '../../../browser/messages';
 import { footnoteConfig, footnoteRules } from '../common/Footnote';
 import './footnote.css';
 
-const FootnoteText = ({ contentRef }: BlockViewProps<typeof footnoteConfig>) => <div ref={contentRef} />;
+const FootnoteText = ({ editor, contentRef }: BlockViewProps<typeof footnoteConfig>) => (
+  <div className="dd-footnote-content" data-placeholder={message(editor.services, 'footnote.placeholder')} ref={contentRef} />
+);
 
 /** 번호와 내용(하위 블록까지)을 나란히 둔다 */
 const FootnoteBox = ({ block, slotRef }: BlockViewProps<typeof footnoteConfig>) => (

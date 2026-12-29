@@ -129,6 +129,20 @@ export const quoteAt = (text: string, { start, end }: TextSpan): Extract<Anchor,
   suffix: text.slice(end, end + CONTEXT),
 });
 
+/**
+ * 골라 둔 블록들이 파일의 어디인지. 적힌 그대로를 먼저 찾고, 편집기가 다르게 적는 표기면 화면에서 찾은 자리(shown)를 줄 단위로 넓힌다.
+ * 똑같은 글이 여럿이면 화면의 자리와 겹치는 것, 그림처럼 보이는 글이 없으면 nth번째 것
+ */
+export function spanOfBlocks(text: string, { markdown, shown, nth }: { markdown: string; shown: TextSpan | null; nth: number }): TextSpan | null {
+  const found: TextSpan[] = [];
+  for (let at = markdown ? text.indexOf(markdown) : -1; at >= 0; at = text.indexOf(markdown, at + 1)) found.push({ start: at, end: at + markdown.length });
+  if (!shown) return found[nth - 1] ?? found[0] ?? null;
+  const own = found.find(({ start, end }) => start <= shown.start && shown.end <= end);
+  if (own) return own;
+  const end = text.indexOf('\n', shown.end);
+  return { start: text.lastIndexOf('\n', shown.start - 1) + 1, end: end < 0 ? text.length : text[end - 1] === '\r' ? end - 1 : end };
+}
+
 /** 오래 두어도 되는 자리. 아웃라인의 불릿은 번호가 남지만, Markdown의 블록 번호는 글이 바뀌면 달라진다 */
 export function lastingAnchor(uri: Uri, text: string, anchor: Anchor): Anchor {
   if (isOutline(uri) || (anchor.kind !== 'node' && anchor.kind !== 'text')) return anchor;

@@ -1,14 +1,53 @@
 /* BlockNote는 slot 안에 상자를 하나 더 둔다 */
+.dd-columns {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+}
 .dd-columns-row,
 .dd-columns-row > [data-node-view-content-react] {
   display: flex;
-  gap: 24px;
+  gap: 28px;
 }
 .dd-columns-row > [data-node-view-content-react] {
   flex: 1;
   min-width: 0;
 }
 .dd-column {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
+}
+.dd-columns-row > [data-node-view-content-react] > :first-child .dd-column-resizer {
+  display: none;
+}
+.dd-column-resizer {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -26px;
+  z-index: 4;
+  width: 24px;
+  cursor: col-resize;
+  user-select: none;
+}
+.dd-column-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--dd-border);
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+.dd-columns:hover .dd-column-resizer::after {
+  opacity: 0.45;
+}
+.dd-column-resizer:hover::after,
+.dd-column-resizer[data-resizing='true']::after {
+  opacity: 1;
+  background-color: var(--dd-accent);
 }

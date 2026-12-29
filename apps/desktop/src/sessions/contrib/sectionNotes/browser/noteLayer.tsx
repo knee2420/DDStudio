@@ -55,7 +55,7 @@ export function NoteLayer({ model, view }: DocumentLayerProps) {
     if (shown.length === 0) return [];
     const startedAt = telemetry.enabled ? performance.now() : 0;
     const computed = shown.map((note) => placeOf(model.text, note));
-    if (telemetry.enabled) telemetry.recordBurst('features.sectionNotes.place', performance.now() - startedAt, { notes: shown.length });
+    if (telemetry.enabled) telemetry.observe('features.sectionNotes.place', performance.now() - startedAt, { about: { notes: shown.length } });
     return computed;
   }, [shown, model, text, telemetry]);
   const anchors = useMemo<readonly (Anchor | null)[]>(() => spots.map(({ anchor }) => anchor), [spots]);

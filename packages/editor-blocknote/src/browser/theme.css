@@ -14,10 +14,128 @@
   --bn-border-color: var(--dd-border);
   --bn-focus-ring-color: var(--dd-accent);
   --bn-accent-color: var(--dd-accent);
+  --bn-block-selection-background: var(--dd-block-selected);
+  --bn-block-selection-border-color: transparent;
   --bn-shadow-default: var(--dd-shadow);
 }
 .dd-editor .bn-editor {
+  font-family: var(--dd-text-font, var(--dd-font, inherit));
+  font-size: var(--dd-text-size);
+}
+.dd-editor .bn-block-outer {
+  margin-block: var(--dd-block-gap);
+  line-height: var(--dd-line-height);
+}
+/* 자간은 글에만 준다. 버튼, 코드, 수식은 그대로다 */
+.dd-editor .bn-editor :is(.bn-inline-content, th, td) {
+  letter-spacing: var(--dd-letter-spacing);
+}
+.dd-editor .bn-editor :is(pre, code, .dd-controls, .katex),
+.dd-editor .bn-editor pre .bn-inline-content {
+  letter-spacing: normal;
+}
+.dd-editor .bn-editor .dd-controls {
   font-family: var(--dd-font, inherit);
+  line-height: 1.5;
+}
+/* 체크 칸은 첫 줄의 가운데에 */
+.dd-editor .bn-block-content[data-content-type='checkListItem'] > div > input {
+  height: calc(var(--dd-text-size) * var(--dd-line-height));
+}
+/* 제목의 단계마다 자기 값을 쓴다. 접는 제목은 위의 간격이 바깥 틀에 있어 틀도 함께 받는다 */
+.dd-editor :is([data-content-type='heading'], .bn-toggle-frame:has(> .bn-toggle-slot > [data-content-type='heading'])) {
+  --dd-heading-size: var(--dd-h1-size);
+  --dd-heading-weight: var(--dd-h1-weight);
+  --dd-heading-letter-spacing: var(--dd-h1-letter-spacing);
+  --dd-heading-line-height: var(--dd-h1-line-height);
+  --dd-heading-gap: var(--dd-h1-gap);
+}
+.dd-editor :is([data-content-type='heading'][data-level='2'], .bn-toggle-frame:has(> .bn-toggle-slot > [data-content-type='heading'][data-level='2'])) {
+  --dd-heading-size: var(--dd-h2-size);
+  --dd-heading-weight: var(--dd-h2-weight);
+  --dd-heading-letter-spacing: var(--dd-h2-letter-spacing);
+  --dd-heading-line-height: var(--dd-h2-line-height);
+  --dd-heading-gap: var(--dd-h2-gap);
+}
+.dd-editor :is([data-content-type='heading'][data-level='3'], .bn-toggle-frame:has(> .bn-toggle-slot > [data-content-type='heading'][data-level='3'])) {
+  --dd-heading-size: var(--dd-h3-size);
+  --dd-heading-weight: var(--dd-h3-weight);
+  --dd-heading-letter-spacing: var(--dd-h3-letter-spacing);
+  --dd-heading-line-height: var(--dd-h3-line-height);
+  --dd-heading-gap: var(--dd-h3-gap);
+}
+.dd-editor :is([data-content-type='heading'][data-level='4'], .bn-toggle-frame:has(> .bn-toggle-slot > [data-content-type='heading'][data-level='4'])) {
+  --dd-heading-size: var(--dd-h4-size);
+  --dd-heading-weight: var(--dd-h4-weight);
+  --dd-heading-letter-spacing: var(--dd-h4-letter-spacing);
+  --dd-heading-line-height: var(--dd-h4-line-height);
+  --dd-heading-gap: var(--dd-h4-gap);
+}
+.dd-editor :is([data-content-type='heading'][data-level='5'], .bn-toggle-frame:has(> .bn-toggle-slot > [data-content-type='heading'][data-level='5'])) {
+  --dd-heading-size: var(--dd-h5-size);
+  --dd-heading-weight: var(--dd-h5-weight);
+  --dd-heading-letter-spacing: var(--dd-h5-letter-spacing);
+  --dd-heading-line-height: var(--dd-h5-line-height);
+  --dd-heading-gap: var(--dd-h5-gap);
+}
+.dd-editor :is([data-content-type='heading'][data-level='6'], .bn-toggle-frame:has(> .bn-toggle-slot > [data-content-type='heading'][data-level='6'])) {
+  --dd-heading-size: var(--dd-h6-size);
+  --dd-heading-weight: var(--dd-h6-weight);
+  --dd-heading-letter-spacing: var(--dd-h6-letter-spacing);
+  --dd-heading-line-height: var(--dd-h6-line-height);
+  --dd-heading-gap: var(--dd-h6-gap);
+}
+.dd-editor .bn-block-outer:not([data-prev-type]) > .bn-block > :is(.bn-block-content, .bn-toggle-frame > .bn-toggle-slot > .bn-block-content)[data-content-type='heading'] {
+  font-size: var(--dd-heading-size);
+  font-weight: var(--dd-heading-weight);
+  line-height: var(--dd-heading-line-height);
+}
+.dd-editor .bn-editor [data-content-type='heading'] > .bn-inline-content {
+  font-weight: inherit;
+  letter-spacing: var(--dd-heading-letter-spacing);
+}
+.dd-editor .bn-block > .bn-block-content[data-content-type='heading'],
+.dd-editor .bn-block > .bn-toggle-frame:has(> .bn-toggle-slot > .bn-block-content[data-content-type='heading']) {
+  padding-top: var(--dd-heading-gap);
+}
+.dd-editor .bn-editor :is(pre, :not(pre) > code) {
+  font-size: calc(1em * var(--dd-code-scale));
+}
+.dd-editor .bn-editor :is(pre, code) {
+  font-family: var(--dd-text-code-font);
+}
+.dd-editor .bn-editor pre {
+  line-height: 1.5;
+}
+.dd-editor .bn-block-content {
+  box-sizing: border-box;
+  padding-inline: 6px;
+}
+/* 블록 메뉴가 열렸거나 마퀴 드래그로 선택된 블록(다단 프레임 포함)은 바깥 겹침 없이 폭에 맞춰 표시한다 */
+.dd-editor .bn-block-outer:is([data-menu-open='true'], [data-block-selected='true']) > .bn-block > .bn-block-content,
+/* React로 그리는 블록과 그 틀(콜아웃)은 한 겹 더 안에 있다 */
+.dd-editor .bn-block-outer:is([data-menu-open='true'], [data-block-selected='true']) > .bn-block > .react-renderer > .bn-block-content,
+.dd-editor .bn-block-outer:is([data-menu-open='true'], [data-block-selected='true']) > .bn-block > .bn-frame-node-view > * > *,
+.dd-editor .bn-block-outer:is([data-menu-open='true'], [data-block-selected='true']) > .bn-block > .bn-toggle-frame > .bn-toggle-slot > .bn-block-content,
+.dd-editor :is(.dd-columns, .dd-doc-tabs, .dd-synced-source):is([data-menu-open='true'], [data-block-selected='true']) {
+  background-color: var(--dd-block-selected);
+  box-shadow: inset 0 0 0 1px var(--dd-block-selected-border);
+  border-radius: 4px;
+}
+/* 코드 블록은 바탕이 어둡고 글자가 밝다. 바탕을 밝히면 글자가 보이지 않으므로 위에 옅게 덮는다 */
+.dd-editor .bn-block-outer:is([data-menu-open='true'], [data-block-selected='true']) > .bn-block > .bn-block-content[data-content-type='codeBlock'] {
+  background-color: var(--dd-code-block);
+  box-shadow: inset 0 0 0 2px var(--dd-accent), inset 0 0 0 100vmax color-mix(in srgb, var(--dd-accent) 30%, transparent);
+}
+
+.dd-editor-marquee {
+  position: fixed;
+  z-index: 15;
+  box-sizing: border-box;
+  border: 1px solid var(--dd-marquee-border);
+  border-radius: 4px;
+  background-color: var(--dd-marquee-bg);
+  pointer-events: none;
 }
 /* 글이 있는 줄은 오른쪽 빈 공간까지 선택 영역으로 쓴다. 빈 줄은 안내 문구(:after)가 제자리에 남게 그대로 둔다 */
 .dd-editor .bn-block-content:has(> .bn-inline-content) {
@@ -26,4 +144,11 @@
 .dd-editor .bn-block-content:not(:has(> .bn-inline-content > .ProseMirror-trailingBreak:only-child)) > .bn-inline-content {
   flex: 1;
   min-width: 0;
+}
+
+/* 문장 안의 이미지. 원본이 커도 글 폭(열 안이면 열)을 넘지 않는다. 너비를 적은 것은 그대로 따른다 */
+.dd-editor .dd-inline-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
 }

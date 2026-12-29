@@ -1,0 +1,28 @@
+/* 아래의 설정을 고치는 동안에도 보이게 위에 붙여 둔다 */
+.app-look-preview {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-bottom: var(--dd-space-2);
+  background: var(--dd-bg);
+}
+.app-look-preview > div {
+  box-sizing: border-box;
+  max-width: 720px;
+  min-height: 240px;
+  max-height: 45vh;
+  margin: 0 auto;
+  overflow: auto;
+  padding: var(--dd-space-3) var(--dd-space-4);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+}
+.app-look-preview .bn-editor {
+  padding-inline: 0;
+}
+.app-look-preview .bn-trailing-block {
+  display: none;
+}
+.app-font-picker {
+  width: 220px;
+}

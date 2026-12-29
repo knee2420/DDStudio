@@ -4,6 +4,7 @@ import { Menu } from 'design-kit/core/overlays/menu';
 import { addHeading, moveHeading, readHeadings, removeHeading, renameHeading, shiftHeading, type Heading, type HeadingEdit, type HeadingMove } from 'scaffold-sync';
 import { useEffect, useMemo, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
+import { markInline } from '../../../../editor/browser/documentDrops';
 import { useModelText } from '../../../../editor/browser/useModelText';
 import { nodeAt } from '../../../../editor/common/anchors';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -87,7 +88,7 @@ function Scaffold({ model, view }: DocumentSideProps) {
               key={id} role="treeitem" aria-level={level - least + 1} aria-selected={id === current} aria-expanded={hasChildren ? !folded.has(id) : undefined}
               data-over={over?.id === id ? over.where : undefined} data-zoomed={(zoom?.uri === model.uri && zoom.heading === index) || undefined}
               style={{ paddingLeft: (level - least) * 14 }} draggable={editing !== id}
-              onDragStart={(event) => { event.dataTransfer.setData(DRAG_TYPE, id); event.dataTransfer.setData(HEADING_DRAG_TYPE, JSON.stringify({ uri: model.uri, title })); event.dataTransfer.effectAllowed = 'copyMove'; }}
+              onDragStart={(event) => { event.dataTransfer.setData(DRAG_TYPE, id); event.dataTransfer.setData(HEADING_DRAG_TYPE, JSON.stringify({ uri: model.uri, title })); markInline(event.dataTransfer); event.dataTransfer.effectAllowed = 'copyMove'; }}
               onDragOver={(event) => { if (event.dataTransfer.types.includes(DRAG_TYPE)) { event.preventDefault(); setOver({ id, where: placeOf(event) }); } }}
               onDragLeave={() => setOver(null)} onDragEnd={() => setOver(null)}
               onDrop={(event) => { event.preventDefault(); const moved = event.dataTransfer.getData(DRAG_TYPE); setOver(null); if (moved) edit((markdown) => moveHeading(markdown, moved, { to: id, where: placeOf(event) })); }}

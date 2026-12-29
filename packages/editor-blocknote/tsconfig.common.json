@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/common/**/*", "src/contrib/*/common/**/*", "src/editor.all.ts", "src/index.ts", "test/**/*.ts", "src/contrib/*/test/**/*.ts"]
+  "include": ["src/common/**/*", "src/contrib/*/common/**/*", "src/editor.all.ts", "src/index.ts", "src/light.ts", "test/**/*.ts", "src/contrib/*/test/**/*.ts"]
 }

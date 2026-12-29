@@ -40,6 +40,43 @@ export function updateFrontmatter(frontmatter: string, changes: Record<string, P
   return `---\n${yaml.toString({ lineWidth: 0, flowCollectionPadding: /\[ /.test(frontmatter) })}---${separator}`;
 }
 
+/** 속성의 이름만 바꾼다. 자리와 주석은 그대로 둔다 */
+export function renameFrontmatterKey(frontmatter: string, from: string, to: string): string | null {
+  const nextName = to.trim();
+  if (!nextName || from === nextName) return null;
+  const yaml = frontmatter ? parse(frontmatter) : null;
+  if (!yaml || !isMap(yaml.contents)) return null;
+  const items = yaml.contents.items;
+  if (items.some((pair) => keyOf(pair.key) === nextName)) return null;
+  const target = items.find((pair) => keyOf(pair.key) === from);
+  if (!target) return null;
+  const nextKey = yaml.createNode(nextName);
+  if (target.key && typeof target.key === 'object') {
+    nextKey.commentBefore = (target.key as { commentBefore?: string | null }).commentBefore;
+    nextKey.comment = (target.key as { comment?: string | null }).comment;
+  }
+  target.key = nextKey as never;
+  const separator = /---[ \t]*(\n*)$/.exec(frontmatter)?.[1] || '\n\n';
+  return `---\n${yaml.toString({ lineWidth: 0, flowCollectionPadding: /\[ /.test(frontmatter) })}---${separator}`;
+}
+
+/** 속성 하나의 자리를 다른 속성 자리로 옮긴다 */
+export function moveFrontmatterKey(frontmatter: string, from: string, to: string): string | null {
+  if (from === to) return null;
+  const yaml = frontmatter ? parse(frontmatter) : null;
+  if (!yaml || !isMap(yaml.contents)) return null;
+  const items = yaml.contents.items;
+  const fromIndex = items.findIndex((pair) => keyOf(pair.key) === from);
+  const toIndex = items.findIndex((pair) => keyOf(pair.key) === to);
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return null;
+  const [moved] = items.splice(fromIndex, 1);
+  items.splice(toIndex, 0, moved!);
+  const separator = /---[ \t]*(\n*)$/.exec(frontmatter)?.[1] || '\n\n';
+  return `---\n${yaml.toString({ lineWidth: 0, flowCollectionPadding: /\[ /.test(frontmatter) })}---${separator}`;
+}
+
+const keyOf = (node: unknown): string => (node && typeof node === 'object' && 'value' in node ? String((node as { value: unknown }).value) : String(node ?? ''));
+
 function parse(frontmatter: string): Document | null {
   const source = /^---[ \t]*\n([\s\S]*?)---[ \t]*\n*$/.exec(frontmatter)?.[1];
   if (source === undefined) return null;

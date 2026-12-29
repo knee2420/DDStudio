@@ -25,7 +25,8 @@ export function findFolds(doc: Node): FoldPlace[] {
       const children = node.childCount > 1 ? node.lastChild! : null;
       if (children?.type.name === 'blockGroup') {
         const from = start + offset + 1 + content.nodeSize;
-        if (/ListItem$/.test(content.type.name)) found.push({ id: String(node.attrs.id), at: start + offset + 2, hidden: [{ from, to: from + children.nodeSize }] });
+        // 토글은 BlockNote의 단추로 접는다
+        if (/(?<!^toggle)ListItem$/.test(content.type.name)) found.push({ id: String(node.attrs.id), at: start + offset + 2, hidden: [{ from, to: from + children.nodeSize }] });
         visit(children, from + 1);
       }
     });

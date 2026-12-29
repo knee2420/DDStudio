@@ -81,10 +81,10 @@ function TextTab({ tabId, uri }: { tabId: string; uri: Uri }) {
   if (!model) return <div className="app-empty"><Spinner label="문서 여는 중" /></div>;
   return (
     <div className="app-fill">
-      <TabHeader uri={uri} status={<SaveStatus model={model} />}><ReadingButton isReading={isReading} /><DocumentSideButton /></TabHeader>
+      <TabHeader uri={uri} status={<SaveStatus model={model} />}><ReadingButton isReading={isReading} /><DocumentSideButton tabId={tabId} uri={uri} /></TabHeader>
       <StatusBar model={model} />
       <div className="app-document-stage" data-wide={!isNarrow || undefined}>
-        <DocumentSide model={model} view={view} />
+        <DocumentSide tabId={tabId} model={model} view={view} />
         <DocumentView model={model} host={host} services={services} editable={!isReading} isRaw={isRaw} fileDisplay={fileDisplay} onView={onView} />
       </div>
     </div>

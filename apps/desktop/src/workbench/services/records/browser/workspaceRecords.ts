@@ -6,7 +6,6 @@ import { ObservableValue } from '../../../../base/common/observable';
 import { isInside, movedPath } from '../../../../base/common/path';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import type { RecordContracts } from '../../../../platform/storage/common/records';
-import { getActiveTelemetry } from '../../../../platform/telemetry/common/telemetry';
 import type { IFileService } from '../../files/common/fileService';
 import type { IWorkspaceService } from '../../workspace/common/workspace';
 
@@ -28,17 +27,12 @@ export class WorkspaceRecords<S extends z.ZodType, T extends z.output<S> = z.out
   private async load(): Promise<void> {
     const mine = (this.turn += 1);
     this.all.set([]);
-    const telemetry = getActiveTelemetry();
-    const domain = this.contracts.list.name.split('.').slice(0, -1).join('.') || this.contracts.list.name;
     try {
-      const { records } = (await (telemetry?.enabled
-        ? telemetry.measure(`features.records.${domain}.load`, () => this.channel.call(this.contracts.list, {} as never))
-        : this.channel.call(this.contracts.list, {} as never))) as { records: T[] };
+      const { records } = (await this.channel.call(this.contracts.list, {} as never)) as { records: T[] };
       if (mine !== this.turn) return;
       // 받는 사이에 저장한 것이 있으면 그것이 새것이다
       const own = new Set(this.all.get().map(this.idOf));
       this.all.set([...records.filter((record) => !own.has(this.idOf(record))), ...this.all.get()]);
-      telemetry?.observe('features.records.loaded_count', records.length, 'count', { domain });
     } catch (error) {
       onUnexpectedError(error);
     }

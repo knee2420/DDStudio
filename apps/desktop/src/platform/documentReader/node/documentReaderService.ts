@@ -4,7 +4,7 @@ import { Disposable, toDisposable } from '../../../base/common/lifecycle';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { fromWorker } from '../../ipc/node/workerError';
 import { IUtilityProcess } from '../../utilityProcess/node/utilityProcess';
-import { IDocumentReader, type FileDescription, type RawPiece, type ReadableFile } from '../common/documentReader';
+import { IDocumentReader, type ConvertedFile, type FileDescription, type RawPiece, type ReadableFile } from '../common/documentReader';
 
 /** 일꾼 둘에게 나눠 맡긴다. 하나가 죽어도 앱은 그대로다 */
 class DocumentReader extends Disposable implements IDocumentReader {
@@ -24,6 +24,10 @@ class DocumentReader extends Disposable implements IDocumentReader {
   }
   readText(file: ReadableFile, signal?: AbortSignal): Promise<string> {
     return this.run('readText', { file }, signal);
+  }
+  async convert(path: string, signal?: AbortSignal): Promise<ConvertedFile> {
+    const { markdown, images } = await this.run<ConvertedFile>('convert', { path }, signal);
+    return { markdown, images: images.map(({ id, name, bytes }) => ({ id, name, bytes: new Uint8Array(bytes) })) };
   }
   async pageImage(file: ReadableFile, page: number, width: number, signal?: AbortSignal): Promise<Uint8Array> {
     return new Uint8Array(await this.run<Uint8Array>('pageImage', { file, page, width }, signal));

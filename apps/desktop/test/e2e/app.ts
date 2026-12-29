@@ -18,6 +18,9 @@ export interface RunningApp {
 
 const root = resolve(import.meta.dirname, '../..');
 
+/** 개발 서버가 `out`을 쓰는 동안에는 다른 곳에 빌드하고 그 폴더를 적는다 */
+const entry = process.env['DDSTUDIO_E2E_OUT'] ? join(process.env['DDSTUDIO_E2E_OUT'], 'main/main.js') : '.';
+
 /** 빌드한 앱을 임시 폴더로 켠다. 창은 보이지 않는다 */
 export async function launchApp(files: Record<string, string | Uint8Array>, options: { args?: string[]; copy?: Record<string, string>; /** 들어갈 개발용 계정의 요금제. null이면 로그인하지 않는다. 비우면 모두 되는 것 */ plan?: 'free' | 'basic' | 'pro' | 'premium' | null; env?: Record<string, string> } = {}): Promise<RunningApp> {
   const folder = mkdtempSync(join(tmpdir(), 'dd-e2e-'));
@@ -31,7 +34,7 @@ export async function launchApp(files: Record<string, string | Uint8Array>, opti
 
   const errors: string[] = [];
   const start = async () => {
-    const electron = await _electron.launch({ cwd: root, args: ['.', `--user-data-dir=${join(folder, 'data')}`, `--folder=${vault}`, '--headless-window', ...(options.plan === null ? [] : [`--dev-plan=${options.plan ?? 'premium'}`]), ...(options.args ?? [])], ...(options.env && { env: { ...(process.env as Record<string, string>), ...options.env } }) });
+    const electron = await _electron.launch({ cwd: root, args: [entry, `--user-data-dir=${join(folder, 'data')}`, `--folder=${vault}`, '--headless-window', ...(options.plan === null ? [] : [`--dev-plan=${options.plan ?? 'premium'}`]), ...(options.args ?? [])], ...(options.env && { env: { ...(process.env as Record<string, string>), ...options.env } }) });
     const page = await electron.firstWindow();
     page.setDefaultTimeout(20_000);
     page.on('pageerror', (error) => errors.push(error.stack ?? error.message));

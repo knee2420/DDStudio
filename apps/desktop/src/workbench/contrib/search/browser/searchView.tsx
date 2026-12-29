@@ -5,7 +5,7 @@ import { baseName, parentOf } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { useObservable } from '../../../../base/browser/useObservable';
-import { MARKDOWN_DRAG_TYPE } from '../../../../editor/browser/documentDrops';
+import { dragMarkdown } from '../../../../editor/browser/documentDrops';
 import { headingOf, linkToDocument } from '../../../services/files/common/documentLinks';
 import { IDocumentIndex } from '../../../services/files/common/documentIndex';
 import { asked } from '../common/search';
@@ -35,7 +35,7 @@ export function SearchView() {
         provider={provider}
         request={request}
         hint={HINT}
-        onDragOut={(group, match, data) => data.setData(MARKDOWN_DRAG_TYPE, linkToDocument(documents, group.id, match ? headingOf(match.text) : null))}
+        onDragOut={(group, match, data) => dragMarkdown(data, linkToDocument(documents, group.id, match ? headingOf(match.text) : null))}
         onOpen={(group, match) => {
           // 찾은 글이 없이 파일만 맞은 줄이면 문서만 연다
           if (match.ranges.length === 0) return commands.run(OpenDocument, { target: { uri: group.id, sourceId: null, anchor: null } });

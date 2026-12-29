@@ -132,23 +132,24 @@ it('컴퓨터의 파일과 폴더를 끌어다 놓으면 복사한다. 접힌 �
 });
 
 it('컴퓨터의 그림을 글에 놓으면 고른 첨부 자리에 복사하고 그 자리에 넣는다', async () => {
-  await row('나.md').click();
+  await row('안.md').click();
   const editor = app.page.locator('.app-block-editor [contenteditable="true"]:visible').first();
   await editor.waitFor();
   const settings = async (choice: string) => {
     await app.page.keyboard.press('Control+,');
     await app.page.getByRole('tab', { name: '문서와 링크' }).or(app.page.getByRole('button', { name: '문서와 링크' })).first().click();
     await app.page.getByRole('combobox', { name: '붙여 넣은 파일을 둘 곳' }).click();
+    expect(await app.page.getByRole('option', { name: '옵시디언 설정을 따름' }).count()).toBe(0);
     await app.page.getByRole('option', { name: choice }).click();
-    await row('나.md').click();
+    await row('안.md').click();
     await editor.waitFor();
   };
   await dropFiles(editor, [join(outside, '사진.png')]);
-  await until(() => expect(existsSync(join(app.vault, 'attachments/사진.png'))).toBe(true));
-  await until(() => expect(readFileSync(join(app.vault, '나.md'), 'utf8')).toContain('사진.png'));
-  await settings('문서와 같은 폴더');
+  await until(() => expect(existsSync(join(app.vault, '폴더/사진.png'))).toBe(true));
+  await until(() => expect(readFileSync(join(app.vault, '폴더/안.md'), 'utf8')).toContain('사진.png'));
+  await settings('attachments 폴더');
   await dropFiles(editor, [join(outside, '사진.png')]);
-  await until(() => expect(existsSync(join(app.vault, '사진.png'))).toBe(true));
+  await until(() => expect(existsSync(join(app.vault, 'attachments/사진.png'))).toBe(true));
 });
 
 it('화면에서 난 오류가 없다', () => expect(app.errors).toEqual([]));

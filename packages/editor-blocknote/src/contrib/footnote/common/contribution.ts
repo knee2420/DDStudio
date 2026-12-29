@@ -14,5 +14,21 @@ export const footnote: Contribution = {
     read: { footnote: ({ attrs, content }, to) => [{ type: 'footnote', props: attrs, ...to.body(content) }] },
     write: { footnote: (block, to) => ({ type: 'footnote', attrs: block.props, content: to.body(block) }) },
   },
-  menuItems: [{ id: 'footnote', group: 'inline', label: 'block.footnote', icon: '¹', keywords: ['footnote'], run: (editor) => editor.commands.addFootnote() }],
+  menuItems: [
+    {
+      id: 'footnote',
+      group: 'inline',
+      label: 'block.footnote',
+      icon: '¹',
+      keywords: ['footnote'],
+      run: (editor) => {
+        if (!editor.commands.addFootnote() || typeof requestAnimationFrame !== 'function') return;
+        requestAnimationFrame(() => {
+          const dom = editor.view.domAtPos(editor.state.selection.from).node;
+          (dom instanceof Element ? dom : dom.parentElement)?.closest('.dd-footnote')?.scrollIntoView({ block: 'nearest' });
+          editor.focus();
+        });
+      },
+    },
+  ],
 };

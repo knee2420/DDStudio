@@ -106,7 +106,25 @@ export function createTreeStore(provider: TreeProvider, options: TreeStoreOption
     return gone;
   };
 
+  /** 다시 읽었지만 달라진 것이 없는지. 파일의 내용만 바뀌었을 때 큰 목록을 통째로 다시 그리지 않게 한다 */
+  const isSame = (parentId: FolderId, children: readonly TreeItem[]) => {
+    const folder = state.folders.get(parentId);
+    return (
+      folder?.status === 'ready' &&
+      folder.children.length === children.length &&
+      children.every((child, index) => {
+        const before = state.items.get(child.id);
+        return folder.children[index] === child.id && before?.parentId === parentId && before.label === child.label && before.isFolder === child.isFolder && before.detail === child.detail;
+      })
+    );
+  };
+
   const settle = (parentId: FolderId, children: readonly TreeItem[]) => {
+    if (isSame(parentId, children)) {
+      wake(parentId);
+      loadExpanded(children.filter((child) => child.isFolder).map((child) => child.id));
+      return;
+    }
     const folders = new Map(state.folders);
     const items = new Map(state.items);
     const nextIds = new Set(children.map((child) => child.id));
@@ -161,8 +179,9 @@ export function createTreeStore(provider: TreeProvider, options: TreeStoreOption
     try {
       const result = provider.getChildren(parentId, controller.signal);
       if (!('then' in result)) return succeed(result);
-      const children = state.folders.get(parentId)?.children ?? [];
-      set({ folders: new Map(state.folders).set(parentId, { status: 'loading', children }) });
+      // 이미 보이는 목록을 다시 읽는 동안에는 그대로 둔다
+      const folder = state.folders.get(parentId);
+      if (folder?.status !== 'ready') set({ folders: new Map(state.folders).set(parentId, { status: 'loading', children: folder?.children ?? [] }) });
       result.then(succeed, fail);
     } catch (error) {
       fail(error);

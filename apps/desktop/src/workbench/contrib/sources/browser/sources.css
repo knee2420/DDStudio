@@ -127,3 +127,14 @@
   font-size: 1.2em;
   font-weight: 700;
 }
+.app-office {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--dd-space-6) max(var(--dd-space-6), calc(50% - 420px));
+  outline: none;
+}
+.app-embed-office {
+  max-height: 420px;
+  overflow: auto;
+}

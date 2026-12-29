@@ -51,7 +51,7 @@ export function useRowDrag(getRows: () => readonly FlattenedNode[]) {
         const { selectedNodeIds } = store.getState();
         const ids = selectedNodeIds.includes(id) ? selectedNodeIds : [id];
         event.dataTransfer.effectAllowed = 'copyMove';
-        event.dataTransfer.setData('text/plain', getRows().find((row) => row.id === id)?.node.text ?? '');
+        actions.writeDrag([...ids], getRows().find((row) => row.id === id)?.node.text ?? '', event.dataTransfer);
         const row = event.currentTarget.closest('[data-row-id]');
         if (row) event.dataTransfer.setDragImage(row, 40, 14);
         live.current.ids = ids;

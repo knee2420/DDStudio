@@ -2,6 +2,7 @@ import type { Activity, AgentId, Ask, CommandInfo, TaskId } from 'contracts';
 import { z } from 'zod';
 import { onUnexpectedError } from '../../../base/common/event';
 import { createId } from '../../../base/common/ids';
+import { IEntitlementHostService } from '../../entitlement/common/entitlement';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier, IInstantiationService } from '../../instantiation/common/instantiation';
 import { AppError } from '../../ipc/common/appError';
@@ -32,11 +33,12 @@ class CommandGate implements ICommandGate {
     private readonly activities: IActivityHostService,
     private readonly approvals: IApprovalHostService,
     private readonly telemetry: ITelemetryService,
+    private readonly entitlements: IEntitlementHostService,
   ) {}
 
   list(taskId: TaskId): CommandInfo[] {
     const state = this.tasks.requireRunning(taskId);
-    return getAgentTools().filter((tool) => refusal(tool, state) === null).map(toCommandInfo);
+    return getAgentTools().filter((tool) => refusal(tool, state) === null && (!tool.feature || this.entitlements.has(tool.feature))).map(toCommandInfo);
   }
 
   /** 부른 도구마다 걸린 시간과 실패를 남긴다. 사람의 답을 기다린 시간도 들어 있다 */
@@ -127,6 +129,7 @@ class CommandGate implements ICommandGate {
     try {
       const refused = refusal(tool, state);
       if (refused) throw new AppError('denied', refused);
+      if (tool.feature) this.entitlements.require(tool.feature);
       const output = z.object(tool.output).parse(await this.services.invoke((accessor) => tool.run(accessor, parsed.data, call)));
       const [status = 'done', reason = null] = finish ?? [];
       await publish({ status, reason, stage: null, ask: null, text: typeof tool.say.done === 'string' ? tool.say.done : tool.say.done(output, parsed.data) });
@@ -139,4 +142,4 @@ class CommandGate implements ICommandGate {
     }
   }
 }
-registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService]);
+registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IEntitlementHostService]);

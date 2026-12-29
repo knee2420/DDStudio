@@ -15,7 +15,9 @@ export interface IExplorerService {
   readonly currentFolder: Uri;
   /** 이미 있는 이름이면 번호를 붙인 이름 */
   freeUri(folder: Uri, name: string): Promise<Uri>;
-  reveal(uri: Uri, options?: { rename?: boolean }): Promise<void>;
+  reveal(uri: Uri, options?: { rename?: boolean; /** 목록이 보이고 있을 때만, 목록을 앞으로 꺼내지 않고 */ quietly?: boolean }): Promise<void>;
+  expandAll(): Promise<void>;
+  collapseAll(): Promise<void>;
   /** 그린 쪽이 부른다 */
   attach(tree: TreeStore | null): void;
   select(items: readonly { id: string; isFolder: boolean }[]): void;
@@ -30,6 +32,13 @@ class ExplorerService implements IExplorerService {
     private readonly files: IFileService,
   ) {}
 
+  async expandAll(): Promise<void> {
+    const folders = (await this.files.list('', { recursive: true })).filter(({ kind }) => kind === 'directory');
+    (await this.tree.promise).setExpanded(folders.map(({ uri }) => uri));
+  }
+  async collapseAll(): Promise<void> {
+    (await this.tree.promise).setExpanded([]);
+  }
   attach(tree: TreeStore | null): void {
     if (tree) this.tree.resolve(tree);
     else this.tree = new Deferred();
@@ -41,8 +50,8 @@ class ExplorerService implements IExplorerService {
     const taken = new Set((await this.files.list(folder)).map((entry) => baseName(entry.uri).toLowerCase()));
     return joinPath(folder, freeName(name, (candidate) => taken.has(candidate.toLowerCase())));
   }
-  async reveal(uri: Uri, { rename = false }: { rename?: boolean } = {}): Promise<void> {
-    this.layout.showView(EXPLORER_VIEW);
+  async reveal(uri: Uri, { rename = false, quietly = false }: { rename?: boolean; quietly?: boolean } = {}): Promise<void> {
+    if (!quietly) this.layout.showView(EXPLORER_VIEW);
     const tree = await this.tree.promise;
     // 방금 만든 것은 목록이 아직 모를 수 있다
     if (!(await tree.reveal(uri))) {

@@ -2,6 +2,7 @@ import type { TaskId } from 'contracts';
 import { Sequencer } from '../../../base/common/async';
 import { Emitter } from '../../../base/common/event';
 import { Disposable } from '../../../base/common/lifecycle';
+import { ITaskPipeline } from '../../pipeline/common/taskPipeline';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
@@ -24,13 +25,14 @@ class TaskHostService extends Disposable implements ITaskHostService {
 
   constructor(
     private readonly channel: IWindowChannel,
-    database: IDatabase, workspaces: IWorkspaceHostService, approvals: IApprovalHostService) {
+    database: IDatabase, workspaces: IWorkspaceHostService, approvals: IApprovalHostService, pipeline: ITaskPipeline) {
     super();
     this.records = new RecordStore(database.records.runs, TaskState, workspaces, ({ run }) => ({ id: run.request.taskId, keys: { conversation_id: run.request.conversationId, status: run.status } }));
 
     this.register(
       channel.handle(BeginTask, async ({ request }) => {
         if (this.running.has(request.taskId)) throw new AppError('conflict', '이미 하고 있는 일입니다');
+        await pipeline.enter({ feature: 'ai.composer' });
         const previous = await this.records.get(request.taskId);
         if (previous && !request.resume) throw new AppError('conflict', '이미 있는 작업 번호입니다');
         const allowed = [...new Set([...request.allowed, ...(await approvals.alwaysGranted())])];
@@ -105,4 +107,4 @@ class TaskHostService extends Disposable implements ITaskHostService {
     super.dispose();
   }
 }
-registerSingleton(ITaskHostService, TaskHostService, [IWindowChannel, IDatabase, IWorkspaceHostService, IApprovalHostService]);
+registerSingleton(ITaskHostService, TaskHostService, [IWindowChannel, IDatabase, IWorkspaceHostService, IApprovalHostService, ITaskPipeline]);

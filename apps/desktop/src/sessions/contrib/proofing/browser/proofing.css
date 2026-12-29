@@ -1,0 +1,85 @@
+::highlight(app-proof) {
+  text-decoration: underline wavy 1px var(--dd-warning);
+}
+::highlight(app-proof-active) {
+  background: var(--dd-warning-soft);
+  text-decoration: underline wavy 2px var(--dd-warning);
+}
+.app-proofing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-proofing header,
+.app-proofing header > span {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-proofing header {
+  justify-content: space-between;
+}
+.app-proofing > section {
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius);
+  background: var(--dd-bg);
+}
+.app-proofing h4 {
+  margin: 0;
+  font-weight: 500;
+}
+.app-proofing h4 > .app-count {
+  margin-left: var(--dd-space-1);
+}
+.app-proofing p {
+  margin: var(--dd-space-1) 0 0;
+  color: var(--dd-text-secondary);
+}
+.app-proof-ok > time,
+.app-proofing small,
+.app-proofing summary {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-proofing ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-proofing li {
+  margin-top: var(--dd-space-2);
+  padding-top: var(--dd-space-2);
+  border-top: 1px solid var(--dd-border);
+}
+.app-finding[aria-current] {
+  background: var(--dd-hover);
+}
+.app-finding > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.app-finding del {
+  color: var(--dd-muted);
+}
+.app-finding ins {
+  background: var(--dd-success-soft);
+  text-decoration: none;
+}
+.app-finding > div {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  margin-top: var(--dd-space-1);
+}

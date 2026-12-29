@@ -1,4 +1,5 @@
 import './sources.css';
+import { registerEmbed } from '../../../../editor/browser/embeds';
 import { registerAction } from '../../../../platform/actions/common/actions';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { ILayoutService } from '../../../browser/layout';
@@ -6,11 +7,14 @@ import { registerView } from '../../../common/views';
 import { registerSourceBody } from '../../../services/editor/browser/sourceViewModel';
 import { IEditorService } from '../../../services/editor/common/editorService';
 import { AddOutsideSource, CorrectSourceText, ISourcesService, KeepAsScrap, RemoveOutsideSource, SOURCE_VIEW, ViewSource } from '../common/sources';
+import { OfficeBody, OfficeEmbed } from './officeBody';
 import { PieceBody } from './pieceBody';
 import { SourceCard } from './sourceCard';
 import './sourcesService';
 
 registerSourceBody('text', PieceBody);
+registerSourceBody('office', OfficeBody);
+registerEmbed(['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm', 'hwpx', 'epub'], OfficeEmbed);
 registerView({ id: SOURCE_VIEW, title: '자료', icon: 'library', location: 'right', order: 3, component: SourceCard });
 
 registerAction(ViewSource, { title: '자료 보기', palette: false }, async (accessor, { target }) => {

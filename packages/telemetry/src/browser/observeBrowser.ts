@@ -6,9 +6,20 @@ export interface BrowserOptions {
   longTaskMs?: number;
 }
 
+interface LongScript {
+  sourceFunctionName?: string;
+  sourceURL?: string;
+  sourceCharPosition?: number;
+  invoker?: string;
+  invokerType?: string;
+  duration: number;
+}
+
 interface LongFrame extends PerformanceEntry {
   blockingDuration?: number;
-  scripts?: { sourceFunctionName?: string; sourceURL?: string; invoker?: string; duration: number }[];
+  renderStart?: number;
+  styleAndLayoutStart?: number;
+  scripts?: LongScript[];
 }
 
 /**
@@ -29,8 +40,31 @@ export function observeBrowser(telemetry: Pick<Telemetry, 'metric' | 'log' | 'fl
   onINP(vital, { reportAllChanges: true });
 
   const stopLongTasks = watchLongTasks(longTaskMs, (entry) => {
-    const slowest = entry.scripts?.length ? entry.scripts.reduce((a, b) => (b.duration > a.duration ? b : a)) : undefined;
-    telemetry.metric('web.long_task', entry.duration, 'ms', { blocked_ms: entry.blockingDuration, script: slowest?.sourceFunctionName || slowest?.invoker || undefined, file: slowest?.sourceURL?.split(/[\\/]/).at(-1) || undefined });
+    const scripts = entry.scripts ? [...entry.scripts].sort((a, b) => b.duration - a.duration) : [];
+    const slowest = scripts[0];
+    const jsMs = scripts.reduce((sum, s) => sum + s.duration, 0);
+    const frameEnd = entry.startTime + entry.duration;
+    const layoutStyleMs =
+      entry.styleAndLayoutStart && entry.styleAndLayoutStart > 0
+        ? Math.max(0, frameEnd - entry.styleAndLayoutStart)
+        : entry.renderStart && entry.renderStart > 0
+          ? Math.max(0, frameEnd - entry.renderStart)
+          : undefined;
+    const topScripts = scripts.slice(0, 3).map((s) => {
+      const fn = s.sourceFunctionName || s.invoker || 'anonymous';
+      const file = s.sourceURL?.split(/[\\/]/).at(-1) || '';
+      return `${fn}${file ? `@${file}` : ''}(${Math.round(s.duration)}ms)`;
+    });
+    telemetry.metric('web.long_task', entry.duration, 'ms', {
+      blocked_ms: entry.blockingDuration,
+      js_ms: scripts.length > 0 ? Math.round(jsMs) : undefined,
+      layout_style_ms: layoutStyleMs !== undefined ? Math.round(layoutStyleMs) : undefined,
+      script: slowest?.sourceFunctionName || slowest?.invoker || undefined,
+      invoker: slowest?.invoker || undefined,
+      file: slowest?.sourceURL?.split(/[\\/]/).at(-1) || undefined,
+      scripts_count: scripts.length || undefined,
+      top_scripts: topScripts.length > 0 ? topScripts : undefined,
+    });
   });
 
   window.addEventListener('error', (event) => telemetry.log.error('받는 곳이 없는 오류', event.error ?? event.message), { signal });

@@ -1,11 +1,14 @@
 import { toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
 import { ObservableValue, type IObservable } from '../../../../base/common/observable';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
+import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { ITabDecorationsService, mergeTabDecoration, type TabDecoration, type TabDecorations } from '../common/tabDecorations';
 
 class TabDecorationsService implements ITabDecorationsService {
   readonly decorations = new ObservableValue<TabDecorations>(new Map());
   private readonly providers = new Set<{ provider: IObservable<TabDecorations>; order: number }>();
+
+  constructor(private readonly telemetry?: ITelemetryService) {}
 
   addProvider(provider: IObservable<TabDecorations>, order: number): IDisposable {
     const entry = { provider, order };
@@ -20,6 +23,7 @@ class TabDecorationsService implements ITabDecorationsService {
   }
 
   private refresh(): void {
+    const startedAt = this.telemetry?.enabled ? performance.now() : 0;
     const merged = new Map<string, TabDecoration>();
     for (const { provider } of [...this.providers].sort((a, b) => a.order - b.order)) {
       for (const [key, own] of provider.get()) {
@@ -28,6 +32,12 @@ class TabDecorationsService implements ITabDecorationsService {
       }
     }
     this.decorations.set(merged);
+    if (this.telemetry?.enabled) {
+      this.telemetry.recordBurst('render.tab_decorations_ms', performance.now() - startedAt, {
+        entries: merged.size,
+        providers: this.providers.size,
+      });
+    }
   }
 }
-registerSingleton(ITabDecorationsService, TabDecorationsService, []);
+registerSingleton(ITabDecorationsService, TabDecorationsService, [ITelemetryService]);

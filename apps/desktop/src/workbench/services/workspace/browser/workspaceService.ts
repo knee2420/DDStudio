@@ -6,7 +6,9 @@ import { ObservableValue } from '../../../../base/common/observable';
 import { MenuId, registerAction } from '../../../../platform/actions/common/actions';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
+import { isAppError } from '../../../../platform/ipc/common/appError';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { CreateWorkspace, ForgetWorkspace, GetWorkspace, ListWorkspaces, PickWorkspace, PickWorkspacePlace, RelinkWorkspace, RelocateWorkspace, ReopenWorkspace, type WorkspaceEntry } from '../../../../platform/workspaces/common/workspaces';
@@ -27,6 +29,7 @@ class WorkspaceService extends Disposable implements IWorkspaceService {
     private readonly contextKeys: IContextKeyService,
     private readonly telemetry: ITelemetryService,
     private readonly dialogs: IDialogService,
+    private readonly entitlements: IEntitlementService,
   ) {
     super();
   }
@@ -48,12 +51,29 @@ class WorkspaceService extends Disposable implements IWorkspaceService {
     else this.telemetry.flows.finish(APP_FLOW);
   }
 
-  async open(id: string | null): Promise<WorkspaceInfo | null> {
+  /** 요금제가 허락한 수를 넘으면 안내하고 그만둔다. 실제로 막는 것은 본체다 */
+  private async withRoom<T>(work: () => Promise<T | null>): Promise<T | null> {
+    try {
+      return await work();
+    } catch (error) {
+      if (!isAppError(error, 'needs_plan', 'needs_sign_in')) throw error;
+      this.entitlements.explain('vaults');
+      return null;
+    }
+  }
+
+  open(id: string | null): Promise<WorkspaceInfo | null> {
+    return this.withRoom(() => this.openOne(id));
+  }
+  create(name: string): Promise<WorkspaceInfo | null> {
+    return this.withRoom(() => this.createOne(name));
+  }
+  private async openOne(id: string | null): Promise<WorkspaceInfo | null> {
     if (id !== null) return this.enter(id);
     const picked = await this.pick((picking) => picking.measure('workspace.dialog', () => this.channel.call(PickWorkspace, {})));
     return picked && this.enter(picked.id, picked);
   }
-  async create(name: string): Promise<WorkspaceInfo | null> {
+  private async createOne(name: string): Promise<WorkspaceInfo | null> {
     // 만들고 나서 그만두면 빈 폴더가 남는다. 그래서 먼저 묻는다
     if (!(await this.mayLeave())) return null;
     const made = await this.pick((picking) => picking.measure('workspace.dialog', () => this.channel.call(CreateWorkspace, { name })));
@@ -153,7 +173,7 @@ class WorkspaceService extends Disposable implements IWorkspaceService {
     return found;
   }
 }
-registerSingleton(IWorkspaceService, WorkspaceService, [IWorkbenchChannel, IContextKeyService, ITelemetryService, IDialogService]);
+registerSingleton(IWorkspaceService, WorkspaceService, [IWorkbenchChannel, IContextKeyService, ITelemetryService, IDialogService, IEntitlementService]);
 
 registerAction(
   OpenWorkspace,

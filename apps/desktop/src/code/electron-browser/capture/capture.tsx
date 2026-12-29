@@ -23,6 +23,9 @@ const host: EditorHost = {
   findLinks: nothing,
   saveFiles: nothing,
   fileUrl,
+  rename: async () => false,
+  cover: async () => '',
+  copyAddress: async () => undefined,
   onFocusChange() {},
 };
 

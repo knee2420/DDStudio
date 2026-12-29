@@ -18,5 +18,6 @@ export { SessionDashboard, type SessionDashboardProps } from './ui/SessionDashbo
 export { CompletionConfirm, DirectivePromptDialog, SessionToasts } from './ui/SessionOverlays';
 export { SESSION_STATUS_LABEL, SessionStatusDot, SessionTabs, type SessionTabsProps } from './ui/SessionTabs';
 export { SkillStrip, type SkillStripProps } from './ui/SkillStrip';
-export { useConversation, useConversationState } from './ui/context';
+export { useConversation, useConversationState, type ReplyBlock } from './ui/context';
+export { useQuote } from './ui/useQuote';
 export { TaskPanel } from './ui/TaskPanel';

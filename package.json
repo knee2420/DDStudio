@@ -9,7 +9,7 @@
     "typecheck": "turbo run typecheck",
     "deps:check": "syncpack lint && node scripts/check-single-copy.mjs",
     "deps:fix": "syncpack fix",
-    "lint:repo": "depcruise apps packages --config .dependency-cruiser.cjs && node scripts/check-class-names.mjs"
+    "lint:repo": "depcruise apps packages --config .dependency-cruiser.cjs && node scripts/check-class-names.mjs && node scripts/check-ui-parity.mjs"
   },
   "devDependencies": {
     "dependency-cruiser": "18.9.1",

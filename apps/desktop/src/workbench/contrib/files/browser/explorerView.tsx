@@ -1,31 +1,43 @@
 import './explorer.css';
 import { Button } from 'design-kit/core/inputs/button';
+import { Menu } from 'design-kit/core/overlays/menu';
 import type { TreeEdgeMark, TreeMark, TreeStore } from 'navigator';
 import { createFileTreeProvider } from 'navigator/files';
 import { TreeView, type TreeMenuEntry } from 'navigator/react';
-import { type DragEvent, useCallback, useMemo, useRef } from 'react';
+import { type DragEvent, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { APP_FLOW, ITelemetryService, WORKSPACE_FLOW, type TelemetryFlows } from '../../../../platform/telemetry/common/telemetry';
+import { ISettingsService } from '../../../../platform/settings/common/settings';
+import { editorRegistry, formatRegistry } from '../../../../editor/common/editorRegistry';
 import { Icon } from '../../../browser/icons';
 import { ILayoutService } from '../../../browser/layout';
 import { IDecorationsService } from '../../../services/decorations/common/decorations';
-import { OpenDocument } from '../../../services/editor/common/editorService';
+import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
 import { IFileService } from '../../../services/files/common/fileService';
 import { IWorkspaceService } from '../../../services/workspace/common/workspace';
-import { EXPLORER_VIEW, FILES_DRAG_TYPE, NewDocument, NewFolder, NewOutline, TrashFiles } from '../common/explorer';
+import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, FollowActiveSetting, MoveFiles, NewDocument, NewFolder, NewOutline, SORTS, SortSetting, TrashFiles, type SortOrder } from '../common/explorer';
 import { getExplorerActions } from '../common/explorerExtensions';
 import { IExplorerService } from './explorerService';
+import { IFileImporter } from './fileImporter';
+
+const canOpen = (uri: string) => editorRegistry.forUri(uri) !== undefined || formatRegistry.forUri(uri) !== undefined;
 
 /** 목록은 파일을 다루는 서비스의 모양을 모르므로 여기서 맞춘다 */
-function createProvider(files: IFileService, flows: TelemetryFlows) {
+function createProvider(files: IFileService, flows: TelemetryFlows, sort: SortOrder) {
   /** 맨 위 목록이 보이면 앱 켜기와 폴더 바꾸기가 끝난 것이다 */
   const listed = () => [APP_FLOW, WORKSPACE_FLOW].forEach((flow) => flows.finish(flow));
+  const names = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
+  const key = sort.startsWith('modified') ? 'modifiedAt' : 'createdAt';
+  let times: ReadonlyMap<string, { modifiedAt: number; createdAt: number }> = new Map();
+  const compare = (a: { path: string; name: string }, b: { path: string; name: string }) =>
+    (sort.endsWith('Down') ? -1 : 1) * (sort.startsWith('name') ? names(a.name, b.name) : (times.get(a.path)?.[key] ?? 0) - (times.get(b.path)?.[key] ?? 0));
   return createFileTreeProvider({
     listDir: async (folder = '') => {
-      const entries = await files.list(folder);
+      const [entries, found] = await Promise.all([files.list(folder), sort.startsWith('name') ? null : files.times(folder)]);
+      if (found) times = new Map([...times, ...found]);
       if (folder === '') listed();
       return entries.map((entry) => ({ path: entry.uri, name: baseName(entry.uri), kind: entry.kind }));
     },
@@ -35,17 +47,22 @@ function createProvider(files: IFileService, flows: TelemetryFlows) {
       const subscription = files.onDidChange((changes) => listener(changes.map(({ uri, oldUri }) => ({ path: uri, ...(oldUri !== null && { oldPath: oldUri }) }))));
       return () => subscription.dispose();
     },
-  });
+  }, { compare });
 }
 
 export function ExplorerView() {
   const { current } = useObservable(useService(IWorkspaceService).state);
   const restored = useObservable(useService(ILayoutService).restored);
+  const sort = useObservable(useService(ISettingsService).observe(SortSetting));
   if (!current || !restored) return null;
-  return <Explorer key={current.id} name={current.name} />;
+  return <Explorer key={`${current.id}:${sort}`} name={current.name} sort={sort} />;
 }
 
-function Explorer({ name }: { name: string }) {
+function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
+  const active = useObservable(useService(IEditorService).active)?.uri ?? null;
+  const settings = useService(ISettingsService);
+  const follows = useObservable(settings.observe(FollowActiveSetting));
+  const importer = useService(IFileImporter);
   const commands = useService(ICommandService);
   const files = useService(IFileService);
   const layout = useService(ILayoutService);
@@ -75,10 +92,15 @@ function Explorer({ name }: { name: string }) {
     return map;
   }, [decorations]);
   const { flows } = useService(ITelemetryService);
-  const provider = useMemo(() => createProvider(files, flows), [files, flows]);
+  const provider = useMemo(() => createProvider(files, flows, sort), [files, flows, sort]);
   const attach = useCallback((tree: TreeStore | null) => explorer.attach(tree), [explorer]);
   const selected = useRef<readonly { id: string; isFolder: boolean }[]>([]);
   const expanded = layout.viewState(EXPLORER_VIEW);
+
+  useEffect(() => {
+    if (follows && active !== null) void explorer.reveal(active, { quietly: true });
+  }, [follows, active, explorer]);
+  const foreignDrop = useMemo(() => ({ accepts: (data: DataTransfer) => data.types.includes('Files'), onDrop: (data: DataTransfer, folder: string | null) => void importer.importInto(folder ?? '', data) }), [importer]);
 
   const menu = (items: readonly { id: string; isFolder: boolean }[]): TreeMenuEntry[] => {
     const [first] = items;
@@ -101,6 +123,9 @@ function Explorer({ name }: { name: string }) {
       ...(first
         ? ([
             'separator',
+            ...(items.length === 1 && !first.isFolder ? [{ id: 'duplicate', label: '사본 만들기', onSelect: () => commands.run(DuplicateFile, { uri: first.id }) }] : []),
+            { id: 'move', label: '다른 폴더로 옮기기…', onSelect: () => commands.run(MoveFiles, { uris }) },
+            ...(items.length === 1 ? [{ id: 'path', label: '경로 복사', onSelect: () => commands.run(CopyFilePath, { uri: first.id }) }] : []),
             ...(items.length === 1 ? [{ id: 'rename', label: '이름 바꾸기', shortcut: 'F2', onSelect: () => void explorer.reveal(first.id, { rename: true }) }] : []),
             { id: 'trash', label: '휴지통으로', danger: true, onSelect: () => commands.run(TrashFiles, { uris }) },
           ] satisfies TreeMenuEntry[])
@@ -123,11 +148,25 @@ function Explorer({ name }: { name: string }) {
         <span className="app-workspace-name" title={name}>{name}</span>
         <Button variant="ghost" size="icon" aria-label="새 문서" title="새 문서" onClick={() => commands.run(NewDocument)}><Icon name="file-plus" /></Button>
         <Button variant="ghost" size="icon" aria-label="새 폴더" title="새 폴더" onClick={() => commands.run(NewFolder)}><Icon name="folder-plus" /></Button>
+        <Menu.Root>
+          <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label="목록 보기 방식" title="목록 보기 방식" />}><Icon name="more" /></Menu.Trigger>
+          <Menu.Portal><Menu.Positioner align="end"><Menu.Popup>
+            {Object.entries(SORTS).map(([id, label]) => <Menu.Item key={id} role="menuitemradio" aria-checked={id === sort} onClick={() => settings.set(SortSetting, id as SortOrder)}>{label}{id === sort && <Icon name="check" size={13} />}</Menu.Item>)}
+            <Menu.Separator />
+            <Menu.Item onClick={() => void explorer.expandAll()}>모두 펴기</Menu.Item>
+            <Menu.Item onClick={() => void explorer.collapseAll()}>모두 접기</Menu.Item>
+            <Menu.Separator />
+            <Menu.Item role="menuitemcheckbox" aria-checked={follows} onClick={() => settings.set(FollowActiveSetting, !follows)}>{FollowActiveSetting.title}{follows && <Icon name="check" size={13} />}</Menu.Item>
+          </Menu.Popup></Menu.Positioner></Menu.Portal>
+        </Menu.Root>
       </header>
       <div className="app-explorer-tree" onDragStart={dragOut}>
         <TreeView
           ref={attach}
           provider={provider}
+          currentId={active}
+          foreignDrop={foreignDrop}
+          renderLabel={(item) => (item.isFolder || canOpen(item.id) ? item.label : <span className="app-explorer-closed" title="이 앱에서 열 수 없는 형식">{item.label}</span>)}
           label="파일"
           marks={toneMarks}
           edgeMarks={edgeMarks}

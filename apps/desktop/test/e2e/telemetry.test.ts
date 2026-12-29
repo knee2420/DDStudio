@@ -83,6 +83,30 @@ it('폴더 바꾸기: 고른 뒤부터 새 목록이 보일 때까지 잰다', a
   await inFlow(open, ['workspace.leave', 'workspace.refresh', 'workspace.provider', 'workspace.release']);
 });
 
+it('성능 진단 HUD: Ctrl+Shift+Alt+P로 열고, 블랙박스 덤프와 CPU 프로파일을 채집한다', { timeout: 30_000 }, async () => {
+  await app.page.keyboard.press('Control+Shift+Alt+P');
+  const hud = app.page.getByRole('complementary', { name: '성능 진단 HUD' });
+  await hud.waitFor();
+  await hud.getByText('FPS').waitFor();
+  await hud.getByText('Main RSS').waitFor();
+  await hud.getByText('Processes (CPU / RAM)').waitFor();
+
+  await hud.getByRole('button', { name: '30초 블랙박스 덤프' }).click();
+  await until(() => {
+    const dir = join(folder, 'incidents');
+    expect(existsSync(dir) && readdirSync(dir).some((f) => f.startsWith('bundle-') && f.endsWith('.json'))).toBe(true);
+  });
+
+  await hud.getByRole('button', { name: '5초 CPU 프로파일' }).click();
+  await until(() => {
+    const dir = join(folder, 'incidents');
+    expect(existsSync(dir) && readdirSync(dir).some((f) => f.startsWith('cpu-') && f.endsWith('.cpuprofile'))).toBe(true);
+  }, 15_000);
+
+  await app.page.keyboard.press('Control+Shift+Alt+P');
+  await until(async () => expect(await hud.count()).toBe(0));
+});
+
 it('닫을 때까지 남긴 것에 실패가 없고, 문서의 글과 이름은 없다', async () => {
   await app.electron.close();
   expect(readdirSync(folder)).toEqual(expect.arrayContaining(['app', 'commands', 'editor', 'files', 'ipc', 'workspace']));

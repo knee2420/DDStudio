@@ -1880,3 +1880,12 @@
   padding: 6px;
   border-top: 1px solid var(--dd-border);
 }
+/* 답의 한 덩이에 붙는 단추 */
+.agent-reply-blocks {
+  position: relative;
+  padding-right: 26px;
+}
+.agent-block-action {
+  position: absolute;
+  right: 0;
+}

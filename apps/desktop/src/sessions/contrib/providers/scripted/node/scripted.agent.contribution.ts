@@ -60,4 +60,21 @@ async function run(task: AgentTask): Promise<void> {
 }
 
 /** 모델 없이, 시킨 말에 적힌 차례대로 도는 에이전트. 시험과 개발에 쓴다 */
-registerAgentProvider({ id: 'scripted', run });
+registerAgentProvider({
+  id: 'scripted',
+  run,
+  /** 물음에 적힌 `!답 …`을 그대로 답한다. 다듬어 달라는 물음이면 `!다듬은답 …`. `\\n`은 줄바꿈. `!늦게 300`이면 그만큼 기다린다 */
+  async answer(_, { prompt }, signal) {
+    const last = (name: string) => [...prompt.matchAll(new RegExp(`!${name} (.+)`, 'g'))].at(-1)?.[1];
+    const wait = Number(last('늦게') ?? 0);
+    if (wait > 0) await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, wait);
+      signal.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true });
+    });
+    if (signal.aborted) throw new AppError('cancelled', '멈췄습니다');
+    const failure = last('실패');
+    if (failure) throw new AppError('io_error', failure);
+    const answer = (/<다듬기>/.test(prompt) && last('다듬은답')) || last('답') || '정해 둔 답이 없습니다';
+    return { text: answer.replaceAll('\\n', '\n'), tokens: null, cost: null, durationMs: wait };
+  },
+});

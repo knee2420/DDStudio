@@ -6,7 +6,7 @@ import { registerSingleton } from '../../../../platform/instantiation/common/ext
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { IWorkspaceService } from '../../../services/workspace/common/workspace';
-import { AddSource, CorrectSource, ISourcesService, KeepSource, ListOutsideSources, LoadSource, ReadImage, ReadSource, RemoveSource, SourceChanged, type SourceKey, type SourceState } from '../common/sources';
+import { AddSource, AddWebPage, CorrectSource, ISourcesService, KeepSource, ListOutsideSources, LoadSource, ReadImage, ReadSource, ReadSourceText, RemoveSource, SourceChanged, type SourceKey, type SourceState } from '../common/sources';
 
 const NONE = new ObservableValue<SourceState | null>(null);
 
@@ -71,11 +71,17 @@ class SourcesService extends Disposable implements ISourcesService {
     for (const file of files) added.push(...(await this.channel.call(AddSource, { pick: false, name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })).sources);
     return added;
   }
+  async addPage(page: { url: string; html: string }): Promise<SourceInfo> {
+    return (await this.channel.call(AddWebPage, page)).source;
+  }
   async remove(sourceId: SourceId): Promise<void> {
     await this.channel.call(RemoveSource, { sourceId });
   }
   async pieces(sourceId: SourceId, page: number | null): Promise<readonly Piece[]> {
     return (await this.channel.call(ReadSource, { sourceId, page })).pieces;
+  }
+  async text({ uri, sourceId }: SourceKey, max?: number): Promise<string> {
+    return (await this.channel.call(ReadSourceText, { uri, sourceId, max: max ?? null })).text;
   }
   async correct(fix: UserFix): Promise<void> {
     await this.channel.call(CorrectSource, { fix });

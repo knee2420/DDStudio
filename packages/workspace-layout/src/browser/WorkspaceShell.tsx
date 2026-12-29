@@ -12,6 +12,7 @@ import {
 import { FolderTree, X } from 'lucide-react';
 import {
   forwardRef,
+  type MouseEvent as ReactMouseEvent,
   type FunctionComponent,
   type ReactNode,
   useCallback,
@@ -53,6 +54,8 @@ export const ddstudioTheme: DockviewTheme = {
   dndTabIndicator: 'line',
   tabAnimation: 'smooth',
 };
+
+const DIRECTIONS = { center: 'within', left: 'left', right: 'right', top: 'above', bottom: 'below' } as const;
 
 export interface OpenPanelOptions {
   panelId?: string;
@@ -113,6 +116,10 @@ export interface WorkspaceShellProps {
   onCommand?: (id: WorkspaceCommandId) => void;
   onCommandPaletteOpen?: () => void;
   onNewPanel?: () => void;
+  /** 열린 탭이 없을 때 보일 것. 비우면 단축키 안내 */
+  emptyContent?: ReactNode;
+  /** 바깥에서 끌어 온 것을 탭 줄이나 칸 가장자리에 놓을 때. direction이 within이면 그 칸의 탭으로 */
+  externalDrop?: { accepts: (data: DataTransfer) => boolean; onDrop: (data: DataTransfer, to: { groupId?: string; direction: 'within' | 'left' | 'right' | 'above' | 'below' }) => void };
   /** 탭 id 또는 문서 uri별 상단 강조 표시 (레이아웃 저장에 섞이지 않는다) */
   tabAccents?: ReadonlyMap<string, TabAccent>;
   className?: string;
@@ -140,6 +147,8 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     onCommand,
     onCommandPaletteOpen,
     onNewPanel,
+    emptyContent,
+    externalDrop,
     tabAccents,
     className,
   },
@@ -498,6 +507,21 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
 
   const dockHost = useRef<HTMLDivElement>(null);
   useEffect(() => keepScroll(dockHost.current!), []);
+  /** 경계선을 두 번 누르면 양쪽을 같은 크기로 */
+  const evenOut = (event: ReactMouseEvent) => {
+    const sash = (event.target as Element).closest('.dv-sash');
+    const view = sash?.closest('.dv-split-view-container');
+    const api = apiRef.current;
+    if (!sash || !view || !api) return;
+    const isWide = view.classList.contains('dv-horizontal');
+    const sizeOf = (element: Element) => element.getBoundingClientRect()[isWide ? 'width' : 'height'];
+    const at = [...sash.parentElement!.children].indexOf(sash);
+    const [before, after] = [...view.querySelectorAll(':scope > .dv-view-container > .dv-view')].slice(at, at + 2);
+    if (!before || !after) return;
+    const group = api.groups.find((each) => before.contains(each.element));
+    const size = Math.round((sizeOf(before) + sizeOf(after)) / 2);
+    group?.api.setSize(isWide ? { width: size } : { height: size });
+  };
 
   useEffect(() => {
     if (!enableKeybindings) return;
@@ -512,6 +536,15 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
     return tinykeys(window, map);
   }, [enableKeybindings]);
 
+  /** 고정한 탭은 여러 개를 닫을 때 남는다. 하나씩 물어야 할 수 있어 차례로 닫는다 */
+  const closeMany = useCallback(
+    (panels: readonly { id: string; params?: Record<string, unknown> }[]) =>
+      void (async () => {
+        for (const { id, params } of [...panels]) if (!params?.pinned) await closePanel(id);
+      })(),
+    [closePanel],
+  );
+
   const customTab = useMemo(
     () =>
       createCustomTab({
@@ -520,16 +553,20 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
           const panel = apiRef.current?.getPanel(keepId);
           const group = panel?.group;
           if (!group) return;
-          for (const p of [...group.panels]) {
-            if (p.id !== keepId) void closePanel(p.id);
-          }
+          closeMany(group.panels.filter((p) => p.id !== keepId));
         },
+        onCloseRight: (id) => {
+          const panels = apiRef.current?.getPanel(id)?.group.panels ?? [];
+          closeMany(panels.slice(panels.findIndex((p) => p.id === id) + 1));
+        },
+        onCloseAll: (id) => closeMany(apiRef.current?.getPanel(id)?.group.panels ?? []),
+        onSplitDown: (id) => splitActive('below', id),
         onSplitRight: (id) => splitActive('right', id),
         onTogglePin: (id) => togglePin(id),
         onFloatGroup: (id) => floatActiveGroup(id),
         onPopoutGroup: (id) => popoutActiveGroup(id),
       }),
-    [closePanel, splitActive, togglePin, floatActiveGroup, popoutActiveGroup],
+    [closePanel, closeMany, splitActive, togglePin, floatActiveGroup, popoutActiveGroup],
   );
 
   const rightHeaderActions = useMemo(
@@ -552,17 +589,47 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
   const watermark = useMemo(
     () =>
       createWorkspaceWatermark({
+        content: emptyContent,
         onNewPanel,
         onOpenCommandPalette: onCommandPaletteOpen,
       }),
-    [onNewPanel, onCommandPaletteOpen],
+    [emptyContent, onNewPanel, onCommandPaletteOpen],
   );
 
+  const dropRef = useRef(externalDrop);
+  dropRef.current = externalDrop;
+  // 패널의 내용이 끌어 온 것을 직접 받으면 dockview는 더 듣지 못해, 그려 둔 놓을 자리를 지우지 않는다.
+  // 먼저 숨겨 두고, dockview가 받겠다고 한 때만 보인다
+  useEffect(() => {
+    const host = dockHost.current;
+    if (!host) return;
+    const hide = ({ dataTransfer }: DragEvent) => {
+      if (dataTransfer && dropRef.current?.accepts(dataTransfer)) host.setAttribute('data-external-drag', 'content');
+      else host.removeAttribute('data-external-drag');
+    };
+    host.addEventListener('dragover', hide, true);
+    host.addEventListener('drop', hide, true);
+    return () => {
+      host.removeEventListener('dragover', hide, true);
+      host.removeEventListener('drop', hide, true);
+    };
+  }, []);
   const handleDockviewReady = useCallback(
     (event: DockviewReadyEvent) => {
       apiRef.current = event.api;
       event.api.onDidActivePanelChange((e) => services?.onActivePanelChange?.(e.panel?.id));
       event.api.onDidLayoutChange(() => emitSnapshot());
+      const dataOf = (native: Event) => (native instanceof DragEvent ? native.dataTransfer : null);
+      event.api.onUnhandledDragOver((over) => {
+        const data = dataOf(over.nativeEvent);
+        if (!data || !dropRef.current?.accepts(data)) return;
+        over.accept();
+        dockHost.current?.setAttribute('data-external-drag', 'panel');
+      });
+      event.api.onDidDrop((dropped) => {
+        const data = dataOf(dropped.nativeEvent);
+        if (data && dropRef.current?.accepts(data)) dropRef.current.onDrop(data, { groupId: dropped.group?.id, direction: DIRECTIONS[dropped.position] });
+      });
       onReady?.(handleRef.current);
     },
     [services, emitSnapshot, onReady],
@@ -598,7 +665,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
         )}
 
         <div className="dd-ws-center">
-          <div ref={dockHost} className="dd-ws-dock-host">
+          <div ref={dockHost} className="dd-ws-dock-host" onDoubleClick={evenOut}>
             <TabAccentContext.Provider value={tabAccents}>
               <DockviewReact
                 theme={ddstudioTheme}

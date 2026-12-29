@@ -19,5 +19,15 @@
   "p95": "95th percentile",
   "max": "Slowest",
   "total": "Total",
-  "errors": "Failed"
+  "errors": "Failed",
+  "metrics": "Metrics Summary",
+  "unit": "Unit",
+  "latest": "Latest",
+  "timeline": "Time Correlation",
+  "incidents": "Performance Incidents",
+  "severity": "Severity",
+  "threshold": "Threshold",
+  "contributors": "Contributors",
+  "noIncidents": "No performance incidents detected",
+  "noMetrics": "No metrics recorded"
 }

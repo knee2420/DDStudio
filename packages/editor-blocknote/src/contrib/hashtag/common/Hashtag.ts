@@ -1,5 +1,5 @@
 import { createExtension, createInlineContentSpec } from '@blocknote/core';
-import { Node } from '@tiptap/core';
+import { Extension, Node } from '@tiptap/core';
 import { openOnClick } from '../../../common/openOnClick';
 import { inlineAtom } from '../../../common/markdown/tiptapNotation';
 
@@ -11,7 +11,7 @@ const hashtagInput = createExtension({
 
 /** 태그 */
 export const hashtagContent = createInlineContentSpec(
-  { type: 'hashtag', propSchema: { name: { default: '' } }, content: 'none' } as const,
+  { type: 'hashtag', propSchema: { name: { default: '' }, short: { default: false } }, content: 'none' } as const,
   {
     render: ({ props }) => {
       const dom = document.createElement('span');
@@ -24,5 +24,26 @@ export const hashtagContent = createInlineContentSpec(
   [hashtagInput, openOnClick('hashtag', ({ openTag }, { name }) => openTag && (() => openTag(name)))],
 );
 
-/** `[tag name="여행/일본"]` */
-export const StoredHashtag = Node.create({ name: 'hashtag', ...inlineAtom('hashtag', 'tag', ['name']) });
+const stored = inlineAtom('hashtag', 'tag', ['name']);
+/** `[tag name="여행/일본"]`. 파일에 `#여행/일본`으로 적혀 있던 것은 그 모양 그대로 */
+export const StoredHashtag = Node.create({
+  name: 'hashtag',
+  ...stored,
+  renderMarkdown: (node) => (node.attrs?.short ? `#${node.attrs.name}` : stored.renderMarkdown(node)),
+});
+
+/** 다른 편집기가 적은 `#태그`. 앞이 빈칸이나 줄의 처음일 때만이다 */
+export const TypedHashtag = Extension.create({
+  name: 'typedHashtag',
+  markdownTokenizer: {
+    name: 'typedHashtag',
+    level: 'inline',
+    start: (src) => src.search(/(?<=^|\s)#(?=[\p{N}_/-]*\p{L})/u),
+    tokenize: (src, tokens) => {
+      const before = tokens.at(-1)?.raw;
+      const match = before === undefined || /\s$/.test(before) ? /^#(?=[\p{N}_/-]*\p{L})([\p{L}\p{N}_/-]+)/u.exec(src) : null;
+      return match ? { type: 'typedHashtag', raw: match[0], attributes: { name: match[1], short: true } } : undefined;
+    },
+  },
+  parseMarkdown: (token) => ({ type: 'hashtag', attrs: token.attributes }),
+});

@@ -1,0 +1,11 @@
+.app-popover {
+  position: absolute;
+  z-index: 22;
+  box-sizing: border-box;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow-lg);
+  font-size: var(--dd-ui-size-sm);
+}

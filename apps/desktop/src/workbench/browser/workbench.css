@@ -60,15 +60,15 @@ body,
 .app-right-tabs {
   display: flex;
   flex-shrink: 0;
-  gap: 2px;
-  overflow-x: auto;
+  /* 좁으면 줄을 바꾼다. 가려진 탭은 있는 줄 모른다 */
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--dd-border);
 }
 .app-right-tabs button {
   display: inline-flex;
   align-items: center;
   gap: var(--dd-space-1);
-  padding: var(--dd-space-2);
+  padding: var(--dd-space-2) 6px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -112,6 +112,24 @@ body,
   text-align: center;
 }
 
+.app-plan-lock {
+  display: inline-flex;
+  margin-left: var(--dd-space-1);
+  color: var(--dd-muted);
+}
+
+/* 그림만 있는 단추에서는 자물쇠를 귀퉁이에 겹친다 */
+.app-menu-button {
+  position: relative;
+}
+.app-menu-button > .app-plan-lock {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  border-radius: 50%;
+  background: var(--dd-panel);
+}
+
 .app-toast-action {
   margin-top: var(--dd-space-1);
   padding: 0;
@@ -150,4 +168,16 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.app-empty-tabs {
+  display: grid;
+  gap: var(--dd-space-1);
+  justify-items: stretch;
+  width: 300px;
+}
+.app-empty-tabs button {
+  justify-content: flex-start;
+}
+.app-empty-tabs kbd {
+  margin-inline-start: auto;
 }

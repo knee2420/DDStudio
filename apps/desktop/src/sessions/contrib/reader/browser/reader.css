@@ -1,0 +1,96 @@
+.app-reader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-reader > header {
+  display: flex;
+  justify-content: space-between;
+}
+.app-reader button:not([class*='dd-']) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-reader [role='tab'] {
+  padding: 3px 8px;
+  border-radius: var(--dd-radius-sm);
+  color: var(--dd-muted);
+}
+.app-reader [role='tab'][aria-selected='true'] {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+  font-weight: 500;
+}
+.app-reader h4 {
+  margin: 0;
+  padding: var(--dd-space-1);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 500;
+}
+.app-reader ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-reader li {
+  display: flex;
+  align-items: flex-start;
+  border-radius: var(--dd-radius-sm);
+}
+.app-reader li:is(:hover, :focus-within, [aria-current]) {
+  background: var(--dd-hover);
+}
+.app-reader li > button {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  line-height: 1.5;
+}
+.app-reader li > span {
+  display: flex;
+  opacity: 0;
+}
+.app-reader li:is(:hover, :focus-within) > span {
+  opacity: 1;
+}
+.app-reader small,
+.app-reader-note {
+  margin: 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-region-picker {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: color-mix(in srgb, var(--dd-text) 12%, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+.app-region-picker > i {
+  border: 2px solid var(--dd-accent);
+  background: var(--dd-accent-soft);
+  opacity: 0.5;
+}
+.app-region-picker > p {
+  width: fit-content;
+  margin: var(--dd-space-3) auto;
+  padding: 4px 10px;
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-elevated);
+  font-size: var(--dd-ui-size-sm);
+}

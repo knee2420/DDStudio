@@ -1,14 +1,18 @@
 import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { Disposable } from '../../../../base/common/lifecycle';
+import { formatInfo } from '../../../../platform/documentReader/common/documentReader';
+import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { IFileHostService } from '../../../../platform/files/node/fileService';
 import { IImageHostService } from '../../../../platform/images/common/images';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { INativeHost } from '../../../../platform/native/common/nativeHost';
+import { IWebContentExtractor } from '../../../../platform/webContentExtractor/common/webContentExtractor';
+import { ReadCover } from '../../../common/documentCover';
 import { ISourceHostService, type SourceRecord } from '../common/sourceHost';
-import { AddSource, CorrectSource, KeepSource, ListOutsideSources, ReadImage, ReadSource, RemoveSource, SummarizeSources } from '../common/sources';
+import { AddSource, AddWebPage, CorrectSource, KeepSource, ListOutsideSources, ReadImage, ReadSource, ReadSourceText, RemoveSource, SummarizeSources } from '../common/sources';
 import { writeScrap } from './scrapWriter';
 import './sourceService';
 import './sourceTools';
@@ -17,7 +21,7 @@ import './webTools';
 const MAX_SIZE = 300 * 1024 * 1024;
 
 class SourcesHost extends Disposable {
-  constructor(channel: IWindowChannel, sources: ISourceHostService, files: IFileHostService, native: INativeHost, images: IImageHostService) {
+  constructor(channel: IWindowChannel, sources: ISourceHostService, files: IFileHostService, native: INativeHost, images: IImageHostService, web: IWebContentExtractor, entitlements: IEntitlementHostService) {
     super();
     files.setSourceReader((sourceId) => sources.bytes(sourceId));
     this.register(
@@ -46,6 +50,15 @@ class SourcesHost extends Disposable {
         return { sources: await sources.toInfos(added) };
       }),
     );
+    this.register(
+      channel.handle(AddWebPage, async (page, { signal }) => {
+        entitlements.require('webViewer');
+        const { url, title, author, content } = await web.extract(page, signal);
+        if (content.kind !== 'text') throw new AppError('invalid', '글로 된 페이지만 담을 수 있습니다');
+        const record = await sources.describe(await sources.add({ name: `${title.slice(0, 80) || new URL(url).hostname}.md`, bytes: new TextEncoder().encode(content.markdown), title, url, author }), signal);
+        return { source: (await sources.toInfos([record]))[0]! };
+      }),
+    );
     this.register(channel.handle(ListOutsideSources, async () => ({ sources: await sources.toInfos(await sources.outside()) })));
     this.register(channel.handle(RemoveSource, ({ sourceId }) => sources.remove(sourceId)));
     this.register(
@@ -56,9 +69,27 @@ class SourcesHost extends Disposable {
         return { pieces: await sources.pieces(sourceId, page ?? undefined) };
       }),
     );
+    this.register(
+      channel.handle(ReadSourceText, async ({ max, ...target }, { signal }) => {
+        const { sourceId } = (await sources.resolve(target)).info;
+        const { info, range } = await sources.describe(await sources.get(sourceId), signal);
+        if (formatInfo(info.format)?.anchor !== 'page') {
+          const text = await sources.readText(sourceId, signal);
+          return { text: max === null ? text : text.slice(0, max) };
+        }
+        let text = '';
+        const first = range?.from ?? 1;
+        for (let page = first; page < first + info.pages && (max === null || text.length < max); page += 1) {
+          await sources.ensurePages(sourceId, [page], signal);
+          for (const piece of await sources.pieces(sourceId, page)) text += `${piece.text}\n`;
+        }
+        return { text: max === null ? text : text.slice(0, max) };
+      }),
+    );
     this.register(channel.handle(ReadImage, async ({ imageId, width }) => ({ bytes: await images.read(imageId, width) })));
+    this.register(channel.handle(ReadCover, async ({ uri, width }, { signal }) => ({ bytes: await sources.pageImage((await sources.resolve({ uri, sourceId: null })).info.sourceId, 1, width, signal) })));
     this.register(channel.handle(CorrectSource, ({ fix }) => sources.correct(fix)));
     this.register(channel.handle(KeepSource, async ({ sourceId }) => ({ uri: await writeScrap(sources, files, sourceId) })));
   }
 }
-hostContributions.register('sources', SourcesHost, [IWindowChannel, ISourceHostService, IFileHostService, INativeHost, IImageHostService]);
+hostContributions.register('sources', SourcesHost, [IWindowChannel, ISourceHostService, IFileHostService, INativeHost, IImageHostService, IWebContentExtractor, IEntitlementHostService]);

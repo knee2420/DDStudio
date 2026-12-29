@@ -12,7 +12,7 @@ export function DocumentOutline({ editor }: { editor: DocumentEditor }) {
   if (!shown) return null;
   return (
     <ViewFrame editor={editor} view="outline" as="nav" className="dd-controls dd-doc-outline" aria-label={message(editor.services, 'block.toc')}>
-      <HeadingList editor={editor} />
+      <HeadingList editor={editor} marksCurrent />
     </ViewFrame>
   );
 }

@@ -1,0 +1,51 @@
+.app-upgrade {
+  width: min(100%, 820px);
+}
+.app-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--dd-space-3);
+}
+.app-plan {
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-plan[data-highlight] {
+  border-color: var(--dd-accent);
+  background: var(--dd-accent-soft);
+}
+.app-plan h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  margin: 0;
+  font-size: var(--dd-ui-size);
+}
+.app-plan p {
+  margin: var(--dd-space-1) 0 var(--dd-space-2);
+  color: var(--dd-text-secondary);
+}
+.app-plan ul {
+  margin: 0;
+  padding-left: var(--dd-space-4);
+}
+.app-plan-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-6) var(--dd-space-4);
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-sm);
+  text-align: center;
+}
+.app-plan-notice h3,
+.app-plan-notice p {
+  margin: 0;
+}
+.app-plan-notice h3 {
+  color: var(--dd-text);
+  font-size: var(--dd-ui-size);
+}

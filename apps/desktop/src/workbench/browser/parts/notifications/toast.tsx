@@ -10,7 +10,8 @@ function Items() {
       <Toast.Content>
         <Toast.Title>{toast.title}</Toast.Title>
         {toast.description && <Toast.Description>{toast.description}</Toast.Description>}
-        {toast.actionProps && <Toast.Action {...toast.actionProps} className="app-toast-action" />}
+        {/* actionProps는 Toast.Action이 스스로 읽는다. 또 넘기면 두 번 눌린다 */}
+        {toast.actionProps && <Toast.Action className="app-toast-action" />}
       </Toast.Content>
       <Toast.Close aria-label="닫기" />
     </Toast.Root>

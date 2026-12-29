@@ -7,11 +7,15 @@ const UNKNOWN = new ObservableValue<SourceViewInfo | null>(null);
 
 class SourceViewModels implements ISourceViewModels {
   private info: ISourceViewModels['infoOf'] = () => UNKNOWN;
+  private readonly bars: SourceMarkLayer['toolbar'][] = [];
   private readonly layers: SourceMarkLayer[] = [];
   private readonly models = new Map<string, SourceViewModel>();
 
   get toolbars(): readonly SourceMarkLayer['toolbar'][] {
-    return this.layers.map(({ toolbar }) => toolbar);
+    return [...this.bars, ...this.layers.map(({ toolbar }) => toolbar)];
+  }
+  addToolbar(toolbar: SourceMarkLayer['toolbar']): void {
+    this.bars.push(toolbar);
   }
   setInfo(infoOf: ISourceViewModels['infoOf']): void {
     this.info = infoOf;

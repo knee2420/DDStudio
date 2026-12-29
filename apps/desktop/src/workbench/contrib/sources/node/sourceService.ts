@@ -8,7 +8,8 @@ import { Emitter } from '../../../../base/common/event';
 import { createId } from '../../../../base/common/ids';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { baseName, extensionOf } from '../../../../base/common/path';
-import { formatOf, IDocumentReader, type RawPiece, type ReadableFile } from '../../../../platform/documentReader/common/documentReader';
+import { formatInfo, formatOf, IDocumentReader, type RawPiece, type ReadableFile } from '../../../../platform/documentReader/common/documentReader';
+import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment';
 import { withFileErrors } from '../../../../platform/files/node/fileErrors';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
@@ -51,6 +52,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
     private readonly reader: IDocumentReader,
     private readonly ocr: IOcrService,
     private readonly jobs: IJobHostService,
+    private readonly entitlements: IEntitlementHostService,
   ) {
     super();
     this.records = new RecordStore(database.records.sources, SourceRecord, workspaces, ({ info, hash }) => ({ id: info.sourceId, keys: { uri: info.uri, content_hash: hash } }));
@@ -178,6 +180,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
   // 뜯기
 
   async describe(record: SourceRecord, signal?: AbortSignal): Promise<SourceRecord> {
+    if (record.info.format === 'office') this.entitlements.require('office');
     if (record.info.pages > 0 || record.range) return record;
     const { sourceId } = record.info;
     try {
@@ -265,7 +268,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
     const byText = pages.filter((page) => methods[page] !== 'ocr');
     const read = new Map((byText.length > 0 ? await this.reader.readPieces(file, byText, signal) : []).map(({ page, pieces }) => [page, pieces.map((piece): ReadPiece => ({ ...piece, by: 'file', sure: 1 }))]));
     const failed: SourceRecord['failedPages'] = [];
-    const isText = file.format === 'text';
+    const isText = formatInfo(file.format)?.anchor === 'text';
     for (const page of pages) {
       if ((read.get(page)?.length ?? 0) > 0 || isText) continue;
       signal.throwIfAborted();
@@ -395,6 +398,9 @@ class SourceHostService extends Disposable implements ISourceHostService {
     if (info.uri === null) throw new AppError('not_found', '파일이 없어진 자료입니다');
     return { path: join(this.workspaces.require().rootPath, info.uri), version, format: info.format };
   }
+  async readText(sourceId: SourceId, signal?: AbortSignal): Promise<string> {
+    return this.reader.readText(this.fileOf(await this.describe(await this.get(sourceId), signal)), signal);
+  }
   async bytes(sourceId: SourceId): Promise<{ bytes: Uint8Array; version: string }> {
     const record = await this.get(sourceId);
     const bytes = await readFile(this.fileOf(record).path).catch((error: unknown) => {
@@ -420,7 +426,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
     this.channel.notify(SourceChanged, { what, refs: [...refs] });
   }
 }
-registerSingleton(ISourceHostService, SourceHostService, [IWindowChannel, IDatabase, IWorkspaceHostService, IEnvironmentService, IDocumentReader, IOcrService, IJobHostService]);
+registerSingleton(ISourceHostService, SourceHostService, [IWindowChannel, IDatabase, IWorkspaceHostService, IEnvironmentService, IDocumentReader, IOcrService, IJobHostService, IEntitlementHostService]);
 
 const NO_TEXT = '글이 없는 쪽입니다';
 const NO_ENGINE = '글자를 인식하는 엔진이 아직 없어 읽지 못했습니다';

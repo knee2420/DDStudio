@@ -8,6 +8,7 @@ import { baseName } from '../../../../base/common/path';
 import { getAction, getPaletteActions, MenuId, registerAction } from '../../../../platform/actions/common/actions';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { keysLabel } from '../../../../platform/keybinding/common/keybinding';
 import { INotificationService } from '../../../../platform/notification/common/notification';
@@ -24,6 +25,7 @@ const opened = new ObservableValue<string | null>(null);
 function QuickAccess() {
   const commands = useService(ICommandService);
   const contextKeys = useService(IContextKeyService);
+  const entitlements = useService(IEntitlementService);
   const files = useService(IFileService);
   const notifications = useService(INotificationService);
   const recent = useObservable(useService(IEditorService).recent);
@@ -41,13 +43,13 @@ function QuickAccess() {
           const wanted = text.trim().toLowerCase();
           return getPaletteActions()
             .filter((action) => contextKeys.matches(action.when) && action.title.toLowerCase().includes(wanted))
-            .map((action): PaletteItem => ({ id: action.id, label: action.title, shortcut: action.keybinding && keysLabel(action.keybinding, isMac) }))
+            .map((action): PaletteItem => ({ id: action.id, label: action.title, detail: action.feature && !entitlements.has(action.feature) ? '요금제에 없음' : undefined, shortcut: action.keybinding && keysLabel(action.keybinding, isMac) }))
             .sort((a, b) => a.label.localeCompare(b.label));
         },
         run: (item) => void commands.runById(item.id),
       },
     ],
-    [commands, contextKeys, files],
+    [commands, contextKeys, entitlements, files],
   );
   return (
     <Palette

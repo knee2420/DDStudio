@@ -1,0 +1,14 @@
+{
+  "title": "게임 기획서 (GDD)",
+  "description": "한 문장 소개에서 시작해 규칙, 세계, 만들 순서까지 적습니다",
+  "version": 1,
+  "inputs": [
+    { "id": "title", "label": "게임 이름", "required": true },
+    { "id": "pitch", "label": "한 문장 소개", "type": "longText", "required": true },
+    { "id": "genre", "label": "장르", "type": "choice", "options": ["퍼즐", "액션", "역할 놀이", "전략", "시뮬레이션", "이야기", "그 밖"], "required": true },
+    { "id": "platform", "label": "기기", "hint": "PC, 모바일" }
+  ],
+  "files": [{ "from": "files/gdd.md", "to": "{{title}} 기획서.md" }],
+  "guide": "guide/writing.md",
+  "criteria": ["처음 1분에 무엇을 하는지 그려진다", "되풀이하는 놀이가 한 문단으로 설명된다", "숫자가 필요한 규칙에 처음 값이 있다", "먼저 만들 것과 나중 것이 나뉘어 있다"]
+}

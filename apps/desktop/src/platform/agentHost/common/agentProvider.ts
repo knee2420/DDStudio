@@ -1,5 +1,6 @@
 import type { Addition, AgentId, Answer, Ask, CommandInfo, JobInfo, MarkAnswer, Progress, TaskRequest } from 'contracts';
 import type { BackendLaunch, BackendReport, BackendUse } from '../../agentBackends/common/agentBackends';
+import type { QuickAnswer } from '../../quickAsk/common/quickAsk';
 import type { TraceBody } from '../../agentTrace/common/agentTrace';
 import type { HistoryMessage } from './agentHost';
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
@@ -43,6 +44,8 @@ export interface AgentProvider {
   run(task: AgentTask): Promise<void>;
   /** 일은 시키지 않고 이어지는지만 본다. 안 되면 던진다 */
   inspect?(launch: BackendLaunch, signal: AbortSignal): Promise<BackendReport>;
+  /** 도구 없이 한 번 묻고 답을 글로 받는다. 못 하는 쪽은 비운다 */
+  answer?(launch: BackendLaunch, question: { instruction: string; prompt: string }, signal: AbortSignal): Promise<QuickAnswer>;
 }
 
 const providers = new Map<string, AgentProvider>();

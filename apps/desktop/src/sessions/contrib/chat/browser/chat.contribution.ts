@@ -1,6 +1,7 @@
 import './chat.css';
 import { mapObservable } from '../../../../base/common/observable';
 import { MenuId, registerAction } from '../../../../platform/actions/common/actions';
+import { keybindingRegistry } from '../../../../platform/keybinding/common/keybinding';
 import type { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation';
 import { ILayoutService } from '../../../../workbench/browser/layout';
 import { registerOverlay } from '../../../../workbench/browser/overlays';
@@ -32,7 +33,7 @@ registerAction(ShowChat, { title: 'AI 채팅', icon: 'chat', when: workspaceOpen
   show(accessor);
   focusInput();
 });
-registerAction(NewChat, { title: '새 대화', icon: 'chat-new', when: workspaceOpen }, (accessor) => {
+registerAction(NewChat, { title: '새 대화', feature: 'ai.composer', icon: 'chat-new', when: workspaceOpen }, (accessor) => {
   accessor.get(IChatService).list.get()?.create();
   show(accessor);
   focusInput();
@@ -43,23 +44,24 @@ registerAction(OpenConversation, { title: '대화 열기', palette: false }, (ac
   else list?.open(conversationId);
   show(accessor);
 });
-registerAction(AddContext, { title: '대화에 붙이기', icon: 'chat', when: 'tabOpen', keybinding: 'Ctrl+Shift+L', menus: [{ id: MenuId.DocumentMore, group: '2_agent', order: 1 }] }, (accessor, input) => {
+registerAction(AddContext, { title: '대화에 붙이기', feature: 'ai.composer', icon: 'chat', when: 'tabOpen', keybinding: 'Ctrl+Shift+L', menus: [{ id: MenuId.DocumentMore, group: '2_agent', order: 1 }, { id: MenuId.DocumentSelection, order: 5 }] }, (accessor, input) => {
   const context = accessor.get(IComposerContext);
   for (const item of input?.items ?? contextOfActive(accessor.get(IEditorService))) context.add(item);
   show(accessor);
   focusInput();
 });
-registerAction(SendToAgent, { title: '에이전트에게 시키기', palette: false }, (accessor, { prompt, ...extra }) => {
+keybindingRegistry.register({ command: AddContext.id, keys: 'Ctrl+L', when: 'editorFocus' });
+registerAction(SendToAgent, { title: '에이전트에게 시키기', feature: 'ai.composer', palette: false }, (accessor, { prompt, ...extra }) => {
   const chat = accessor.get(IChatService);
   const before = chat.current.get()?.running;
   show(accessor);
   chat.send(prompt, extra);
   return { taskId: before ? null : (chat.current.get()?.taskId ?? null) };
 });
-registerAction(AddMessageToAgent, { title: '하던 일에 말 더하기', palette: false }, (accessor, { text }) => accessor.get(IChatService).addMessage(text));
+registerAction(AddMessageToAgent, { title: '하던 일에 말 더하기', feature: 'ai.composer', palette: false }, (accessor, { text }) => accessor.get(IChatService).addMessage(text));
 registerAction(CancelTask, { title: '에이전트 멈추기', when: AgentRunningKey.name, keybinding: 'Ctrl+.' }, (accessor) => accessor.get(IChatService).cancel());
-registerAction(ResumeTask, { title: '이어 하기', palette: false }, (accessor, { taskId, limits }) => accessor.get(IChatService).resume(taskId, limits));
-registerAction(RecheckClaim, { title: '이 판정만 다시 보기', palette: false }, (accessor, { claimId, text, uri }) => {
+registerAction(ResumeTask, { title: '이어 하기', feature: 'ai.composer', palette: false }, (accessor, { taskId, limits }) => accessor.get(IChatService).resume(taskId, limits));
+registerAction(RecheckClaim, { title: '이 판정만 다시 보기', feature: 'ai.composer', palette: false }, (accessor, { claimId, text, uri }) => {
   show(accessor);
   accessor.get(IChatService).send(`이 주장의 판정만 다시 봐 줘: 「${text}」`, { claimId, context: uri === null ? [] : [{ id: claimId, kind: 'document', role: 'verify', target: { uri, sourceId: null, snapshotId: null, anchor: null, label: baseName(uri) }, preview: baseName(uri), use: null, stats: null, find: null }] });
 });

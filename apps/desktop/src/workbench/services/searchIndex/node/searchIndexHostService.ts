@@ -1,6 +1,6 @@
 import type { Uri } from 'contracts';
 import { FileSystemError, type FileSystemProvider } from 'filesystem';
-import { createSearchIndex, rewriteLinks, type IndexFiles, type IndexRecord, type IndexStore, type SearchIndex } from 'search-index';
+import { createSearchIndex, rewriteLinks, type IndexFiles, type IndexRecord, type IndexStore, type SearchIndex, type TextResult } from 'search-index';
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle';
 import { createLinkResolver } from '../../../../editor/common/linkResolver';
@@ -14,7 +14,7 @@ import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { IIndexStorageService } from '../../../../platform/storage/common/indexStorage';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { IWorkspaceHostService, type HostWorkspace } from '../../../../platform/workspaces/common/workspaces';
-import { FixLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, IndexStatusChanged, LinksChanged, PlanLinkFixes, RebuildIndex, SearchFiles, type LinkFix } from '../common/searchIndex';
+import { FixLinks, GetAllLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, GetTags, IndexStatusChanged, LinksChanged, PlanLinkFixes, QueryFiles, RebuildIndex, SearchFiles, type LinkFix } from '../common/searchIndex';
 
 /** 열린 작업 폴더의 색인. 찾기와 문서 사이의 링크는 모두 여기에 묻는다 */
 export const ISearchIndexHostService = createServiceIdentifier<ISearchIndexHostService>('searchIndexHostService');
@@ -72,7 +72,11 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
     this.register(
       files.onDidChange((changes) => {
         const index = this.index;
-        index?.refresh(changes.flatMap(({ uri, oldUri }) => (oldUri === null ? [uri] : [oldUri, uri]))).catch((error: unknown) => index === this.index && onUnexpectedError(error));
+        if (!index) return;
+        const paths = changes.flatMap(({ uri, oldUri }) => (oldUri === null ? [uri] : [oldUri, uri]));
+        this.telemetry
+          .measure('index.refresh', { attributes: { count: paths.length } }, () => index.refresh(paths))
+          .catch((error: unknown) => index === this.index && onUnexpectedError(error));
       }),
     );
     this.use(workspaces.current);
@@ -144,38 +148,47 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
 registerSingleton(ISearchIndexHostService, SearchIndexHostService, [IWorkspaceHostService, IFileHostService, IIndexStorageService, ITelemetryService, IWindowChannel]);
 
 class SearchIndexHost extends Disposable {
-  constructor(channel: IWindowChannel, indexes: ISearchIndexHostService, workspaces: IWorkspaceHostService) {
+  constructor(channel: IWindowChannel, indexes: ISearchIndexHostService, workspaces: IWorkspaceHostService, telemetry: ITelemetryService) {
     super();
+    const toFound = ({ groups, truncated }: TextResult) => ({ groups: groups.map(({ path, matches }) => ({ uri: path, matches: matches.map((match) => toReadable(path, match)) })), truncated });
+    this.register(channel.handle(SearchFiles, async (query, { signal }) => telemetry.measure('index.search', async () => toFound(await indexes.current.search(query, signal)))));
+    this.register(channel.handle(QueryFiles, async (query, { signal }) => telemetry.measure('index.query', async () => toFound(await indexes.current.query(query, signal)))));
+    this.register(channel.handle(GetTags, async () => telemetry.measure('index.tags', async () => ({ tags: await indexes.current.tags() }))));
     this.register(
-      channel.handle(SearchFiles, async (query, { signal }) => {
-        const { groups, truncated } = await indexes.current.search(query, signal);
-        return { groups: groups.map(({ path, matches }) => ({ uri: path, matches: matches.map((match) => toReadable(path, match)) })), truncated };
-      }),
-    );
-    this.register(
-      channel.handle(GetDocumentLinks, async ({ uri }) => {
-        const [from, to] = await Promise.all([indexes.current.backlinks(uri), indexes.current.links(uri)]);
-        return { links: { from: from.map(({ path, places }) => ({ uri: path, places: places.map((place) => toReadable(path, place)) })), to: to.map(({ target, path }) => ({ target, uri: path })) } };
-      }),
+      channel.handle(GetDocumentLinks, async ({ uri }) =>
+        telemetry.measure('index.links', async () => {
+          const [from, to] = await Promise.all([indexes.current.backlinks(uri), indexes.current.links(uri)]);
+          return { links: { from: from.map(({ path, places }) => ({ uri: path, places: places.map((place) => toReadable(path, place)) })), to: to.map(({ target, path }) => ({ target, uri: path })) } };
+        }),
+      ),
     );
     this.register(channel.handle(RebuildIndex, () => indexes.rebuild()));
-    this.register(channel.handle(GetBrokenLinks, async () => ({ broken: (await indexes.current.brokenLinks()).map(({ path, targets }) => ({ uri: path, targets })) })));
+    this.register(channel.handle(GetAllLinks, async () => telemetry.measure('index.allLinks', async () => ({ links: await indexes.current.allLinks() }))));
+    this.register(
+      channel.handle(GetBrokenLinks, async () =>
+        telemetry.measure('index.brokenLinks', async () => ({ broken: (await indexes.current.brokenLinks()).map(({ path, targets }) => ({ uri: path, targets })) })),
+      ),
+    );
     this.register(channel.handle(GetIndexStatus, () => ({ status: workspaces.current ? indexes.current.status : { phase: 'ready' as const, done: 0, total: 0 } })));
     this.register(
-      channel.handle(PlanLinkFixes, async ({ from, to, saved }) => {
-        const index = indexes.current;
-        if (saved.length > 0) await index.refresh(saved);
-        return { fixes: (await index.planMove([{ from, to }])).map(({ path, replace, count }) => ({ uri: path, replace: [...replace], count })) };
-      }),
+      channel.handle(PlanLinkFixes, async ({ from, to, saved }) =>
+        telemetry.measure('index.planMove', async () => {
+          const index = indexes.current;
+          if (saved.length > 0) await index.refresh(saved);
+          return { fixes: (await index.planMove([{ from, to }])).map(({ path, replace, count }) => ({ uri: path, replace: [...replace], count })) };
+        }),
+      ),
     );
     this.register(
-      channel.handle(FixLinks, async ({ from, to, fixes }) => {
-        const done = await indexes.fix(fixes);
-        // 파일이 바뀌었다는 알림을 기다리지 않는다. 이어서 또 옮길 수 있다
-        await indexes.current.refresh([from, to, ...fixes.map(({ uri }) => uri)]);
-        return done;
-      }),
+      channel.handle(FixLinks, async ({ from, to, fixes }) =>
+        telemetry.measure('index.fix', { attributes: { count: fixes.length } }, async () => {
+          const done = await indexes.fix(fixes);
+          // 파일이 바뀌었다는 알림을 기다리지 않는다. 이어서 또 옮길 수 있다
+          await indexes.current.refresh([from, to, ...fixes.map(({ uri }) => uri)]);
+          return done;
+        }),
+      ),
     );
   }
 }
-hostContributions.register('searchIndex', SearchIndexHost, [IWindowChannel, ISearchIndexHostService, IWorkspaceHostService]);
+hostContributions.register('searchIndex', SearchIndexHost, [IWindowChannel, ISearchIndexHostService, IWorkspaceHostService, ITelemetryService]);

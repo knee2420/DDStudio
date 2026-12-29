@@ -39,12 +39,31 @@ export interface EditorServices {
   searchDocuments?: (query: string) => Promise<DocumentItem[]>;
   /** 링크를 눌렀을 때 문서를 연다 */
   openDocument?: (location: DocumentLocation) => void;
+  /** 보통 링크(`[글](주소)`)를 눌렀을 때. 없으면 새 창으로 연다 */
+  openLink?: (href: string) => void;
   /** 문서의 Markdown을 읽는다. 없으면 null. 문서 넣기와 동기화 블록이 쓴다 */
   readDocument?: (target: string) => Promise<string | null>;
   /** 문서가 바뀌면 알려 준다. 그만 받을 때 부를 함수를 돌려준다. 넣은 문서를 새로 고칠 때 쓴다 */
   watchDocument?: (target: string, onChange: () => void) => () => void;
   /** 문서의 Markdown을 저장한다. 동기화 블록을 고쳤을 때 쓴다 */
   writeDocument?: (target: string, markdown: string) => Promise<void>;
+
+  /** 가리키는 문서가 없는지. 없는 문서로 가는 링크는 흐리게 보인다 */
+  isMissing?: (target: string) => boolean;
+  /** 문서가 생기거나 없어지면 알려 준다 */
+  watchDocuments?: (onChange: () => void) => () => void;
+  /**
+   * 넣은 것(`![[ ]]`)을 앱이 직접 보여 준다. 그림, PDF, 다른 형식의 파일이 그렇다.
+   * 다 쓰면 부를 함수를 돌려준다. null이면 편집기가 문서로 읽어 보여 준다
+   */
+  mountEmbed?: (embed: DocumentLocation & { label?: string }, element: HTMLElement) => (() => void) | null;
+
+  /** 수식(LaTeX)과 다이어그램(Mermaid)을 element 안에 그린다. 없으면 원문이 그대로 보인다 */
+  renderMath?: (source: string, element: HTMLElement, isBlock: boolean) => void | Promise<void>;
+  renderDiagram?: (source: string, element: HTMLElement, isBlock: boolean) => void | Promise<void>;
+
+  /** 블록 메뉴(⋮⋮)의 끝에 놓을 앱의 일. 메뉴를 열 때마다 묻는다. isBlocked가 아니면 그 블록의 글을 고른 다음에 부른다 */
+  blockActions?: () => { id: string; label: string; isBlocked?: boolean; run: () => void }[];
 
   /** `#` 목록 */
   searchTags?: (query: string) => Promise<string[]>;

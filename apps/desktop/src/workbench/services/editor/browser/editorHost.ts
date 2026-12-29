@@ -1,25 +1,44 @@
-import type { Uri } from 'contracts';
+import type { Anchor, Uri } from 'contracts';
 import type { DocumentLocation, EditorServices, Measure } from 'editor-blocknote';
-import { joinPath, parentOf } from '../../../../base/common/path';
+import { extensionOf, joinPath, parentOf } from '../../../../base/common/path';
 import type { EditorHost } from '../../../../editor/browser/editorPane';
+import { partOptions } from '../../../../editor/browser/embeds';
+import { renderDiagram, renderMath } from '../../../../editor/browser/notations';
+import { isMarkdown, isOutline } from '../../../../editor/common/editorRegistry';
+import { getMenuActions, MenuId } from '../../../../platform/actions/common/actions';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { workspaceFileUrl } from '../../../../platform/files/common/files';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
-import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
+import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation';
+import { AppError } from '../../../../platform/ipc/common/appError';
+import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
+import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { documentFlow, ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
+import { ReadCover } from '../../../common/documentCover';
+import { FindInFiles } from '../../../common/search';
 import { OpenLink } from '../../../common/links';
+import { ISearchIndexService } from '../../searchIndex/common/searchIndex';
 import { EditorFocusKey } from '../../../common/contextkeys';
 import { IDocumentIndex } from '../../files/common/documentIndex';
 import { IFileService } from '../../files/common/fileService';
 import { ITextFileService } from '../../textfile/common/textfiles';
 import { IEditorService } from '../common/editorService';
+import { IEditorHost } from './editorHostIdentifier';
+import { mountEmbed } from './embedMount';
 
+export { IEditorHost };
+
+const decode = (text: string) => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
 const isWebAddress = (target: string) => /^[a-z][a-z\d+.-]*:/i.test(target);
-
-/** 편집기가 부탁하는 일을 앱의 서비스에 잇는다 */
-export const IEditorHost = createServiceIdentifier<EditorHost>('editorHost');
 
 class EditorHostService implements EditorHost {
   constructor(
@@ -31,6 +50,10 @@ class EditorHostService implements EditorHost {
     private readonly notifications: INotificationService,
     private readonly contextKeys: IContextKeyService,
     private readonly telemetry: ITelemetryService,
+    private readonly instantiation: IInstantiationService,
+    private readonly links: ISearchIndexService,
+    private readonly entitlements: IEntitlementService,
+    private readonly channel: IContractChannel,
   ) {}
 
   services(uri: Uri): EditorServices {
@@ -39,6 +62,7 @@ class EditorHostService implements EditorHost {
       currentDocument: this.index.resolveNow(uri, null),
       searchDocuments: async (query) => (await Promise.all((await this.index.search(query)).map(async (found) => ({ target: await this.index.linkTo(found.uri), detail: found.folder })))),
       openDocument: (location) => this.openLocation(location, uri),
+      openLink: (href) => this.openLink(href, uri),
       readDocument: async (target) => {
         const found = await this.index.resolve(target, uri);
         if (!found) return null;
@@ -61,13 +85,34 @@ class EditorHostService implements EditorHost {
         }
       },
       saveFile: async (file) => (await this.saveFiles([file], uri))[0]!,
+      isMissing: (target) => this.index.isMissing(target, uri),
+      watchDocuments: (onChange) => {
+        const subscription = this.index.onDidChange(onChange);
+        return () => subscription.dispose();
+      },
+      // Markdown은 편집기가 제 모양으로 그린다
+      mountEmbed: (embed, element) => (embed.target === '' || (!this.index.isMissing(embed.target, uri) && isMarkdown(this.index.resolveNow(embed.target, uri))) ? null : mountEmbed(this.instantiation, uri, embed, element)),
+      renderMath,
+      renderDiagram,
+      // 글을 골랐을 때 하는 일을 블록에도 한다
+      blockActions: () => getMenuActions(MenuId.DocumentSelection).flat().flatMap(({ action, when, showWhen }) => {
+        if (!this.contextKeys.matches(when) || !this.contextKeys.matches(showWhen)) return [];
+        const isLocked = action.feature !== undefined && !this.entitlements.has(action.feature);
+        return [{ id: action.id, isBlocked: isLocked, label: isLocked ? `${action.title} · 요금제에 없음` : action.title, run: () => this.commands.runById(action.id) }];
+      }),
+      searchTags: async (query) => (await this.links.tags()).map(({ tag }) => tag).filter((tag) => tag.toLowerCase().includes(query.toLowerCase())).slice(0, 50),
+      openTag: (tag) => this.commands.run(FindInFiles, { text: `tag:${tag}` }),
       resolveFile: (path) => this.fileUrl(path, uri) ?? path,
     };
   }
 
   openLink(target: string, from: Uri): void {
     if (isWebAddress(target)) return this.commands.run(OpenLink, { url: target });
-    if (target.startsWith('#')) return;
+    if (target.startsWith('#')) {
+      // 아웃라인에서 `#태그`를 누르면 `#`이 붙어 온다. Markdown에서는 이 문서의 제목이다
+      if (isOutline(from)) return this.commands.run(FindInFiles, { text: `tag:${target.slice(1)}` });
+      return this.openLocation({ target: '', heading: decode(target.slice(1)) }, from);
+    }
     const [path = '', heading] = target.split('#');
     this.openLocation({ target: path, heading }, from);
   }
@@ -79,7 +124,36 @@ class EditorHostService implements EditorHost {
     return Promise.all(files.map(async (file) => this.files.saveAttachment(document, file.name || '붙여 넣은 파일', new Uint8Array(await file.arrayBuffer()))));
   }
   fileUrl(target: string, from: Uri | null = null): string | null {
+    // 아직 주소가 없는 그림
+    if (target === '') return null;
     return isWebAddress(target) ? target : workspaceFileUrl(this.index.resolveNow(target, from));
+  }
+  async cover(target: string, from: Uri, width: number): Promise<string> {
+    const uri = await this.index.resolve(target, from);
+    if (!uri) throw new AppError('not_found', '파일을 찾지 못했습니다');
+    const { bytes } = await this.channel.call(ReadCover, { uri, width });
+    // 주소가 아니라 내용을 담아 주므로, 다 쓴 뒤에 따로 치우지 않아도 된다
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error ?? new Error('그림을 읽지 못했습니다'));
+      reader.readAsDataURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+    });
+  }
+  async rename(uri: Uri, title: string): Promise<boolean> {
+    const to = joinPath(parentOf(uri), `${title}.${extensionOf(uri)}`);
+    try {
+      if (/[\\/:*?"<>|]/.test(title)) throw new AppError('invalid', '이름에 쓸 수 없는 글자가 있습니다');
+      await this.files.move(uri, to);
+      return true;
+    } catch (error) {
+      this.notifications.error(error, '이름을 바꾸지 못했습니다');
+      return false;
+    }
+  }
+  async copyAddress(uri: Uri, part: string): Promise<void> {
+    await navigator.clipboard.writeText(`[[${await this.index.linkTo(uri)}#${part}]]`);
+    this.notifications.info('주소를 복사했습니다', { detail: '다른 글에 붙이면 이 자리로 이어집니다' });
   }
   onFocusChange(focused: boolean): void {
     this.contextKeys.set(EditorFocusKey, focused);
@@ -107,7 +181,7 @@ class EditorHostService implements EditorHost {
     const open = async () => {
       const uri = target === '' ? from : await this.index.resolve(target, from);
       if (uri) {
-        await this.editors.open({ uri, sourceId: null, anchor: heading ? { kind: 'quote', exact: heading, prefix: '# ', suffix: '\n' } : null });
+        await this.editors.open({ uri, sourceId: null, anchor: heading ? anchorOf(uri, heading) : null });
         return;
       }
       const created = joinPath(parentOf(from), `${target}.md`);
@@ -122,4 +196,12 @@ class EditorHostService implements EditorHost {
     await this.editors.open({ uri, sourceId: null, anchor: null });
   }
 }
-registerSingleton(IEditorHost, EditorHostService, [IEditorService, IFileService, ITextFileService, IDocumentIndex, ICommandService, INotificationService, IContextKeyService, ITelemetryService]);
+/** `#` 뒤에 적은 것이 가리키는 자리 */
+function anchorOf(uri: Uri, part: string): Anchor {
+  const page = Number(partOptions(part).get('page'));
+  if (page > 0) return { kind: 'page', parts: [{ page, region: { x: 0, y: 0, width: 1, height: 0.01 } }] };
+  if (isOutline(uri)) return { kind: 'node', nodeId: part.replace(/^\^/, ''), range: null };
+  if (part.startsWith('^')) return { kind: 'quote', exact: part, prefix: ' ', suffix: '\n' };
+  return { kind: 'quote', exact: part.split('#').at(-1)!, prefix: '# ', suffix: '\n' };
+}
+registerSingleton(IEditorHost, EditorHostService, [IEditorService, IFileService, ITextFileService, IDocumentIndex, ICommandService, INotificationService, IContextKeyService, ITelemetryService, IInstantiationService, ISearchIndexService, IEntitlementService, IWorkbenchChannel]);

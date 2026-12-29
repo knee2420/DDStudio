@@ -1,7 +1,9 @@
-import type { SpanRecord, TelemetryRecord } from '../contract/records';
+import type { IncidentRecord, MetricRecord, SpanRecord, TelemetryRecord } from '../contract/records';
 import { groupBy } from './groupBy';
 
 const isSpan = (record: TelemetryRecord): record is SpanRecord => record.kind === 'span';
+const isMetric = (record: TelemetryRecord): record is MetricRecord => record.kind === 'metric';
+const isIncident = (record: TelemetryRecord): record is IncidentRecord => record.kind === 'incident';
 
 /** 작은 것부터 줄 세웠을 때 그 자리의 값 */
 export function percentile(values: readonly number[], ratio: number): number {
@@ -79,4 +81,107 @@ export function buildTraces(records: readonly TelemetryRecord[]): Trace[] {
       return { traceId, at, durationMs: spans.reduce((max, span) => Math.max(max, span.at + span.durationMs), at) - at, roots, spanCount: nodes.size };
     })
     .sort((a, b) => b.at - a.at);
+}
+
+export interface MetricSummary {
+  name: string;
+  unit: string;
+  count: number;
+  min: number;
+  median: number;
+  p95: number;
+  max: number;
+  avg: number;
+  latest: number;
+}
+
+/** 메트릭 이름마다 분포와 최근 값을 모은다. 최악값(p95) 순으로 정렬한다 */
+export function summarizeMetrics(records: readonly TelemetryRecord[]): MetricSummary[] {
+  return [...groupBy(records.filter(isMetric), (metric) => metric.name)]
+    .map(([name, list]) => {
+      const values = list.map((m) => m.value);
+      const sortedByTime = [...list].sort((a, b) => a.at - b.at);
+      const sum = values.reduce((acc, v) => acc + v, 0);
+      return {
+        name,
+        unit: sortedByTime.at(-1)?.unit ?? '',
+        count: values.length,
+        min: Math.min(...values),
+        median: percentile(values, 0.5),
+        p95: percentile(values, 0.95),
+        max: Math.max(...values),
+        avg: sum / values.length,
+        latest: sortedByTime.at(-1)!.value,
+      };
+    })
+    .sort((a, b) => b.p95 - a.p95);
+}
+
+export interface TimelineBucket {
+  at: number;
+  endAt: number;
+  spans: number;
+  errors: number;
+  maxSpanMs: number;
+  topSpan: string | null;
+  longTasks: number;
+  maxLongTaskMs: number;
+  fps: number | null;
+  frameP95Ms: number | null;
+  loopLagMs: number | null;
+  ipcCount: number;
+  heapMB: number | null;
+  incidents: number;
+}
+
+/** 스팬·메트릭·사건을 같은 시간 눈금(bucketMs)으로 묶어 상관관계를 본다 */
+export function buildTimeline(records: readonly TelemetryRecord[], bucketMs = 2000): TimelineBucket[] {
+  if (records.length === 0) return [];
+  const groups = groupBy(records, (record) => Math.floor(record.at / bucketMs) * bucketMs);
+  return [...groups]
+    .sort(([a], [b]) => a - b)
+    .map(([at, items]): TimelineBucket => {
+      let spans = 0;
+      let errors = 0;
+      let maxSpanMs = 0;
+      let topSpan: string | null = null;
+      let longTasks = 0;
+      let maxLongTaskMs = 0;
+      let fps: number | null = null;
+      let frameP95Ms: number | null = null;
+      let loopLagMs: number | null = null;
+      let ipcCount = 0;
+      let heapMB: number | null = null;
+      let incidents = 0;
+
+      for (const item of items) {
+        if (isSpan(item)) {
+          spans += 1;
+          if (item.status === 'error') errors += 1;
+          if (item.name.startsWith('ipc.')) ipcCount += 1;
+          if (item.durationMs > maxSpanMs) {
+            maxSpanMs = item.durationMs;
+            topSpan = item.name;
+          }
+        } else if (isMetric(item)) {
+          if (item.name === 'web.long_task') {
+            longTasks += 1;
+            if (item.value > maxLongTaskMs) maxLongTaskMs = item.value;
+          } else if (item.name === 'render.fps') {
+            fps = fps === null ? item.value : Math.min(fps, item.value);
+          } else if (item.name === 'render.frame_p95') {
+            frameP95Ms = frameP95Ms === null ? item.value : Math.max(frameP95Ms, item.value);
+          } else if (item.name === 'process.loop_delay_max') {
+            loopLagMs = loopLagMs === null ? item.value : Math.max(loopLagMs, item.value);
+          } else if (item.name === 'process.memory' || item.name === 'render.heap_mb') {
+            heapMB = heapMB === null ? item.value : Math.max(heapMB, item.value);
+          } else if (item.name === 'ipc.rate') {
+            ipcCount = Math.max(ipcCount, Math.round(item.value * (bucketMs / 1000)));
+          }
+        } else if (isIncident(item)) {
+          incidents += 1;
+        }
+      }
+      return { at, endAt: at + bucketMs, spans, errors, maxSpanMs, topSpan, longTasks, maxLongTaskMs, fps, frameP95Ms, loopLagMs, ipcCount, heapMB, incidents };
+    });
 }

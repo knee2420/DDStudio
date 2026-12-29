@@ -135,9 +135,17 @@ export interface SearchIndex {
   refresh(paths?: readonly string[]): Promise<void>;
   /** 색인이 덜 되었어도 빠뜨리지 않는다. 아직 뽑지 못한 파일은 직접 읽는다 */
   search(query: TextQuery, signal?: AbortSignal): Promise<TextResult>;
+  /**
+   * 사람이 찾기 칸에 적은 말. 낱말은 모두 든 글만, `-뺄말`, `"그대로"`, `tag:`, `path:`, `file:`을 읽는다
+   */
+  query(query: TextQuery, signal?: AbortSignal): Promise<TextResult>;
+  /** 쓰인 태그와 쓰인 글의 수. 많이 쓴 것부터 */
+  tags(): Promise<{ tag: string; count: number }[]>;
   backlinks(path: string, texts?: TextQuery['texts']): Promise<Backlinks[]>;
   /** text를 주면 파일 대신 그 글에서 */
   links(path: string, text?: string): Promise<OutgoingLink[]>;
+  /** 있는 파일끼리 이어진 것 모두 */
+  allLinks(): Promise<{ from: string; to: string }[]>;
   /** 없는 파일을 가리키는 링크 */
   brokenLinks(): Promise<{ path: string; targets: string[] }[]>;
   /** 태그가 붙은 파일. 아래 태그(`일/회의`)까지 본다 */

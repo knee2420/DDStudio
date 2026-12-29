@@ -1,11 +1,12 @@
 import type { Anchor, Piece, SourceId, Uri } from 'contracts';
 import { Spinner } from 'design-kit/core/display/spinner';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { Emitter } from '../../../../base/common/event';
+import { ObservableValue } from '../../../../base/common/observable';
 import type { DocumentSelection, IDocumentView } from '../../../../editor/common/documentView';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
-import type { SourceMark, SourceViewModel } from '../../../services/editor/browser/sourceViewModel';
+import type { SourceBody, SourceMark } from '../../../services/editor/browser/sourceViewModel';
 import { ISourcesService } from '../common/sources';
 
 const plain = (text: string) => text.replace(/\s+/g, '');
@@ -24,6 +25,7 @@ const isAt = (piece: Piece, anchor: Anchor) => placeIn(piece, { id: '', anchor, 
 class PieceView implements IDocumentView {
   private readonly laidOut = new Emitter<void>();
   readonly onDidLayout = this.laidOut.event;
+  readonly writing = new ObservableValue(null);
   pieces: readonly Piece[] = [];
   constructor(readonly uri: Uri, readonly element: HTMLElement) {}
 
@@ -39,6 +41,12 @@ class PieceView implements IDocumentView {
     if (!selected || !text || !this.element.contains(selected.anchorNode)) return null;
     return { text, anchor: { kind: 'quote', exact: text, prefix: '', suffix: '' } };
   }
+  caret(): null {
+    return null;
+  }
+  caretAfter(): boolean {
+    return false;
+  }
   focus(): void {
     this.element.focus();
   }
@@ -48,7 +56,10 @@ class PieceView implements IDocumentView {
 }
 
 /** 쪽이 없는 자료. 나눠 둔 글을 차례로 보인다. 사람이 보는 것과 에이전트가 읽는 것이 같다 */
-export function PieceBody({ sourceId, viewUri, model, onView }: { sourceId: SourceId; viewUri: Uri; model: SourceViewModel; onView: (view: IDocumentView | null) => void }) {
+export function PieceBody({ sourceId, ...props }: ComponentProps<SourceBody>) {
+  return sourceId === null ? null : <Pieces sourceId={sourceId} {...props} />;
+}
+function Pieces({ sourceId, viewUri, model, onView }: Omit<ComponentProps<SourceBody>, 'sourceId'> & { sourceId: SourceId }) {
   const sources = useService(ISourcesService);
   const version = useObservable(sources.stateOf({ uri: null, sourceId }))?.source?.pagesRead;
   const { marks, active } = useObservable(model.marks);

@@ -82,6 +82,11 @@ export function useActions() {
         data.setData('text/plain', toOutlineText(nodes));
         data.setData(CLIPBOARD_TYPE, JSON.stringify(nodes));
       },
+      /** 끄는 불릿의 글. 하위까지 담긴 것은 받을 줄 아는 곳만 읽는다 */
+      writeDrag(ids: NodeId[], text: string, data: DataTransfer) {
+        data.setData('text/plain', text);
+        data.setData('text/markdown', toOutlineText(nodesOf(ids)));
+      },
       /** 클립보드 이벤트가 없는 단축키(Ctrl+Shift+C)용. 글자로만 복사한다. */
       copyText: (ids: NodeId[]) =>
         attempt(async () => (await navigator.clipboard.writeText(toOutlineText(nodesOf(ids))), true), false),

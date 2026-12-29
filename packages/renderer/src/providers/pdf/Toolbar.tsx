@@ -1,9 +1,9 @@
 import { useHistoryState } from '@embedpdf/react/history';
 import { useInteraction, useInteractionState } from '@embedpdf/react/interaction';
-import { useStage, useStageState } from '@embedpdf/react/stage';
+import { useStage, useStageSettings, useStageState } from '@embedpdf/react/stage';
 import { Button } from 'design-kit/core/inputs/button';
 import {
-  ChevronLeft, ChevronRight, Circle, EyeOff, Hand, Highlighter, Minus, MousePointer2, MoveHorizontal, PanelLeft, Pencil, Plus, Redo2, Save, Square, StickyNote, Strikethrough, Type, Underline, Undo2, type LucideIcon,
+  BookOpen, Moon, ChevronLeft, ChevronRight, Circle, EyeOff, Hand, Highlighter, Minus, MousePointer2, MoveHorizontal, PanelLeft, Pencil, Plus, Redo2, Save, Square, StickyNote, Strikethrough, Type, Underline, Undo2, type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ViewProps } from '../../contract/types';
@@ -40,10 +40,11 @@ function PageInput({ page, count, goTo }: { page: number; count: number; goTo: G
   );
 }
 
-export function Toolbar({ run, goTo, panelOpen, togglePanel, editable, onSave }: { run: Run; goTo: GoTo; panelOpen: boolean; togglePanel: () => void } & Pick<ViewProps, 'editable' | 'onSave'>) {
+export function Toolbar({ run, goTo, panelOpen, togglePanel, isDark, toggleDark, editable, onSave }: { run: Run; goTo: GoTo; panelOpen: boolean; togglePanel: () => void; isDark: boolean; toggleDark: () => void } & Pick<ViewProps, 'editable' | 'onSave'>) {
   const m = useMessages();
   const stage = useStage();
   const { currentPageIndex, pageCount, zoomLevel } = useStageState();
+  const isSpread = useStageSettings((settings) => settings.spread) !== 'none';
   const interaction = useInteraction();
   const activeTool = useInteractionState((state) => state.activeToolId);
   const { canUndo, canRedo } = useHistoryState();
@@ -61,6 +62,8 @@ export function Toolbar({ run, goTo, panelOpen, togglePanel, editable, onSave }:
         { label: m.zoomOut, icon: Minus, run: () => stage.zoomOut() },
         { label: m.zoomIn, icon: Plus, run: () => stage.zoomIn() },
         { label: m.fitWidth, icon: MoveHorizontal, run: () => stage.fitWidth() },
+        { label: m.twoPages, icon: BookOpen, pressed: isSpread, run: () => { stage.updateSettings({ spread: isSpread ? 'none' : 'odd' }); stage.fitWidth(); } },
+        { label: m.darkPaper, icon: Moon, pressed: isDark, run: toggleDark },
       ]} />
       <span className="renderer-zoom">{Math.round(zoomLevel * 100)}%</span>
       <Group tools={[{ ...tool(home, m.selectTool, MousePointer2), run: () => interaction.activateDefaultTool() }, tool('pan', m.panTool, Hand)]} />

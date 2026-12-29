@@ -150,8 +150,12 @@ export interface IAgentBackendHostService {
   readonly onDidUse: Event<BackendUse>;
   /** 이 일을 돌릴 연결. 고르지 않았으면 null, 덜 채웠으면 `needs_login` */
   launch(taskId: TaskId): Promise<BackendLaunch | null>;
+  /** 지금 고른 연결. 고르지 않았으면 null, 덜 채웠으면 `needs_login` */
+  current(): Promise<BackendLaunch | null>;
   /** 덜 채웠으면 `needs_login`. 확인만 할 때는 모델이 없어도 된다 */
   prepare(id: BackendId, purpose: 'run' | 'check'): Promise<BackendLaunch>;
   use(use: BackendUse): Promise<void>;
+  /** 일이 아닌 짧은 물음이 쓴 양 */
+  count(id: BackendId, use: Pick<BackendUse, 'tokens' | 'cost'>): Promise<void>;
   checked(id: BackendId, result: { ok: true; report: BackendReport } | { ok: false; message: string }): Promise<BackendsState>;
 }

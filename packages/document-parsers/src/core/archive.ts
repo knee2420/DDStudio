@@ -1,0 +1,67 @@
+import { strFromU8, unzipSync } from 'fflate';
+import { ParseError } from '../contract/types';
+import { find, findAll, parseXml, textOf, type XmlElement } from './xml';
+
+const MOST_BYTES = 200 * 1024 * 1024;
+/** 암호가 걸린 오피스 파일은 zip이 아니라 옛 상자(CFB)에 담긴다 */
+const CFB = [0xd0, 0xcf, 0x11, 0xe0];
+
+/** 글이 든 파일만 푼다. 그림은 풀지 않는다 */
+export class Archive {
+  private readonly files: Record<string, Uint8Array>;
+
+  constructor(bytes: Uint8Array) {
+    if (CFB.every((byte, index) => bytes[index] === byte)) throw new ParseError('locked', '암호가 걸렸거나 옛 형식의 파일입니다');
+    let total = 0;
+    try {
+      this.files = unzipSync(bytes, {
+        filter: ({ name, originalSize }) => {
+          if (!/\.(?:xml|rels|opf|ncx|x?html?|hpf)$|^mimetype$/i.test(name)) return false;
+          total += originalSize;
+          if (total > MOST_BYTES) throw new ParseError('too_large', '풀면 너무 큰 파일입니다');
+          return true;
+        },
+      });
+    } catch (error) {
+      if (error instanceof ParseError) throw error;
+      throw new ParseError('broken', '파일이 깨졌습니다', { cause: error });
+    }
+  }
+
+  get names(): string[] {
+    return Object.keys(this.files);
+  }
+  xml(name: string): XmlElement | undefined {
+    const bytes = this.files[name];
+    return bytes && parseXml(strFromU8(bytes));
+  }
+  /** 꼭 있어야 하는 것 */
+  need(name: string): XmlElement {
+    const found = this.xml(name);
+    if (!found) throw new ParseError('broken', `파일 안에 있어야 할 것이 없습니다: ${name}`);
+    return found;
+  }
+  /** `word/document.xml`이 가리키는 다른 파일과 주소 */
+  links(name: string): Map<string, string> {
+    const cut = name.lastIndexOf('/') + 1;
+    const folder = name.slice(0, cut);
+    return new Map(
+      findAll(this.xml(`${folder}_rels/${name.slice(cut)}.rels`), 'Relationship').map(({ attributes: { Id = '', Target = '', TargetMode } }) => [Id, TargetMode === 'External' ? Target : resolvePath(folder, Target)]),
+    );
+  }
+  /** 오피스 파일의 제목과 글쓴이 */
+  properties(): { title: string | null; author: string | null } {
+    const core = this.xml('docProps/core.xml');
+    return { title: textOf(find(core, 'title')).trim() || null, author: textOf(find(core, 'creator')).trim() || null };
+  }
+}
+
+export function resolvePath(folder: string, target: string): string {
+  if (target.startsWith('/')) return target.slice(1);
+  const parts: string[] = [];
+  for (const part of `${folder}${target}`.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part !== '.' && part !== '') parts.push(part);
+  }
+  return parts.join('/');
+}

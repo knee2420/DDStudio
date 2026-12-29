@@ -1,0 +1,43 @@
+.app-graph {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.app-graph-small {
+  margin-bottom: var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-graph-small > header,
+.app-graph-tab > header {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-graph-small > header > button {
+  cursor: pointer;
+}
+.app-graph-small > header > :nth-child(2) {
+  margin-left: auto;
+}
+.app-graph-small > header [aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.app-graph-small > .app-graph {
+  height: 170px;
+}
+.app-graph-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-graph-tab > header {
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-graph-tab > .app-graph {
+  flex: 1;
+  min-height: 0;
+}

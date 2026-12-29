@@ -32,6 +32,11 @@ export interface IFileService {
   write(uri: Uri, content: string, version: string | null): Promise<{ version: string }>;
   saveAttachment(document: Uri, name: string, bytes: Uint8Array): Promise<Uri>;
   createFolder(uri: Uri): Promise<void>;
+  /** 이 폴더 바로 아래의 날짜 */
+  times(uri: Uri): Promise<ReadonlyMap<Uri, { modifiedAt: number; createdAt: number }>>;
+  copy(from: Uri, to: Uri): Promise<void>;
+  /** 컴퓨터의 파일을 넣는다. 같은 이름이 있으면 번호를 붙인다 */
+  importFile(folder: Uri, name: string, bytes: Uint8Array): Promise<Uri>;
   move(from: Uri, to: Uri): Promise<void>;
   trash(uris: readonly Uri[]): Promise<void>;
 }

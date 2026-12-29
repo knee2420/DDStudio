@@ -1,5 +1,6 @@
 import { Disposable } from '../../../../base/common/lifecycle';
 import { ObservableValue } from '../../../../base/common/observable';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { windowContributions } from '../../../../platform/instantiation/common/contributions';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation';
 import { IDecorationsService, type FileDecorations } from '../../../../workbench/services/decorations/common/decorations';
@@ -22,11 +23,18 @@ class ContextDecorations extends Disposable {
     explorerDecorations: IDecorationsService,
     tabDecorations: ITabDecorationsService,
     private readonly services: IInstantiationService,
+    entitlements: IEntitlementService,
   ) {
     super();
     const explorerMarks = new ObservableValue<FileDecorations>(new Map());
     const tabMarks = new ObservableValue<TabDecorations>(new Map());
     const refresh = () => {
+      // 에이전트를 쓸 수 없는 등급이면 보고 있는 것도 없다
+      if (!entitlements.has('ai.composer')) {
+        explorerMarks.set(new Map());
+        tabMarks.set(new Map());
+        return;
+      }
       const contributions = getContextSources().map((source) => source.resolve(this.services, this.contexts.valueOf(source)));
       const sent = combineContributions(contributions, []);
       const chips = this.composer.items.get();
@@ -36,6 +44,7 @@ class ContextDecorations extends Disposable {
     };
 
     refresh();
+    this.register(entitlements.state.onDidChange(refresh));
     this.register(this.contexts.values.onDidChange(refresh));
     this.register(this.editors.tabs.onDidChange(refresh));
     this.register(this.editors.active.onDidChange(refresh));
@@ -52,4 +61,5 @@ windowContributions.register('contextDecorations', ContextDecorations, [
   IDecorationsService,
   ITabDecorationsService,
   IInstantiationService,
+  IEntitlementService,
 ]);

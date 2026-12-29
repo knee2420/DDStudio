@@ -61,3 +61,35 @@
 .app-links summary {
   cursor: pointer;
 }
+
+/* 글 끝. 본문과 같은 너비로 */
+.app-document-end > section {
+  box-sizing: border-box;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--dd-space-3) var(--dd-space-5) var(--dd-space-5);
+  border-top: 1px solid var(--dd-border);
+  font-size: var(--dd-ui-size-sm);
+}
+[data-wide] .app-document-end > section {
+  max-width: none;
+}
+.app-document-end h4 {
+  margin: 0 0 var(--dd-space-1);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 500;
+}
+.app-document-end button {
+  display: block;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--dd-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-document-end button:hover {
+  color: var(--dd-accent);
+}

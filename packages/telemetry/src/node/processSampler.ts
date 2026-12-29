@@ -1,4 +1,4 @@
-import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { constants, monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
 import type { Telemetry } from '../core/telemetry';
 
 export interface Reading {
@@ -17,21 +17,51 @@ export interface ProcessSamplerOptions {
 
 const MB = 1024 * 1024;
 
-/** 이 프로세스의 CPU, 메모리, 멈칫한 시간을 정한 간격으로 남긴다. 돌려준 함수로 그친다 */
+/** 이 프로세스의 CPU, 메모리, GC, 이벤트 루프 지연을 정한 간격으로 남긴다. 돌려준 함수로 그친다 */
 export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { everyMs = 10_000, more }: ProcessSamplerOptions = {}): () => void {
   const delay = monitorEventLoopDelay({ resolution: 20 });
   delay.enable();
   let cpu = process.cpuUsage();
   let at = performance.now();
   let hasWarned = false;
+  let gcMs = 0;
+  let gcCount = 0;
+  let majorGcCount = 0;
+
+  let gcObserver: PerformanceObserver | null = null;
+  try {
+    gcObserver = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        gcMs += entry.duration;
+        gcCount += 1;
+        const kind = (entry as { detail?: { kind?: number } }).detail?.kind;
+        if (kind === constants.NODE_PERFORMANCE_GC_MAJOR) majorGcCount += 1;
+      }
+    });
+    gcObserver.observe({ entryTypes: ['gc'] });
+  } catch {
+    gcObserver = null;
+  }
 
   const sample = async () => {
     const [used, now] = [process.cpuUsage(cpu), performance.now()];
-    const { rss, heapUsed } = process.memoryUsage();
-    telemetry.metric('process.cpu', ((used.user + used.system) / 1000 / (now - at)) * 100, '%');
-    telemetry.metric('process.memory', rss / MB, 'MB');
-    telemetry.metric('process.heap', heapUsed / MB, 'MB');
-    telemetry.metric('process.loop_delay_max', delay.max / 1e6, 'ms');
+    const elapsed = Math.max(1, now - at);
+    const { rss, heapUsed, external, arrayBuffers } = process.memoryUsage();
+    const p95Delay = Number((delay.percentile(95) / 1e6).toFixed(2));
+    const maxDelay = Number((delay.max / 1e6).toFixed(2));
+    telemetry.metric('process.cpu', Number((((used.user + used.system) / 1000 / elapsed) * 100).toFixed(2)), '%');
+    telemetry.metric('process.memory', Number((rss / MB).toFixed(1)), 'MB');
+    telemetry.metric('process.heap', Number((heapUsed / MB).toFixed(1)), 'MB', {
+      external_mb: Number((external / MB).toFixed(1)),
+      array_buffers_mb: Number((arrayBuffers / MB).toFixed(1)),
+    });
+    telemetry.metric('process.loop_delay_max', maxDelay, 'ms', { p95_ms: p95Delay });
+    if (gcCount > 0) {
+      telemetry.metric('process.gc_ms', Number(gcMs.toFixed(2)), 'ms', { count: gcCount, major_count: majorGcCount });
+      gcMs = 0;
+      gcCount = 0;
+      majorGcCount = 0;
+    }
     delay.reset();
     [cpu, at] = [process.cpuUsage(), now];
     try {
@@ -46,5 +76,6 @@ export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { ev
   return () => {
     clearInterval(timer);
     delay.disable();
+    gcObserver?.disconnect();
   };
 }

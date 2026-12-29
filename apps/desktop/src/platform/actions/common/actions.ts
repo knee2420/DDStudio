@@ -1,5 +1,6 @@
 import { DisposableStore, toDisposable, type IDisposable } from '../../../base/common/lifecycle';
 import { commandRegistry, type CommandHandler, type CommandRef } from '../../commands/common/commands';
+import type { Feature } from '../../entitlement/common/features';
 import { keybindingRegistry } from '../../keybinding/common/keybinding';
 
 /** 메뉴가 놓이는 자리. 기능은 자리만 고르고, 그 자리를 그리는 쪽을 모른다 */
@@ -17,7 +18,11 @@ export const MenuId = {
   Workspace: 'workspace',
   /** 문서 머리의 단추와 더 보기 */
   DocumentTitle: 'document.title',
+  /** 문서 머리의 맨 앞. 그림만 보인다 */
+  DocumentNavigation: 'document.navigation',
   DocumentMore: 'document.more',
+  /** 고른 글 아래에 뜨는 막대 */
+  DocumentSelection: 'document.selection',
   /** 파일 목록의 오른쪽 메뉴 */
   Explorer: 'explorer',
 } as const;
@@ -44,6 +49,8 @@ export interface ActionOptions {
   menus?: readonly MenuPlacement[];
   /** 명령 팔레트에 보일지. 받는 값이 꼭 있어야 하는 command는 끈다. 기본은 보임 */
   palette?: boolean;
+  /** 요금제로 가르는 기능의 이름표. 막혀도 숨기지 않고, 누르면 어느 요금제부터 되는지 알린다 */
+  feature?: Feature;
 }
 export interface ActionInfo extends ActionOptions {
   id: string;
@@ -54,7 +61,7 @@ const actions = new Map<string, ActionInfo>();
 /** command를 등록하고, 메뉴·단축키·팔레트에도 함께 놓는다 */
 export function registerAction<Input, Output>(command: CommandRef<Input, Output>, options: ActionOptions, handler: CommandHandler<Input, Output>): IDisposable {
   const store = new DisposableStore();
-  store.add(commandRegistry.register(command, handler));
+  store.add(commandRegistry.register(command, handler, options.feature));
   actions.set(command.id, { id: command.id, ...options });
   store.add(toDisposable(() => actions.delete(command.id)));
   if (options.keybinding) store.add(keybindingRegistry.register({ command: command.id, keys: options.keybinding, when: options.when }));

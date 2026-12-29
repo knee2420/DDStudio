@@ -25,14 +25,17 @@ export type IndexStatus = z.infer<typeof IndexStatus>;
 export const LinkFix = z.object({ uri: Uri, replace: z.array(z.tuple([z.string(), z.string()])), count: z.int() });
 export type LinkFix = z.infer<typeof LinkFix>;
 
-export const SearchFiles = defineRequest(
-  'workbench.index.search',
-  { text: z.string(), matchCase: z.boolean().default(false), limit: z.int().positive().max(2000).default(500) },
-  { groups: z.array(z.object({ uri: Uri, matches: z.array(Line) })), truncated: z.boolean() },
-);
+const TEXT_QUERY = { text: z.string(), matchCase: z.boolean().default(false), limit: z.int().positive().max(2000).default(500) };
+const FOUND_TEXT = { groups: z.array(z.object({ uri: Uri, matches: z.array(Line) })), truncated: z.boolean() };
+export const SearchFiles = defineRequest('workbench.index.search', TEXT_QUERY, FOUND_TEXT);
 export type FoundText = z.infer<typeof SearchFiles.output>;
+/** 찾기 칸에 적은 말로. `-뺄말`, `"그대로"`, `tag:` `path:` `file:`을 읽는다 */
+export const QueryFiles = defineRequest('workbench.index.query', TEXT_QUERY, FOUND_TEXT);
+export const GetTags = defineRequest('workbench.index.tags', {}, { tags: z.array(z.object({ tag: z.string(), count: z.int() })) });
 export const GetDocumentLinks = defineRequest('workbench.index.links', { uri: Uri }, { links: DocumentLinks });
 export const GetBrokenLinks = defineRequest('workbench.index.brokenLinks', {}, { broken: BrokenLinks });
+/** 문서 사이의 링크 모두. 그래프가 쓴다 */
+export const GetAllLinks = defineRequest('workbench.index.allLinks', {}, { links: z.array(z.object({ from: Uri, to: Uri })) });
 export const GetIndexStatus = defineRequest('workbench.index.status', {}, { status: IndexStatus });
 /** 파일과 어긋났을 때. 지우고 처음부터 다시 만든다. 파일은 건드리지 않는다 */
 export const RebuildIndex = defineRequest('workbench.index.rebuild', {});
@@ -51,7 +54,12 @@ export interface ISearchIndexService {
   /** 이어진 것이 달라졌을 수 있다 */
   readonly onDidChangeLinks: Event<void>;
   search(query: { text: string; matchCase: boolean }, signal?: AbortSignal): Promise<FoundText>;
+  /** 사람이 찾기 칸에 적은 말 */
+  query(query: { text: string; matchCase: boolean }, signal?: AbortSignal): Promise<FoundText>;
+  /** 많이 쓴 것부터 */
+  tags(): Promise<{ tag: string; count: number }[]>;
   linksOf(uri: Uri): Promise<DocumentLinks>;
+  allLinks(): Promise<{ from: Uri; to: Uri }[]>;
   brokenLinks(): Promise<BrokenLinks>;
   rebuild(): Promise<void>;
   planFixes(move: FileMove, saved: readonly Uri[]): Promise<LinkFix[]>;

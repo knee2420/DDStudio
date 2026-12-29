@@ -68,6 +68,8 @@ export interface ISourceHostService {
   searchPieces(query: { terms: readonly string[]; sourceIds: readonly SourceId[]; limit: number }): Promise<{ pieces: Piece[]; total: number }>;
   fixPiece(pieceId: PieceId, text: string | null, by: 'agent' | 'user'): Promise<Piece>;
   correct(fix: UserFix): Promise<void>;
+  /** 글로 읽은 전체 */
+  readText(sourceId: SourceId, signal?: AbortSignal): Promise<string>;
   bytes(sourceId: SourceId): Promise<{ bytes: Uint8Array; version: string }>;
   pageImage(sourceId: SourceId, page: number, width: number, signal?: AbortSignal): Promise<Uint8Array>;
 

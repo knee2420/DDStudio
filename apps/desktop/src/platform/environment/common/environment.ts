@@ -27,4 +27,10 @@ export interface IEnvironmentService {
   readonly headless: boolean;
   /** 에이전트를 돌리는 쪽을 켤 때 정한다. 시험과 개발에만 쓴다. null이면 사람이 고른 연결로 돈다 */
   readonly agentProvider: string | null;
+  /** 묶어서 나간 앱이 아닌지. 개발용 계정은 이때만 있다 */
+  readonly isDevelopment: boolean;
+  /** 켤 때 들어갈 개발용 계정. 시험과 개발에만 쓴다 */
+  readonly devPlan: string | null;
+  /** 학술 검색을 대신 받을 곳. 시험에만 쓴다. null이면 진짜 주소로 */
+  readonly scholarOrigin: string | null;
 }

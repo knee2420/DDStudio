@@ -8,6 +8,7 @@ import { onUnexpectedError } from '../../../../base/common/event';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { MODEL_LABEL, type BackendInfo, type DayUsage } from '../../../../platform/agentBackends/common/agentBackends';
 import { dayOf } from '../../../../platform/agentBackends/common/usage';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { IAgentBackendsService } from '../../../services/agentBackends/common/agentBackends';
@@ -39,6 +40,9 @@ export function AgentSettingsTab() {
 function Backend({ backend, selected }: { backend: BackendInfo; selected: boolean }) {
   const service = useService(IAgentBackendsService);
   const isChecking = useObservable(service.checking).has(backend.id);
+  const entitlements = useService(IEntitlementService);
+  const feature = backend.kind === 'acp' ? 'backend.acp' : 'backend.api';
+  const isLocked = !useObservable(entitlements.state).features.includes(feature);
   const attempt = useAttempt();
   const { id, title, detail, fields, secret, missing, check } = backend;
   const { condition, text } = conditionOf(backend);
@@ -48,7 +52,7 @@ function Backend({ backend, selected }: { backend: BackendInfo; selected: boolea
     <BackendCard
       title={title} detail={detail} selected={selected}
       status={isChecking ? 'checking' : condition} statusText={isChecking ? '확인하는 중' : text}
-      onSelect={selected ? () => void attempt(service.select(null), '연결을 풀지 못했습니다') : canUse ? () => void attempt(service.select(id), '연결을 고르지 못했습니다') : undefined}
+      onSelect={selected ? () => void attempt(service.select(null), '연결을 풀지 못했습니다') : isLocked ? () => entitlements.explain(feature) : canUse ? () => void attempt(service.select(id), '연결을 고르지 못했습니다') : undefined}
     >
       {fields.map((field) => <TextField key={field.id} {...field} onSave={(value) => attempt(service.configure(id, { fields: { [field.id]: value } }), '바꾸지 못했습니다')} />)}
       {secret && <SecretField {...secret} onSave={(value) => attempt(service.setSecret(id, value), '키를 보관하지 못했습니다')} />}

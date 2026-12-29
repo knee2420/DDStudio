@@ -40,6 +40,8 @@ export interface OpenTabOptions {
   background?: boolean;
   /** 이 칸에 연다 */
   group?: string;
+  /** 그 칸의 어느 쪽에. 비우면 탭으로 */
+  direction?: 'within' | 'left' | 'right' | 'above' | 'below';
 }
 
 export interface PanelsState {
@@ -74,6 +76,11 @@ export interface ILayoutService {
   updateTab(id: string, change: { title?: string; params?: Record<string, unknown> }): void;
   splitTab(id: string, direction: 'right' | 'below'): void;
   reopenTab(): void;
+  /** 같은 칸에서 옆 탭으로. 끝이면 처음으로 돈다 */
+  stepTab(step: 1 | -1): void;
+  /** 같은 칸의 n번째 탭으로. 0부터, -1은 마지막 */
+  goToTab(index: number): void;
+  togglePin(): void;
   onWillCloseTab(participant: (tab: TabInfo) => boolean | Promise<boolean>): IDisposable;
 
   // 틀을 그리는 쪽(workbench.tsx)만 부른다
@@ -177,7 +184,7 @@ class LayoutService extends Disposable implements ILayoutService {
     else this.showView(id);
   }
 
-  async openTab({ type, title, params = {}, beside = false, background = false, group }: OpenTabOptions): Promise<string> {
+  async openTab({ type, title, params = {}, beside = false, background = false, group, direction }: OpenTabOptions): Promise<string> {
     const shell = await this.ready.promise;
     const api = shell.dockviewApi!;
     let id: string;
@@ -192,7 +199,7 @@ class LayoutService extends Disposable implements ILayoutService {
       params,
       inactive: background,
       referenceGroupId: group ?? other?.id,
-      direction: beside && !other && api.panels.length > 0 ? 'right' : 'within',
+      direction: direction ?? (beside && !other && api.panels.length > 0 ? 'right' : 'within'),
     });
     this.layoutChanged();
     const singleton = getPanels().find((panel) => panel.type === type)?.singleton;
@@ -220,6 +227,19 @@ class LayoutService extends Disposable implements ILayoutService {
   }
   reopenTab(): void {
     this.shell?.reopenClosedTab();
+  }
+
+  stepTab(step: 1 | -1): void {
+    const panel = this.shell?.dockviewApi?.activePanel;
+    const panels = panel?.group.panels ?? [];
+    if (panel) this.activateTab(panels[(panels.indexOf(panel) + step + panels.length) % panels.length]!.id);
+  }
+  goToTab(index: number): void {
+    const panel = this.shell?.dockviewApi?.activePanel?.group.panels.at(index);
+    if (panel) this.activateTab(panel.id);
+  }
+  togglePin(): void {
+    this.shell?.togglePin();
   }
 
   onWillCloseTab(participant: (tab: TabInfo) => boolean | Promise<boolean>): IDisposable {

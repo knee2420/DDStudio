@@ -11,6 +11,7 @@ import { IWorkspaceService, OpenWorkspace } from '../../../services/workspace/co
 import { Icon } from '../../icons';
 import { MenuActionItems } from '../../menuItems';
 import { MenuButtons } from '../titlebar/ribbon';
+import { AccountButton } from './accountButton';
 
 const SHOWN = 8;
 
@@ -47,6 +48,7 @@ export function WorkspaceProfile() {
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
+      <AccountButton />
       <MenuButtons menu={MenuId.SidebarFooter} />
     </div>
   );

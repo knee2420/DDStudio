@@ -1,0 +1,95 @@
+/* 댓글, 메모, AI 편집이 함께 쓰는 자료 붙이기 */
+.app-materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-materials > li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-full);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-materials > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-materials button {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.app-materials[data-view='grid'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+}
+.app-materials[data-view='grid'] > li {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72px;
+  padding: 6px;
+  border-radius: var(--dd-radius-sm);
+}
+.app-materials[data-view='grid'] img {
+  width: 100%;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--dd-radius-xs);
+}
+.app-materials[data-view='grid'] button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.app-attach,
+.app-attach-web {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-mention-menu {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 4px);
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow);
+  list-style: none;
+}
+.app-mention-menu > li {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  padding: 4px var(--dd-space-2);
+  border-radius: var(--dd-radius-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app-mention-menu > li[aria-selected='true'] {
+  background: var(--dd-hover);
+}
+.app-mention-menu small {
+  overflow: hidden;
+  color: var(--dd-muted);
+  text-overflow: ellipsis;
+}

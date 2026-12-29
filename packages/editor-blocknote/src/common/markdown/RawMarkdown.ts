@@ -2,7 +2,7 @@ import { Extension, Mark, Node, type MarkdownToken } from '@tiptap/core';
 
 /**
  * 원문 보존. 편집기가 모르는 표기를 버리거나 바꾸지 않고, 적힌 글자 그대로 보여 주고 그대로 저장한다.
- * HTML, 수식, 링크 정의가 여기에 해당한다. 화면에 보일 블록과 서식은 rawBlocks.ts에 있다.
+ * HTML, 수식, 주석, 링크 정의가 여기에 해당한다. 화면에 보일 블록과 서식은 rawBlocks.ts에 있다.
  */
 
 const text = (token: MarkdownToken) => (token.raw ?? '').replace(/\n+$/, '');
@@ -12,13 +12,13 @@ const rawBlock = (token: MarkdownToken) => ({ type: 'rawBlock', content: [{ type
 export const RawBlock = Node.create({
   name: 'rawBlock',
   code: true,
-  // 수식 블록
+  // 수식 블록과 주석 블록
   markdownTokenizer: {
     name: 'rawBlock',
     level: 'block',
-    start: (src) => src.search(/(?<=\n)\$\$/),
+    start: (src) => src.search(/(?<=\n)(?:\$\$|%%)/),
     tokenize: (src) => {
-      const match = /^\$\$[\s\S]+?\$\$[ \t]*(?:\n+|$)/.exec(src);
+      const match = /^(\$\$|%%)[\s\S]+?\1[ \t]*(?:\n+|$)/.exec(src);
       return match ? { type: 'rawBlock', raw: match[0] } : undefined;
     },
   },
@@ -40,11 +40,12 @@ export const RawInline = Mark.create({
   markdownTokenizer: {
     name: 'rawInline',
     level: 'inline',
-    start: (src) => src.search(/\[!\[|\$/),
+    start: (src) => src.search(/\[!\[|\$|%%/),
     tokenize: (src) => {
       const match =
         // 링크가 걸린 이미지 (README의 뱃지)
         /^\[!\[[^\]\n]*\]\([^)\n]*\)\]\([^)\n]*\)/.exec(src) ??
+        /^%%[^\n]+?%%/.exec(src) ??
         /^\$(?=\S)(?:\\.|[^\\$\n])*?[^\s\\$]\$(?!\d)/.exec(src);
       return match ? { type: 'rawInline', raw: match[0], text: match[0] } : undefined;
     },

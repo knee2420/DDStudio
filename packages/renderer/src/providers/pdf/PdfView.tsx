@@ -105,6 +105,7 @@ function Opened({ markers, target, activeMarker, onPageChange, onMarkerClick, on
   const { currentPageIndex, pageCount } = useStageState();
   const selectedParts = useSelectedParts();
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [isDark, setIsDark] = useState(false);
   const [message, setMessage] = useState('');
   const [search, setSearch] = useState(EMPTY_SEARCH);
   const [activeMark, setActiveMark] = useState<string | null>(null);
@@ -177,9 +178,9 @@ function Opened({ markers, target, activeMarker, onPageChange, onMarkerClick, on
         }
       }}
     >
-      <Toolbar run={run} goTo={goTo} panelOpen={panel !== null} togglePanel={() => (panel ? closePanel() : setPanel('outline'))} editable={editable} onSave={onSave} />
+      <Toolbar run={run} goTo={goTo} panelOpen={panel !== null} togglePanel={() => (panel ? closePanel() : setPanel('outline'))} isDark={isDark} toggleDark={() => setIsDark(!isDark)} editable={editable} onSave={onSave} />
       {message && <p className="renderer-message" role="alert">{message}</p>}
-      <div className="renderer-body">
+      <div className="renderer-body" data-dark={isDark || undefined}>
         {panel && (
           <aside className="renderer-panel" aria-label={m.panel}>
             <Tabs.Root value={panel} onValueChange={(value) => setPanel(value as Panel)}>

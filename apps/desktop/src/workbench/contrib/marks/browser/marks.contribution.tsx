@@ -64,7 +64,7 @@ class MarkDecorations extends Disposable {
 windowContributions.register('markDecorations', MarkDecorations, [IWorkbenchChannel, IDecorationsService, IWorkspaceService]);
 
 registerAction(SwitchMarkSets, { title: '마킹 벌 바꾸기', palette: false }, (accessor, { sourceId, markSetIds }) => accessor.get(IMarksService).switchSets(sourceId, markSetIds));
-registerAction(AddMark, { title: '고른 글에 마킹', when: 'tabOpen', keybinding: 'Ctrl+Alt+M', menus: [{ id: MenuId.AppEdit, group: '4_marks', order: 1 }] }, async (accessor, input) => {
+registerAction(AddMark, { title: '고른 글에 마킹', feature: 'marks', when: 'tabOpen', keybinding: 'Ctrl+Alt+M', menus: [{ id: MenuId.AppEdit, group: '4_marks', order: 1 }] }, async (accessor, input) => {
   const editors = accessor.get(IEditorService);
   const marks = accessor.get(IMarksService);
   const tab = editors.active.get();

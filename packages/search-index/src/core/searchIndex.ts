@@ -1,6 +1,7 @@
-import type { Backlinks, IndexedFile, IndexRecord, IndexStatus, SearchIndex, SearchIndexOptions, TextQuery, TextResult } from '../contract/types';
-import { findLines, placesOf } from './lines';
+import type { Backlinks, IndexedFile, IndexRecord, IndexStatus, SearchIndex, LineMatch, SearchIndexOptions, TextQuery, TextResult } from '../contract/types';
+import { findLines, firstLine, placesOf } from './lines';
 import { LinkGraph } from './linkGraph';
+import { parseQuery } from './query';
 import { queryTerms, termsOf } from './terms';
 
 /** 한 번에 읽고 담는 수. 사이마다 다른 일이 끼어들 틈이 생긴다 */
@@ -127,6 +128,58 @@ class Index implements SearchIndex {
     return { groups, truncated: left <= 0 };
   }
 
+  async query(query: TextQuery, signal?: AbortSignal): Promise<TextResult> {
+    const { words, filters } = parseQuery(query.text);
+    // 낱말 하나뿐이면 그대로 찾는다
+    if (filters.length === 0 && words.length <= 1) return this.search({ ...query, text: words[0] ?? '' }, signal);
+    // 태그는 뽑아 둔 것을 보므로 색인이 끝나기를 기다린다
+    await (filters.some(({ by }) => by === 'tag') ? this.settled() : this.listed.promise);
+    const stale = [...this.stale];
+    const fold = (text: string) => (query.matchCase ? text : text.toLowerCase());
+    const tagged = new Map(await Promise.all(filters.filter(({ by }) => by === 'tag').map(async ({ text }) => [text, new Set(await this.tagged(text))] as const)));
+    const fits = (path: string) =>
+      (query.accepts?.(path) ?? true) &&
+      filters.every(({ by, text, not }) => {
+        if (by === 'word') return true;
+        const has = by === 'tag' ? tagged.get(text)!.has(path) : (by === 'file' ? path.slice(path.lastIndexOf('/') + 1) : path).toLowerCase().includes(text.toLowerCase());
+        return has !== not;
+      });
+    const terms = [...new Set(words.flatMap(queryTerms))];
+    const possible = terms.length === 0 ? this.graph.names : [...new Set([...(await this.options.store.find(terms)), ...stale, ...(query.texts?.keys() ?? [])])].sort(byPath);
+    const without = filters.filter(({ by, not }) => by === 'word' && not).map(({ text }) => fold(text));
+    // 찾을 말이 없으면 태그가 적힌 줄을, 그것도 없으면 첫 줄을 보인다
+    const shown = words.length > 0 ? words : filters.filter(({ by, not }) => by === 'tag' && !not).map(({ text }) => `#${text}`);
+    const groups: TextResult['groups'] = [];
+    let left = query.limit;
+    for (const path of possible) {
+      if (left <= 0) break;
+      signal?.throwIfAborted();
+      if (!(this.graph.has(path) || query.texts?.has(path)) || !this.options.extractorFor(path) || !fits(path)) continue;
+      const content = query.texts?.get(path) ?? (await this.read(path));
+      if (content === null) continue;
+      const folded = fold(content);
+      if (!words.every((word) => folded.includes(fold(word))) || without.some((word) => folded.includes(word))) continue;
+      const byLine = new Map<number, LineMatch>();
+      for (const text of shown) {
+        for (const match of findLines(content, { text, matchCase: query.matchCase && words.length > 0, limit: left })) {
+          const same = byLine.get(match.line);
+          if (!same) byLine.set(match.line, match);
+          else if (same.text === match.text) same.ranges = [...same.ranges, ...match.ranges].sort((a, b) => a[0] - b[0]);
+        }
+      }
+      const matches = byLine.size > 0 ? [...byLine.values()].sort((a, b) => a.line - b.line) : [firstLine(content)];
+      left -= matches.length;
+      groups.push({ path, matches });
+    }
+    return { groups, truncated: left <= 0 };
+  }
+  async tags() {
+    await this.settled();
+    const counts = new Map<string, number>();
+    for (const { tags } of this.graph.all) for (const tag of new Set(tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || byPath(a.tag, b.tag));
+  }
+
   async backlinks(path: string, texts?: TextQuery['texts']): Promise<Backlinks[]> {
     await this.settled();
     const candidates = new Set([...this.graph.linkedFrom(path), ...(texts?.keys() ?? [])]);
@@ -146,6 +199,10 @@ class Index implements SearchIndex {
     await this.settled();
     if (text !== undefined) return this.extract(path, text).links.map(({ target }) => ({ target, path: this.graph.resolve(target, path) }));
     return [...this.graph.linksOf(path)];
+  }
+  async allLinks() {
+    await this.settled();
+    return [...this.graph.all].flatMap(({ path: from }) => [...new Set(this.graph.linksOf(from).flatMap((link) => link.path ?? []))].map((to) => ({ from, to })));
   }
   async brokenLinks() {
     await this.settled();

@@ -16,7 +16,7 @@
 /* 머리 */
 .dd-outline-header {
   flex: none;
-  padding: var(--dd-space-3) var(--dd-space-4) var(--dd-space-2);
+  padding: var(--dd-space-3) var(--dd-space-6) var(--dd-space-2);
   border-bottom: 1px solid var(--dd-border);
 }
 
@@ -98,7 +98,7 @@
   position: relative;
   min-height: 100%;
   box-sizing: border-box;
-  padding: var(--dd-space-2) var(--dd-space-4) var(--dd-space-6) var(--dd-space-2);
+  padding: var(--dd-space-3) var(--dd-space-6) var(--dd-space-6) var(--dd-space-5);
   outline: none;
 }
 

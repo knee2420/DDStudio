@@ -8,6 +8,9 @@
   color: var(--dd-muted);
   text-align: start;
 }
+:is(.dd-toc, .dd-doc-outline) button[aria-current] {
+  color: var(--dd-accent);
+}
 .dd-toc-empty {
   color: var(--dd-muted);
 }

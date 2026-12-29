@@ -2,11 +2,15 @@ import type { Uri } from 'contracts';
 import { useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { parentOf } from '../../../../base/common/path';
+import type { DocumentLayerProps } from '../../../../editor/browser/documentLayers';
 import { documentName } from '../../../../editor/common/linkResolver';
 import { isOutline } from '../../../../editor/common/editorRegistry';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { errorTitle } from '../../../../platform/notification/common/notification';
+import { MARKDOWN_DRAG_TYPE } from '../../../../editor/browser/documentDrops';
+import { IDocumentIndex } from '../../../services/files/common/documentIndex';
+import { linkToDocument } from '../../../services/files/common/documentLinks';
 import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
 import { ISearchIndexService, type BrokenLinks, type DocumentLinks } from '../../../services/searchIndex/common/searchIndex';
 
@@ -90,8 +94,9 @@ function Links({ links: { from, to } }: { links: DocumentLinks }) {
 
 function OpenButton({ uri }: { uri: Uri }) {
   const commands = useService(ICommandService);
+  const documents = useService(IDocumentIndex);
   return (
-    <button type="button" className="app-link-name" title={uri} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
+    <button type="button" className="app-link-name" title={uri} draggable onDragStart={({ dataTransfer }) => dataTransfer.setData(MARKDOWN_DRAG_TYPE, linkToDocument(documents, uri))} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
       {documentName(uri)} <small>{parentOf(uri)}</small>
     </button>
   );
@@ -112,4 +117,16 @@ function AllBroken() {
       ))}
     </details>
   );
+}
+
+/** 글 끝의 「이 문서를 이은 문서」. 아웃라인은 오른쪽 「연결」 칸에서 보고, 없으면 자리도 없다 */
+export function LinksToHere({ model: { uri } }: DocumentLayerProps) {
+  if (isOutline(uri)) return null;
+  return <DocumentLinksToHere uri={uri} />;
+}
+
+function DocumentLinksToHere({ uri }: { uri: Uri }) {
+  const { value } = useAsked((index) => index.linksOf(uri), uri);
+  if (!value || value.from.length === 0) return null;
+  return <section className="app-links-end" aria-label="글 끝의 이 문서를 이은 문서"><h4>이 문서를 이은 문서</h4>{value.from.map((each) => <OpenButton key={each.uri} uri={each.uri} />)}</section>;
 }

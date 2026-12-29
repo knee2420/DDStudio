@@ -7,6 +7,7 @@ import { SlotsContext, useConversationState } from './context';
 import { Markdown } from './Markdown';
 import { AssistantActions, UserActions } from './MessageActions';
 import { useMessages } from './messages';
+import { ReplyBlocks } from './ReplyBlocks';
 import { ToolStatus } from './ToolStatus';
 
 /** 일하는 중에 사람이 전한 말 */
@@ -118,7 +119,7 @@ export function AssistantMessage({ id }: { id: string }) {
   const isThinking = isRunning && message.parts.at(-1)?.type === 'reasoning';
   return (
     <MessagePrimitive.Root className="agent-message" data-role="assistant">
-      <Parts markdown thinking={isThinking} />
+      <ReplyBlocks message={message}><Parts markdown thinking={isThinking} /></ReplyBlocks>
       {message?.end === 'cancelled' && <span className="agent-note">{m.cancelled}</span>}
       {message?.end === 'failed' && (
         <span className="agent-error" role="alert">
@@ -127,7 +128,7 @@ export function AssistantMessage({ id }: { id: string }) {
         </span>
       )}
       {message?.end && renderReplyFooter?.(message)}
-      {message?.end && <AssistantActions />}
+      {message?.end && <AssistantActions message={message} />}
     </MessagePrimitive.Root>
   );
 }

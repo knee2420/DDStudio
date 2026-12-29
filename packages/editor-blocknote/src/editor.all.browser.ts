@@ -3,11 +3,14 @@ import type { EditorServices } from './common/services';
 import { calloutView } from './contrib/callout/browser/contribution';
 import { columnsView } from './contrib/columns/browser/contribution';
 import { documentEmbedView } from './contrib/documentEmbed/browser/contribution';
+import { foldView } from './contrib/fold/browser/contribution';
 import { footnoteView } from './contrib/footnote/browser/contribution';
 import { hashtagView } from './contrib/hashtag/browser/contribution';
+import { inlineSuggestionView } from './contrib/inlineSuggestion/browser/contribution';
 import { markerView } from './contrib/marker/browser/contribution';
 import { mediaView } from './contrib/media/browser/contribution';
 import { mentionView } from './contrib/mention/browser/contribution';
+import { notationView } from './contrib/notation/browser/contribution';
 import { suggestionsView } from './contrib/suggestions/browser/contribution';
 import { syncedBlockView } from './contrib/syncedBlock/browser/contribution';
 import { tableOfContentsView } from './contrib/tableOfContents/browser/contribution';
@@ -30,8 +33,11 @@ const viewContributions: ViewContribution[] = [
   columnsView,
   suggestionsView,
   markerView,
+  inlineSuggestionView,
   wikilinkView,
   hashtagView,
+  notationView,
+  foldView,
 ];
 
 /** 문서 안에 넣은 문서를 몇 겹까지 펼칠지 */

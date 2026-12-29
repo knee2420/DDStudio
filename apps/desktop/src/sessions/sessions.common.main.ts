@@ -4,8 +4,17 @@ import './services/asks/browser/askService';
 import './services/agentBackends/browser/agentBackendsService';
 
 import './services/contextSources/browser/contextSourcesService';
+import './services/materials/browser/materialService';
 
 import './contrib/chat/browser/chat.contribution';
+import './contrib/inlineWriting/browser/inlineWriting.contribution';
+import './contrib/comments/browser/comments.contribution';
+import './contrib/sectionNotes/browser/sectionNotes.contribution';
+import './contrib/sendTo/browser/sendTo.contribution';
+import './contrib/replyRating/browser/replyRating.contribution';
+import './contrib/reader/browser/reader.contribution';
+import './contrib/proofing/browser/proofing.contribution';
+import './contrib/contextSources/browser/library.contribution';
 import './contrib/contextSources/browser/tabs.contribution';
 import './contrib/contextSources/browser/resources.contribution';
 import './contrib/contextSources/browser/web.contribution';
@@ -16,4 +25,5 @@ import './contrib/asks/browser/asks.contribution';
 import './contrib/plan/browser/plan.contribution';
 import './contrib/activity/browser/activity.contribution';
 import './contrib/evaluation/browser/evaluation.contribution';
+import './contrib/templateWriting/browser/templateWriting.contribution';
 import './contrib/analysis/browser/analysis.contribution';

@@ -15,6 +15,18 @@ export function applyOperations(uri: Uri, text: string, operations: readonly Edi
   return isOutline(uri) ? applyToOutline(text, operations) : applyToText(uri, text, operations);
 }
 
+/** 이 불릿의 맨 아래 하위로 넣는다. 불릿이 없으면 문서 끝에 */
+export function insertUnder(text: string, nodeId: string | null, content: string): string {
+  const parsed = parseOutline(text);
+  if (!parsed.success) throw invalid('아웃라인으로 읽을 수 없는 파일입니다');
+  const tree = treeToFlat(parsed.document.rootNodes);
+  const parent = (nodeId === null ? undefined : tree.nodes.get(nodeId)) ?? tree.nodes.get('root')!;
+  const last = parent.childIds.at(-1);
+  const outcome = applyPatch(tree, [{ op: 'insert_after', targetId: last ?? parent.id, items: toNodeInputs(parseOutlineToNodes(content)), inside: last === undefined }]);
+  if (!outcome.results[0]?.ok) throw changed(outcome.results[0]?.error ?? '넣지 못했습니다');
+  return serializeOutline({ ...parsed.document, rootNodes: flatToTree(outcome.tree) });
+}
+
 function nthIndex(text: string, wanted: string, nth: number): number {
   let at = -1;
   for (let count = 0; count < nth; count += 1) {

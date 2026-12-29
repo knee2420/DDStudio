@@ -11,12 +11,15 @@ import { IAgentRelay, IWindowChannel } from '../../ipc/common/channels';
 import { ContractPeer, type IpcMessage } from '../../ipc/common/ipc';
 import { IJobHostService } from '../../jobs/common/jobs';
 import { ILogService } from '../../log/common/log';
+import { ITaskPipeline } from '../../pipeline/common/taskPipeline';
+import { AnswerQuestion, AskModel } from '../../quickAsk/common/quickAsk';
 import { IUtilityProcess } from '../../utilityProcess/node/utilityProcess';
 import { AppendTrace, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, NotifyAgent, ReportUse } from '../common/hostProtocol';
 import { AGENT_MESSAGE, type AgentEnvelope } from './agentHostWorker';
 
 /** 로그인 창을 띄우는 에이전트도 있어 넉넉히 기다린다 */
 const CHECK_TIMEOUT = 60_000;
+const ANSWER_TIMEOUT = 110_000;
 
 /**
  * agent 본체를 띄우고 말을 전한다. 처음 맡길 때 띄우므로 앱은 늦게 켜지지 않는다.
@@ -41,6 +44,7 @@ class AgentHostStarter extends Disposable {
     window: IWindowChannel,
     log: ILogService,
     traces: IAgentTraceHostService,
+    pipeline: ITaskPipeline,
   ) {
     super();
     this.process = createProcessHost({ launch: processes.launcher('agentHost'), startTimeoutMs: 30_000, requestTimeoutMs: 30_000 });
@@ -88,6 +92,16 @@ class AgentHostStarter extends Disposable {
       }),
     );
     this.register(
+      window.handle(AskModel, async ({ feature, ...question }, { signal }) => {
+        await pipeline.enter({ feature });
+        const launch = await backends.current();
+        if (!launch) throw new AppError('needs_login', '에이전트가 아직 연결되지 않았습니다', { hint: '에이전트 설정에서 연결을 골라 주세요' });
+        const { answer } = await peer.call(AnswerQuestion, { launch, ...question }, { signal, timeoutMs: ANSWER_TIMEOUT });
+        void backends.count(launch.backendId, answer).catch(onUnexpectedError);
+        return { text: answer.text };
+      }),
+    );
+    this.register(
       jobs.onDidChange(({ job, owner }) => {
         // 하는 중의 잦은 바뀜으로는 깨우지 않는다
         if (owner && this.connected && (job.needs !== null || !['queued', 'running'].includes(job.status))) peer.notify(NotifyAgent, { ...owner, job });
@@ -117,4 +131,4 @@ class AgentHostStarter extends Disposable {
     this.relay.send({ type: 'response', id, error: error.toShape() });
   }
 }
-hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService]);
+hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService, ITaskPipeline]);

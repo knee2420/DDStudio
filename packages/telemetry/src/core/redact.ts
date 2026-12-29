@@ -41,6 +41,12 @@ export function redact({ allow, messages = 'mask' }: RedactOptions = {}): Proces
   return (record): TelemetryRecord => {
     const attributes = attributesOf(record.attributes);
     if (record.kind === 'metric' || record.kind === 'usage') return { ...record, attributes };
+    if (record.kind === 'incident') {
+      return { ...record, name: text(record.name), attributes, topContributors: record.topContributors.map((item) => ({ ...item, name: maskText(item.name) })) };
+    }
+    if (record.kind === 'profile') {
+      return { ...record, name: maskText(record.name), attributes, path: maskText(record.path) };
+    }
     const error = record.error && { type: record.error.type, message: text(record.error.message), stack: messages === 'drop' || record.error.stack === null ? null : maskText(record.error.stack) };
     if (record.kind === 'log') return { ...record, name: text(record.name), attributes, error };
     return { ...record, name: maskText(record.name), attributes, error, events: record.events.map((event) => ({ ...event, name: maskText(event.name), attributes: attributesOf(event.attributes) })) };

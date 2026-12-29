@@ -7,7 +7,7 @@ import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import type { FileMove } from '../../files/common/fileService';
 import {
-  FixLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, IndexStatusChanged, ISearchIndexService, LinksChanged, PlanLinkFixes, RebuildIndex, SearchFiles,
+  FixLinks, GetAllLinks, GetBrokenLinks, GetDocumentLinks, GetIndexStatus, GetTags, IndexStatusChanged, ISearchIndexService, LinksChanged, PlanLinkFixes, QueryFiles, RebuildIndex, SearchFiles,
   type BrokenLinks, type DocumentLinks, type FoundText, type IndexStatus, type LinkFix,
 } from '../common/searchIndex';
 
@@ -31,8 +31,17 @@ class SearchIndexService extends Disposable implements ISearchIndexService {
   search(query: { text: string; matchCase: boolean }, signal?: AbortSignal): Promise<FoundText> {
     return this.channel.call(SearchFiles, query, { signal });
   }
+  query(query: { text: string; matchCase: boolean }, signal?: AbortSignal): Promise<FoundText> {
+    return this.channel.call(QueryFiles, query, { signal });
+  }
+  async tags() {
+    return (await this.channel.call(GetTags, {})).tags;
+  }
   async linksOf(uri: Uri): Promise<DocumentLinks> {
     return (await this.channel.call(GetDocumentLinks, { uri })).links;
+  }
+  async allLinks() {
+    return (await this.channel.call(GetAllLinks, {})).links;
   }
   async brokenLinks(): Promise<BrokenLinks> {
     return (await this.channel.call(GetBrokenLinks, {})).broken;

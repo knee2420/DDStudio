@@ -1,10 +1,12 @@
 import type { FileChange, FileEntry, Uri } from 'contracts';
 import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
-import { CreateFolder, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
+import { CopyFile, CreateFolder, ImportFile, ListFileTimes, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
+import { ISettingsService } from '../../../../platform/settings/common/settings';
+import { ATTACHMENT_FOLDERS, AttachmentSetting } from '../common/attachments';
 import { IFileService, type FileMove, type MoveParticipant } from '../common/fileService';
 
 class FileService extends Disposable implements IFileService {
@@ -17,7 +19,10 @@ class FileService extends Disposable implements IFileService {
   private readonly participants = new Set<(uris: readonly Uri[]) => Promise<void>>();
   private readonly moving = new Set<MoveParticipant>();
 
-  constructor(private readonly channel: IContractChannel) {
+  constructor(
+    private readonly channel: IContractChannel,
+    private readonly settings: ISettingsService,
+  ) {
     super();
     this.register(channel.on(FilesChanged, ({ changes }) => this.changed.fire(changes)));
   }
@@ -48,7 +53,18 @@ class FileService extends Disposable implements IFileService {
     return this.channel.call(WriteFile, { uri, content, version });
   }
   async saveAttachment(document: Uri, name: string, bytes: Uint8Array): Promise<Uri> {
-    return (await this.channel.call(SaveAttachment, { document, name, bytes })).uri;
+    return (await this.channel.call(SaveAttachment, { document, name, bytes, folder: ATTACHMENT_FOLDERS[this.settings.observe(AttachmentSetting).get()] })).uri;
+  }
+  async times(uri: Uri): Promise<ReadonlyMap<Uri, { modifiedAt: number; createdAt: number }>> {
+    return new Map((await this.channel.call(ListFileTimes, { uri })).times.map((time) => [time.uri, time]));
+  }
+  async copy(from: Uri, to: Uri): Promise<void> {
+    // 쓰던 글까지 담기게 먼저 저장한다
+    await this.prepare([from]);
+    await this.channel.call(CopyFile, { from, to });
+  }
+  async importFile(folder: Uri, name: string, bytes: Uint8Array): Promise<Uri> {
+    return (await this.channel.call(ImportFile, { folder, name, bytes })).uri;
   }
   async createFolder(uri: Uri): Promise<void> {
     await this.channel.call(CreateFolder, { uri });
@@ -76,4 +92,4 @@ class FileService extends Disposable implements IFileService {
     for (const participant of this.participants) await participant(uris);
   }
 }
-registerSingleton(IFileService, FileService, [IWorkbenchChannel]);
+registerSingleton(IFileService, FileService, [IWorkbenchChannel, ISettingsService]);

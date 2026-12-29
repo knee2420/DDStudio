@@ -20,6 +20,8 @@ await index.open();
 | 하고 싶은 것 | 쓰는 것 |
 |---|---|
 | 본문에서 찾기 | `search({ text, matchCase, limit, accepts, texts })` |
+| 찾기 칸에 적은 말로 찾기 | `query({ text })`. 낱말은 모두 든 글만, `-뺄말`, `"그대로"`, `tag:` `path:` `file:` |
+| 쓰인 태그 | `tags()` |
 | 이 글을 이은 글, 이 글이 이은 글 | `backlinks(path)`, `links(path)` |
 | 끊긴 링크, 태그 | `brokenLinks()`, `tagged(tag)` |
 | 바뀐 파일 다시 보기 | `refresh(paths)` |

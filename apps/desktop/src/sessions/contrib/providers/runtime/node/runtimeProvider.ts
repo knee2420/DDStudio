@@ -1,6 +1,7 @@
 import { compactHistory, createAgentRuntime, createPackLoader, defineTool, type AgentProvider as RuntimeProvider, type HistoryTurn, type ToolDefinition } from 'agent-runtime';
 import type { AgentId, AgentInfo, Brief, CommandInfo, Limits } from 'contracts';
 import { BUILTIN_HARNESS_PACKS } from 'harness-packs';
+import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import type { BackendLaunch, BackendMeter, BackendReport } from '../../../../../platform/agentBackends/common/agentBackends';
@@ -8,6 +9,7 @@ import { costOf } from '../../../../../platform/agentBackends/common/usage';
 import type { AgentProvider, AgentTask } from '../../../../../platform/agentHost/common/agentProvider';
 import { MAIN_AGENT } from '../../../../../platform/agentHost/node/agentHost';
 import type { InstructionPart } from '../../../../../platform/agentTrace/common/agentTrace';
+import type { QuickAnswer } from '../../../../../platform/quickAsk/common/quickAsk';
 import { AppError } from '../../../../../platform/ipc/common/appError';
 import { LimitGuard } from '../common/limitGuard';
 import { ADAPTER_COMMANDS } from '../../../../services/tasks/common/tasks';
@@ -25,7 +27,8 @@ const packs = createPackLoader(BUILTIN_HARNESS_PACKS);
 
 export interface OpenContext {
   readonly launch: BackendLaunch;
-  readonly task: AgentTask;
+  /** 짧은 물음이면 null. 사람에게 허락을 물을 수 없다 */
+  readonly task: AgentTask | null;
   /** 남은 양과 대화가 차지한 크기 */
   report(found: { meters?: readonly BackendMeter[]; context?: { used: number; size: number } }): void;
   /** 사람의 답을 기다리는 동안 */
@@ -43,6 +46,29 @@ export function createRuntimeAgentProvider({ id, open, inspect }: RuntimeAgentPr
   return {
     id,
     run: (task) => new RuntimeTask(task, open).run(),
+    async answer(launch, { instruction, prompt }, signal) {
+      const provider = open({ launch, task: null, report: () => undefined, whileHuman: (work) => work() });
+      const run = createAgentRuntime({ providers: [provider], approve: async () => false }).run({ providerId: provider.id, sessionId: randomUUID(), prompt, history: [], instruction, tools: [], model: launch.model ?? undefined, maxModelCalls: 1 });
+      const cancel = () => run.cancel();
+      signal.addEventListener('abort', cancel, { once: true });
+      if (signal.aborted) cancel();
+      const startedAt = Date.now();
+      const answer: Omit<QuickAnswer, 'durationMs'> = { text: '', tokens: null, cost: null };
+      try {
+        for await (const event of run.events) {
+          if (event.type === 'text') answer.text += event.delta;
+          else if (event.type === 'error') throw toAppError(event.code, event.message, launch.secret);
+          else if (event.type === 'usage') {
+            answer.tokens = { input: event.usage.input, output: event.usage.output, cached: event.usage.cached ?? 0, reasoning: event.usage.reasoning ?? 0 };
+            answer.cost = event.cost ?? costOf(answer.tokens, launch.price);
+          }
+        }
+        if (signal.aborted) throw new AppError('cancelled', '멈췄습니다');
+        return { ...answer, durationMs: Date.now() - startedAt };
+      } finally {
+        signal.removeEventListener('abort', cancel);
+      }
+    },
     async inspect(launch, signal) {
       try {
         return await inspect(launch, signal);

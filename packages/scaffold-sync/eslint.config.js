@@ -1,0 +1,11 @@
+import { packageBoundaries } from 'dev-book/eslint';
+
+// 화면과 본체, 하네스가 함께 쓰므로 외부 모듈도 Node 모듈도 쓰지 않는다.
+export default packageBoundaries({
+  root: import.meta.dirname,
+  layers: {
+    contract: { path: 'src/contract' },
+    core: { path: 'src/core', uses: ['contract'] },
+  },
+  entries: { index: { path: 'src/index.ts', uses: ['contract', 'core'] } },
+});

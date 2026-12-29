@@ -130,3 +130,42 @@ describe('통로 재기', () => {
     expect([path([]), path(['--telemetry']), path([], { ELECTRON_RENDERER_URL: 'http://localhost:5173' })]).toEqual([null, join('/data', 'telemetry'), join('/data', 'telemetry')]);
   });
 });
+
+describe('성능 개편 체계 (신규 파트 · 블랙박스 · 프로파일 · 스냅샷)', () => {
+  it('render · process · storage · features · incidents 파트를 O(1) 라우팅해 저장한다', async () => {
+    host.service.metric('render.fps', 59, 'fps');
+    host.service.metric('process.cpu', 18, '%');
+    host.service.measure('storage.record.list', () => 1);
+    host.service.measure('features.noteGraph.build', { attributes: { nodes: 120 } }, () => 1);
+    host.service.incident({ name: 'budget.frame.drop', severity: 'warn', category: 'frame', value: 28, threshold: 45, unit: 'fps' });
+    await host.dispose();
+
+    expect(names('render')).toEqual(['render.fps']);
+    expect(names('process')).toEqual(['process.cpu']);
+    expect(names('storage')).toEqual(['storage.record.list']);
+    expect(names('features')).toEqual(['features.noteGraph.build']);
+    expect(names('incidents')).toEqual(['budget.frame.drop']);
+  });
+
+  it('30초 블랙박스 덤프, V8 CPU 프로파일 채집, 프로세스 스냅샷이 정상 동작한다', async () => {
+    const customHost = createTelemetryHost({
+      folder,
+      attributes: { commit: 'abc', run: 'r2', build: 'dev' },
+      readProcesses: () => [{ type: 'Browser', pid: 100, cpuPercent: 4.5, memoryMB: 180 }],
+    });
+    customHost.service.measure('features.export.run', () => 1);
+    const snap = customHost.processSnapshot();
+    expect(snap.processes).toEqual([{ type: 'Browser', pid: 100, cpuPercent: 4.5, memoryMB: 180 }]);
+    expect(snap.mainRssMB).toBeGreaterThan(0);
+
+    const dumped = await customHost.dump('verify');
+    expect(existsSync(dumped.path)).toBe(true);
+    expect(dumped.bytes).toBeGreaterThan(50);
+
+    const cpu = await customHost.captureProfile(30);
+    expect(existsSync(cpu.path)).toBe(true);
+    expect(cpu.bytes).toBeGreaterThan(50);
+
+    await customHost.dispose();
+  });
+});

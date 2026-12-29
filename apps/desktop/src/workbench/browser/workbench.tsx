@@ -1,21 +1,28 @@
 import './workbench.css';
+import { Kbd } from 'design-kit/core/display/kbd';
 import { Button } from 'design-kit/core/inputs/button';
-import { StrictMode, useEffect, useMemo, type ComponentProps } from 'react';
+import { Profiler, StrictMode, useEffect, useMemo, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { WorkspaceShell, type ActivityBarItem, type TabAccent } from 'workspace-layout/react';
 import { useObservable } from '../../base/browser/useObservable';
+import { getPaletteActions } from '../../platform/actions/common/actions';
 import { ICommandService } from '../../platform/commands/common/commands';
 import { ServiceProvider, useService, useServices } from '../../platform/instantiation/browser/serviceContext';
 import type { IInstantiationService } from '../../platform/instantiation/common/instantiation';
+import { keysLabel } from '../../platform/keybinding/common/keybinding';
 import { product } from '../../platform/product/common/product';
 import { ISettingsService } from '../../platform/settings/common/settings';
+import { ITelemetryService } from '../../platform/telemetry/common/telemetry';
 import { getPanels, getViews, type PanelDescriptor } from '../common/views';
 import { ITabDecorationsService } from '../services/tabDecorations/common/tabDecorations';
 import { IWorkspaceService, ManageWorkspaces, OpenWorkspace } from '../services/workspace/common/workspace';
 import { ThemeSetting } from './actions/layoutActions';
 import { Icon } from './icons';
 import { ILayoutService } from './layout';
+import { isMac } from './menuItems';
+import { findTabDrop, type TabDropPlace } from '../common/tabDrops';
 import { getOverlays } from './overlays';
+import { UpgradeDialog } from './parts/dialogs/upgradeDialog';
 import { ConfirmDialog } from './parts/dialogs/confirmDialog';
 import { Notifications } from './parts/notifications/toast';
 import { RightSidebar } from './parts/sidebar/rightSidebar';
@@ -56,6 +63,7 @@ function useTheme(): void {
 function Shell() {
   const layout = useService(ILayoutService);
   const commands = useService(ICommandService);
+  const telemetry = useService(ITelemetryService);
   const tabDecorations = useObservable(useService(ITabDecorationsService).decorations);
   const services = useServices();
   const components = useMemo(() => Object.fromEntries(getPanels().map((panel) => [panel.type, toDockPanel(panel)])), []);
@@ -75,6 +83,7 @@ function Shell() {
     [layout],
   );
   useEffect(() => void services.get(IWorkspaceService).restore(), [services]);
+  const externalDrop = useMemo(() => ({ accepts: (data: DataTransfer) => findTabDrop(data) !== undefined, onDrop: (data: DataTransfer, to: TabDropPlace) => { const found = findTabDrop(data); if (found) void found.open(services, data.getData(found.type), to); } }), [services]);
   return (
     <WorkspaceShell
       className="app-shell"
@@ -88,16 +97,38 @@ function Shell() {
       leftSidebarFooter={<WorkspaceProfile />}
       leftSidebarContent={(id) => {
         const View = getViews('left').find((view) => view.id === id)?.component;
-        return View ? <View /> : null;
+        return View ? (
+          <Profiler id={`workbench.left.${id}`} onRender={telemetry.onReactRender}>
+            <View />
+          </Profiler>
+        ) : null;
       }}
       rightSidebarTitle="작업"
-      rightSidebarContent={<RightSidebar />}
+      rightSidebarContent={
+        <Profiler id="workbench.rightSidebar" onRender={telemetry.onReactRender}>
+          <RightSidebar />
+        </Profiler>
+      }
       onReady={(handle) => layout.attach(handle)}
+      emptyContent={<EmptyTabs />}
+      externalDrop={externalDrop}
       onCommandPaletteOpen={() => commands.run(ShowCommands)}
       tabAccents={tabAccents}
     />
   );
 }
+
+/** 열린 탭이 없을 때 */
+function EmptyTabs() {
+  const commands = useService(ICommandService);
+  const actions = getPaletteActions().filter(({ id }) => EMPTY_ACTIONS.includes(id)).sort((a, b) => EMPTY_ACTIONS.indexOf(a.id) - EMPTY_ACTIONS.indexOf(b.id));
+  return (
+    <div className="app-empty-tabs" role="group" aria-label="열린 탭이 없습니다">
+      {actions.map(({ id, title, icon, keybinding }) => <Button key={id} variant="ghost" onClick={() => commands.runById(id)}><Icon name={icon ?? 'arrow-right'} /> {title}{keybinding && <Kbd>{keysLabel(keybinding, isMac)}</Kbd>}</Button>)}
+    </div>
+  );
+}
+const EMPTY_ACTIONS = ['files.newDocument', 'files.newOutline', 'palette.showFiles', 'palette.showCommands', 'tab.reopen'];
 
 /** 작업 폴더가 없을 때 */
 function Welcome() {
@@ -130,6 +161,7 @@ function Workbench() {
       <Shell />
       <Welcome />
       <ConfirmDialog />
+      <UpgradeDialog />
       {getOverlays().map(({ id, component: Overlay }) => <Overlay key={id} />)}
     </Notifications>
   );

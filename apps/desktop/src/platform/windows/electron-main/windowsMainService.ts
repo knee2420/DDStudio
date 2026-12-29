@@ -5,6 +5,7 @@ import type { IpcMainService } from '../../ipc/electron-main/ipcMainService';
 import type { LifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService';
 import type { ILogService } from '../../log/common/log';
 import { product } from '../../product/common/product';
+import { guardWebviews } from '../../webview/electron-main/webviewGuard';
 import { APP_FLOW, TELEMETRY_PARAM, type ITelemetryService } from '../../telemetry/common/telemetry';
 
 export interface WindowOptions {
@@ -24,6 +25,7 @@ export class WindowsMainService extends Disposable {
     private readonly environment: IEnvironmentService,
     private readonly log: ILogService,
     private readonly telemetry: ITelemetryService,
+    private readonly canShowWeb: () => boolean,
   ) {
     super();
   }
@@ -43,7 +45,7 @@ export class WindowsMainService extends Disposable {
       title: product.nameLong,
       show: false,
       autoHideMenuBar: true,
-      webPreferences: { preload: this.options.preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: !this.environment.headless, offscreen: this.environment.headless },
+      webPreferences: { preload: this.options.preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, webviewTag: true, backgroundThrottling: !this.environment.headless, offscreen: this.environment.headless },
     });
     this.window = window;
     if (process.platform !== 'darwin') window.removeMenu();
@@ -61,6 +63,7 @@ export class WindowsMainService extends Disposable {
       return { action: 'deny' };
     });
     webContents.on('will-navigate', (event) => event.preventDefault());
+    guardWebviews(webContents, this.canShowWeb);
     webContents.on('render-process-gone', (_, details) => {
       this.log.error(`화면이 멈췄습니다: ${details.reason}`);
       if (details.reason !== 'clean-exit') window.reload();

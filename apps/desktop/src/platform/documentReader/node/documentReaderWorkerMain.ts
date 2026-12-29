@@ -1,5 +1,6 @@
 import { serveProcess } from 'process-host/worker';
 import type { ReadableFile } from '../common/documentReader';
+import { AppError } from '../../ipc/common/appError';
 import { withShape } from '../../ipc/node/workerError';
 import { FileCache } from './openFile';
 
@@ -15,6 +16,11 @@ serveProcess(
           read.push({ page, pieces: await opened.pieces(page) });
         }
         return read;
+      }),
+    readText: ({ file }: { file: ReadableFile }) =>
+      files.use(file, async (opened) => {
+        if (!opened.text) throw new AppError('invalid', '쪽이 있는 자료입니다');
+        return opened.text();
       }),
     pageImage: ({ file, page, width }: { file: ReadableFile; page: number; width: number }) => files.use(file, (opened) => opened.pageImage(page, width)),
   }),

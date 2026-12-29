@@ -11,6 +11,7 @@ const isWorking = ({ status }: AgentInfo) => status === 'working' || status === 
 registerAgentTool({
   id: 'agent.spawn',
   title: '보조에게 맡기기',
+  feature: 'ai.parallel',
   description: `따로 읽고 결론만 받아도 되는 일을 맡긴다. 보조는 앞의 이야기를 모르니 brief에 모두 적는다. 돌려받은 agentId로 보조를 돌리고, 끝나면 agent.finish로 알린다. 보조는 문서를 고치지 못하고 다른 보조를 부르지 못한다. 한 번에 ${MAX_WORKING}명까지`,
   input: { name: z.string().min(1), kind: z.string().default('general'), brief: Brief },
   output: { agent: AgentInfo },

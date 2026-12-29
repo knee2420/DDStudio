@@ -1,0 +1,33 @@
+.dd-folded-away {
+  display: none !important;
+}
+.dd-fold {
+  position: absolute;
+  inset-inline-start: -18px;
+  width: 16px;
+  height: 1lh;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.dd-fold::before {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: auto;
+  border: solid var(--dd-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.dd-fold[data-folded]::before {
+  transform: rotate(-45deg);
+}
+.bn-block-content:hover > .dd-fold,
+.bn-block-content:hover .dd-fold,
+.dd-fold:focus-visible,
+.dd-fold[data-folded] {
+  opacity: 1;
+}

@@ -7,6 +7,9 @@ import { IDocumentCaptureService } from '../../platform/capture/common/capture';
 import { DocumentCaptureMainService } from '../../platform/capture/electron-main/captureMainService';
 import { IEnvironmentService } from '../../platform/environment/common/environment';
 import { EnvironmentService } from '../../platform/environment/node/environmentService';
+import { IEntitlementHostService } from '../../platform/entitlement/common/entitlement';
+import { IDocumentPrinter } from '../../platform/export/common/documentPrinter';
+import { DocumentPrinterMainService } from '../../platform/export/electron-main/documentPrinterMainService';
 import { IFileHostService } from '../../platform/files/node/fileService';
 import { hostContributions } from '../../platform/instantiation/common/contributions';
 import { getSingletonServices } from '../../platform/instantiation/common/extensions';
@@ -24,7 +27,8 @@ import { ISecretStorage } from '../../platform/secrets/common/secrets';
 import { SecretStorageMainService } from '../../platform/secrets/electron-main/secretStorageMainService';
 import { IDatabase } from '../../platform/storage/common/storage';
 import { openDatabase } from '../../platform/storage/node/databaseService';
-import { APP_FLOW, AppendTelemetry, AppShown, createIpcMeter, ITelemetryService, NoTelemetry } from '../../platform/telemetry/common/telemetry';
+import { setStorageTelemetry } from '../../platform/storage/node/recordStore';
+import { APP_FLOW, AppendTelemetry, AppShown, CaptureCpuProfile, createIpcMeter, DumpTelemetry, GetProcessSnapshot, ITelemetryService, NoTelemetry } from '../../platform/telemetry/common/telemetry';
 import type { TelemetryHost } from '../../platform/telemetry/node/telemetryHostService';
 import { IUtilityProcess } from '../../platform/utilityProcess/node/utilityProcess';
 import { UtilityProcessMainService } from '../../platform/utilityProcess/electron-main/utilityProcessMainService';
@@ -39,10 +43,11 @@ export class Application {
   private telemetryHost: TelemetryHost | undefined;
 
   async start(): Promise<void> {
-    const environment = new EnvironmentService(app.getPath('userData'), process.argv, process.env);
+    const environment = new EnvironmentService(app.getPath('userData'), process.argv, process.env, app.isPackaged);
     const log = new FileLogService(environment.logPath);
     const startedAt = Date.now();
     const telemetry = await this.startTelemetry(environment.telemetryPath);
+    setStorageTelemetry(telemetry);
     const unexpected = (error: unknown) => {
       log.error('받는 곳이 없는 실패', error);
       telemetry.log.error('받는 곳이 없는 실패', error);
@@ -73,6 +78,18 @@ export class Application {
     const ipc = this.store.add(new IpcMainService(createIpcMeter(telemetry)));
     ipc.on(AppendTelemetry, ({ records }) => this.telemetryHost?.receive(records));
     ipc.on(AppShown, () => telemetry.flows.finish(APP_FLOW));
+    ipc.handle(DumpTelemetry, async ({ reason, rendererBundle }) => {
+      if (!this.telemetryHost) return { path: '', bytes: 0, incidents: 0 };
+      return this.telemetryHost.dump(reason, rendererBundle);
+    });
+    ipc.handle(CaptureCpuProfile, async ({ durationMs }) => {
+      if (!this.telemetryHost) return { path: '', durationMs: 0, bytes: 0 };
+      return this.telemetryHost.captureProfile(durationMs);
+    });
+    ipc.handle(GetProcessSnapshot, () => {
+      if (!this.telemetryHost) return { processes: [], mainHeapMB: 0, mainRssMB: 0, recentIncidents: 0 };
+      return this.telemetryHost.processSnapshot();
+    });
     const preparing = opening.start('app.services');
     const services = this.store.add(
       new InstantiationService(getSingletonServices(), [
@@ -85,6 +102,7 @@ export class Application {
         [INativeHost, new NativeHostMainService()],
         [ISecretStorage, new SecretStorageMainService(environment.secretsPath, log)],
         [IDocumentCaptureService, this.store.add(new DocumentCaptureMainService(pageUrl('capture/capture.html')))],
+        [IDocumentPrinter, new DocumentPrinterMainService()],
         [IUtilityProcess, new UtilityProcessMainService(__dirname)],
       ]),
     );
@@ -106,6 +124,7 @@ export class Application {
         environment,
         log,
         telemetry,
+        () => services.get(IEntitlementHostService).has('webViewer'),
       ),
     );
     this.windows.open();
@@ -118,6 +137,14 @@ export class Application {
     this.telemetryHost = createTelemetryHost({
       folder,
       attributes: { commit: process.env.DDSTUDIO_COMMIT ?? 'unknown', run: Date.now().toString(36), build: process.env['ELECTRON_RENDERER_URL'] ? 'dev' : 'built' },
+      readProcesses: () =>
+        app.getAppMetrics().map((metric) => ({
+          type: metric.type,
+          pid: metric.pid,
+          cpuPercent: metric.cpu.percentCPUUsage,
+          memoryMB: metric.memory.workingSetSize / 1024,
+        })),
+      processSampleMs: 5000,
     });
     return this.telemetryHost.service;
   }

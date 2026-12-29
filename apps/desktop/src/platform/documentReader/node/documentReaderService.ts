@@ -22,6 +22,9 @@ class DocumentReader extends Disposable implements IDocumentReader {
   readPieces(file: ReadableFile, pages: readonly number[], signal?: AbortSignal): Promise<{ page: number; pieces: RawPiece[] }[]> {
     return this.run('readPieces', { file, pages }, signal);
   }
+  readText(file: ReadableFile, signal?: AbortSignal): Promise<string> {
+    return this.run('readText', { file }, signal);
+  }
   async pageImage(file: ReadableFile, page: number, width: number, signal?: AbortSignal): Promise<Uint8Array> {
     return new Uint8Array(await this.run<Uint8Array>('pageImage', { file, page, width }, signal));
   }

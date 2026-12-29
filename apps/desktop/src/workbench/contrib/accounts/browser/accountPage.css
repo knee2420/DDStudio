@@ -1,0 +1,18 @@
+.app-account-page {
+  display: grid;
+  gap: var(--dd-space-4);
+  padding: var(--dd-space-5);
+}
+.app-account-page h2,
+.app-account-page p {
+  margin: 0;
+}
+.app-account-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-account-page small {
+  color: var(--dd-muted);
+}

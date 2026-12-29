@@ -8,8 +8,8 @@ export interface DocumentLayerProps {
 }
 export interface DocumentLayer {
   id: string;
-  /** top: 글 위의 막대, over: 글 위에 겹침, edge: 스크롤 옆 */
-  place: 'top' | 'over' | 'edge';
+  /** top: 글 위의 막대, over: 글 위에 겹침, end: 글 끝 아래, edge: 스크롤 옆 */
+  place: 'top' | 'over' | 'end' | 'edge';
   order?: number;
   component: ComponentType<DocumentLayerProps>;
 }

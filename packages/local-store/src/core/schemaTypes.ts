@@ -88,6 +88,14 @@ export const RECORD_TABLES = {
   claims: ['task_id', 'uri'],
   verdicts: ['claim_id'],
   settings: [],
+  comments: ['uri'],
+  citations: ['source_id'],
+  document_sources: ['uri', 'source_id'],
+  notes: ['uri'],
+  mirrors: ['outline_uri', 'document_uri'],
+  checks: ['uri'],
+  summaries: ['source_id'],
+  ratings: ['conversation_id'],
 } as const satisfies Record<string, readonly string[]>;
 export type RecordTable = keyof typeof RECORD_TABLES;
 export type RecordKey<T extends RecordTable> = (typeof RECORD_TABLES)[T][number];

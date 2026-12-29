@@ -32,7 +32,7 @@ export interface IEditorService {
   readonly onDidClose: Event<DocumentTab>;
   /** 최근 문서. 가장 최근 것이 앞 */
   readonly recent: IObservable<readonly Uri[]>;
-  open(target: Pick<Target, 'uri' | 'sourceId' | 'anchor'>, options?: { beside?: boolean; background?: boolean; by?: TaskId | null }): Promise<string>;
+  open(target: Pick<Target, 'uri' | 'sourceId' | 'anchor'>, options?: { beside?: boolean; background?: boolean; by?: TaskId | null; /** 이 칸의 이 자리에. 다른 칸에 열려 있어도 새로 연다 */ place?: { groupId?: string; direction: 'within' | 'left' | 'right' | 'above' | 'below' } }): Promise<string>;
   close(uri: Uri): Promise<boolean>;
 
   /** 탭 하나가 가야 할 자리 */

@@ -6,7 +6,7 @@ import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import { ChevronRight, FileText, Folder, FolderOpen, X } from 'lucide-react';
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { markFolders, type TreeEdgeMark, type TreeMark } from '../core/marks';
 import { createTreeStore, type TreeNode, type TreeStore } from '../core/treeStore';
 import type { TreeItem, TreeProvider } from '../core/types';
@@ -39,6 +39,12 @@ export interface TreeViewProps {
   edgeMarks?: ReadonlyMap<string, TreeEdgeMark>;
   /** 줄 오른쪽 끝 */
   renderBadge?: (item: TreeItem) => ReactNode;
+  /** 지금 열려 있는 항목. 고른 것과 따로 짚는다 */
+  currentId?: string | null;
+  /** 끌 때 담을 것. 옮길 수 없는 목록에서도 끌어 내게 한다 */
+  onDragOut?: (item: TreeItem, data: DataTransfer) => void;
+  /** 바깥(컴퓨터의 폴더, 다른 화면)에서 끌어 온 것. 폴더 위에 잠깐 머물면 펼친다. null은 맨 위 */
+  foreignDrop?: { accepts: (data: DataTransfer) => boolean; onDrop: (data: DataTransfer, folderId: string | null) => void };
   /** 항목이 하나도 없을 때 */
   empty?: ReactNode;
 }
@@ -55,7 +61,7 @@ export function TreeView(props: TreeViewProps) {
   return <TreeBody key={keys.current.key} {...props} />;
 }
 
-function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onExpandedChange, onSelect, onOpen, menu, renderIcon, renderLabel, marks, edgeMarks, renderBadge, empty }: TreeViewProps) {
+function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onExpandedChange, onSelect, onOpen, menu, renderIcon, renderLabel, marks, edgeMarks, renderBadge, currentId, onDragOut, foreignDrop, empty }: TreeViewProps) {
   const text = messagesFor(language);
   const [store] = useState(() => createTreeStore(provider, { expanded: initialExpanded }));
   const state = useSyncExternalStore(store.subscribe, store.getState);
@@ -99,6 +105,9 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
     canDrag: () => Boolean(provider.move) && store.getState().renaming === null,
     canDrop: (items, target) => store.canMove(items.map((item) => item.getId()), toFolder(target.item.getId())),
     onDrop: async (items, target) => void (await store.move(items.map((item) => item.getId()), toFolder(target.item.getId()))),
+    canDragForeignDragObjectOver: (data) => foreignDrop?.accepts(data) ?? false,
+    canDropForeignDragObject: (data) => foreignDrop?.accepts(data) ?? false,
+    onDropForeignDragObject: (data, target) => foreignDrop?.onDrop(data, toFolder(target.item.getId())),
     ignoreHotkeysOnInputs: true,
     hotkeys: {
       customOpen: { hotkey: 'Enter', preventDefault: true, isEnabled: onRow, handler: (_event, instance) => choose(instance.getFocusedItem()) },
@@ -187,6 +196,7 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
               data-tree-id={id}
               className="dd-nav-tree-row"
               data-pending={pending !== undefined || undefined}
+              data-current={id === currentId || undefined}
               data-tone={(mark ?? inside)?.tone}
               data-edge={edge?.tone}
               data-edge-variant={edgeVariant}
@@ -195,7 +205,8 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
               aria-description={rowDescription}
               data-drop={item.isUnorderedDragTarget() || undefined}
               aria-busy={folder?.status === 'loading' || pending !== undefined || undefined}
-              draggable={Boolean(provider.move) && state.renaming === null}
+              draggable={Boolean(provider.move ?? onDragOut) && state.renaming === null}
+              {...(!provider.move && onDragOut && { onDragStart: (event: DragEvent) => onDragOut(node, event.dataTransfer) })}
               style={{ transform: `translateY(${start}px)`, paddingLeft: `calc(var(--dd-space-2) + ${item.getItemMeta().level} * 14px)` }}
               ref={(element) => {
                 (rowProps as { ref?: (element: HTMLElement | null) => void }).ref?.(element);

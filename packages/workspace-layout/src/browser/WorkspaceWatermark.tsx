@@ -2,14 +2,18 @@ import { Kbd, KbdGroup } from 'design-kit/core/display/kbd';
 import { Button } from 'design-kit/core/inputs/button';
 import { Card } from 'design-kit/core/layout/card';
 import type { IWatermarkPanelProps } from 'dockview-react';
+import type { ReactNode } from 'react';
 
 export interface WatermarkCallbacks {
+  /** 카드 대신 보일 것 */
+  content?: ReactNode;
   onNewPanel?: () => void;
   onOpenCommandPalette?: () => void;
 }
 
 export function createWorkspaceWatermark(callbacks: WatermarkCallbacks = {}) {
   return function WorkspaceWatermark(_props: IWatermarkPanelProps) {
+    if (callbacks.content) return <div className="dd-ws-watermark">{callbacks.content}</div>;
     return (
       <div className="dd-ws-watermark">
         <Card variant="panel" className="dd-ws-watermark-card">

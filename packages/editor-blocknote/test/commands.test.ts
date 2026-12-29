@@ -20,6 +20,9 @@ const CASES: Record<string, [markdown: string, cursor: string, ...args: unknown[
   suggestReplacement: ['하나\n', '하나', { from: 3, to: 4, text: '둘' }],
   acceptSuggestion: ['하나{++둘++}\n', '하나', 'SUGGESTION'],
   rejectSuggestion: ['하나{++둘++}\n', '하나', 'SUGGESTION'],
+  showInlineSuggestion: ['하나\n', '하나|', ' 둘'],
+  acceptInlineSuggestion: ['하나\n', '하나|'],
+  hideInlineSuggestion: ['하나\n', '하나|'],
   acceptAllSuggestions: ['하나{++둘++}\n', '하나'],
   rejectAllSuggestions: ['하나{++둘++}\n', '하나'],
 };
@@ -37,6 +40,8 @@ test.each(Object.entries(CASES))('%s: 할 수 있는지 묻기만 하면 아무�
   const range = findRanges(editor, { quote })[0];
   editor.commands.setTextSelection(cursor === quote ? range.from : range.to);
   editor.commands.addMarker({ at: { quote }, id: 'marked' });
+  // 받거나 숨기려면 보이는 제안이 있어야 한다
+  if (/^(?:accept|hide)Inline/.test(name)) editor.commands.showInlineSuggestion(' 둘');
   const args = rest.map((arg) => (arg === 'SUGGESTION' ? firstSuggestion(editor) : arg));
   type AnyCommands = Record<string, (...args: unknown[]) => boolean>;
 

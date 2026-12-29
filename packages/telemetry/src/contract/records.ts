@@ -48,7 +48,35 @@ export type MetricRecord = z.infer<typeof MetricRecord>;
 export const UsageRecord = z.object({ kind: z.literal('usage'), ...common });
 export type UsageRecord = z.infer<typeof UsageRecord>;
 
+export const INCIDENT_CATEGORIES = ['frame', 'loop', 'ipc', 'memory', 'render', 'storage', 'budget'] as const;
+export type IncidentCategory = (typeof INCIDENT_CATEGORIES)[number];
+
+/** 성능 예산 초과 또는 멈칫 사건 하나 */
+export const IncidentRecord = z.object({
+  kind: z.literal('incident'),
+  ...common,
+  severity: z.enum(['warn', 'critical']),
+  category: z.enum(INCIDENT_CATEGORIES),
+  value: z.number(),
+  threshold: z.number(),
+  unit: z.string(),
+  traceIds: z.array(z.string()),
+  topContributors: z.array(z.object({ name: z.string(), value: z.number(), unit: z.string() })),
+});
+export type IncidentRecord = z.infer<typeof IncidentRecord>;
+
+/** 채집한 프로파일 또는 블랙박스 덤프 파일 참조 */
+export const ProfileRefRecord = z.object({
+  kind: z.literal('profile'),
+  ...common,
+  profileKind: z.enum(['cpu', 'heap', 'trace', 'bundle']),
+  path: z.string(),
+  durationMs: z.number(),
+  bytes: z.number(),
+});
+export type ProfileRefRecord = z.infer<typeof ProfileRefRecord>;
+
 /** 남기는 것 하나. 그대로 JSON이 되므로 프로세스 사이를 건너고 파일에도 남는다 */
-export const TelemetryRecord = z.discriminatedUnion('kind', [SpanRecord, LogRecord, MetricRecord, UsageRecord]);
+export const TelemetryRecord = z.discriminatedUnion('kind', [SpanRecord, LogRecord, MetricRecord, UsageRecord, IncidentRecord, ProfileRefRecord]);
 export type TelemetryRecord = z.infer<typeof TelemetryRecord>;
 export type RecordKind = TelemetryRecord['kind'];

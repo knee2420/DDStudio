@@ -14,6 +14,12 @@ export interface SearchViewProps {
   provider: SearchProvider;
   /** 찾은 줄을 눌렀을 때 */
   onOpen?: (group: SearchGroup, match: SearchMatch) => void;
+  /** 찾은 줄을 끌 때 담을 것 */
+  onDragOut?: (group: SearchGroup, match: SearchMatch | undefined, data: DataTransfer) => void;
+  /** 밖에서 찾아 달라고 한 말. 부탁마다 새 객체를 준다 */
+  request?: { text: string } | null;
+  /** 입력칸 아래의 짧은 도움말 */
+  hint?: string;
   language?: Language;
   /** 입력을 멈추고 이만큼 지나면 찾는다 */
   delayMs?: number;
@@ -40,9 +46,9 @@ function toTree(result: SearchResult): { provider: TreeProvider; expanded: strin
   };
 }
 
-export function SearchView({ provider, onOpen, language = 'ko', delayMs = 200 }: SearchViewProps) {
+export function SearchView({ provider, onOpen, onDragOut, request, hint, language = 'ko', delayMs = 200 }: SearchViewProps) {
   const text = messagesFor(language);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(request?.text ?? '');
   const [caseSensitive, setCaseSensitive] = useState(false);
   const store = useMemo(() => createQueryStore<SearchQuery, SearchResult>((query, signal) => provider.search(query, signal), { delayMs }), [provider, delayMs]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
@@ -52,6 +58,7 @@ export function SearchView({ provider, onOpen, language = 'ko', delayMs = 200 }:
     else store.clear();
   }, [store, input, caseSensitive]);
   useEffect(() => () => store.clear(), [store]);
+  useEffect(() => void (request && setInput(request.text)), [request]);
 
   const tree = useMemo(() => (state.result ? toTree(state.result) : null), [state.result]);
   const lines = state.result?.groups.reduce((sum, group) => sum + group.matches.length, 0) ?? 0;
@@ -71,6 +78,7 @@ export function SearchView({ provider, onOpen, language = 'ko', delayMs = 200 }:
         </p>
       ) : (
         <p className="dd-nav-search-status" role="status">
+          {state.status === 'idle' && hint}
           {state.status === 'loading' && text.loading}
           {state.status === 'ready' && (lines === 0 ? text.searchEmpty : summary)}
           {state.status === 'ready' && state.result?.truncated && ` · ${text.searchTruncated}`}
@@ -87,6 +95,10 @@ export function SearchView({ provider, onOpen, language = 'ko', delayMs = 200 }:
               const row = tree.find(item.id);
               if (row?.match) onOpen?.(row.group, row.match);
             }}
+            onDragOut={onDragOut && ((item, data) => {
+              const row = tree.find(item.id);
+              if (row) onDragOut(row.group, row.match, data);
+            })}
             renderIcon={(item) => (item.isFolder ? <FileText size={14} /> : <span className="dd-nav-line">{tree.find(item.id)?.match?.line}</span>)}
             renderLabel={(item) => {
               const match = tree.find(item.id)?.match;

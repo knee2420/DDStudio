@@ -80,3 +80,19 @@ export type EvaluationId = z.infer<typeof EvaluationId>;
 /** 그림 번호 */
 export const ImageId = z.string().min(1);
 export type ImageId = z.infer<typeof ImageId>;
+
+/** 댓글 묶음 번호 */
+export const ThreadId = z.string().min(1);
+export type ThreadId = z.infer<typeof ThreadId>;
+
+/** 댓글 하나의 번호 */
+export const CommentId = z.string().min(1);
+export type CommentId = z.infer<typeof CommentId>;
+
+/** 서지 번호 */
+export const CitationId = z.string().min(1);
+export type CitationId = z.infer<typeof CitationId>;
+
+/** 문서에 붙인 자료의 번호 */
+export const DocumentSourceId = z.string().min(1);
+export type DocumentSourceId = z.infer<typeof DocumentSourceId>;

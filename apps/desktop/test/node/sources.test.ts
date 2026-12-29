@@ -19,7 +19,7 @@ const paragraph = '이 글은 본문이라고 볼 만큼 길어야 하므로 문
 describe('글 자료', () => {
   const text = '---\nsource: "x"\n---\n\n머리글이다. 둘째 문장이다.\n\n# 첫 제목\n\n- 하나는 3.5개다. 둘이다.\n\n| 해 | 값 |\n| --- | --- |\n| 2025 | 1,240 |\n';
   it('제목마다 한 쪽이고, 자리는 원래 글을 가리킨다', async () => {
-    const file = await openTextFile(bytes(text));
+    const file = await openTextFile(bytes(text), 'a.md');
     const { pages, outline } = await file.describe();
     expect([pages, outline.map((item) => [item.title, item.page])]).toEqual([2, [['첫 제목', 2]]]);
     const pieces = [...(await file.pieces(1)), ...(await file.pieces(2))];
@@ -29,7 +29,7 @@ describe('글 자료', () => {
 });
 
 it('PDF를 문장과 자리로 나누고 쪽을 그림으로 준다', async () => {
-  const file = await openPdfFile(new Uint8Array(readFileSync(new URL('../../../../packages/renderer/dev/samples/report.pdf', import.meta.url))));
+  const file = await openPdfFile(new Uint8Array(readFileSync(new URL('../../../../packages/renderer/dev/samples/report.pdf', import.meta.url))), 'report.pdf');
   const { pages } = await file.describe();
   expect(pages).toBeGreaterThan(1);
   const pieces = await file.pieces(1);

@@ -1,0 +1,96 @@
+.app-document-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--dd-bg);
+}
+/* 편집기의 목차는 옆 칸이 열리면 자리가 없어 아래로 밀린다. 목차는 옆 칸에도 있다 */
+.app-document-side + * .dd-doc-outline {
+  display: none;
+}
+.app-document-stage > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+.app-document-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  max-width: 50%;
+  margin: var(--dd-space-3) 0 var(--dd-space-3) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow-xs);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-document-side > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-document-side button:not([class*='dd-']) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.app-document-side > header [role='tab'] {
+  padding: 4px 8px;
+  border-radius: var(--dd-radius-sm);
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+.app-document-side > header [role='tab']:hover {
+  color: var(--dd-text);
+}
+.app-document-side > header button[role='tab'][aria-selected='true'] {
+  background: var(--dd-subtle);
+  color: var(--dd-text);
+  font-weight: 600;
+}
+.app-document-side > header > :last-child {
+  margin-left: auto;
+}
+.app-document-side-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: var(--dd-space-2) var(--dd-space-2) var(--dd-space-3);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.app-document-side-body:hover {
+  scrollbar-color: var(--dd-border-strong) transparent;
+}
+.app-document-side-body::-webkit-scrollbar {
+  width: 6px;
+}
+.app-document-side-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.app-document-side-body::-webkit-scrollbar-thumb {
+  border-radius: var(--dd-radius-full);
+  background: transparent;
+}
+.app-document-side-body:hover::-webkit-scrollbar-thumb {
+  background: var(--dd-border-strong);
+}
+.app-document-side > [role='separator'] {
+  position: absolute;
+  z-index: 2;
+  top: var(--dd-space-2);
+  right: -5px;
+  bottom: var(--dd-space-2);
+  width: 6px;
+  border-radius: var(--dd-radius-full);
+  cursor: col-resize;
+  touch-action: none;
+}
+.app-document-side > [role='separator']:is(:hover, :focus-visible) {
+  background: var(--dd-accent-soft);
+  outline: none;
+}

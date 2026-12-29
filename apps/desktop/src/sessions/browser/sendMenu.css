@@ -1,0 +1,10 @@
+.app-send-menu small {
+  margin-left: auto;
+  color: var(--dd-muted);
+}
+.app-send-none {
+  margin: 0;
+  padding: var(--dd-space-2);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}

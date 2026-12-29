@@ -7,6 +7,7 @@ import type { BackendLaunch } from '../../agentBackends/common/agentBackends';
 import { toTraceLine, type TraceBody } from '../../agentTrace/common/agentTrace';
 import { AppError } from '../../ipc/common/appError';
 import type { IContractChannel } from '../../ipc/common/ipc';
+import { AnswerQuestion } from '../../quickAsk/common/quickAsk';
 import { AddMessage, AgentProgressed, AnswerMark, CancelAgent, InvokeAgent, RequestApproval, type HistoryMessage } from '../common/agentHost';
 import type { AgentProvider, AgentSaying, AgentTask } from '../common/agentProvider';
 import { AppendTrace, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, NotifyAgent, ReportUse } from '../common/hostProtocol';
@@ -143,6 +144,13 @@ export class AgentHost extends Disposable {
         const provider = this.providerOf(launch.provider);
         if (!provider?.inspect) throw new AppError('not_found', '확인할 수 없는 연결입니다');
         return { report: await provider.inspect(launch, signal) };
+      }),
+    );
+    this.register(
+      host.handle(AnswerQuestion, async ({ launch, ...question }, { signal }) => {
+        const provider = this.providerOf(launch.provider);
+        if (!provider?.answer) throw new AppError('not_found', '이 연결에는 짧게 물을 수 없습니다', { hint: '에이전트 설정에서 다른 연결을 골라 주세요' });
+        return { answer: await provider.answer(launch, question, signal) };
       }),
     );
     this.register(host.on(NotifyAgent, ({ taskId, agentId, job }) => this.tasks.get(taskId)?.notify(agentId, job)));

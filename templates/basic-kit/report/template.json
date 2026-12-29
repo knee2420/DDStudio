@@ -1,0 +1,13 @@
+{
+  "title": "보고서",
+  "description": "결론부터 적고, 근거와 다음 할 일을 잇습니다",
+  "version": 1,
+  "inputs": [
+    { "id": "title", "label": "제목", "required": true },
+    { "id": "reader", "label": "읽을 사람", "hint": "팀장, 고객" },
+    { "id": "question", "label": "답해야 할 질문", "type": "longText", "required": true }
+  ],
+  "files": [{ "from": "files/report.md", "to": "{{title}}.md" }],
+  "guide": "guide/writing.md",
+  "criteria": ["첫 문단만 읽어도 결론을 안다", "숫자와 주장마다 근거가 있다", "다음에 할 일이 누가 언제까지인지와 함께 있다"]
+}

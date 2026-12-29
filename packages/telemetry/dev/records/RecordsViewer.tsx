@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { summarize, type TelemetryRecord } from '../../src/index';
-import { SummaryTable, TraceView } from '../../src/react';
+import { summarize, summarizeMetrics, type TelemetryRecord } from '../../src/index';
+import { IncidentView, MetricTable, SummaryTable, TimelineView, TraceView } from '../../src/react';
 import { conditionsOf, parseRecords, type Loaded } from './parseRecords';
 
 const ALL = '';
 
-/** 앱이 남긴 파일을 골라 흐름과 이름별 시간으로 본다 */
+/** 앱이 남긴 파일을 골라 흐름·지표·사건·시간축 상관분석으로 본다 */
 export function RecordsViewer() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [condition, setCondition] = useState(ALL);
@@ -20,6 +20,7 @@ export function RecordsViewer() {
     return condition === ALL ? records : records.filter((record) => conditions.get(condition)!.has(record));
   }, [loaded, condition, conditions]);
   const errors = shown.filter((record) => record.kind === 'log' && record.level === 'error').length;
+  const incidents = shown.filter((record) => record.kind === 'incident').length;
 
   return (
     <div className="tm-records">
@@ -33,7 +34,10 @@ export function RecordsViewer() {
           </select>
         </label>
       </div>
-      {loaded && <p role="status">기록 {shown.length}개 · 오류 로그 {errors}개{loaded.broken > 0 && ` · 읽지 못한 줄 ${loaded.broken}개`}</p>}
+      {loaded && <p role="status">기록 {shown.length}개 · 사건 {incidents}개 · 오류 로그 {errors}개{loaded.broken > 0 && ` · 읽지 못한 줄 ${loaded.broken}개`}</p>}
+      {loaded && <IncidentView records={shown} />}
+      {loaded && <TimelineView records={shown} />}
+      {loaded && <MetricTable rows={summarizeMetrics(shown)} />}
       {loaded && <TraceView key={condition} records={shown} />}
       {loaded && <SummaryTable rows={summarize(shown)} />}
     </div>

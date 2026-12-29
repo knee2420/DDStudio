@@ -319,7 +319,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
           entries.map((entry) =>
             limited(async (): Promise<DirEntry | null> => {
               const st = await statIfExists(path.join(rootReal, entry.path));
-              return st && { ...entry, size: st.size, mtimeMs: st.mtimeMs };
+              return st && { ...entry, size: st.size, mtimeMs: st.mtimeMs, birthtimeMs: st.birthtimeMs || st.mtimeMs };
             }),
           ),
         );

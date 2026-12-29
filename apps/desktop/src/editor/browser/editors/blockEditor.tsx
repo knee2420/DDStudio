@@ -2,6 +2,7 @@ import type { DocumentEditor } from 'editor-blocknote';
 import { contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, PropertiesView, WordCount } from 'editor-blocknote/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EditorPaneProps } from '../editorPane';
+import { BlockWriting } from './blockWriting';
 
 /** Markdown 문서 */
 export default function BlockEditor({ model, editable, host, onReady, onLayout }: EditorPaneProps) {
@@ -20,13 +21,15 @@ export default function BlockEditor({ model, editable, host, onReady, onLayout }
       if (change.view !== view) editor.commands.updateMarkdown(change.text);
       requestAnimationFrame(onLayout);
     });
-    onReady({ focus: () => editor.focus(), find: () => openFind(editor) });
+    const writing = editable ? new BlockWriting(editor) : undefined;
+    onReady({ focus: () => editor.focus(), find: () => openFind(editor), writing });
     requestAnimationFrame(onLayout);
     return () => {
       subscription.dispose();
+      writing?.dispose();
       onReady(null);
     };
-  }, [editor, model, initial, view, onReady, onLayout]);
+  }, [editor, editable, model, initial, view, onReady, onLayout]);
 
   return (
     <div className="app-block-editor" data-editable={editable || undefined}>

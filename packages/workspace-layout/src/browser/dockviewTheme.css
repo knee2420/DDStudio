@@ -48,3 +48,12 @@
   --dv-context-menu-color: var(--dd-text);
   --dv-dropdown-border-radius: var(--dd-radius-md);
 }
+
+/* 나눈 칸이 여럿이면 지금 쓰는 칸의 탭을 또렷하게 */
+.dockview-theme-ddstudio .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container {
+  opacity: 0.65;
+}
+
+.dd-ws-dock-host[data-external-drag='content'] :is([class*='dv-drop-target-anchor'], .dv-drop-target-dropzone) {
+  display: none !important;
+}

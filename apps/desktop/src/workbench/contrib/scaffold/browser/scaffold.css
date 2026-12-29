@@ -1,0 +1,109 @@
+.app-scaffold > ul {
+  margin: var(--dd-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app-scaffold li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  border-radius: var(--dd-radius-sm);
+}
+.app-scaffold li:is(:hover, :focus-within) {
+  background: var(--dd-hover);
+}
+.app-scaffold li[aria-selected='true'] .app-scaffold-title {
+  color: var(--dd-accent);
+  font-weight: 500;
+}
+.app-scaffold li > :last-child {
+  opacity: 0;
+}
+.app-scaffold li:is(:hover, :focus-within) > :last-child {
+  opacity: 1;
+}
+.app-scaffold li[data-over='before'] {
+  box-shadow: 0 -2px 0 var(--dd-accent);
+}
+.app-scaffold li[data-over='after'] {
+  box-shadow: 0 2px 0 var(--dd-accent);
+}
+.app-scaffold li[data-over='inside'] {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: -2px;
+}
+.app-scaffold-fold {
+  position: absolute;
+  margin-left: -10px;
+  padding: 2px;
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+.app-scaffold-fold:not([data-folded]) > svg {
+  transform: rotate(90deg);
+}
+.app-scaffold-dot {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  cursor: pointer;
+}
+.app-scaffold-dot::before {
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--dd-muted);
+  content: '';
+}
+.app-scaffold li[data-zoomed] .app-scaffold-dot::before {
+  outline: 3px solid var(--dd-accent-soft);
+  background: var(--dd-accent);
+}
+.app-scaffold-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 0;
+  white-space: nowrap;
+  text-align: left;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.app-scaffold li > input {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--dd-accent);
+  border-radius: var(--dd-radius-xs);
+  background: var(--dd-elevated);
+  color: inherit;
+  font: inherit;
+}
+.app-section-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px var(--dd-space-4);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-subtle);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-section-zoom button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.app-section-zoom button:hover {
+  color: var(--dd-text);
+}
+.app-section-zoom [data-end] {
+  margin-left: auto;
+  color: var(--dd-accent);
+}

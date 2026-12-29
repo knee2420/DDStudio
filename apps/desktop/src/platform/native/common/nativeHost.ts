@@ -7,6 +7,8 @@ export interface INativeHost {
   /** 취소하면 null */
   pickFolder(title: string): Promise<string | null>;
   pickFiles(): Promise<string[]>;
+  /** 저장할 곳. 취소하면 null */
+  pickSavePath(title: string, name: string): Promise<string | null>;
   moveToTrash(path: string): Promise<void>;
   openExternal(url: string): Promise<void>;
   /** 그림을 자르고 줄인다. 원래보다 키우지는 않는다. 읽을 수 없는 그림이면 `invalid` */

@@ -119,6 +119,7 @@ dev/                      문서 사이트 (groups.ts에 묶음 목록, sampleSe
 | Marker | `marker` | `Marker` | `MarkerDecorations`, `MarkerCard`, `MarkerNotes` |
 | 선택과 이동 | `find` | `FindReplace` | `FindReplacePanel` |
 | 검토 | `suggestions` | `SuggestedEdits` | `SuggestionCard` |
+| | `inlineSuggestion` | `InlineSuggestion` | `InlineSuggestionView` |
 | | `wordCount` | `CharacterCount` | `WordCount` |
 
 메뉴 셋(`/`, 글자를 고르면 뜨는 것, `⋮⋮`)은 `src/browser/menus.tsx`가 BlockNote의 것에 우리 항목을 더합니다. 붙여 넣기는 `src/browser/paste.ts`입니다.
@@ -193,6 +194,17 @@ Tiptap에 표기가 없어서 다르게 적는 것은 다음뿐입니다.
 | 각주 | `[^1]` |
 | 제안 | `{++추가++}`, `{--삭제--}` |
 
-`[[문서]]`, `![[문서]]`, `#태그`, `@이름`, `[!note]`는 입력할 때만 쓰는 줄임말입니다.
+`[[문서]]`, `![[문서]]`, `#태그`, `@이름`, `[!note]`를 치면 위의 표기로 저장합니다.
+
+다른 편집기(옵시디언)가 적은 파일은 고치지 않고 읽습니다. 아래 모양은 블록의 `short` 속성으로 기억해 두었다가 그 모양 그대로 저장합니다. 다시 적었을 때 한 글자라도 달라지는 것은 글자로 둡니다.
+
+| 파일에 적힌 모양 | 읽는 것 |
+|---|---|
+| `[[문서#제목\|글자]]`, 글 사이의 `![[그림.png\|120]]` | `wikilink` |
+| 한 줄에 따로 적은 `![[문서#제목]]`, `![[그림.png\|240]]` | `documentEmbed` |
+| `#태그` | `hashtag` |
+| `> [!note] 제목` | `callout` |
+
+`$수식$`, `$$수식$$`, `%%주석%%`, 문단 끝의 `^이름`은 글자 그대로 두고 화면만 꾸밉니다 (`contrib/notation`). 형광펜은 `==글자==`입니다.
 
 BlockNote에서 고칠 수 있지만 이 표기로 적을 수 없는 것은 저장하고 다시 열면 사라집니다: 블록의 색과 맞춤, 이미지와 영상의 너비, 영상과 오디오의 이름과 캡션, 글이나 제목 아래로 들여 쓴 것(내용은 남습니다).

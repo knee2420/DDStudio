@@ -5,6 +5,7 @@ import { delay, Sequencer } from '../../../base/common/async';
 import { Emitter } from '../../../base/common/event';
 import { Disposable } from '../../../base/common/lifecycle';
 import { IEnvironmentService } from '../../environment/common/environment';
+import { IEntitlementHostService } from '../../entitlement/common/entitlement';
 import { hostContributions } from '../../instantiation/common/contributions';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
@@ -53,6 +54,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
     private readonly indexes: IIndexStorageService,
     private readonly native: INativeHost,
     private readonly telemetry: ITelemetryService,
+    private readonly entitlements: Pick<IEntitlementHostService, 'ready' | 'requireRoom'>,
   ) {
     super();
     this.registry = new WorkspaceRegistry(database);
@@ -73,6 +75,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
   private async openAt(rootPath: string): Promise<HostWorkspace> {
     if (this.opened && isSamePath(this.opened.rootPath, rootPath)) return this.opened;
     if (!(await isFolder(rootPath))) throw new AppError('not_found', '폴더가 없습니다');
+    await this.requireRoom(rootPath);
     const files = await this.telemetry.measure('workspace.provider', () => createLocalLightProvider({ rootDir: rootPath, extraIgnore: ['.obsidian', '.trash'], host: { moveToTrash: (target) => this.native.moveToTrash(target) } }));
     const before = this.opened;
     const workspace: HostWorkspace = { id: await this.registry.idAt(rootPath), name: nameOf(rootPath), rootPath, files };
@@ -81,6 +84,13 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
     this.changed.fire(workspace);
     if (before) await this.telemetry.measure('workspace.release', () => before.files.dispose());
     return workspace;
+  }
+
+  /** 목록에 있는 것은 요금제가 내려가도 연다. 새것을 더하는 것만 막는다 */
+  async requireRoom(rootPath: string | null): Promise<void> {
+    await this.entitlements.ready;
+    const known = await this.registry.list();
+    if (rootPath === null || !known.some((item) => isSamePath(item.rootPath, rootPath))) this.entitlements.requireRoom('vaults', known.length);
   }
 
   list(): Promise<WorkspaceRecord[]> {
@@ -142,7 +152,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
     super.dispose();
   }
 }
-registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, IIndexStorageService, INativeHost, ITelemetryService]);
+registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, IIndexStorageService, INativeHost, ITelemetryService, IEntitlementHostService]);
 
 /** 같은 이름의 폴더를 가를 만큼만. 전체 경로는 화면에 넘기지 않는다 */
 function locationOf(rootPath: string): string {
@@ -177,6 +187,7 @@ class WorkspaceHost extends Disposable {
     this.register(
       channel.handle(CreateWorkspace, async ({ name }) => {
         requireName(name);
+        await workspaces.requireRoom(null);
         const parent = await native.pickFolder(`「${name}」을 만들 곳 고르기`);
         const pickedAt = Date.now();
         if (parent === null) return { workspace: null, pickedAt };

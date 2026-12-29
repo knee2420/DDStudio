@@ -20,6 +20,8 @@ export interface NamedEntry {
 export interface DirEntry extends NamedEntry {
   size: number;
   mtimeMs: number;
+  /** 만든 때. 모르면 고친 때 */
+  birthtimeMs: number;
 }
 
 export interface FileContent {

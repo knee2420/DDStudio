@@ -1,3 +1,7 @@
 .dd-wikilink {
   cursor: pointer;
 }
+.dd-missing,
+.dd-missing .dd-wikilink {
+  opacity: 0.55;
+}

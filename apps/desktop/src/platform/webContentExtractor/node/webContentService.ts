@@ -30,9 +30,15 @@ class WebContentExtractor extends Disposable implements IWebContentExtractor {
     if (!this.engine) throw new AppError('not_found', '웹에서 찾는 곳을 아직 정하지 않았습니다', { hint: '주소를 알면 web.read로 바로 읽으세요' });
     return this.engine.search(query, signal);
   }
-  async read(url: string, signal: AbortSignal): Promise<WebPage> {
+  read(url: string, signal: AbortSignal): Promise<WebPage> {
+    return this.run('read', { url }, signal);
+  }
+  extract(page: { url: string; html: string }, signal: AbortSignal): Promise<WebPage> {
+    return this.run('extract', page, signal);
+  }
+  private async run(task: string, input: object, signal: AbortSignal): Promise<WebPage> {
     try {
-      return await this.pool.run<WebPage>('read', { url }, { signal });
+      return await this.pool.run<WebPage>(task, input, { signal });
     } catch (error) {
       throw fromWorker(error);
     }

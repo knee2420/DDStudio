@@ -14,7 +14,13 @@ export const ReadFileBytes = defineRequest(
 );
 /** version이 없으면 새 파일이라는 뜻이다. 이미 있으면 `conflict` */
 export const WriteFile = defineRequest('workbench.files.write', { uri: Uri, content: z.string(), version: Version.nullable().default(null) }, { version: Version });
-export const SaveAttachment = defineRequest('workbench.files.saveAttachment', { document: Uri, name: z.string().min(1), bytes: Bytes }, { uri: Uri });
+/** folder는 옵시디언의 첨부 폴더와 같은 표기(`/`, `./`, `./files`, `files`). 비우면 옵시디언의 설정을 따른다 */
+export const SaveAttachment = defineRequest('workbench.files.saveAttachment', { document: Uri, name: z.string().min(1), bytes: Bytes, folder: z.string().nullable().default(null) }, { uri: Uri });
+/** 이 폴더 바로 아래의 날짜. 이름만 볼 때보다 느려 따로 묻는다 */
+export const ListFileTimes = defineRequest('workbench.files.times', { uri: Uri }, { times: z.array(z.object({ uri: Uri, modifiedAt: z.number(), createdAt: z.number() })) });
+export const CopyFile = defineRequest('workbench.files.copy', { from: Uri, to: Uri });
+/** 컴퓨터에서 끌어 온 파일. 같은 이름이 있으면 번호를 붙인다 */
+export const ImportFile = defineRequest('workbench.files.import', { folder: Uri, name: z.string().min(1), bytes: Bytes }, { uri: Uri });
 export const CreateFolder = defineRequest('workbench.files.createFolder', { uri: Uri });
 /** 이름 바꾸기와 옮기기 */
 export const MoveFile = defineRequest('workbench.files.move', { from: Uri, to: Uri });

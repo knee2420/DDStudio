@@ -17,8 +17,11 @@ export class EnvironmentService implements IEnvironmentService {
   readonly folderToOpen: string | null;
   readonly headless: boolean;
   readonly agentProvider: string | null;
+  readonly isDevelopment: boolean;
+  readonly devPlan: string | null;
+  readonly scholarOrigin: string | null;
 
-  constructor(userDataPath: string, args: readonly string[], env: Readonly<Record<string, string | undefined>>) {
+  constructor(userDataPath: string, args: readonly string[], env: Readonly<Record<string, string | undefined>>, isPackaged = true) {
     const option = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
     this.databasePath = join(userDataPath, 'store.db');
     this.indexesPath = join(userDataPath, 'index');
@@ -36,5 +39,9 @@ export class EnvironmentService implements IEnvironmentService {
     this.folderToOpen = folder ? resolve(folder) : null;
     this.headless = args.includes('--headless-window');
     this.agentProvider = option('agent-provider') ?? env['DDSTUDIO_AGENT_PROVIDER'] ?? null;
+    this.isDevelopment = !isPackaged;
+    // 설치한 앱에서는 켤 때의 말로 요금제를 바꿀 수 없다
+    this.devPlan = isPackaged ? null : (option('dev-plan') ?? null);
+    this.scholarOrigin = isPackaged ? null : (option('scholar-origin') ?? null);
   }
 }

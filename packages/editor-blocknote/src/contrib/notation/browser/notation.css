@@ -1,0 +1,45 @@
+/* 그린 모양이 대신 보일 때 원문은 자리도 차지하지 않는다. 고르거나 찾을 수 있게 지우지는 않는다 */
+.dd-notation-source {
+  font-size: 0;
+}
+pre.dd-notation-source {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.dd-rendered {
+  cursor: pointer;
+  user-select: none;
+}
+.dd-rendered[data-failed] {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+.dd-rendered:is(.dd-rendered-mathBlock, .dd-rendered-diagram) {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  overflow-x: auto;
+  font-size: 1rem;
+  text-align: center;
+  white-space: normal;
+}
+.dd-rendered svg {
+  max-width: 100%;
+  height: auto;
+}
+.dd-comment {
+  opacity: 0.5;
+}
+[contenteditable='false'] .dd-comment,
+.ProseMirror[contenteditable='false'] .dd-comment {
+  display: none;
+}
+/* 블록의 이름은 숨긴다. 커서가 그 블록에 있을 때만 흐리게 */
+.dd-block-id {
+  color: var(--dd-muted);
+  font-size: 0;
+}
+.ProseMirror-focused .dd-block-id:hover {
+  font-size: var(--dd-ui-size-small);
+}

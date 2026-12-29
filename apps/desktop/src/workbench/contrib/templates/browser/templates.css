@@ -1,0 +1,80 @@
+.app-templates {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  height: 100%;
+  min-height: 0;
+}
+.app-templates > nav {
+  overflow: auto;
+  padding: var(--dd-space-4);
+  border-inline-end: 1px solid var(--dd-border);
+}
+.app-templates > nav button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.app-templates > nav button:hover {
+  background: var(--dd-hover);
+}
+.app-templates > nav button[aria-pressed='true'] {
+  background: var(--dd-hover);
+  box-shadow: inset 2px 0 0 var(--dd-accent);
+}
+.app-templates h4 {
+  margin: var(--dd-space-3) 0 var(--dd-space-1);
+  color: var(--dd-muted);
+  font-size: 12px;
+}
+.app-templates small {
+  color: var(--dd-muted);
+}
+.app-template-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  overflow: auto;
+  padding: var(--dd-space-5) max(var(--dd-space-5), calc(50% - 320px));
+}
+.app-template-form h3,
+.app-template-form p {
+  margin: 0;
+}
+.app-template-form > label {
+  display: grid;
+  gap: 4px;
+}
+.app-template-form em {
+  color: var(--dd-danger);
+}
+.app-template-form pre {
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+.app-template-form > footer {
+  display: flex;
+  gap: var(--dd-space-2);
+}
+.app-template-form textarea,
+.app-template-form select,
+.app-export select {
+  padding: 6px 8px;
+  border: 1px solid var(--dd-border);
+  border-radius: 6px;
+  background: var(--dd-bg);
+  color: inherit;
+  font: inherit;
+}

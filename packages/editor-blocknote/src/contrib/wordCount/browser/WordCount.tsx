@@ -40,23 +40,39 @@ function countDocument(editor: DocumentEditor, doc: ProseMirrorNode): Counts {
 
 const sameTarget = (a: CountTarget, b: CountTarget | null): boolean => b !== null && a.doc === b.doc && a.from === b.from && a.to === b.to;
 
-const currentTarget = (editor: DocumentEditor): CountTarget => {
+const currentTarget = (editor: DocumentEditor, focused: boolean): CountTarget => {
   const { doc, selection } = editor.state;
-  return selection.empty ? { doc, from: 0, to: 0 } : { doc, from: selection.from, to: selection.to };
+  return !focused || selection.empty ? { doc, from: 0, to: 0 } : { doc, from: selection.from, to: selection.to };
 };
 
-/** 단어 수와 글자 수. 글자를 골랐으면 고른 부분만 센다. 앱이 원하는 자리에 놓는다 */
+/** 단어 수와 글자 수. 초점이 있는 상태에서 글자를 골랐으면 고른 부분만 센다. 앱이 원하는 자리에 놓는다 */
 export function WordCount({ editor }: { editor: DocumentEditor }) {
   const { services } = editor;
   const dragging = useRef(false);
   const pending = useRef(false);
   const lastTarget = useRef<CountTarget | null>(null);
+  const [focused, setFocused] = useState(() => editor.view.hasFocus());
   const [flush, setFlush] = useState(0);
+
+  useEffect(() => {
+    const tiptap = editor._tiptapEditor;
+    const onFocus = () => setFocused(true);
+    const onBlur = () => setFocused(false);
+    setFocused(editor.view.hasFocus());
+    tiptap.on('focus', onFocus);
+    tiptap.on('blur', onBlur);
+    return () => {
+      tiptap.off('focus', onFocus);
+      tiptap.off('blur', onBlur);
+    };
+  }, [editor]);
 
   // 마우스 드래그 중에는 매 픽셀마다 doc.cut과 grapheme 분절을 돌리지 않고, 손을 뗄 때 한 번 계산한다
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button === 0) dragging.current = true;
+      if (event.button !== 0) return;
+      if (!(event.target instanceof Node) || !editor.domElement?.contains(event.target)) return;
+      dragging.current = true;
     };
     const onRelease = () => {
       if (!dragging.current) return;
@@ -75,7 +91,7 @@ export function WordCount({ editor }: { editor: DocumentEditor }) {
       window.removeEventListener('pointercancel', onRelease, true);
       window.removeEventListener('blur', onRelease);
     };
-  }, []);
+  }, [editor]);
 
   const observed = useEditorState({
     editor,
@@ -84,22 +100,27 @@ export function WordCount({ editor }: { editor: DocumentEditor }) {
         pending.current = true;
         return lastTarget.current;
       }
-      const next = currentTarget(editor);
+      const next = currentTarget(editor, focused);
       lastTarget.current = next;
       return next;
     },
     equalityFn: sameTarget,
   });
 
+  const target = dragging.current ? observed : currentTarget(editor, focused);
+  const isSelection = target.from !== target.to;
   const { words, characters, withoutSpaces } = useMemo(() => {
-    const target = dragging.current ? observed : currentTarget(editor);
     lastTarget.current = target;
     return target.from === target.to ? countDocument(editor, target.doc) : countNode(editor, target.doc.cut(target.from, target.to));
-  }, [editor, observed, flush]);
+  }, [editor, target, flush]);
+
+  const wordsLabel = isSelection
+    ? `${message(services, 'count.selected')} ${words} ${message(services, 'count.words')}`
+    : `${words} ${message(services, 'count.words')}`;
 
   return (
     <div className="dd-word-count">
-      <span>{`${words} ${message(services, 'count.words')}`}</span>
+      <span>{wordsLabel}</span>
       <span>{`${characters} ${message(services, 'count.characters')} (${message(services, 'count.withoutSpaces')} ${withoutSpaces})`}</span>
     </div>
   );

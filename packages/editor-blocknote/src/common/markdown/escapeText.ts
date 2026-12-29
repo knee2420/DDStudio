@@ -43,7 +43,7 @@ export function escapeText(text: string, node: JSONContent, parent?: JSONContent
       return `\\${char}`;
     })
     .replace(/~~/g, (mark) => (paired(mark) ? '\\~\\~' : mark))
-    .replace(/\[(?=\^|(?:@|wikilink|date|tag) +\w+=)|\](?=[([])/g, '\\$&')
+    .replace(/\[(?=\[[^[\]\n]+\]\]|\^|(?:@|wikilink|date|tag) +\w+=)|\](?=[([])/g, '\\$&')
     .replace(/<(?=[A-Za-z/!?])/g, '\\<')
     .replace(/&(?=(?:#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|lt|gt|quot|amp);)/g, '\\&')
     .replace(/\{(?=\+\+|--)/g, '\\{');

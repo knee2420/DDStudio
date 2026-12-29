@@ -18,10 +18,12 @@ import {
   useDictionary,
   useEditorState,
   useExtensionState,
+  usePortalElement,
   type DefaultReactSuggestionItem,
 } from '@blocknote/react';
 import { useCallback, useMemo } from 'react';
 import type { DocumentEditor, MenuItem } from '../common/DocumentEditor';
+import { duplicateBlock, selectBlockText } from '../common/blockActions';
 import { message } from './messages';
 import { afterSpace } from './SuggestionList';
 import './menus.css';
@@ -90,12 +92,15 @@ export function BlockSideMenu({ editor }: EditorUiProps) {
 }
 
 function BlockMenu({ editor }: EditorUiProps) {
-  const { Item } = useComponentsContext()!.Generic.Menu;
+  const { Item, Divider } = useComponentsContext()!.Generic.Menu;
   const { drag_handle } = useDictionary();
   const block = useExtensionState(SideMenuExtension, { editor, selector: (state) => state && editor.getBlock(state.blockId) });
   if (!block) return null;
+  const actions = editor.services.blockActions?.() ?? [];
   return (
     <DragHandleMenu>
+      <TurnInto editor={editor} blockId={block.id} />
+      <Item className="bn-menu-item" onClick={() => duplicateBlock(editor, block.id)}>{message(editor.services, 'action.duplicate')}</Item>
       <RemoveBlockItem>{drag_handle.delete_menuitem}</RemoveBlockItem>
       <BlockColorsItem>{drag_handle.colors_menuitem}</BlockColorsItem>
       <TableRowHeaderItem>{drag_handle.header_row_menuitem}</TableRowHeaderItem>
@@ -114,7 +119,52 @@ function BlockMenu({ editor }: EditorUiProps) {
             {message(editor.services, item.label)}
           </Item>
         ))}
+      {actions.length > 0 && <Divider className="bn-menu-divider" />}
+      {actions.map(({ id, label, isBlocked, run }) => (
+        <Item
+          key={id}
+          className="bn-menu-item"
+          onClick={() => {
+            if (!isBlocked) selectBlockText(editor, block.id);
+            // 고른 글이 화면에 놓인 다음에 앱이 읽는다
+            requestAnimationFrame(run);
+          }}
+        >
+          {label}
+        </Item>
+      ))}
     </DragHandleMenu>
+  );
+}
+
+/** 이 블록을 다른 종류로. 지금 종류에는 표시가 붙는다 */
+function TurnInto({ editor, blockId }: EditorUiProps & { blockId: string }) {
+  const { Root, Trigger, Dropdown, Item } = useComponentsContext()!.Generic.Menu;
+  const portalElement = usePortalElement();
+  const block = editor.getBlock(blockId);
+  // 글이 든 블록만 바꿀 수 있다
+  if (!block || !Array.isArray(block.content)) return null;
+  const { props } = block as { props: Record<string, unknown> };
+  const types = [
+    ...blockTypeSelectItems(editor).map(({ name, type, props: next }) => ({ name, type, props: next as Record<string, unknown> | undefined })),
+    ...editor.menuItems.flatMap(({ label, turnInto }) => (turnInto ? [{ name: message(editor.services, label), type: turnInto, props: undefined }] : [])),
+  ];
+  return (
+    <Root position="right" sub portalElement={portalElement}>
+      <Trigger sub><Item className="bn-menu-item" subTrigger>{message(editor.services, 'action.turnInto')}</Item></Trigger>
+      <Dropdown sub className="bn-menu-dropdown">
+        {types.map(({ name, type, props: next }) => (
+          <Item
+            key={`${type}:${JSON.stringify(next ?? {})}`}
+            className="bn-menu-item"
+            checked={type === block.type && Object.entries(next ?? {}).every(([key, value]) => props[key] === value)}
+            onClick={() => editor.updateBlock(blockId, { type, props: next } as Parameters<typeof editor.updateBlock>[1])}
+          >
+            {name}
+          </Item>
+        ))}
+      </Dropdown>
+    </Root>
   );
 }
 

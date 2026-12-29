@@ -1,0 +1,128 @@
+.app-suggestion,
+.app-ai-edit {
+  position: absolute;
+  z-index: 21;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-suggestion-bar,
+.app-suggestion > .app-instruction,
+.app-ai-edit {
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow);
+}
+.app-suggestion-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  padding: 3px var(--dd-space-2);
+  white-space: nowrap;
+}
+.app-suggestion-bar > small {
+  color: var(--dd-muted);
+}
+.app-suggestion > .app-instruction {
+  width: 380px;
+  margin-top: var(--dd-space-1);
+  padding: var(--dd-space-2);
+}
+.app-instruction {
+  display: grid;
+  gap: var(--dd-space-2);
+}
+.app-instruction textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  outline-color: var(--dd-ring);
+  resize: vertical;
+  background: var(--dd-bg);
+  color: inherit;
+  font: inherit;
+}
+.app-instruction-field {
+  position: relative;
+}
+.app-instruction-field > .app-mention-menu {
+  top: 100%;
+  bottom: auto;
+}
+.app-instruction > footer {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-instruction > footer > :last-child {
+  margin-left: auto;
+}
+.app-instruction fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-instruction legend {
+  margin-bottom: 2px;
+  padding: 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.app-ai-edit {
+  display: grid;
+  gap: var(--dd-space-2);
+  box-sizing: border-box;
+  width: 440px;
+  max-width: calc(100% - 16px);
+  padding: var(--dd-space-3);
+}
+.app-ai-edit > header,
+.app-ai-edit > footer,
+.app-ai-edit-tools,
+.app-ai-edit-running {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  margin: 0;
+}
+.app-ai-edit > header > button,
+.app-ai-edit-running > button {
+  margin-left: auto;
+}
+.app-ai-edit > blockquote,
+.app-ai-edit-answer {
+  max-height: 180px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.app-ai-edit > blockquote {
+  padding-left: var(--dd-space-2);
+  border-left: 2px solid var(--dd-border-strong);
+  color: var(--dd-muted);
+}
+.app-ai-edit-answer ins {
+  background: var(--dd-success-soft);
+  text-decoration: none;
+}
+.app-ai-edit-answer del {
+  color: var(--dd-danger);
+}
+.app-ai-edit-failed {
+  margin: 0;
+  color: var(--dd-danger);
+}
+.app-ai-edit ul {
+  margin: var(--dd-space-1) 0 0;
+  padding-left: var(--dd-space-4);
+}
+.app-ai-edit li > small {
+  display: block;
+  color: var(--dd-muted);
+}

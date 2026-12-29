@@ -33,6 +33,7 @@ export function sampleServices(options: Partial<EditorServices> = {}): SampleSer
     searchDocuments: async (query) =>
       [...documents.keys()].filter((name) => name.includes(query)).map((target) => ({ target, detail: '문서' })),
     openDocument: ({ target, heading, block }) => void calls.push(`문서 열기: ${target}${heading ? `#${heading}` : ''}${block ? ` (${block})` : ''}`),
+    openLink: (href) => void calls.push(`링크 열기: ${href}`),
     readDocument: async (target) => documents.get(target) ?? null,
     writeDocument: async (target, markdown) => {
       documents.set(target, markdown);

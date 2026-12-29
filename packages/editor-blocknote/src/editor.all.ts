@@ -5,13 +5,16 @@ import { codeBlock } from './contrib/codeBlock/common/contribution';
 import { columns } from './contrib/columns/common/contribution';
 import { documentEmbed } from './contrib/documentEmbed/common/contribution';
 import { find } from './contrib/find/common/contribution';
+import { fold } from './contrib/fold/common/contribution';
 import { footnote } from './contrib/footnote/common/contribution';
 import { frontmatter } from './contrib/frontmatter/common/contribution';
 import { hashtag } from './contrib/hashtag/common/contribution';
 import { image } from './contrib/image/common/contribution';
+import { inlineSuggestion } from './contrib/inlineSuggestion/common/contribution';
 import { marker } from './contrib/marker/common/contribution';
 import { media } from './contrib/media/common/contribution';
 import { mention } from './contrib/mention/common/contribution';
+import { notation } from './contrib/notation/common/contribution';
 import { suggestions } from './contrib/suggestions/common/contribution';
 import { syncedBlock } from './contrib/syncedBlock/common/contribution';
 import { table } from './contrib/table/common/contribution';
@@ -19,7 +22,9 @@ import { tableOfContents } from './contrib/tableOfContents/common/contribution';
 import { tabs } from './contrib/tabs/common/contribution';
 import { taskList } from './contrib/taskList/common/contribution';
 import { webEmbed } from './contrib/webEmbed/common/contribution';
+import { textHighlight } from './contrib/textHighlight/common/contribution';
 import { wikilink } from './contrib/wikilink/common/contribution';
+import { wrapSelection } from './contrib/wrapSelection/common/contribution';
 import { wordCount } from './contrib/wordCount/common/contribution';
 
 /**
@@ -44,7 +49,12 @@ export const contributions: Contribution[] = [
   documentEmbed,
   hashtag,
   syncedBlock,
+  textHighlight,
+  notation,
   find,
+  fold,
+  wrapSelection,
+  inlineSuggestion,
   marker,
   suggestions,
   wordCount,

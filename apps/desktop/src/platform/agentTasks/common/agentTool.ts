@@ -1,6 +1,7 @@
 import type { ActivityItem, ActivityStatus, AgentId, Answer, Ask, CallId, CommandInfo, Target, TaskId } from 'contracts';
 import { z } from 'zod';
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
+import type { Feature } from '../../entitlement/common/features';
 import type { ServicesAccessor } from '../../instantiation/common/instantiation';
 import type { TaskState } from './agentTasks';
 import type { ToolScope } from './toolScope';
@@ -53,6 +54,8 @@ export interface AgentTool<I extends z.ZodRawShape = z.ZodRawShape, O extends z.
   target?: (input: z.output<z.ZodObject<I>>) => Target | null;
   /** 줄을 만들지 않는다. 표시처럼 그 자체가 보이는 것일 때 */
   quiet?: boolean;
+  /** 요금제로 가르는 기능의 이름표. 안 되면 에이전트에게 보이지도 않는다 */
+  feature?: Feature;
   run(accessor: ServicesAccessor, input: z.output<z.ZodObject<I>>, call: ToolCall): Promise<z.input<z.ZodObject<O>>>;
 }
 

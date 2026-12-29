@@ -1,7 +1,7 @@
 import type { Uri } from 'contracts';
 import { rankItems } from 'navigator';
 import { Disposable } from '../../../../base/common/lifecycle';
-import { onUnexpectedError } from '../../../../base/common/event';
+import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { parentOf } from '../../../../base/common/path';
 import { createLinkResolver, documentName } from '../../../../editor/common/linkResolver';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
@@ -11,6 +11,9 @@ import { IFileService } from '../common/fileService';
 
 class DocumentIndex extends Disposable implements IDocumentIndex {
   private links = createLinkResolver([]);
+  private isLoaded = false;
+  private readonly changed = this.register(new Emitter<void>());
+  readonly onDidChange = this.changed.event;
   private loading: Promise<{ files: readonly Uri[]; folders: readonly Uri[] }> | null = null;
 
   constructor(
@@ -35,6 +38,8 @@ class DocumentIndex extends Disposable implements IDocumentIndex {
         else files.push(entry.uri);
       }
       this.links = createLinkResolver(files);
+      this.isLoaded = true;
+      this.changed.fire();
       return { files, folders };
     });
     return this.loading;
@@ -54,6 +59,10 @@ class DocumentIndex extends Disposable implements IDocumentIndex {
     return this.links.resolve(target, from) ?? target;
   }
 
+  isMissing(target: string, from: Uri | null): boolean {
+    return this.isLoaded && target !== '' && this.links.resolve(target, from) === null;
+  }
+
   async search(query: string): Promise<FoundDocument[]> {
     const items = (await this.all()).map((uri) => ({ id: uri, label: documentName(uri), detail: parentOf(uri) }));
     return rankItems(query, items)
@@ -61,6 +70,9 @@ class DocumentIndex extends Disposable implements IDocumentIndex {
       .map(({ id, label, detail = '' }) => ({ uri: id, name: label, folder: detail }));
   }
 
+  linkToNow(uri: Uri): string {
+    return this.links.linkTo(uri);
+  }
   async linkTo(uri: Uri): Promise<string> {
     await this.all();
     return this.links.linkTo(uri);

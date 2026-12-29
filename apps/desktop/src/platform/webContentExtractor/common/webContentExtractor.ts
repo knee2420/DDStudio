@@ -29,4 +29,6 @@ export interface IWebContentExtractor {
   search(query: string, signal: AbortSignal): Promise<WebHit[]>;
   /** 로그인이나 로봇 확인은 뚫지 않는다. 내 컴퓨터와 회사 안쪽 주소는 `denied` */
   read(url: string, signal: AbortSignal): Promise<WebPage>;
+  /** 앱 안에서 보고 있는 페이지. 다시 받지 않고, 보이는 그대로에서 본문을 꺼낸다 */
+  extract(page: { url: string; html: string }, signal: AbortSignal): Promise<WebPage>;
 }

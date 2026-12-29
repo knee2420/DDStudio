@@ -163,7 +163,7 @@ export function createMemoryProvider(options: MemoryProviderOptions = {}): FileS
         if (!opts.recursive && remainder.includes('/')) continue;
         const seg = baseName(node.path);
         if (!opts.includeHidden && seg.startsWith('.')) continue;
-        entries.push({ path: node.path, name: seg, kind: node.kind, size: node.data.byteLength, mtimeMs: node.mtimeMs });
+        entries.push({ path: node.path, name: seg, kind: node.kind, size: node.data.byteLength, mtimeMs: node.mtimeMs, birthtimeMs: node.mtimeMs });
       }
       return entries.sort((a, b) => a.path.localeCompare(b.path));
     },

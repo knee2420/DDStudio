@@ -1,4 +1,7 @@
 // 본체에서 도는 기능을 모두 불러온다. 불러오면 스스로 등록한다
+import '../platform/auth/node/authHostService';
+import '../platform/entitlement/node/entitlementHostService';
+import '../platform/pipeline/node/taskPipeline';
 import '../platform/files/node/fileService';
 import '../platform/layout/node/layoutStorageService';
 import '../platform/opener/node/openerHostService';
@@ -30,3 +33,8 @@ import './contrib/review/node/review.host.contribution';
 import './contrib/sources/node/sources.host.contribution';
 import './contrib/marks/node/marks.host.contribution';
 import './contrib/evidence/node/evidence.host.contribution';
+import './contrib/citations/node/citations.host.contribution';
+import './contrib/export/node/export.host.contribution';
+import './contrib/templates/node/templates.host.contribution';
+import './contrib/library/node/library.host.contribution';
+import './contrib/scaffold/node/scaffold.host.contribution';

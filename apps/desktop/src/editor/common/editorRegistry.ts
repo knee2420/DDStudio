@@ -53,3 +53,4 @@ editorRegistry.register({
 });
 formatRegistry.register({ id: 'pdf', extensions: ['pdf'], anchor: 'page', can: ['open', 'pieces', 'locate', 'capture', 'draw'] });
 formatRegistry.register({ id: 'image', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg'], anchor: 'page', can: ['open', 'draw'] });
+formatRegistry.register({ id: 'office', extensions: ['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm', 'hwpx', 'epub'], anchor: 'text', can: ['open', 'pieces', 'locate', 'draw'] });

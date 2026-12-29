@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { blockWithView, type BlockViewProps } from '../../../browser/blockView';
 import { EditorView } from '../../../browser/EditorView';
 import { message } from '../../../browser/messages';
@@ -5,6 +6,31 @@ import { DocumentName } from '../../../browser/DocumentName';
 import { useDocumentSection } from '../../../browser/useDocumentSection';
 import { linkText } from '../../../common/documentLink';
 import { documentEmbedConfig } from '../common/DocumentEmbed';
+
+/** 앱이 보여 주는 것(그림, PDF …)이면 앱에 맡기고, 아니면 문서로 읽는다 */
+function EmbedView(props: BlockViewProps<typeof documentEmbedConfig>) {
+  const { target, heading, label } = props.block.props;
+  const { mountEmbed, isMissing, watchDocuments } = props.editor.services;
+  const [isGone, setGone] = useState(() => isMissing?.(target) ?? false);
+  useEffect(() => {
+    const check = () => setGone(isMissing?.(target) ?? false);
+    check();
+    return watchDocuments?.(check);
+  }, [isMissing, watchDocuments, target]);
+  const element = useRef<HTMLDivElement>(null);
+  const [isMounted, setMounted] = useState(mountEmbed !== undefined);
+  useLayoutEffect(() => {
+    const unmount = element.current && mountEmbed?.({ target, heading, label }, element.current);
+    setMounted(Boolean(unmount));
+    return () => unmount?.();
+  }, [mountEmbed, target, heading, label, isGone]);
+  return (
+    <>
+      <div ref={element} className="dd-app-embed" hidden={!isMounted} contentEditable={false} />
+      {!isMounted && <DocumentEmbedView {...props} />}
+    </>
+  );
+}
 
 function DocumentEmbedView({ block, editor }: BlockViewProps<typeof documentEmbedConfig>) {
   const location = block.props;
@@ -26,4 +52,4 @@ function DocumentEmbedView({ block, editor }: BlockViewProps<typeof documentEmbe
   );
 }
 
-export const documentEmbedWithView = blockWithView(documentEmbedConfig, { toExternalHTML: DocumentName }, DocumentEmbedView);
+export const documentEmbedWithView = blockWithView(documentEmbedConfig, { toExternalHTML: DocumentName }, EmbedView);

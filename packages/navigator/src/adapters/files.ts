@@ -11,8 +11,11 @@ export interface FilePort {
   watch(pattern: null, listener: (events: readonly { path: string; oldPath?: string }[]) => void): () => void;
 }
 
+type FileEntry = Awaited<ReturnType<FilePort['listDir']>>[number];
 export interface FileProviderOptions {
   language?: 'ko' | 'en';
+  /** 늘어놓는 차례. 폴더는 늘 먼저다. 비우면 이름 차례 */
+  compare?: (a: FileEntry, b: FileEntry) => number;
 }
 
 const parentOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : null);
@@ -30,7 +33,7 @@ export function moveIds(moves: readonly { from: string; to: string }[]): IdMap {
 const FORBIDDEN = /[<>:"/\\|?*\u0000-\u001f]/;
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
-export function createFileTreeProvider(files: FilePort, { language = 'ko' }: FileProviderOptions = {}): TreeProvider {
+export function createFileTreeProvider(files: FilePort, { language = 'ko', compare: compareEntries }: FileProviderOptions = {}): TreeProvider {
   const text = { ko, en }[language];
   /** 마지막으로 읽은 폴더 내용. 같은 이름을 미리 알려 주는 데만 쓴다 */
   const names = new Map<string | null, string[]>();
@@ -40,9 +43,10 @@ export function createFileTreeProvider(files: FilePort, { language = 'ko' }: Fil
     async getChildren(parentId) {
       const entries = await files.listDir(parentId ?? '');
       names.set(parentId, entries.map((entry) => entry.name));
-      return entries
-        .map((entry) => ({ id: entry.path, label: entry.name, isFolder: entry.kind === 'directory' }))
-        .sort((a, b) => Number(b.isFolder) - Number(a.isFolder) || compare(a.label, b.label));
+      const isFolder = (entry: FileEntry) => entry.kind === 'directory';
+      return [...entries]
+        .sort((a, b) => Number(isFolder(b)) - Number(isFolder(a)) || (compareEntries?.(a, b) ?? 0) || compare(a.name, b.name))
+        .map((entry) => ({ id: entry.path, label: entry.name, isFolder: isFolder(entry) }));
     },
     onDidChange: (listener) =>
       files.watch(null, (events) => {

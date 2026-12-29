@@ -8,8 +8,9 @@ import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier } from '../../instantiation/common/instantiation';
 import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
+import { ITelemetryService } from '../../telemetry/common/telemetry';
 import { IWorkspaceHostService } from '../../workspaces/common/workspaces';
-import { CreateFolder, FilesChanged, FindFile, isTextFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../common/files';
+import { CopyFile, ImportFile, ListFileTimes, CreateFolder, FilesChanged, FindFile, isTextFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../common/files';
 import { withFileErrors } from './fileErrors';
 
 const MAX_ATTACHMENT = 100 * 1024 * 1024;
@@ -26,7 +27,9 @@ export interface IFileHostService {
   exists(uri: Uri): Promise<boolean>;
   /** version이 null이면 새 파일이어야 한다 */
   write(uri: Uri, content: string, version: string | null): Promise<{ version: string }>;
-  saveAttachment(document: Uri, name: string, bytes: Uint8Array): Promise<Uri>;
+  saveAttachment(document: Uri, name: string, bytes: Uint8Array, folder?: string | null): Promise<Uri>;
+  /** 새 파일로 쓴다. 같은 이름이 있으면 번호를 붙인다 */
+  create(folder: Uri, name: string, bytes: Uint8Array): Promise<Uri>;
   /** 글이 든 파일의 주소 */
   listText(folder?: Uri): Promise<Uri[]>;
   setSourceReader(reader: SourceReader): void;
@@ -39,12 +42,25 @@ export class FileHostService extends Disposable implements IFileHostService {
   private readonly watching = this.register(new DisposableStore());
   private sourceReader: SourceReader | undefined;
 
-  constructor(private readonly workspaces: IWorkspaceHostService) {
+  constructor(
+    private readonly workspaces: IWorkspaceHostService,
+    private readonly telemetry?: ITelemetryService,
+  ) {
     super();
     const watch = () => {
       this.watching.clear();
       const files = workspaces.current?.files;
-      if (files) this.watching.add(toDisposable(files.watch(null, (events) => this.changed.fire(events.map(toChange)))));
+      if (files) {
+        this.watching.add(
+          toDisposable(
+            files.watch(null, (events) => {
+              const changes = events.map(toChange);
+              if (changes.length > 0) this.telemetry?.count('files.watch_burst', changes.length, 'count');
+              this.changed.fire(changes);
+            }),
+          ),
+        );
+      }
     };
     this.register(workspaces.onDidChange(watch));
     watch();
@@ -76,10 +92,10 @@ export class FileHostService extends Disposable implements IFileHostService {
     });
   }
 
-  saveAttachment(document: Uri, name: string, bytes: Uint8Array): Promise<Uri> {
+  saveAttachment(document: Uri, name: string, bytes: Uint8Array, setting: string | null = null): Promise<Uri> {
     if (bytes.byteLength > MAX_ATTACHMENT) throw new AppError('too_large', '100MB가 넘는 파일은 넣을 수 없습니다');
     return withFileErrors(async () => {
-      const folder = await this.attachmentFolder(document);
+      const folder = await this.attachmentFolder(document, setting);
       const clean = baseName(name.replaceAll('\\', '/')).replace(/[<>:"|?*\u0000-\u001f]/g, '_') || '파일';
       const entries = (await this.files.exists(folder)) && folder ? await this.files.listDir(folder) : folder ? [] : await this.files.listDir('');
       const names = new Map(entries.map((entry) => [entry.name.toLowerCase(), entry]));
@@ -94,11 +110,20 @@ export class FileHostService extends Disposable implements IFileHostService {
     });
   }
 
+  create(folder: Uri, name: string, bytes: Uint8Array): Promise<Uri> {
+    return withFileErrors(async () => {
+      const names = new Set(!folder || (await this.files.exists(folder)) ? (await this.files.listDir(folder)).map((entry) => entry.name.toLowerCase()) : []);
+      const uri = joinPath(folder, freeName(name.replace(/[<>:"|?*\\/\u0000-\u001f]/g, '_'), (candidate) => names.has(candidate.toLowerCase())));
+      await this.files.writeBytes(uri, bytes, { createOnly: true });
+      return uri;
+    });
+  }
+
   /** 옵시디언의 설정을 따른다. 없으면 맨 위의 attachments */
-  private async attachmentFolder(document: Uri): Promise<Uri> {
+  private async attachmentFolder(document: Uri, chosen: string | null): Promise<Uri> {
     const text = await this.files.readFile('.obsidian/app.json').then(({ content }) => content, () => '{}');
-    let setting: unknown;
-    try {
+    let setting: unknown = chosen;
+    if (chosen === null) try {
       setting = (JSON.parse(text) as { attachmentFolderPath?: unknown }).attachmentFolderPath;
     } catch {
       setting = undefined;
@@ -120,7 +145,7 @@ export class FileHostService extends Disposable implements IFileHostService {
     return this.sourceReader(sourceId);
   }
 }
-registerSingleton(IFileHostService, FileHostService, [IWorkspaceHostService]);
+registerSingleton(IFileHostService, FileHostService, [IWorkspaceHostService, ITelemetryService]);
 
 const KINDS = { create: 'added', change: 'changed', delete: 'deleted', rename: 'moved' } as const;
 const toChange = (event: FileSystemEvent): FileChange => ({ uri: event.path, oldUri: event.oldPath ?? null, kind: KINDS[event.kind] });
@@ -152,7 +177,26 @@ class FileHost extends Disposable {
       }),
     );
     this.register(channel.handle(WriteFile, ({ uri, content, version }) => files.write(uri, content, version)));
-    this.register(channel.handle(SaveAttachment, async ({ document, name, bytes }) => ({ uri: await files.saveAttachment(document, name, bytes) })));
+    this.register(channel.handle(SaveAttachment, async ({ document, name, bytes, folder }) => ({ uri: await files.saveAttachment(document, name, bytes, folder) })));
+    this.register(
+      channel.handle(ListFileTimes, ({ uri }) =>
+        withFileErrors(async () => ({ times: (await provider().listDir(uri)).map(({ path, mtimeMs, birthtimeMs }) => ({ uri: path, modifiedAt: mtimeMs, createdAt: birthtimeMs })) })),
+      ),
+    );
+    this.register(
+      channel.handle(CopyFile, ({ from, to }) =>
+        withFileErrors(async () => {
+          if (await provider().exists(to)) throw new AppError('conflict', `이미 있습니다: ${to}`);
+          await provider().copy(from, to);
+        }),
+      ),
+    );
+    this.register(
+      channel.handle(ImportFile, async ({ folder, name, bytes }) => {
+        if (bytes.byteLength > MAX_ATTACHMENT) throw new AppError('too_large', '100MB가 넘는 파일은 넣을 수 없습니다');
+        return { uri: await files.create(folder, name, bytes) };
+      }),
+    );
     this.register(channel.handle(CreateFolder, ({ uri }) => withFileErrors(() => provider().mkdir(uri))));
     this.register(channel.handle(MoveFile, ({ from, to }) => withFileErrors(() => provider().rename(from, to))));
     this.register(

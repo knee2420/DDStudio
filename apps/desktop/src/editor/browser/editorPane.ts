@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { EditorServices, Measure } from 'editor-blocknote';
 import type { Uri } from 'contracts';
+import type { IDocumentWriting } from '../common/documentWriting';
 import type { ITextModel } from '../common/textModel';
 
 /** 편집기가 앱에 부탁하는 일. 편집기는 파일과 탭을 모른다 */
@@ -11,6 +12,12 @@ export interface EditorHost {
   findLinks(query: string): Promise<{ target: string; label: string; detail?: string }[]>;
   saveFiles(files: File[], document: Uri): Promise<string[]>;
   fileUrl(target: string, from?: Uri | null): string | null;
+  /** PDF 첫 쪽의 그림. 바로 쓸 주소로 준다 */
+  cover(target: string, from: Uri, width: number): Promise<string>;
+  /** 이 문서의 이름을 바꾼다. 못 바꾸면 까닭을 알리고 false */
+  rename(uri: Uri, title: string): Promise<boolean>;
+  /** 문서 안의 한 자리로 오는 링크를 복사한다 */
+  copyAddress(uri: Uri, part: string): Promise<void>;
   onFocusChange(focused: boolean): void;
   /** 편집기의 코드를 처음 불러오는 일을 잰다. 비우면 재지 않는다 */
   measureLoad?<T>(uri: Uri, load: () => Promise<T>): Promise<T>;
@@ -23,16 +30,22 @@ export interface EditorPaneProps {
   model: ITextModel;
   editable: boolean;
   host: EditorHost;
+  /** 이 불릿의 안만 보인다. 아웃라인에만 있다 */
+  rootId?: string | null;
   /** 편집기가 스스로 할 수 있는 것을 알려 준다 */
   onReady(controls: EditorControls | null): void;
   /** 글이 다시 그려졌을 때 */
   onLayout(): void;
+  /** 딸린 그림과 PDF의 크기. 아웃라인에만 있다 */
+  fileDisplay?: 'title' | 'small' | 'large';
 }
 
 export interface EditorControls {
   focus(): void;
   /** 편집기의 찾기 칸 */
   find?(): void;
+  /** 쓰는 자리에 글을 넣을 수 있는 편집기만 */
+  writing?: IDocumentWriting;
   /** 편집기 위에 놓을 것 */
   header?: ReactNode;
 }

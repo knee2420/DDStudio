@@ -36,12 +36,14 @@ export interface ISourceViewModels {
   readonly toolbars: readonly SourceMarkLayer['toolbar'][];
   /** 자료 기능이 켜질 때 넣는다 */
   setInfo(infoOf: ISourceViewModels['infoOf']): void;
+  /** 원문 머리 아래에 막대를 하나 더 */
+  addToolbar(toolbar: SourceMarkLayer['toolbar']): void;
   /** 기능이 켜질 때 넣는다. 나중에 넣은 것이 위에 그려진다 */
   addLayer(layer: SourceMarkLayer): void;
 }
 
 /** 쪽이 없는 자료를 그리는 것. 형식마다 하나씩 넣는다. 없으면 renderer가 그린다 */
-export type SourceBody = ComponentType<{ sourceId: SourceId; viewUri: Uri; model: SourceViewModel; onView: (view: IDocumentView | null) => void }>;
+export type SourceBody = ComponentType<{ uri: Uri | null; sourceId: SourceId | null; viewUri: Uri; model: SourceViewModel; onView: (view: IDocumentView | null) => void }>;
 const bodies = new Map<string, SourceBody>();
 export const registerSourceBody = (format: string, body: SourceBody): void => void bodies.set(format, body);
 export const getSourceBody = (format: string): SourceBody | undefined => bodies.get(format);

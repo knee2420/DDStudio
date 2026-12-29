@@ -2,6 +2,7 @@ import type { Anchor, Uri } from 'contracts';
 import { DEFAULT_PROVIDERS, RendererView, type RendererViewProps } from 'renderer/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Emitter } from '../../../base/common/event';
+import { ObservableValue } from '../../../base/common/observable';
 import type { DocumentSelection, IDocumentView } from '../../common/documentView';
 
 type Target = NonNullable<RendererViewProps['target']>;
@@ -11,6 +12,7 @@ type Picked = Parameters<NonNullable<RendererViewProps['onPickText']>>[0];
 class SourceViewHandle implements IDocumentView {
   private readonly laidOut = new Emitter<void>();
   readonly onDidLayout = this.laidOut.event;
+  readonly writing = new ObservableValue(null);
   picked: Picked | null = null;
 
   constructor(
@@ -29,6 +31,12 @@ class SourceViewHandle implements IDocumentView {
     if (!this.picked) return null;
     const { page, region, text } = this.picked;
     return { text, anchor: { kind: 'page', parts: [{ page, region }] } };
+  }
+  caret(): null {
+    return null;
+  }
+  caretAfter(): boolean {
+    return false;
   }
   focus(): void {
     this.element.focus();

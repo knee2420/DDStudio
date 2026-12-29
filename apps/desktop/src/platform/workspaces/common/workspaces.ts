@@ -59,6 +59,8 @@ export interface IWorkspaceHostService {
   /** 열린 폴더. 없으면 `not_found` */
   require(): HostWorkspace;
   open(rootPath: string): Promise<HostWorkspace>;
+  /** 새 폴더를 더 둘 수 있는지. 안 되면 던진다 */
+  requireRoom(rootPath: string | null): Promise<void>;
   /** 적어 둔 폴더. 마지막에 연 것이 앞 */
   list(): Promise<WorkspaceRecord[]>;
   /** 그 자리의 폴더가 가진 번호. 처음 보는 폴더면 열 때 쓸 번호 */

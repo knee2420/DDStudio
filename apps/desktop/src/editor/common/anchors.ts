@@ -1,5 +1,6 @@
 import type { Anchor, Uri } from 'contracts';
 import { splitText } from './documentText';
+import { isOutline } from './editorRegistry';
 
 export interface TextSpan {
   start: number;
@@ -33,6 +34,13 @@ export function plainOfMarkdown(text: string): PlainText {
     }
     skip.push({ start: from, end: match.index + match[0].length });
   }
+  // `[[문서|보일 글]]`과 `![[넣은 것]]`
+  for (const match of text.matchAll(/(!?)\[\[([^[\]\n]+)\]\]/g)) {
+    const label = match[2]!.indexOf('|');
+    if (match[1]) skip.push({ start: match.index, end: match.index + match[0].length });
+    else if (label >= 0) skip.push({ start: match.index, end: match.index + 2 + label + 1 });
+  }
+  for (const match of text.matchAll(/^>\s*\[!\w+\][+-]?.*$/gm)) skip.push({ start: match.index, end: match.index + match[0].length });
   skip.sort((a, b) => a.start - b.start);
   let next = 0;
   return keep(text, (index) => {
@@ -121,6 +129,22 @@ export const quoteAt = (text: string, { start, end }: TextSpan): Extract<Anchor,
   suffix: text.slice(end, end + CONTEXT),
 });
 
+/** 오래 두어도 되는 자리. 아웃라인의 불릿은 번호가 남지만, Markdown의 블록 번호는 글이 바뀌면 달라진다 */
+export function lastingAnchor(uri: Uri, text: string, anchor: Anchor): Anchor {
+  if (isOutline(uri) || (anchor.kind !== 'node' && anchor.kind !== 'text')) return anchor;
+  const span = locate(uri, text, anchor);
+  return span ? quoteAt(text, span) : anchor;
+}
+/** 글이 바뀐 뒤의 자리. 그대로거나 따라갈 수 없으면 받은 것 */
+export function followAnchor(uri: Uri, previous: string, text: string, anchor: Anchor | null): Anchor | null {
+  if (isOutline(uri) || anchor?.kind !== 'quote') return anchor;
+  const before = locate(uri, previous, anchor);
+  const after = before && followSpan(previous, text, before);
+  if (!after || text.slice(after.start, after.end).trim() === '') return anchor;
+  const next = quoteAt(text, after);
+  return next.exact === anchor.exact && next.prefix === anchor.prefix && next.suffix === anchor.suffix ? anchor : next;
+}
+
 /** 고른 자리를 블록과 그 안의 범위로 */
 export function nodeAt(uri: Uri, text: string, { start, end }: TextSpan): Extract<Anchor, { kind: 'node' }> | null {
   const block = splitText(uri, text).find((candidate) => candidate.start <= start && start < candidate.end);
@@ -128,4 +152,20 @@ export function nodeAt(uri: Uri, text: string, { start, end }: TextSpan): Extrac
   const last = Math.min(end, block.end);
   const whole = start === block.start && last === block.end;
   return { kind: 'node', nodeId: block.nodeId, range: whole ? null : { start: start - block.start, end: last - block.start } };
+}
+
+/** 글이 바뀐 뒤 그 자리. 바뀐 곳의 앞이나 뒤면 밀고, 안이면 늘이거나 줄인다. 통째로 지워졌으면 null */
+export function followSpan(before: string, after: string, { start, end }: TextSpan): TextSpan | null {
+  const most = Math.min(before.length, after.length);
+  let head = 0;
+  while (head < most && before[head] === after[head]) head += 1;
+  let tail = 0;
+  while (tail < most - head && before[before.length - 1 - tail] === after[after.length - 1 - tail]) tail += 1;
+  const changedEnd = before.length - tail;
+  const shift = after.length - before.length;
+  const next = {
+    start: start >= changedEnd ? start + shift : Math.min(start, head),
+    end: end <= head ? end : end >= changedEnd ? end + shift : after.length - tail,
+  };
+  return next.end > next.start ? next : null;
 }

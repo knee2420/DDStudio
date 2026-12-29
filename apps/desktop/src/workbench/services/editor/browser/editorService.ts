@@ -87,7 +87,7 @@ class EditorService extends Disposable implements IEditorService {
     this.refresh();
   }
 
-  async open({ uri, sourceId, anchor }: Pick<Target, 'uri' | 'sourceId' | 'anchor'>, { beside = false, background = false, by = null }: { beside?: boolean; background?: boolean; by?: TaskId | null } = {}): Promise<string> {
+  async open({ uri, sourceId, anchor }: Pick<Target, 'uri' | 'sourceId' | 'anchor'>, { beside = false, background = false, by = null, place }: NonNullable<Parameters<IEditorService['open']>[1]> = {}): Promise<string> {
     if (uri === null && sourceId === null) throw new AppError('invalid', '문서나 자료 가운데 하나는 있어야 합니다');
     const group = this.layout.activeTab.get()?.group;
     const found = this.layout.tabs
@@ -95,13 +95,20 @@ class EditorService extends Disposable implements IEditorService {
       .filter((tab) => tab.type === DOCUMENT_PANEL && (uri !== null ? tab.params['uri'] === uri : tab.params['sourceId'] === sourceId))
       // 나란히 보려는데 같은 칸에 있으면 새로 연다. 아니면 보고 있는 칸의 것부터 쓴다
       .sort((a, b) => Number(b.group === group) - Number(a.group === group))
-      .find((tab) => !beside || tab.group !== group);
+      .find((tab) => (place ? place.direction === 'within' && tab.group === place.groupId : !beside || tab.group !== group));
     let tabId = found?.id;
     if (tabId === undefined) {
       // 뒤에 연 탭은 앞으로 올 때 그리므로 그때 잰다
       if (uri !== null && !background) this.beginOpening(uri, 'open');
       if (uri !== null) await this.exists(uri);
-      tabId = await this.layout.openTab({ type: DOCUMENT_PANEL, title: uri !== null ? baseName(uri) : '자료', params: uri !== null ? { uri } : { sourceId }, beside, background });
+      // 확인하는 사이에 같은 것을 또 열었으면 그 탭을 쓴다
+      const same = beside || place ? undefined : this.layout.tabs.get().find((tab) => tab.type === DOCUMENT_PANEL && (uri !== null ? tab.params['uri'] === uri : tab.params['sourceId'] === sourceId));
+      if (same) {
+        if (!background) this.layout.activateTab(same.id);
+        if (anchor) this.reveal(same.id).set({ anchor });
+        return same.id;
+      }
+      tabId = await this.layout.openTab({ type: DOCUMENT_PANEL, title: uri !== null ? baseName(uri) : '자료', params: uri !== null ? { uri } : { sourceId }, beside, background, ...(place && { group: place.groupId, direction: place.direction }) });
       this.opened.fire({ tab: { tabId, uri, sourceId }, by });
     } else if (!background) this.layout.activateTab(tabId);
     if (anchor) this.reveal(tabId).set({ anchor });

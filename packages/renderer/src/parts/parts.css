@@ -189,6 +189,12 @@
   background: var(--dd-subtle);
 }
 
+/* 종이만 뒤집는다. 표시와 고른 글의 색은 그대로 둔다 */
+.renderer-body[data-dark] .renderer-stage img,
+.renderer-body[data-dark] .renderer-stage canvas {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
 .renderer-panel {
   flex: 0 0 270px;
   overflow: auto;

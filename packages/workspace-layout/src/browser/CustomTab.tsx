@@ -24,6 +24,9 @@ export interface TabParamsMeta {
 export interface CustomTabContextCallbacks {
   onClosePanel?: (panelId: string) => void;
   onCloseOthers?: (panelId: string) => void;
+  onCloseRight?: (panelId: string) => void;
+  onCloseAll?: (panelId: string) => void;
+  onSplitDown?: (panelId: string) => void;
   onSplitRight?: (panelId: string) => void;
   onTogglePin?: (panelId: string) => void;
   onFloatGroup?: (panelId: string) => void;
@@ -95,12 +98,15 @@ export function createCustomTab(callbacks: CustomTabContextCallbacks = {}) {
                   다른 탭 모두 닫기
                 </ContextMenu.Item>
               )}
+              {callbacks.onCloseRight && <ContextMenu.Item onClick={() => callbacks.onCloseRight?.(props.api.id)}>오른쪽 탭 닫기</ContextMenu.Item>}
+              {callbacks.onCloseAll && <ContextMenu.Item onClick={() => callbacks.onCloseAll?.(props.api.id)}>모두 닫기</ContextMenu.Item>}
               <ContextMenu.Separator />
               {callbacks.onSplitRight && (
                 <ContextMenu.Item onClick={() => callbacks.onSplitRight?.(props.api.id)}>
                   오른쪽으로 분할
                 </ContextMenu.Item>
               )}
+              {callbacks.onSplitDown && <ContextMenu.Item onClick={() => callbacks.onSplitDown?.(props.api.id)}>아래로 분할</ContextMenu.Item>}
               {callbacks.onTogglePin && (
                 <ContextMenu.Item onClick={() => callbacks.onTogglePin?.(props.api.id)}>
                   {meta.pinned ? '탭 고정 해제' : '탭 고정'}

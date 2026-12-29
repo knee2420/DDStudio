@@ -116,3 +116,5 @@ export type { OutlineBody, OutlineNode, OutlineRow } from './formats/outline/ind
 export type { PropertyRow, TextBlock, TextBody, TextRow } from './formats/text/index';
 export type { Decision, ReviewOptions, ReviewSession, ReviewState } from './review/reviewSession';
 export { countKinds } from './review/workspaceDiff';
+/** 두 글을 낱말로 견준다 */
+export const compareWords = (before: string, after: string): ReturnType<typeof diffTools.inline> => diffTools.inline(before, after);

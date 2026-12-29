@@ -1,0 +1,14 @@
+{
+  "title": "회의록",
+  "description": "나눈 이야기, 정한 것, 할 일을 나눠 적습니다",
+  "version": 1,
+  "inputs": [
+    { "id": "title", "label": "회의 이름", "required": true, "hint": "주간 회의" },
+    { "id": "date", "label": "날짜", "type": "date", "required": true },
+    { "id": "people", "label": "참석한 사람", "hint": "쉼표로 나눠 적으세요" },
+    { "id": "agenda", "label": "나눌 이야기", "type": "longText" }
+  ],
+  "files": [{ "from": "files/meeting.md", "to": "{{date}} {{title}}.md" }],
+  "guide": "guide/writing.md",
+  "criteria": ["정한 것마다 누가 정했는지 보인다", "할 일마다 맡은 사람과 기한이 있다", "의견과 정한 것이 섞여 있지 않다"]
+}

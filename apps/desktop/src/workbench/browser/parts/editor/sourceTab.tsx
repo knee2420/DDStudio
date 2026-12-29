@@ -6,6 +6,7 @@ import { baseName } from '../../../../base/common/path';
 import { ObservableValue } from '../../../../base/common/observable';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ScrollMap, type ScrollMark } from '../../../../editor/browser/scrollMap';
+import { formatRegistry } from '../../../../editor/common/editorRegistry';
 import type { IDocumentView } from '../../../../editor/common/documentView';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { errorTitle } from '../../../../platform/notification/common/notification';
@@ -40,12 +41,13 @@ export function SourceTab({ tabId, uri, sourceId }: { tabId: string; uri: Uri | 
   useEffect(() => {
     if (outside) layout.updateTab(tabId, { title: outside.title });
   }, [layout, tabId, outside]);
-  const Body = outside ? getSourceBody(outside.format) : undefined;
+  const format = uri !== null ? formatRegistry.forUri(uri)?.id : outside?.format;
+  const Body = format === undefined ? undefined : getSourceBody(format);
   return (
     <div className="app-fill">
       <TabHeader uri={uri} title={title} />
       {extras.toolbars.map((Toolbar, index) => <Toolbar key={index} uri={uri} sourceId={sourceId} view={view} />)}
-      {sourceId !== null && Body ? <Body sourceId={sourceId} viewUri={`source:${sourceId}`} model={extras.modelOf(uri, sourceId)} onView={onView} /> : <PagedSource uri={uri} sourceId={sourceId} title={title} view={view} onView={onView} />}
+      {Body ? <Body uri={uri} sourceId={sourceId} viewUri={uri ?? `source:${sourceId}`} model={extras.modelOf(uri, sourceId)} onView={onView} /> : <PagedSource uri={uri} sourceId={sourceId} title={title} view={view} onView={onView} />}
     </div>
   );
 }

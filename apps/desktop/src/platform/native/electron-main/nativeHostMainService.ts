@@ -11,6 +11,12 @@ export class NativeHostMainService implements INativeHost {
   pickFiles(): Promise<string[]> {
     return this.open({ properties: ['openFile', 'multiSelections'], title: '자료 고르기' });
   }
+  async pickSavePath(title: string, name: string): Promise<string | null> {
+    const parent = BrowserWindow.getFocusedWindow();
+    const options = { title, defaultPath: name };
+    const { canceled, filePath } = await (parent ? dialog.showSaveDialog(parent, options) : dialog.showSaveDialog(options));
+    return canceled || !filePath ? null : filePath;
+  }
   moveToTrash(path: string): Promise<void> {
     return shell.trashItem(path);
   }

@@ -27,6 +27,8 @@ export const SOURCE_FORMATS: readonly FormatInfo[] = [
   { id: 'pdf', extensions: ['pdf'], anchor: 'page', can: ['open', 'pieces', 'locate', 'capture', 'draw'] },
   { id: 'image', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'], anchor: 'page', can: ['open', 'capture', 'draw'] },
   { id: 'text', extensions: ['md', 'markdown', 'txt', 'csv', 'tsv', 'html', 'htm'], anchor: 'text', can: ['open', 'pieces', 'locate', 'draw'] },
+  // 글로 바꿔 읽는다. 자리는 바꾼 글에서 센다
+  { id: 'office', extensions: ['docx', 'docm', 'xlsx', 'xlsm', 'pptx', 'pptm', 'hwpx', 'epub'], anchor: 'text', can: ['open', 'pieces', 'locate', 'draw'] },
 ];
 /** 아직 열지 못하는 파일이면 null */
 export const formatOf = (name: string): string | null => SOURCE_FORMATS.find((format) => format.extensions.includes(extensionOf(name)))?.id ?? null;
@@ -37,6 +39,8 @@ export const IDocumentReader = createServiceIdentifier<IDocumentReader>('documen
 export interface IDocumentReader {
   describe(file: ReadableFile, signal?: AbortSignal): Promise<FileDescription>;
   readPieces(file: ReadableFile, pages: readonly number[], signal?: AbortSignal): Promise<{ page: number; pieces: RawPiece[] }[]>;
+  /** 바꾼 글 전체. 쪽이 있는 자료는 `invalid` */
+  readText(file: ReadableFile, signal?: AbortSignal): Promise<string>;
   /** 쪽 전체의 그림. 그림 파일이면 원래 그림 */
   pageImage(file: ReadableFile, page: number, width: number, signal?: AbortSignal): Promise<Uint8Array>;
 }

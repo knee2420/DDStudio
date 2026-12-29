@@ -1,0 +1,17 @@
+{
+  "title": "구조 설명서 (arc42)",
+  "description": "arc42의 열두 장으로 시스템의 구조와 까닭을 적습니다",
+  "version": 1,
+  "inputs": [
+    { "id": "title", "label": "시스템 이름", "required": true },
+    { "id": "goal", "label": "무엇을 하는 시스템인가", "type": "longText", "required": true },
+    { "id": "people", "label": "함께하는 사람", "hint": "사용자, 운영팀" },
+    { "id": "decisions", "label": "결정 기록도 만들기", "type": "choice", "options": ["만들기"] }
+  ],
+  "files": [
+    { "from": "files/arc42.md", "to": "{{title}} 구조 설명서.md" },
+    { "from": "files/decision.md", "to": "{{title}} 결정/0001 첫 결정.md", "when": "decisions" }
+  ],
+  "guide": "guide/writing.md",
+  "criteria": ["품질 목표가 셋에서 다섯이고 잴 수 있다", "바깥 시스템과 주고받는 것이 모두 적혀 있다", "결정마다 버린 다른 방법과 까닭이 있다", "낯선 말이 용어 장에 있다"]
+}

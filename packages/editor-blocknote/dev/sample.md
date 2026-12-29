@@ -175,6 +175,8 @@ export function greet(name: string): string {
 
 ## 참조
 
+다른 편집기가 적은 [[여행 계획#준비물|준비물]]과 #여행 도 읽고, ==형광펜==으로 칠합니다.
+
 [wikilink target="여행 계획"]을 누르면 그 문서가 열립니다. [wikilink target="여행 계획" heading="준비물"]처럼 제목을, [wikilink target="회의록" label="지난 회의"]처럼 보일 글자를 정할 수 있습니다.
 
 [@ id="hong" label="홍길동"]에게 [date date="2026-12-23" time="09:00"]까지 묻고, 자료는 [@ id="research" label="조사 에이전트"]에게 맡깁니다. [tag name="여행/일본"]

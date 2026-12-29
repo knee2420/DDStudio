@@ -1,22 +1,33 @@
 import './documentView.css';
 import { Spinner } from 'design-kit/core/display/spinner';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Profiler, Suspense, useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
+import { onUnexpectedError } from '../../base/common/event';
+import type { ServicesAccessor } from '../../platform/instantiation/common/instantiation';
+import { ITelemetryService } from '../../platform/telemetry/common/telemetry';
 import { editorRegistry } from '../common/editorRegistry';
 import type { ITextModel } from '../common/textModel';
+import { findDocumentDrop, insertAt } from './documentDrops';
 import { getDocumentLayers, type DocumentLayer } from './documentLayers';
 import { DocumentViewHandle } from './documentViewHandle';
-import type { EditorHost } from './editorPane';
+import type { EditorHost, EditorPaneProps } from './editorPane';
 import { getEditorPane } from './editorPanes';
+
+const EDGE = 48;
 
 export interface DocumentViewProps {
   model: ITextModel;
   host: EditorHost;
   editable?: boolean;
+  /** 편집기 대신 파일의 글자 그대로 */
+  isRaw?: boolean;
+  fileDisplay?: EditorPaneProps['fileDisplay'];
+  /** 끌어 놓은 것을 읽을 때 쓴다. 앱 밖의 창(찍기)처럼 비우면 놓기를 받지 않는다 */
+  services?: ServicesAccessor;
   onView?: (view: DocumentViewHandle | null) => void;
 }
 
 /** 문서 하나. 어느 편집기든 겉은 같다: 위의 막대, 글, 글 위에 겹치는 것, 스크롤 옆 */
-export function DocumentView({ model, host, editable = true, onView }: DocumentViewProps) {
+export function DocumentView({ model, host, editable = true, isRaw = false, fileDisplay, services, onView }: DocumentViewProps) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [view, setView] = useState<DocumentViewHandle | null>(null);
   const report = useRef(onView);
@@ -45,13 +56,46 @@ export function DocumentView({ model, host, editable = true, onView }: DocumentV
     },
     [view],
   );
-  const Pane = getEditorPane(editorRegistry.forUri(model.uri)?.id ?? 'text', (load) => (host.measureLoad ? host.measureLoad(model.uri, load) : load()))!;
+  // 편집기보다 먼저 받는다. 편집기는 모르는 것을 끌어 오면 아무것도 하지 않거나 글자로 넣는다
+  // 글 위에 뜬 댓글 같은 것은 스스로 받는다
+  // 칸의 가장자리는 화면 나누기가 받는다
+  const isAtEdge = ({ clientX, clientY, currentTarget, dataTransfer }: DragEvent) => {
+    const { left, right, bottom } = currentTarget.getBoundingClientRect();
+    return findDocumentDrop(dataTransfer)?.leavesEdge === true && (clientX < left + EDGE || clientX > right - EDGE || clientY > bottom - EDGE);
+  };
+  const isOnText = ({ target, currentTarget }: DragEvent) => target === currentTarget || (target as Element).closest('.app-block-editor') !== null;
+  const dragOver = (event: DragEvent) => {
+    if (!services || !editable || !isOnText(event) || isAtEdge(event) || !view?.writing.get() || !findDocumentDrop(event.dataTransfer)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const drop = (event: DragEvent) => {
+    const writing = view?.writing.get();
+    const found = findDocumentDrop(event.dataTransfer);
+    if (!services || !editable || !isOnText(event) || isAtEdge(event) || !view || !writing || !found) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const point = { x: event.clientX, y: event.clientY };
+    Promise.resolve(found.read(services, event.dataTransfer.getData(found.type), { uri: model.uri, alt: event.altKey }))
+      .then((markdown) => markdown && insertAt(writing, view.element, point, markdown))
+      .catch(onUnexpectedError);
+  };
+  const Pane = getEditorPane((isRaw ? null : editorRegistry.forUri(model.uri)?.id) ?? 'text', (load) => (host.measureLoad ? host.measureLoad(model.uri, load) : load()))!;
+  const telemetry = services?.get(ITelemetryService);
+  const onRender = telemetry?.onReactRender ?? (() => undefined);
   return (
     <div className="app-document" onFocus={() => host.onFocusChange(true)} onBlur={() => host.onFocusChange(false)}>
       {view && <Layers place="top" model={model} view={view} />}
       <div className="app-document-body">
-        <div ref={setBox} className="app-document-scroll">
-          <Suspense fallback={<div className="app-empty"><Spinner label="문서 여는 중" /></div>}>{view && <Pane model={model} editable={editable} host={host} onReady={onReady} onLayout={onLayout} />}</Suspense>
+        <div ref={setBox} className="app-document-scroll" onDragOverCapture={dragOver} onDropCapture={drop}>
+          <Suspense fallback={<div className="app-empty"><Spinner label="문서 여는 중" /></div>}>
+            {view && (
+              <Profiler id="editor.pane" onRender={onRender}>
+                <Pane model={model} editable={editable} host={host} fileDisplay={fileDisplay} onReady={onReady} onLayout={onLayout} />
+              </Profiler>
+            )}
+          </Suspense>
+          {view && <div className="app-document-end"><Layers place="end" model={model} view={view} /></div>}
           {view && <Layers place="over" model={model} view={view} />}
         </div>
         {view && <Layers place="edge" model={model} view={view} />}

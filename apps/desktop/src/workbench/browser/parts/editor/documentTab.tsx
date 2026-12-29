@@ -6,15 +6,20 @@ import type { Uri } from 'contracts';
 import { useObservable } from '../../../../base/browser/useObservable';
 import type { IDocumentView } from '../../../../editor/common/documentView';
 import { DocumentView } from '../../../../editor/browser/documentView';
-import { editorRegistry, formatRegistry } from '../../../../editor/common/editorRegistry';
-import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { editorRegistry, formatRegistry, isOutline } from '../../../../editor/common/editorRegistry';
+import { useService, useServices } from '../../../../platform/instantiation/browser/serviceContext';
 import { errorTitle } from '../../../../platform/notification/common/notification';
+import { ISettingsService } from '../../../../platform/settings/common/settings';
+import { LineWidthSetting, OutlineFilesSetting, RawTextSetting } from '../../../common/documentLook';
+import { ReadingSetting } from '../../../common/readingMode';
 import { registerPanel } from '../../../common/views';
 import { IEditorHost } from '../../../services/editor/browser/editorHost';
 import { DOCUMENT_PANEL } from '../../../services/editor/browser/editorService';
 import { IEditorService } from '../../../services/editor/common/editorService';
 import { ITextFileService, type ITextFileModel, type TextFileStatus } from '../../../services/textfile/common/textfiles';
+import { DocumentSide, DocumentSideButton } from './documentSide';
 import { SourceTab } from './sourceTab';
+import { ReadingButton } from './readingButton';
 import { TabHeader } from './tabHeader';
 import { TabMessage } from './tabMessage';
 import { useReveal } from './useReveal';
@@ -54,8 +59,14 @@ function useTextModel(uri: Uri): { model: ITextFileModel | null; error: unknown;
 }
 
 function TextTab({ tabId, uri }: { tabId: string; uri: Uri }) {
+  const services = useServices();
   const editors = useService(IEditorService);
   const host = useService(IEditorHost);
+  const settings = useService(ISettingsService);
+  const isReading = useObservable(settings.observe(ReadingSetting));
+  const isRaw = useObservable(settings.observe(RawTextSetting)) && !isOutline(uri);
+  const isNarrow = useObservable(settings.observe(LineWidthSetting));
+  const fileDisplay = useObservable(settings.observe(OutlineFilesSetting));
   const { model, error, retry } = useTextModel(uri);
   const [view, setView] = useState<IDocumentView | null>(null);
   useReveal(tabId, view);
@@ -70,9 +81,12 @@ function TextTab({ tabId, uri }: { tabId: string; uri: Uri }) {
   if (!model) return <div className="app-empty"><Spinner label="문서 여는 중" /></div>;
   return (
     <div className="app-fill">
-      <TabHeader uri={uri} status={<SaveStatus model={model} />} />
+      <TabHeader uri={uri} status={<SaveStatus model={model} />}><ReadingButton isReading={isReading} /><DocumentSideButton /></TabHeader>
       <StatusBar model={model} />
-      <DocumentView model={model} host={host} onView={onView} />
+      <div className="app-document-stage" data-wide={!isNarrow || undefined}>
+        <DocumentSide model={model} view={view} />
+        <DocumentView model={model} host={host} services={services} editable={!isReading} isRaw={isRaw} fileDisplay={fileDisplay} onView={onView} />
+      </div>
     </div>
   );
 }

@@ -1,0 +1,115 @@
+.app-citation-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  width: min(680px, 92vw);
+  height: min(640px, 82vh);
+}
+.app-citation-bar,
+.app-citation-add,
+.app-citation-list footer,
+.app-citation-list header,
+.app-citation-card footer,
+.app-citation-card form:not([class]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-citation-bar > [role='tablist'] {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+}
+.app-citation-bar [role='tab'] {
+  border: 0;
+  background: none;
+  font: inherit;
+  padding: 3px 10px;
+  border-radius: var(--dd-radius-sm);
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+.app-citation-bar [role='tab'][aria-selected='true'] {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+}
+.app-citation-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  min-height: 0;
+  overflow-y: auto;
+}
+.app-citation-list > article {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+.app-citation-list small,
+.app-citation-card small {
+  color: var(--dd-muted);
+}
+.app-citation-list article > p,
+.app-citation-card > p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-sm);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.app-citation-card {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-elevated);
+  box-shadow: var(--dd-shadow-lg);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-citation-card form:not([class]) > :first-child {
+  width: 90px;
+}
+.app-citation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app-citation-form > div {
+  display: flex;
+  gap: 6px;
+}
+.app-citation-form > div > input:first-child,
+.app-citation-form > div > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+.app-citation-form :is(select, textarea) {
+  padding: 4px 6px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+}
+.app-citation-form footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.app-citation-form footer small {
+  margin-right: auto;
+}
+/* 인용 카드가 떠 있으면 편집기의 링크 막대는 겹친다 */
+body:has(.app-citation-card) .bn-link-toolbar {
+  display: none;
+}

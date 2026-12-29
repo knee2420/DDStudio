@@ -12,7 +12,7 @@ const connection = ({ fields, workFolder }: BackendLaunch) => ({ clientName: 'dd
 async function decide({ title = '이름 없는 도구', input, options }: AcpPermissionRequest, toolNames: readonly string[], { task, whileHuman }: OpenContext): Promise<string | null> {
   const allow = options.find(({ kind }) => kind === 'allow_once')?.optionId ?? null;
   if (isAppTool(title, toolNames, input)) return allow ?? options.find(({ kind }) => kind === 'allow_always')?.optionId ?? null;
-  if (allow === null) return null;
+  if (allow === null || task === null) return null;
   const { choiceIds, skipped } = await whileHuman(() =>
     task.requestApproval({
       kind: 'permission', text: `에이전트가 가진 도구를 써도 될까요? ${title}`, why: input === undefined ? '앱을 거치지 않는 일입니다' : `앱을 거치지 않는 일입니다: ${JSON.stringify(input).slice(0, 500)}`, allowText: false,

@@ -1,7 +1,7 @@
 import { trace, type ContextManager, type TracerProvider as TracerProviderApi } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { ParentBasedSampler, StackContextManager, TraceIdRatioBasedSampler, TracerProvider } from '@opentelemetry/sdk-trace';
-import { TelemetryRecord, type Level } from '../contract/records';
+import { TelemetryRecord, type IncidentCategory, type Level, type ProfileRefRecord } from '../contract/records';
 import type { Sink, SinkStatus } from '../contract/sink';
 import { describeError, isCancelledError } from './errors';
 import { Hub } from './hub';
@@ -28,6 +28,32 @@ export interface TelemetryOptions {
 type Given = Readonly<Record<string, unknown>>;
 export type Logger = Record<Exclude<Level, 'error'>, (message: string, attributes?: Given) => void> & { error: (message: string, error?: unknown, attributes?: Given) => void };
 
+export interface IncidentInput {
+  name: string;
+  severity: 'warn' | 'critical';
+  category: IncidentCategory;
+  value: number;
+  threshold: number;
+  unit?: string;
+  traceIds?: readonly string[];
+  topContributors?: readonly { name: string; value: number; unit: string }[];
+  attributes?: Given;
+}
+
+export interface ProfileInput {
+  name: string;
+  profileKind: ProfileRefRecord['profileKind'];
+  path: string;
+  durationMs: number;
+  bytes: number;
+  attributes?: Given;
+}
+
+export interface ReceiveOptions {
+  /** 내부 IPC처럼 이미 검증된 경로면 레코드당 Zod 재검사를 생략하고 모양만 빠르게 확인한다 */
+  trusted?: boolean;
+}
+
 export interface Telemetry extends Measures {
   readonly service: string;
   readonly log: Logger;
@@ -35,8 +61,12 @@ export interface Telemetry extends Measures {
   metric(name: string, value: number, unit?: string, attributes?: Given): void;
   /** 사람이 기능을 썼다 */
   usage(name: string, attributes?: Given): void;
+  /** 성능 예산 초과·멈칫 사건을 남긴다 */
+  incident(input: IncidentInput): void;
+  /** 채집한 프로파일·블랙박스 덤프 파일 참조를 남긴다 */
+  profile(input: ProfileInput): void;
   /** 다른 프로세스가 남긴 것을 받아 여기의 남길 곳에 남긴다. 모양이 틀린 것은 버리고 그 수를 돌려준다 */
-  receive(records: unknown): number;
+  receive(records: unknown, options?: ReceiveOptions): number;
   /** 남길 곳을 더한다. 돌려준 함수로 뺀다 */
   addSink(sink: Sink): () => Promise<void>;
   /** 남길 곳마다 얼마나 쓰고 버렸는지 */
@@ -85,10 +115,34 @@ export function createTelemetry(options: TelemetryOptions): Telemetry {
       if (Number.isFinite(value)) hub.push({ kind: 'metric', service, at: Date.now(), name, value, unit, attributes: cleanAttributes(attributes) });
     },
     usage: (name, attributes) => hub.push({ kind: 'usage', service, at: Date.now(), name, attributes: cleanAttributes(attributes) }),
-    receive(records) {
+    incident: ({ name, severity, category, value, threshold, unit = '', traceIds = [], topContributors = [], attributes }) => {
+      if (!Number.isFinite(value) || !Number.isFinite(threshold)) return;
+      hub.push({
+        kind: 'incident',
+        service,
+        at: Date.now(),
+        name,
+        severity,
+        category,
+        value,
+        threshold,
+        unit,
+        traceIds: [...traceIds],
+        topContributors: topContributors.map((item) => ({ ...item })),
+        attributes: cleanAttributes(attributes),
+      });
+    },
+    profile: ({ name, profileKind, path, durationMs, bytes, attributes }) => {
+      hub.push({ kind: 'profile', service, at: Date.now(), name, profileKind, path, durationMs, bytes, attributes: cleanAttributes(attributes) });
+    },
+    receive(records, { trusted = false } = {}) {
       if (!Array.isArray(records)) return 1;
       let refused = 0;
       for (const given of records) {
+        if (trusted && isFastRecord(given)) {
+          hub.push(given);
+          continue;
+        }
         const parsed = TelemetryRecord.safeParse(given);
         if (parsed.success) hub.push(parsed.data);
         else refused += 1;
@@ -106,4 +160,19 @@ export function createTelemetry(options: TelemetryOptions): Telemetry {
     },
     otel: { tracerProvider, contextManager: contexts },
   };
+}
+
+const VALID_KINDS = new Set(['span', 'log', 'metric', 'usage', 'incident', 'profile']);
+function isFastRecord(given: unknown): given is TelemetryRecord {
+  if (typeof given !== 'object' || given === null) return false;
+  const candidate = given as Record<string, unknown>;
+  return (
+    typeof candidate['kind'] === 'string' &&
+    VALID_KINDS.has(candidate['kind']) &&
+    typeof candidate['service'] === 'string' &&
+    typeof candidate['at'] === 'number' &&
+    typeof candidate['name'] === 'string' &&
+    typeof candidate['attributes'] === 'object' &&
+    candidate['attributes'] !== null
+  );
 }

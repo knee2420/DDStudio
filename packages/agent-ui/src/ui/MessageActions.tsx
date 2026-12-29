@@ -1,6 +1,10 @@
 import { ActionBarPrimitive, AuiIf, BranchPickerPrimitive } from '@assistant-ui/react';
 import { Button } from 'design-kit/core/inputs/button';
 import { Check, ChevronLeft, ChevronRight, Copy, FileDown, Pencil, RefreshCw, Square, ThumbsDown, ThumbsUp, Volume2 } from 'lucide-react';
+import { useContext } from 'react';
+import type { ChatMessage } from '../headless/types';
+import { SlotsContext } from './context';
+import { textOfReply } from './ReplyBlocks';
 import { IconButton } from './IconButton';
 import { useMessages } from './messages';
 
@@ -40,12 +44,14 @@ export function UserActions() {
   );
 }
 
-export function AssistantActions() {
+export function AssistantActions({ message }: { message: ChatMessage }) {
   const m = useMessages();
+  const { renderReplyAction } = useContext(SlotsContext);
   return (
     <div className="agent-actions">
       <BranchPicker />
       <ActionBarPrimitive.Root hideWhenRunning className="agent-action-bar">
+        {renderReplyAction?.(message, textOfReply(message))}
         <CopyButton />
         <ActionBarPrimitive.Reload asChild><IconButton label={m.regenerate} icon={RefreshCw} /></ActionBarPrimitive.Reload>
         <AuiIf condition={(s) => s.thread.capabilities.feedback}>

@@ -1,5 +1,7 @@
 import { Emitter, type Event } from '../../../base/common/event';
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
+import { BlockedError, IEntitlementService } from '../../entitlement/common/entitlement';
+import type { Feature } from '../../entitlement/common/features';
 import { AppError } from '../../ipc/common/appError';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { INotificationService } from '../../notification/common/notification';
@@ -19,13 +21,13 @@ export const defineCommand = <Input = void, Output = void>(id: string): CommandR
 export type CommandHandler<Input, Output> = (accessor: ServicesAccessor, input: Input) => Output | Promise<Output>;
 
 class CommandRegistry {
-  private readonly handlers = new Map<string, CommandHandler<any, any>>();
+  private readonly handlers = new Map<string, { handler: CommandHandler<any, any>; feature: Feature | undefined }>();
   private readonly changed = new Emitter<void>();
   readonly onDidChange: Event<void> = this.changed.event;
 
-  register<Input, Output>(command: CommandRef<Input, Output>, handler: CommandHandler<Input, Output>): IDisposable {
+  register<Input, Output>(command: CommandRef<Input, Output>, handler: CommandHandler<Input, Output>, feature?: Feature): IDisposable {
     if (this.handlers.has(command.id)) throw new Error(`이미 있는 command입니다: ${command.id}`);
-    this.handlers.set(command.id, handler);
+    this.handlers.set(command.id, { handler, feature });
     this.changed.fire();
     return toDisposable(() => {
       this.handlers.delete(command.id);
@@ -33,7 +35,7 @@ class CommandRegistry {
     });
   }
 
-  get(id: string): CommandHandler<any, any> | undefined {
+  get(id: string): { handler: CommandHandler<any, any>; feature: Feature | undefined } | undefined {
     return this.handlers.get(id);
   }
 }
@@ -54,13 +56,17 @@ class CommandService implements ICommandService {
     private readonly services: IInstantiationService,
     private readonly notifications: INotificationService,
     private readonly telemetry: ITelemetryService,
+    private readonly entitlements: IEntitlementService,
   ) {}
 
   run<Input, Output>(command: CommandRef<Input, Output>, ...[input]: Input extends void ? [] : [input: Input]): void {
     this.runById(command.id, input);
   }
   runById(id: string, input?: unknown): void {
-    this.executeById(id, input).catch((error: unknown) => this.notifications.error(error));
+    this.executeById(id, input).catch((error: unknown) => {
+      // 요금제에 막힌 것은 창으로 이미 안내했다
+      if (!(error instanceof BlockedError)) this.notifications.error(error);
+    });
   }
 
   execute<Input, Output>(command: CommandRef<Input, Output>, ...[input]: Input extends void ? [] : [input: Input]): Promise<Output> {
@@ -68,9 +74,11 @@ class CommandService implements ICommandService {
   }
 
   async executeById(id: string, input?: unknown): Promise<unknown> {
-    const handler = commandRegistry.get(id);
-    if (!handler) throw new AppError('not_found', `없는 command입니다: ${id}`);
+    const found = commandRegistry.get(id);
+    if (!found) throw new AppError('not_found', `없는 command입니다: ${id}`);
+    const { handler, feature } = found;
+    if (feature) this.entitlements.require(feature);
     return this.telemetry.measure(`commands.${id}`, () => this.services.invoke((accessor) => handler(accessor, input)));
   }
 }
-registerSingleton(ICommandService, CommandService, [IInstantiationService, INotificationService, ITelemetryService]);
+registerSingleton(ICommandService, CommandService, [IInstantiationService, INotificationService, ITelemetryService, IEntitlementService]);

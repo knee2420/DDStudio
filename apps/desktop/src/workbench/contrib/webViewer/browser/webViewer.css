@@ -1,0 +1,22 @@
+.app-web {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-web > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
+}
+.app-web > header > form {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--dd-space-1);
+}
+.app-web > webview {
+  flex: 1;
+  min-height: 0;
+  background: #fff;
+}

@@ -41,11 +41,22 @@ function build({ markdown, extensions = [], collaboration, dictionary, options =
     schema: measure('editor.schema', () => BlockNoteSchema.create({ blockSpecs: merged('blocks'), inlineContentSpecs: merged('inlineContents') as InlineContentSpecs, styleSpecs: merged('styles') })),
     ...(dictionary && { dictionary }),
     extensions: [...all.flatMap(({ extensions = [] }) => extensions), ...(collaboration ? sharedContent(collaboration, content) : [content]), ...(options.extensions ?? [])],
+    links: { onClick: openLink, ...options.links },
     tables: { splitCells: true, cellBackgroundColor: true, headers: true },
   };
   const blockNote = collaboration ? withCollaboration({ ...base, collaboration: collaborationOptions(collaboration) }) : base;
   return new DocumentEditor(blockNote, extensions, converter, collaboration?.user ?? null);
 }
+
+/** 어디서 열지는 앱이 정한다. 앱이 넣지 않았으면 BlockNote가 하던 대로 새 창 */
+const openLink: NonNullable<NonNullable<BlockNoteEditorOptions<any, any, any>['links']>['onClick']> = (event, editor) => {
+  const href = (event.target as Element).closest('a')?.getAttribute('href');
+  if (!href) return false;
+  const { openLink: open } = (editor as DocumentEditor).services;
+  if (open) open(href);
+  else window.open(href, '_blank', 'noopener,noreferrer');
+  return true;
+};
 
 /**
  * 처음 내용을 넣는다. BlockNote의 initialContent는 블록이 아는 속성만 받아서 링크의 제목이나 문서 속성이 사라진다.

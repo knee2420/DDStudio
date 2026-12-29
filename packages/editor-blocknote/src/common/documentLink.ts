@@ -12,5 +12,20 @@ export function parseTypedLink(inner: string): DocumentLink {
   return { target: target.trim(), heading: heading || null, label: label || null };
 }
 
+/** `[[문서#제목|글자]]`. 이 모양으로 적을 수 없는 이름이면 null */
+export function writeTypedLink(link: DocumentLink): string | null {
+  const { target, heading, label } = link;
+  const inner = `${target}${heading ? `#${heading}` : ''}${label ? `|${label}` : ''}`;
+  const read = parseTypedLink(inner);
+  const isSame = !/[[\]\n]/.test(inner) && read.target === target && (read.heading ?? '') === (heading ?? '') && (read.label ?? '') === (label ?? '');
+  return isSame && inner ? `[[${inner}]]` : null;
+}
+
+/** 파일에 `[[ ]]`로 적힌 링크를 읽는다. 다시 적으면 달라지는 것(`[[ 가 ]]`)은 글자로 둔다 */
+export function readTypedLink(inner: string): DocumentLink | null {
+  const link = parseTypedLink(inner);
+  return writeTypedLink(link) === `[[${inner}]]` ? link : null;
+}
+
 /** 화면에 보일 글자 */
 export const linkText = ({ target, heading, label }: DocumentLink): string => label || [target, heading].filter(Boolean).join(' > ');

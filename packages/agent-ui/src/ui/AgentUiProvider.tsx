@@ -11,7 +11,7 @@ import type { Conversation } from '../headless/conversation';
 import type { ConversationList } from '../headless/conversationList';
 import type { ChatMessage, ConversationState, MessagePart, ToolRecord } from '../headless/types';
 import { createAttachmentAdapter, fromChatAttachment, toDictationAdapter, toDraft, type Dictation } from './adapters';
-import { ConversationContext, ConversationListContext, SlotsContext } from './context';
+import { ConversationContext, ConversationListContext, SlotsContext, type Slots } from './context';
 import { LanguageContext, MESSAGES, type Language } from './messages';
 
 export interface Suggestion {
@@ -44,6 +44,8 @@ export interface AgentUiProviderProps {
   renderExtra?: (extra: unknown) => ReactNode;
   /** 답변 아래에 덧붙일 것. 끝난 답변에만 부른다 */
   renderReplyFooter?: (message: ChatMessage) => ReactNode;
+  renderReplyAction?: Slots['renderReplyAction'];
+  renderBlockAction?: Slots['renderBlockAction'];
   children: ReactNode;
 }
 
@@ -135,6 +137,8 @@ export function AgentUiProvider({
   takeExtra,
   renderExtra,
   renderReplyFooter,
+  renderReplyAction,
+  renderBlockAction,
   children,
 }: AgentUiProviderProps) {
   const list = 'current' in source ? source : null;
@@ -171,7 +175,7 @@ export function AgentUiProvider({
     },
     [conversation, takeExtra],
   );
-  const slots = useMemo(() => ({ renderTool, renderExtra, renderReplyFooter }), [renderTool, renderExtra, renderReplyFooter]);
+  const slots = useMemo(() => ({ renderTool, renderExtra, renderReplyFooter, renderReplyAction, renderBlockAction }), [renderTool, renderExtra, renderReplyFooter, renderReplyAction, renderBlockAction]);
   const queue = useMemo(
     () => ({
       items: state.queue.map(({ id, text }) => ({ id, prompt: text, parts: [{ type: 'text' as const, text }] })),

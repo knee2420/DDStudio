@@ -5,6 +5,7 @@ import { Sequencer } from '../../../base/common/async';
 import { Emitter, onUnexpectedError } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
 import { ITaskHostService } from '../../agentTasks/common/agentTasks';
+import { IEntitlementHostService } from '../../entitlement/common/entitlement';
 import { IEnvironmentService } from '../../environment/common/environment';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
@@ -59,12 +60,13 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
     private readonly secrets: ISecretStorage,
     private readonly environment: IEnvironmentService,
     private readonly tasks: ITaskHostService,
+    private readonly entitlements: IEntitlementHostService,
   ) {
     super();
     this.register(channel.handle(GetBackends, async () => ({ state: await this.describe() })));
     this.register(
       channel.handle(SelectBackend, async ({ id }) => {
-        if (id !== null) this.define(id);
+        if (id !== null) this.requirePlan(id);
         return { state: await this.change((saved) => ({ ...saved, selectedId: id })) };
       }),
     );
@@ -103,12 +105,7 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
 
   async launch(taskId: TaskId): Promise<BackendLaunch | null> {
     this.tasks.requireRunning(taskId);
-    const { agentProvider } = this.environment;
-    const selectedId = agentProvider === null ? (await this.load()).selectedId : null;
-    const launch: BackendLaunch | null =
-      agentProvider !== null
-        ? { backendId: agentProvider, provider: agentProvider, model: null, fields: {}, secret: null, price: null, workFolder: await this.makeWorkFolder() }
-        : selectedId === null || !getAgentBackend(selectedId) ? null : await this.prepare(selectedId, 'run');
+    const launch = await this.current();
     if (launch) {
       this.running.set(taskId, launch.backendId);
       this.launched.fire({ taskId, launch });
@@ -116,8 +113,15 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
     return launch;
   }
 
+  async current(): Promise<BackendLaunch | null> {
+    const { agentProvider } = this.environment;
+    if (agentProvider !== null) return { backendId: agentProvider, provider: agentProvider, model: null, fields: {}, secret: null, price: null, workFolder: await this.makeWorkFolder() };
+    const { selectedId } = await this.load();
+    return selectedId === null || !getAgentBackend(selectedId) ? null : this.prepare(selectedId, 'run');
+  }
+
   async prepare(id: BackendId, purpose: 'run' | 'check'): Promise<BackendLaunch> {
-    const definition = this.define(id);
+    const definition = this.requirePlan(id);
     const saved = (await this.load()).backends[id] ?? EMPTY;
     const { missing: all } = await this.describeOne(definition, saved);
     // 고를 수 있는 모델은 확인해야 나오기도 한다
@@ -148,6 +152,10 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
       }));
     }
     await this.tasks.update(use.taskId, (state) => ({ ...state, run: { ...state.run, usage: { minutes: use.minutes, rounds: use.rounds, cost: state.run.usage.cost + (use.cost ?? 0) } } }));
+  }
+
+  async count(id: BackendId, use: Pick<BackendUse, 'tokens' | 'cost'>): Promise<void> {
+    if (getAgentBackend(id)) await this.changeOne(id, (saved) => ({ ...saved, usage: addUse(saved.usage, use, Date.now()) }));
   }
 
   async checked(id: BackendId, result: { ok: true; report: BackendReport } | { ok: false; message: string }): Promise<BackendsState> {
@@ -193,6 +201,12 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
   private define(id: BackendId): BackendDefinition {
     const definition = getAgentBackend(id);
     if (!definition) throw new AppError('not_found', '없는 연결입니다');
+    return definition;
+  }
+  /** 연결의 종류마다 되는 요금제가 다르다 */
+  private requirePlan(id: BackendId): BackendDefinition {
+    const definition = this.define(id);
+    this.entitlements.require(definition.kind === 'acp' ? 'backend.acp' : 'backend.api');
     return definition;
   }
   private async makeWorkFolder(): Promise<string> {
@@ -253,4 +267,4 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
 const fieldsOf = (definition: BackendDefinition, saved: SavedBackend): Record<string, string> => Object.fromEntries(definition.fields.map((field) => [field.id, (saved.fields[field.id] ?? field.initial ?? '').trim()]));
 const modelOf = (definition: BackendDefinition, saved: SavedBackend): string | null => saved.model ?? (definition.needsModel ? (definition.models[0]?.id ?? null) : null);
 
-registerSingleton(IAgentBackendHostService, AgentBackendHostService, [IWindowChannel, IDatabase, ISecretStorage, IEnvironmentService, ITaskHostService]);
+registerSingleton(IAgentBackendHostService, AgentBackendHostService, [IWindowChannel, IDatabase, ISecretStorage, IEnvironmentService, ITaskHostService, IEntitlementHostService]);

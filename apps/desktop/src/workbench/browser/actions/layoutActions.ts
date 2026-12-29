@@ -33,3 +33,10 @@ registerAction(ToggleTheme, { title: '밝게 · 어둡게', icon: 'sun-moon', me
   const settings = accessor.get(ISettingsService);
   settings.set(ThemeSetting, document.documentElement.dataset['theme'] === 'dark' ? 'light' : 'dark');
 });
+const NextTab = defineCommand('tab.next');
+const PreviousTab = defineCommand('tab.previous');
+const PinTab = defineCommand('tab.togglePin');
+registerAction(NextTab, { title: '다음 탭', keybinding: 'Ctrl+Tab', when: 'tabOpen' }, (accessor) => accessor.get(ILayoutService).stepTab(1));
+registerAction(PreviousTab, { title: '이전 탭', keybinding: 'Ctrl+Shift+Tab', when: 'tabOpen' }, (accessor) => accessor.get(ILayoutService).stepTab(-1));
+registerAction(PinTab, { title: '탭 고정 · 풀기', icon: 'pin', when: 'tabOpen' }, (accessor) => accessor.get(ILayoutService).togglePin());
+for (let n = 1; n <= 9; n += 1) registerAction(defineCommand(`tab.go${n}`), { title: n === 9 ? '마지막 탭' : `${n}번째 탭`, keybinding: `Ctrl+${n}`, when: 'tabOpen', palette: false }, (accessor) => accessor.get(ILayoutService).goToTab(n === 9 ? -1 : n - 1));

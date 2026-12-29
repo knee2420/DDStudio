@@ -19,5 +19,15 @@
   "p95": "느린 5%의 경계",
   "max": "가장 느림",
   "total": "모두 더함",
-  "errors": "실패"
+  "errors": "실패",
+  "metrics": "지표 요약",
+  "unit": "단위",
+  "latest": "최근",
+  "timeline": "시간축 상관분석",
+  "incidents": "성능 사건",
+  "severity": "심각도",
+  "threshold": "기준",
+  "contributors": "주범 후보",
+  "noIncidents": "감지된 성능 사건이 없습니다",
+  "noMetrics": "기록된 지표가 없습니다"
 }

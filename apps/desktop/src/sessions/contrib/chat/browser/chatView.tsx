@@ -1,19 +1,21 @@
-import { AgentThread, AgentUiProvider, ConversationListPanel } from 'agent-ui/react';
-import type { ConversationList, ToolRecord } from 'agent-ui';
+import { AgentThread, AgentUiProvider, ConversationListPanel, useQuote, type ReplyBlock } from 'agent-ui/react';
+import type { ChatMessage, ConversationList, ToolRecord } from 'agent-ui';
 import type { Permission } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
-import { useCallback, useEffect, useState, type DragEvent } from 'react';
+import { useCallback, useEffect, useState, type ComponentProps, type DragEvent } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
+import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { Icon } from '../../../../workbench/browser/icons';
+import { PlanNotice } from '../../../../workbench/browser/planNotice';
 import { ILayoutService } from '../../../../workbench/browser/layout';
 import { FILES_DRAG_TYPE } from '../../../../workbench/contrib/files/common/explorer';
 import { ISourcesService } from '../../../../workbench/contrib/sources/common/sources';
 import { ActivityRow, RowButton } from '../../../browser/activityRow';
-import { getChatTrays, getToolView } from '../../../browser/chatExtensions';
+import { getChatTrays, getReplyFooters, getToolView } from '../../../browser/chatExtensions';
 import { IChatService, IComposerContext, SentExtra } from '../common/chatService';
 import { ITaskViewService } from '../../../services/tasks/common/tasks';
 import { IAgentBackendsService } from '../../../services/agentBackends/common/agentBackends';
@@ -22,11 +24,14 @@ import { CHAT_VIEW, NewChat, ResumeTask, ShowChat } from '../common/chat';
 import { useWorkspacePaths } from '../../../browser/workspacePaths';
 import { ContextBar } from './contextBar';
 import { ComposerChips, SentChips } from './contextChips';
+import { SendButton, SendMenu, type SendRequest } from '../../../browser/sendMenu';
 import { contextOfDrag, contextOfFile } from './contextItems';
 
 /** 오른쪽 칸의 대화. 칸을 닫아도 일은 이어진다 */
 export function ChatView() {
   const list = useObservable(useService(IChatService).list);
+  const { features } = useObservable(useService(IEntitlementService).state);
+  if (!features.includes('ai.composer')) return <PlanNotice feature="ai.composer" detail="문서와 자료를 바탕으로 묻고, 고칠 곳을 받아 봅니다" />;
   if (!list) return <p className="app-empty">작업 폴더를 열면 대화할 수 있습니다</p>;
   return <Chat list={list} />;
 }
@@ -62,10 +67,17 @@ function Chat({ list }: { list: ConversationList }) {
     return <SentChips items={sent?.context ?? []} notes={sent?.sent?.notes ?? []} />;
   }, []);
   const renderTool = useCallback((tool: ToolRecord) => <ToolLine tool={tool} />, []);
+  const [sending, setSending] = useState<SendRequest | null>(null);
+  const renderReplyAction = useCallback((_: unknown, text: string) => text.trim() !== '' && <SendButton kind="reply" read={() => text} onOpen={setSending} />, []);
+  const renderBlockAction = useCallback(({ kind, read }: ReplyBlock) => <SendButton kind={kind} read={read} onOpen={setSending} />, []);
+  const renderReplyFooter = useCallback(
+    ({ id, end }: ChatMessage) => <>{end !== 'done' && <ResumeButton messageId={id} />}{getReplyFooters().map(({ id: footerId, component: Footer }) => <Footer key={footerId} messageId={id} isDone={end === 'done'} />)}</>,
+    [],
+  );
   const takeExtra = useCallback(() => chat.takeExtra(), [chat]);
   return (
     <div className="app-chat" onDragOver={(event) => event.dataTransfer.types.includes(FILES_DRAG_TYPE) && event.preventDefault()} onDrop={drop}>
-      <AgentUiProvider conversation={list} renderTool={renderTool} renderExtra={renderExtra} takeExtra={takeExtra} renderReplyFooter={({ id, end }) => end !== 'done' && <ResumeButton messageId={id} />}>
+      <AgentUiProvider conversation={list} renderTool={renderTool} renderExtra={renderExtra} takeExtra={takeExtra} renderReplyAction={renderReplyAction} renderBlockAction={renderBlockAction} renderReplyFooter={renderReplyFooter}>
         <header>
           <Button size="sm" variant="ghost" aria-pressed={showHistory} onClick={() => setShowHistory((shown) => !shown)}><Icon name="history" size={14} />대화 기록</Button>
           <span className="app-spacer" />
@@ -84,10 +96,14 @@ function Chat({ list }: { list: ConversationList }) {
           showRunningStatus={false}
           aboveComposer={<><Trays /><ContextBar /></>}
         />
+        <ReplySendMenu request={sending} onClose={() => setSending(null)} />
       </AgentUiProvider>
     </div>
   );
 }
+
+/** 인용은 대화의 것이라 AgentUiProvider 안에서만 꺼낼 수 있다 */
+const ReplySendMenu = (props: Omit<ComponentProps<typeof SendMenu>, 'onQuote'>) => <SendMenu {...props} onQuote={useQuote()} />;
 
 /** 본체가 보낸 줄로 그린다. 에이전트의 말로 그리지 않는다 */
 function ToolLine({ tool: { callId } }: { tool: ToolRecord }) {

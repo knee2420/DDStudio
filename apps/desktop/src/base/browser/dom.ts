@@ -19,8 +19,11 @@ export interface ElementText {
   offsetOf(node: Node, offset: number): number;
 }
 
+/** 글을 보고 그려 넣은 것. 문서의 글이 아니다 */
+const DRAWN = '.dd-rendered, .dd-app-embed, .dd-document-embed, .dd-callout-head';
+
 export function readElementText(root: Element): ElementText {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ALL, (node) => (node instanceof Text ? NodeFilter.FILTER_ACCEPT : node instanceof Element && node.matches(DRAWN) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));
   const nodes: { node: Text; start: number }[] = [];
   let text = '';
   while (walker.nextNode()) {

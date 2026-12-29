@@ -1,0 +1,2333 @@
+[
+  {
+    "id": "V1",
+    "area": "볼트",
+    "what": "파일 만들기 · 읽기 · 고치기 · 지우기, 바뀔 때마다 알림",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "filesystem#writes text and binary atomically",
+    "note": null
+  },
+  {
+    "id": "V2",
+    "area": "볼트",
+    "what": "폴더 만들기, 중간 폴더 자동 생성",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "filesystem#supports listDir, mkdir",
+    "note": null
+  },
+  {
+    "id": "V3",
+    "area": "볼트",
+    "what": "경로 정리, 쓸 수 없는 글자(`\\ / : * ? \" < > | # ^ [ ]`) 거절",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "filesystem#rejects Windows reserved names",
+    "note": null
+  },
+  {
+    "id": "V4",
+    "area": "볼트",
+    "what": "이름을 바꾸면 다른 노트의 링크가 따라 바뀜 (위키링크 · 마크다운 링크 · 별칭 · 제목 링크 · 임베드)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/links#이름을 바꾸면 열려 있는 문서의 링크까지",
+    "note": null
+  },
+  {
+    "id": "V5",
+    "area": "볼트",
+    "what": "폴더를 옮기면 안의 파일도 같이, 자기 안으로 옮기기는 거절",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#자기 자신이나 자기 하위로는",
+    "note": null
+  },
+  {
+    "id": "V6",
+    "area": "볼트",
+    "what": "지우면 `.trash` 로 이동",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "앱 안의 .trash가 아니라 컴퓨터의 휴지통으로 보낸다"
+  },
+  {
+    "id": "V7",
+    "area": "볼트",
+    "what": "새 노트 이름 `Untitled`, `Untitled 1`, …",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "이름은 「새 문서」, 겹치면 「새 문서 2」부터 센다"
+  },
+  {
+    "id": "V8",
+    "area": "볼트",
+    "what": "링크 찾기: 같은 폴더 먼저, 그다음 가장 짧은 경로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "search-index#옮긴 자리에 같은 이름이 있으면 경로로 가른다",
+    "note": null
+  },
+  {
+    "id": "V9",
+    "area": "볼트",
+    "what": "링크 글자는 겹치지 않는 가장 짧은 형태로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "search-index#옮긴 자리에 같은 이름이 있으면 경로로 가른다",
+    "note": null
+  },
+  {
+    "id": "V10",
+    "area": "볼트",
+    "what": "노트 정보 읽기: 링크 · 제목 · 태그 · 속성",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "search-index#제목과 태그. 속성에 적은 태그도 본다",
+    "note": null
+  },
+  {
+    "id": "V11",
+    "area": "볼트",
+    "what": "백링크 · 없는 노트로 가는 링크 목록",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/links#보고 있는 문서를 이은 문서가 줄과 제목까지",
+    "note": null
+  },
+  {
+    "id": "V12",
+    "area": "볼트",
+    "what": "속성만 고쳐도 본문은 그대로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#값을 고치면 그 속성만 바뀐다",
+    "note": null
+  },
+  {
+    "id": "V13",
+    "area": "볼트",
+    "what": "사본 만들기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#사본을 만들면 번호가 붙고",
+    "note": null
+  },
+  {
+    "id": "V14",
+    "area": "볼트",
+    "what": "`.trash` · `.obsidian` 같은 시스템 폴더 숨김",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#숨은 폴더는 보이지 않고",
+    "note": null
+  },
+  {
+    "id": "V15",
+    "area": "볼트",
+    "what": "새로고침해도 볼트 유지 (브라우저 저장소)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/documents#껐다 켜도 열어 둔 탭이 그대로다",
+    "note": null
+  },
+  {
+    "id": "V16",
+    "area": "볼트",
+    "what": "같은 파일을 두 칸에 열면 한쪽 수정이 다른 쪽에 바로 반영",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#나눈 칸의 글은",
+    "note": null
+  },
+  {
+    "id": "V17",
+    "area": "볼트",
+    "what": "검색: 여러 단어(모두 포함), `-제외`, `\"정확한 구절\"`, `file:` `path:` `tag:` `content:`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#낱말을 모두 든 글만",
+    "note": null
+  },
+  {
+    "id": "V18",
+    "area": "볼트",
+    "what": "이미지 붙여넣기 · 끌어놓기 → 볼트에 첨부 파일로 저장",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#파일을 붙여 넣으면 앱에 저장하고",
+    "note": null
+  },
+  {
+    "id": "V19",
+    "area": "볼트",
+    "what": "파일 복구(예전 버전 스냅숏)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/versions#첫 버전으로 되돌리고",
+    "note": null
+  },
+  {
+    "id": "E1",
+    "area": "파일 목록",
+    "what": "폴더 · 파일 트리, 들여쓰기 안내선",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#펼치고, 고르고, 키보드로 옮겨 다닌다",
+    "note": null
+  },
+  {
+    "id": "E2",
+    "area": "파일 목록",
+    "what": "폴더 접기 · 펴기, 새로고침해도 유지",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#저장한 펼침 상태를",
+    "note": null
+  },
+  {
+    "id": "E3",
+    "area": "파일 목록",
+    "what": "폴더 먼저, 숫자를 숫자로 읽는 정렬",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#폴더를 먼저, 숫자는 크기대로",
+    "note": null
+  },
+  {
+    "id": "E4",
+    "area": "파일 목록",
+    "what": "정렬 6가지 (이름 · 수정일 · 만든 날짜, 각각 오름 · 내림)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#이름과 날짜로 여섯 가지",
+    "note": null
+  },
+  {
+    "id": "E5",
+    "area": "파일 목록",
+    "what": "모두 접기 · 모두 펴기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#모두 펴고 모두 접는다",
+    "note": null
+  },
+  {
+    "id": "E6",
+    "area": "파일 목록",
+    "what": "지금 연 파일을 트리에서 자동으로 보여 주기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#연 문서를 짚고",
+    "note": null
+  },
+  {
+    "id": "E7",
+    "area": "파일 목록",
+    "what": "새 노트 · 새 폴더 (선택한 폴더 안에)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#새 문서와 새 폴더는",
+    "note": null
+  },
+  {
+    "id": "E8",
+    "area": "파일 목록",
+    "what": "그 자리에서 이름 바꾸기 (F2 · 메뉴), 확장자는 그대로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#F2로 이름을 바꾸고",
+    "note": null
+  },
+  {
+    "id": "E9",
+    "area": "파일 목록",
+    "what": "클릭 = 지금 탭, Ctrl+클릭 = 새 탭, Ctrl+Alt+클릭 = 오른쪽에 열기",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "누르면 이미 연 탭으로 가거나 새 탭으로 연다. 옆에 열기는 메뉴와 끌기로 한다"
+  },
+  {
+    "id": "E10",
+    "area": "파일 목록",
+    "what": "Alt+클릭 = 하나씩 골라 담기, Shift+클릭 = 범위 선택",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#여러 개를 골라 우클릭하면",
+    "note": null
+  },
+  {
+    "id": "E11",
+    "area": "파일 목록",
+    "what": "키보드: ↑↓ 이동, ← 접기·부모로, → 펴기·자식으로, Enter 열기, F2, Delete",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#펼치고, 고르고, 키보드로",
+    "note": null
+  },
+  {
+    "id": "E12",
+    "area": "파일 목록",
+    "what": "끌어서 옮기기 (여러 개 함께, 잘못된 곳은 거절, 폴더 위에 잠시 두면 펼쳐짐)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#끌어서 폴더로 옮긴다",
+    "note": null
+  },
+  {
+    "id": "E13",
+    "area": "파일 목록",
+    "what": "맨 위(볼트 루트)로 끌어 옮기기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#끌어서 폴더로 옮긴다",
+    "note": null
+  },
+  {
+    "id": "E14",
+    "area": "파일 목록",
+    "what": "파일을 편집기 글 위에 놓으면 `[[링크]]` 삽입",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/extras#서재의 줄과 파일 목록의",
+    "note": null
+  },
+  {
+    "id": "E15",
+    "area": "파일 목록",
+    "what": "파일을 탭 줄 · 칸 가장자리에 놓으면 새 탭 · 화면 나누기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#파일을 칸 가장자리에",
+    "note": null
+  },
+  {
+    "id": "E16",
+    "area": "파일 목록",
+    "what": "오른쪽 클릭 메뉴: 파일 · 폴더 · 여러 개 · 빈 곳",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "navigator#여러 개를 골라 우클릭하면",
+    "note": null
+  },
+  {
+    "id": "E17",
+    "area": "파일 목록",
+    "what": "지우기: 확인 창 + \"다시 묻지 않기\", 휴지통으로",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "앱 안의 .trash가 아니라 컴퓨터의 휴지통으로 보낸다"
+  },
+  {
+    "id": "E18",
+    "area": "파일 목록",
+    "what": "사본 만들기 · 다른 폴더로 옮기기(폴더 고르기 창) · 경로 복사",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#폴더를 골라 옮기면",
+    "note": null
+  },
+  {
+    "id": "E19",
+    "area": "파일 목록",
+    "what": "이름은 확장자 없이, 노트가 아닌 파일은 확장자 표시(PDF 등), 못 여는 파일은 흐리게",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "확장자를 모두 보인다. 못 여는 파일은 흐리게 한다"
+  },
+  {
+    "id": "E20",
+    "area": "파일 목록",
+    "what": "지금 연 파일 강조",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#연 문서를 짚고",
+    "note": null
+  },
+  {
+    "id": "E21",
+    "area": "파일 목록",
+    "what": "Ctrl 누른 채 올리면 노트 미리보기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#Ctrl을 누르고",
+    "note": null
+  },
+  {
+    "id": "E22",
+    "area": "파일 목록",
+    "what": "컴퓨터 폴더에서 파일을 끌어와 볼트로 가져오기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#컴퓨터의 파일과 폴더를",
+    "note": null
+  },
+  {
+    "id": "T1",
+    "area": "탭과 나누기",
+    "what": "탭 열기 · 닫기 (+, ×, 가운데 클릭, Ctrl+W)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "workspace-layout#탐색기에서 연 문서는 탭 하나로",
+    "note": null
+  },
+  {
+    "id": "T2",
+    "area": "탭과 나누기",
+    "what": "지금 탭에서 열기, 고정한 탭이면 새 탭으로",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "열 때마다 탭을 새로 열고, 이미 연 것은 그 탭으로 간다"
+  },
+  {
+    "id": "T3",
+    "area": "탭과 나누기",
+    "what": "탭 오른쪽 클릭 메뉴 (닫기 · 다른 탭 닫기 · 오른쪽 닫기 · 모두 닫기 · 고정 · 나누기 · 복제 · 연결)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#메뉴로 오른쪽",
+    "note": null
+  },
+  {
+    "id": "T4",
+    "area": "탭과 나누기",
+    "what": "탭 고정",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#메뉴로 오른쪽",
+    "note": null
+  },
+  {
+    "id": "T5",
+    "area": "탭과 나누기",
+    "what": "탭 끌어서 순서 바꾸기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭을 끌어 차례를",
+    "note": null
+  },
+  {
+    "id": "T6",
+    "area": "탭과 나누기",
+    "what": "탭을 다른 묶음으로 옮기기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭을 다른 칸으로",
+    "note": null
+  },
+  {
+    "id": "T7",
+    "area": "탭과 나누기",
+    "what": "탭을 가장자리에 놓으면 화면 나누기, 놓을 자리 미리 보여 주기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭을 가장자리에",
+    "note": null
+  },
+  {
+    "id": "T8",
+    "area": "탭과 나누기",
+    "what": "오른쪽으로 · 아래로 나누기 명령",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "workspace-layout#renders live Dockview",
+    "note": null
+  },
+  {
+    "id": "T9",
+    "area": "탭과 나누기",
+    "what": "나눈 안에 또 나누기, 빈 칸은 자동 정리",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭을 다른 칸으로",
+    "note": null
+  },
+  {
+    "id": "T10",
+    "area": "탭과 나누기",
+    "what": "경계선 끌어 크기 조절, 두 번 클릭하면 같은 크기로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#지금 쓰는 칸이",
+    "note": null
+  },
+  {
+    "id": "T11",
+    "area": "탭과 나누기",
+    "what": "탭마다 뒤로 · 앞으로",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "뒤로·앞으로는 탭마다가 아니라 창 전체의 걸음을 따른다"
+  },
+  {
+    "id": "T12",
+    "area": "탭과 나누기",
+    "what": "닫은 탭 다시 열기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "workspace-layout#ClosedTabsHistory",
+    "note": null
+  },
+  {
+    "id": "T13",
+    "area": "탭과 나누기",
+    "what": "다음 · 이전 탭, N번째 탭으로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#단축키로 옆 탭과",
+    "note": null
+  },
+  {
+    "id": "T14",
+    "area": "탭과 나누기",
+    "what": "탭 목록 펼침 메뉴",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭이 넘치면",
+    "note": null
+  },
+  {
+    "id": "T15",
+    "area": "탭과 나누기",
+    "what": "탭이 넘치면 가로 스크롤",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭이 넘치면",
+    "note": null
+  },
+  {
+    "id": "T16",
+    "area": "탭과 나누기",
+    "what": "지금 쓰는 칸 표시",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#지금 쓰는 칸이",
+    "note": null
+  },
+  {
+    "id": "T17",
+    "area": "탭과 나누기",
+    "what": "빈 \"New tab\" 화면 (새 노트 · 파일 찾기 · 닫기)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#탭이 없으면",
+    "note": null
+  },
+  {
+    "id": "T18",
+    "area": "탭과 나누기",
+    "what": "새로고침해도 탭 · 나누기 그대로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/documents#껐다 켜도 열어 둔 탭이 그대로다",
+    "note": null
+  },
+  {
+    "id": "T19",
+    "area": "탭과 나누기",
+    "what": "파일 이름 바꾸기 · 지우기가 열린 탭에 반영",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/documents#이름을 바꾸면 열린 탭도 따라온다",
+    "note": null
+  },
+  {
+    "id": "T20",
+    "area": "탭과 나누기",
+    "what": "탭 연결 — 한쪽에서 파일을 열면 연결된 탭도 따라 엶",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "한쪽을 따라 열리는 탭은 화면 나누기와 미리보기로 갈음한다"
+  },
+  {
+    "id": "T21",
+    "area": "탭과 나누기",
+    "what": "탭 쌓아 보기(stacked tabs)",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "탭 쌓아 보기는 넣지 않았다. 넘친 탭은 펼침 목록으로 본다"
+  },
+  {
+    "id": "T22",
+    "area": "탭과 나누기",
+    "what": "왼쪽 · 오른쪽 사이드바도 탭 묶음처럼 끌어 옮기기",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "옆 칸은 자리가 정해져 있다. 창의 틀은 기준으로 삼은 셸을 따른다"
+  },
+  {
+    "id": "D1",
+    "area": "편집기",
+    "what": "라이브 프리뷰: 커서가 닿은 곳만 기호가 보임. 편집기에서 나가면 모두 숨김 (옵시디언과 같은 규칙)",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "기호를 보였다 숨기는 대신 처음부터 다 그려진 채로 고친다. 원문은 원문 보기에서"
+  },
+  {
+    "id": "D2",
+    "area": "편집기",
+    "what": "소스 모드",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#원문을 그대로 보고",
+    "note": null
+  },
+  {
+    "id": "D3",
+    "area": "편집기",
+    "what": "읽기 보기 (Ctrl+E), 다른 노트로 가도 보기 방식 유지",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/extras#무료: PDF 댓글은",
+    "note": null
+  },
+  {
+    "id": "D4",
+    "area": "편집기",
+    "what": "제목 크기 · 굵기, 맨 위 파일 이름 제목에서 바로 이름 바꾸기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/documents#문서 링크를 누르면 그 문서가 열린다",
+    "note": null
+  },
+  {
+    "id": "D5",
+    "area": "편집기",
+    "what": "접기: 제목 · 목록 · 콜아웃",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#제목과 목록을 접었다",
+    "note": null
+  },
+  {
+    "id": "D6",
+    "area": "편집기",
+    "what": "굵게 · 기울임 · 취소선 · 형광펜 · 인라인 코드와 단축키",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#글을 골라 형광펜",
+    "note": null
+  },
+  {
+    "id": "D7",
+    "area": "편집기",
+    "what": "위키링크: 별칭 · 제목 링크 · 없는 노트는 흐리게 · 클릭 열기 · Ctrl+클릭 새 탭 · 없는 노트 클릭하면 새로 만들기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/documents#문서 링크를 누르면 그 문서가 열린다",
+    "note": null
+  },
+  {
+    "id": "D8",
+    "area": "편집기",
+    "what": "마크다운 링크 (볼트 안 · 바깥 주소)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#누르면 문서를 연다",
+    "note": null
+  },
+  {
+    "id": "D9",
+    "area": "편집기",
+    "what": "임베드: 노트 끼워 넣기 · 이미지",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#제목 아래만 보여 주고",
+    "note": null
+  },
+  {
+    "id": "D10",
+    "area": "편집기",
+    "what": "할 일 체크박스 클릭, Ctrl+Enter",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#들여쓰기·내어쓰기",
+    "note": null
+  },
+  {
+    "id": "D11",
+    "area": "편집기",
+    "what": "목록, Tab · Shift+Tab 들여쓰기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#목록 항목을 한 단계 안으로",
+    "note": null
+  },
+  {
+    "id": "D12",
+    "area": "편집기",
+    "what": "콜아웃 (종류별 색 · 아이콘, `-` 접힌 채 · `+` 펼친 채 시작)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#종류와 제목을 고친다",
+    "note": null
+  },
+  {
+    "id": "D13",
+    "area": "편집기",
+    "what": "표",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#/표: 표를 넣는다",
+    "note": null
+  },
+  {
+    "id": "D14",
+    "area": "편집기",
+    "what": "코드 블록: 언어별 색, 복사 버튼",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#언어를 고르면 색이 입혀지고",
+    "note": null
+  },
+  {
+    "id": "D15",
+    "area": "편집기",
+    "what": "수식 `$…$` · `$$…$$`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#수식과 다이어그램",
+    "note": null
+  },
+  {
+    "id": "D16",
+    "area": "편집기",
+    "what": "Mermaid 다이어그램",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#수식과 다이어그램",
+    "note": null
+  },
+  {
+    "id": "D17",
+    "area": "편집기",
+    "what": "각주 `[^1]`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#/각주",
+    "note": null
+  },
+  {
+    "id": "D18",
+    "area": "편집기",
+    "what": "속성(문서 맨 위 정보)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#값을 고치면 그 속성만",
+    "note": null
+  },
+  {
+    "id": "D19",
+    "area": "편집기",
+    "what": "`[[` 자동 완성: 노트 · 별칭 · `#` 제목 / `#` 태그 자동 완성",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#빈 줄에서 ![[를",
+    "note": null
+  },
+  {
+    "id": "D20",
+    "area": "편집기",
+    "what": "괄호 짝 자동으로, 글자 골라 `*` 누르면 감싸기",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "고른 글은 감싼다. 빈 자리에서 닫는 괄호를 저절로 넣지는 않는다"
+  },
+  {
+    "id": "D21",
+    "area": "편집기",
+    "what": "글자 골라 주소 붙여넣으면 링크로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#글자를 고르고 주소를 붙여",
+    "note": null
+  },
+  {
+    "id": "D22",
+    "area": "편집기",
+    "what": "이미지 붙여넣기 · 끌어놓기 → 첨부 후 `![[…]]`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#파일을 붙여 넣으면 앱에 저장하고",
+    "note": null
+  },
+  {
+    "id": "D23",
+    "area": "편집기",
+    "what": "문서 안 찾기 · 바꾸기 (Ctrl+F · Ctrl+H)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#찾은 개수를 보여 주고",
+    "note": null
+  },
+  {
+    "id": "D24",
+    "area": "편집기",
+    "what": "여러 커서(Alt+클릭), 줄 옮기기 · 복사",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "줄 옮기기와 복제는 있다. 여러 커서는 편집기가 받쳐 주지 않는다"
+  },
+  {
+    "id": "D25",
+    "area": "편집기",
+    "what": "되돌리기 · 다시 하기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#되돌리기와 다시 실행",
+    "note": null
+  },
+  {
+    "id": "D26",
+    "area": "편집기",
+    "what": "주석 `%%…%%` (읽기 보기에서 숨김)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#읽기 보기에서는",
+    "note": null
+  },
+  {
+    "id": "D27",
+    "area": "편집기",
+    "what": "링크에 올리면 노트 미리보기 (읽기 보기는 그냥, 편집 중엔 Ctrl)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#Ctrl을 누르고",
+    "note": null
+  },
+  {
+    "id": "D28",
+    "area": "편집기",
+    "what": "개요 — 지금 커서가 있는 제목 강조, 누르면 이동",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#오른쪽 가장자리의 목차는",
+    "note": null
+  },
+  {
+    "id": "D29",
+    "area": "편집기",
+    "what": "백링크 · 나가는 링크",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/links#보고 있는 문서를 이은",
+    "note": null
+  },
+  {
+    "id": "D30",
+    "area": "편집기",
+    "what": "태그 목록, 태그 누르면 검색",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#글의 태그와 아웃라인의",
+    "note": null
+  },
+  {
+    "id": "D31",
+    "area": "편집기",
+    "what": "단어 수 · 글자 수 (선택하면 선택 부분만)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/extras#무료: PDF 댓글은",
+    "note": null
+  },
+  {
+    "id": "D32",
+    "area": "편집기",
+    "what": "읽기 좋은 줄 길이 · 파일 이름 제목 보이기 설정",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#설정에서 줄 길이를",
+    "note": null
+  },
+  {
+    "id": "D33",
+    "area": "편집기",
+    "what": "명령 팔레트(Ctrl+P) · 빠른 전환(Ctrl+O, 없으면 만들기)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/documents#이름으로 찾아 연다",
+    "note": null
+  },
+  {
+    "id": "D34",
+    "area": "편집기",
+    "what": "밝은 · 어두운 테마",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#설정에서 줄 길이를",
+    "note": null
+  },
+  {
+    "id": "D35",
+    "area": "편집기",
+    "what": "블록 참조 `^id`, `[[노트#^id]]`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#이름을 적은 블록과",
+    "note": null
+  },
+  {
+    "id": "G1",
+    "area": "끌어 놓기",
+    "what": "바탕화면 파일을 탐색기 폴더에 놓으면 그 폴더로 복사, 이름이 겹치면 `이름 1`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#컴퓨터의 파일과 폴더를",
+    "note": null
+  },
+  {
+    "id": "G2",
+    "area": "끌어 놓기",
+    "what": "바탕화면 **폴더**를 놓으면 안의 폴더 구조째 복사",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#컴퓨터의 파일과 폴더를",
+    "note": null
+  },
+  {
+    "id": "G3",
+    "area": "끌어 놓기",
+    "what": "끄는 동안 놓일 폴더 강조, 접힌 폴더 위에 잠깐 머물면 펼침",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#컴퓨터의 파일과 폴더를",
+    "note": null
+  },
+  {
+    "id": "G4",
+    "area": "끌어 놓기",
+    "what": "바탕화면 파일을 편집기에 놓으면 첨부 위치로 복사하고 놓은 자리에 `![[…]]` (여러 개는 빈 줄 사이로)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#컴퓨터의 그림을 글에 놓으면",
+    "note": null
+  },
+  {
+    "id": "G5",
+    "area": "끌어 놓기",
+    "what": "그림 붙여넣기 → `Pasted image 날짜시각.png` (이름 있는 파일은 이름 그대로)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#파일을 붙여 넣으면 앱에 저장하고",
+    "note": null
+  },
+  {
+    "id": "G6",
+    "area": "끌어 놓기",
+    "what": "새 첨부 위치 설정 4가지(볼트 맨 위 · 지정 폴더 · 노트와 같은 폴더 · 노트 폴더 아래 하위 폴더)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/explorer#컴퓨터의 그림을 글에 놓으면",
+    "note": null
+  },
+  {
+    "id": "G7",
+    "area": "끌어 놓기",
+    "what": "탐색기 파일을 편집기에 놓기: 그림 · PDF · 소리 등은 `![[…]]`, 노트는 `[[…]]`, 여러 개 한 번에",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/extras#서재의 줄과 파일 목록의",
+    "note": null
+  },
+  {
+    "id": "G8",
+    "area": "끌어 놓기",
+    "what": "개요의 제목을 놓으면 `[[노트#제목]]`, 같은 노트면 `[[#제목]]`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#목차의 제목을 본문으로",
+    "note": null
+  },
+  {
+    "id": "G9",
+    "area": "끌어 놓기",
+    "what": "검색 결과 · 백링크 · 읽기 보기의 링크도 끌어 넣기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#찾은 줄과 이은 문서를",
+    "note": null
+  },
+  {
+    "id": "G10",
+    "area": "끌어 놓기",
+    "what": "Alt 를 누르고 놓으면 글 대신 그 칸에서 파일 열기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#Alt를 누르고 파일을",
+    "note": null
+  },
+  {
+    "id": "G11",
+    "area": "끌어 놓기",
+    "what": "웹 글(HTML) 붙여넣기 · 끌어놓기 → 마크다운으로 바꿈, 설정에서 끌 수 있음",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#HTML: 아는 서식만",
+    "note": null
+  },
+  {
+    "id": "G12",
+    "area": "끌어 놓기",
+    "what": "탭 줄에 놓으면 새 탭, 화면 가장자리에 놓으면 나눠서 열기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/tabs#파일을 칸 가장자리에",
+    "note": null
+  },
+  {
+    "id": "G13",
+    "area": "끌어 놓기",
+    "what": "앱 밖으로 끌면 `obsidian://open?…` 주소가 실려 나감",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "다른 앱의 주소(obsidian://)는 만들지 않는다"
+  },
+  {
+    "id": "M1",
+    "area": "임베드",
+    "what": "`![[노트]]` 노트 통째로 — 읽기 보기와 라이브 프리뷰 둘 다",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#제목 아래만 보여 주고",
+    "note": null
+  },
+  {
+    "id": "M2",
+    "area": "임베드",
+    "what": "`![[노트#제목]]` 그 제목 아래만, 겹친 제목 `#큰제목#작은제목`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#제목 아래만 보여 주고",
+    "note": null
+  },
+  {
+    "id": "M3",
+    "area": "임베드",
+    "what": "`![[노트#^id]]` 블록 — 문단 · 목록 · 인용, 따로 한 줄에 쓴 `^id`. id 는 화면에서 숨김",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#이름을 적은 블록과",
+    "note": null
+  },
+  {
+    "id": "M4",
+    "area": "임베드",
+    "what": "그림 크기 `|240` · `|640x480`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#그림은 적힌 크기로",
+    "note": null
+  },
+  {
+    "id": "M5",
+    "area": "임베드",
+    "what": "소리 파일 → 플레이어",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#/오디오",
+    "note": null
+  },
+  {
+    "id": "M6",
+    "area": "임베드",
+    "what": "영상 파일 → 플레이어",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#/비디오",
+    "note": null
+  },
+  {
+    "id": "M7",
+    "area": "임베드",
+    "what": "PDF `#page=2` 쪽부터, `#height=400` 높이",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#/PDF",
+    "note": null
+  },
+  {
+    "id": "M8",
+    "area": "임베드",
+    "what": "캔버스 → 도형만 작게",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "캔버스 문서를 다루지 않는다"
+  },
+  {
+    "id": "M9",
+    "area": "임베드",
+    "what": "그 밖의 파일 → 파일 카드",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#그림은 적힌 크기로",
+    "note": null
+  },
+  {
+    "id": "M10",
+    "area": "임베드",
+    "what": "없는 파일 → \"… is not created yet. Click to create.\"",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#그림은 적힌 크기로",
+    "note": null
+  },
+  {
+    "id": "M11",
+    "area": "임베드",
+    "what": "임베드의 링크 버튼으로 원본 열기, 라이브 프리뷰에서는 편집 버튼",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#넣은 아웃라인은",
+    "note": null
+  },
+  {
+    "id": "M12",
+    "area": "임베드",
+    "what": "임베드 안의 임베드는 두 겹까지 (자기 자신을 넣어도 끝없이 돌지 않음)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-blocknote#서로를 넣은 문서도",
+    "note": null
+  },
+  {
+    "id": "M13",
+    "area": "임베드",
+    "what": "` ```query ` 블록 → 검색 결과",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "찾은 결과를 글 안에 심는 블록은 넣지 않았다. 찾기 칸으로 본다"
+  },
+  {
+    "id": "M14",
+    "area": "임베드",
+    "what": "링크에 올리면 미리보기: 노트 · 제목 · 블록 · PDF 쪽 · 아웃라인",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#Ctrl을 누르고",
+    "note": null
+  },
+  {
+    "id": "M15",
+    "area": "임베드",
+    "what": "`[[x.pdf#page=3]]` 은 그 쪽에서, `[[노트#^id]]` 는 그 블록에서 열림 (같은 노트 읽기 보기 포함)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#링크를 누르면",
+    "note": null
+  },
+  {
+    "id": "P1",
+    "area": "PDF",
+    "what": "쪽 번호 칸 · 전체 쪽 수, 확대 · 축소",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "renderer#실제 PDF를 그리고",
+    "note": null
+  },
+  {
+    "id": "P2",
+    "area": "PDF",
+    "what": "너비 · 높이 맞춤. 창 폭이 바뀌어도 보던 쪽 그대로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "renderer#실제 PDF를 그리고",
+    "note": null
+  },
+  {
+    "id": "P3",
+    "area": "PDF",
+    "what": "한 쪽 · 두 쪽 보기, 테마에 맞춰 어둡게",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/extras#PDF를 두 쪽씩",
+    "note": null
+  },
+  {
+    "id": "P4",
+    "area": "PDF",
+    "what": "옆 막대: 쪽 썸네일 · 목차, 누르면 그 쪽으로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "renderer#문서 정보, 쪽별 글, 목차",
+    "note": null
+  },
+  {
+    "id": "P5",
+    "area": "PDF",
+    "what": "Ctrl+F 찾기: `1 of 3`, 모두 강조, 대소문자 구분, 이전 · 다음",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "renderer#문서 정보, 쪽별 글, 목차",
+    "note": null
+  },
+  {
+    "id": "P6",
+    "area": "PDF",
+    "what": "글을 골라 오른쪽 클릭: Copy · Copy as quote · Copy link to selection",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "renderer#글을 고르면 쪽과 글을",
+    "note": null
+  },
+  {
+    "id": "P7",
+    "area": "PDF",
+    "what": "`#page=N&selection=…` 링크로 열면 그 쪽에서 고른 글자만 강조",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "쪽까지는 링크로 간다. 글자를 짚는 것은 링크 대신 마킹과 인용의 자리로 한다"
+  },
+  {
+    "id": "P8",
+    "area": "PDF",
+    "what": "PDF 안에 걸린 링크(목차 링크 · 웹 주소) 누르기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/reader#PDF 안의 링크를",
+    "note": null
+  },
+  {
+    "id": "O1",
+    "area": "아웃라이너",
+    "what": "`.outline` 파일이 전용 화면으로 열림 (탭 아이콘, 탐색기에 OUTLINE 표시)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/outline#아웃라인의 점이 글자 앞에",
+    "note": null
+  },
+  {
+    "id": "O2",
+    "area": "아웃라이너",
+    "what": "불릿 편집: Enter · Tab · Shift+Tab · Backspace 합치기 · 위아래 이동",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#눌러서 쓰고, 나누고",
+    "note": null
+  },
+  {
+    "id": "O3",
+    "area": "아웃라이너",
+    "what": "할 일 체크 · 제목 · 구분선 · 메모 불릿",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#들여쓰기·내어쓰기",
+    "note": null
+  },
+  {
+    "id": "O4",
+    "area": "아웃라이너",
+    "what": "접기 · 펼치기, 불릿 점을 눌러 줌인, 줌 위치는 새로고침 뒤에도",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#안으로 들어갔다 나오면",
+    "note": null
+  },
+  {
+    "id": "O5",
+    "area": "아웃라이너",
+    "what": "실행 취소 · 다시 하기, 끌어 옮기기 · Alt 로 끌어 복제",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#되돌리고 다시 실행하면",
+    "note": null
+  },
+  {
+    "id": "O6",
+    "area": "아웃라이너",
+    "what": "`[[` 자동 완성 → 링크 칩, 누르면 노트가 열리고 그 노트 백링크에 잡힘",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#불릿의 주소를 복사하고",
+    "note": null
+  },
+  {
+    "id": "O7",
+    "area": "아웃라이너",
+    "what": "`#태그` 를 누르면 태그 검색",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#글의 태그와 아웃라인의",
+    "note": null
+  },
+  {
+    "id": "O8",
+    "area": "아웃라이너",
+    "what": "불릿 보기 ↔ 보드 보기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#보드에서 완료 카드",
+    "note": null
+  },
+  {
+    "id": "O9",
+    "area": "아웃라이너",
+    "what": "불릿에 파일 붙이기(바탕화면 · 탐색기에서 끌기): 그림 · PDF 는 썸네일, 노트는 링크 불릿",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#파일 붙이기: 빈 불릿은",
+    "note": null
+  },
+  {
+    "id": "O10",
+    "area": "아웃라이너",
+    "what": "붙인 파일의 이름을 바꾸면 불릿도 따라감",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#붙인 파일의 이름을",
+    "note": null
+  },
+  {
+    "id": "O11",
+    "area": "아웃라이너",
+    "what": "설정: 불릿 안 그림 · PDF · 웹 링크를 이름만 · 작게 · 크게",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#불릿에 딸린 그림과",
+    "note": null
+  },
+  {
+    "id": "O12",
+    "area": "아웃라이너",
+    "what": "노트에 `![[x.outline]]` · `![[x.outline#불릿id]]`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#넣은 아웃라인은",
+    "note": null
+  },
+  {
+    "id": "O13",
+    "area": "아웃라이너",
+    "what": "` ```vibe-outline ` 블록 (`file` · `view` · `zoom` · `height`)",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "앱 이름이 든 코드 블록 대신 문서 끼워 넣기를 쓴다"
+  },
+  {
+    "id": "O14",
+    "area": "아웃라이너",
+    "what": "노트 안 임베드에서 고치면 파일에 저장되고 열린 탭에도 반영",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#넣은 아웃라인은",
+    "note": null
+  },
+  {
+    "id": "O15",
+    "area": "아웃라이너",
+    "what": "링크에 올리면 미리보기, `[[x.outline#id]]` 로 열면 그 불릿으로 줌인",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/embeds#Ctrl을 누르고",
+    "note": null
+  },
+  {
+    "id": "O16",
+    "area": "아웃라이너",
+    "what": "새 아웃라인(리본 · 명령 · 폴더 메뉴), 이름은 `제목 없음`, `제목 없음 1` …",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#아웃라인의 제목을 고치면",
+    "note": null
+  },
+  {
+    "id": "O17",
+    "area": "아웃라이너",
+    "what": "제목 칸에서 이름 바꾸기, 같은 이름이 있으면 거절",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#아웃라인의 제목을 고치면",
+    "note": null
+  },
+  {
+    "id": "O18",
+    "area": "아웃라이너",
+    "what": "마크다운 노트로 내보내기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/scaffold#아웃라인으로 보내면",
+    "note": null
+  },
+  {
+    "id": "O19",
+    "area": "아웃라이너",
+    "what": "검색에 아웃라인 글자가 잡힘",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/links#붙여 쓴 한글도",
+    "note": null
+  },
+  {
+    "id": "O20",
+    "area": "아웃라이너",
+    "what": "깨진 파일은 열지 않고 까닭을 보여 줌, 파일은 건드리지 않음",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "editor-outline#깊은 곳의 잘못도",
+    "note": null
+  },
+  {
+    "id": "O21",
+    "area": "아웃라이너",
+    "what": "불릿 주소 복사",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#불릿의 주소를 복사하고",
+    "note": null
+  },
+  {
+    "id": "W1",
+    "area": "볼트 바꾸기",
+    "what": "왼쪽 사이드바 맨 아래 볼트 이름(볼트 프로필). 마우스를 올리면 위치와 \"파일 N개, 폴더 N개\"",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#왼쪽 아래에서 폴더를 바꾼다",
+    "note": null
+  },
+  {
+    "id": "W2",
+    "area": "볼트 바꾸기",
+    "what": "누르면 볼트 목록이 위로 열림 — 지금 볼트에 체크, 아래에 `Manage vaults...`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#왼쪽 아래에서 폴더를 바꾼다",
+    "note": null
+  },
+  {
+    "id": "W3",
+    "area": "볼트 바꾸기",
+    "what": "목록에서 다른 볼트를 고르면 그 볼트가 따로 열림 (파일 · 탭 · 설정이 볼트마다 따로)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#왼쪽 아래에서 폴더를 바꾼다",
+    "note": null
+  },
+  {
+    "id": "W4",
+    "area": "볼트 바꾸기",
+    "what": "볼트 이름 옆 도움말 · 설정 버튼",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#설정과 도움말을",
+    "note": null
+  },
+  {
+    "id": "W5",
+    "area": "볼트 바꾸기",
+    "what": "명령 팔레트 `Open another vault`",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/basics#명령 찾기에서 다른 작업",
+    "note": null
+  },
+  {
+    "id": "W6",
+    "area": "볼트 바꾸기",
+    "what": "Manage vaults 화면: 왼쪽은 최근에 연 순서의 볼트 목록(이름 + 위치), 오른쪽은 Quick start · Create new vault · Open folder as vault",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#새 폴더를 만들어 연다",
+    "note": null
+  },
+  {
+    "id": "W7",
+    "area": "볼트 바꾸기",
+    "what": "Create new vault: 이름을 넣고 Create. 빈 이름 · 점으로 끝나는 이름 · 같은 이름 · 쓸 수 없는 글자는 옵시디언 문구로 거절",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#새 폴더를 만들어 연다",
+    "note": null
+  },
+  {
+    "id": "W8",
+    "area": "볼트 바꾸기",
+    "what": "Open folder as vault: 고른 폴더를 볼트로 (`.obsidian` 같은 점 폴더는 빼고)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#왼쪽 아래에서",
+    "note": null
+  },
+  {
+    "id": "W9",
+    "area": "볼트 바꾸기",
+    "what": "볼트 메뉴(⋮ · 오른쪽 클릭) `Rename vault...` — 지금 연 볼트는 \"Can't rename a currently open vault.\"",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#열린 폴더의 이름을 바꿔도",
+    "note": null
+  },
+  {
+    "id": "W10",
+    "area": "볼트 바꾸기",
+    "what": "`Remove from list` — 지금 연 볼트는 \"Can't remove a currently open vault.\"",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/workspaces#목록에서 빼도 파일은 남는다",
+    "note": null
+  },
+  {
+    "id": "W11",
+    "area": "볼트 바꾸기",
+    "what": "`Copy vault ID`",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "작업 폴더의 번호는 밖에서 쓸 일이 없다"
+  },
+  {
+    "id": "W12",
+    "area": "볼트 바꾸기",
+    "what": "Quick start → 기본 볼트 `Obsidian Vault` 를 만들거나 엶",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "정해 둔 기본 볼트 대신 새 작업 폴더를 만들어 연다"
+  },
+  {
+    "id": "W13",
+    "area": "볼트 바꾸기",
+    "what": "창 제목 `노트 - 볼트 - 앱 버전`",
+    "source": "docs/parity/checklist.md",
+    "status": "skipped",
+    "test": null,
+    "note": "창 제목 줄이 없고 앱 이름만 둔다"
+  },
+  {
+    "id": "B1",
+    "area": "블록 손잡이",
+    "what": "블록에 마우스를 올리면 왼쪽에 `+` · `⋮⋮` · ✨ (제목은 접기 화살표 바깥에)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#종류를 바꾸고",
+    "note": null
+  },
+  {
+    "id": "B2",
+    "area": "블록 손잡이",
+    "what": "목록 항목은 딸린 항목까지 한 노드로 잡힘. 안쪽 항목에 올리면 그 항목만",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#손잡이를 끌면",
+    "note": null
+  },
+  {
+    "id": "B3",
+    "area": "블록 손잡이",
+    "what": "`⋮⋮` 끌기: 끄는 블록은 흐려지고, 포인터에 블록 글이 따라오고, 놓일 자리에 점 달린 선",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#손잡이를 끌면",
+    "note": null
+  },
+  {
+    "id": "B4",
+    "area": "블록 손잡이",
+    "what": "놓으면 옮겨짐. 문단 사이 빈 줄은 유지, 목록끼리는 빈 줄 없이 그 자리 들여쓰기로",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#손잡이를 끌면",
+    "note": null
+  },
+  {
+    "id": "B5",
+    "area": "블록 손잡이",
+    "what": "번호 목록은 옮기기 · 복제 · 삭제 뒤 번호를 다시 매김 (`2. 1. 3.` → `1. 2. 3.`)",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#번호 목록은",
+    "note": null
+  },
+  {
+    "id": "B6",
+    "area": "블록 손잡이",
+    "what": "목록 끝 아래에서는 포인터의 가로 위치로 깊이를 고름 — 왼쪽이면 부모 다음(내어쓰기)",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "끌기는 위아래 자리만 고른다. 깊이는 Tab과 Shift+Tab으로 바꾼다"
+  },
+  {
+    "id": "B7",
+    "area": "블록 손잡이",
+    "what": "자기 안이나 제자리에는 선이 안 뜸. Esc 로 끌기 취소. 위아래 끝에 가면 저절로 스크롤",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#끌다가 Esc를",
+    "note": null
+  },
+  {
+    "id": "B8",
+    "area": "블록 손잡이",
+    "what": "`⋮⋮` 클릭 → 블록 메뉴. 맨 위에 블록 종류(\"텍스트\", \"표\"…), 블록 전체 강조",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#종류를 바꾸고",
+    "note": null
+  },
+  {
+    "id": "B9",
+    "area": "블록 손잡이",
+    "what": "변환 › 텍스트 · 제목 1–4 · 번호 목록 · 글머리 기호 목록 · 할 일 목록 · 코드 블록 · 표 · 인용 블록 (지금 종류에 체크)",
+    "source": "docs/parity/checklist.md",
+    "status": "different",
+    "test": null,
+    "note": "본문, 제목 1~6, 목록 셋, 인용, 콜아웃으로 바꾼다. 코드 블록과 표는 / 메뉴로 넣는다"
+  },
+  {
+    "id": "B10",
+    "area": "블록 손잡이",
+    "what": "강조 › 형광펜(`==…==`) / 강조 없음 — 목록 · 제목은 기호 말고 글에만",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#손잡이에서 형광펜을",
+    "note": null
+  },
+  {
+    "id": "B11",
+    "area": "블록 손잡이",
+    "what": "복제 — 바로 아래에",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#종류를 바꾸고",
+    "note": null
+  },
+  {
+    "id": "B12",
+    "area": "블록 손잡이",
+    "what": "삭제 — 남는 빈 줄 정리",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#종류를 바꾸고",
+    "note": null
+  },
+  {
+    "id": "B13",
+    "area": "블록 손잡이",
+    "what": "`+` → 아래에 새 블록, `/` 메뉴가 바로 열림",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#+를 누르면",
+    "note": null
+  },
+  {
+    "id": "B14",
+    "area": "블록 손잡이",
+    "what": "`/` 메뉴 \"블록\": 텍스트 · 제목 1–4 · 글머리 · 번호 · 할 일 · 코드 · 표 · 인용 · 콜아웃 · 수식 · 구분선. 제니 순서, 글자로 거르기",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#+를 누르면",
+    "note": null
+  },
+  {
+    "id": "B15",
+    "area": "블록 손잡이",
+    "what": "인용 · AI 채팅 · AI 편집 · 검토 › · ✨",
+    "source": "docs/parity/checklist.md",
+    "status": "done",
+    "test": "e2e/blocks#무료: 손잡이",
+    "note": null
+  },
+  {
+    "id": "A1",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "Alt+\\로 회색 제안, Tab·→로 받기",
+    "source": "InlinePromptEditor.tsx",
+    "status": "different",
+    "test": "e2e/writing#베이직: Alt+Shift+",
+    "note": "목업은 Alt+\\ 하나에 메모 창과 회색 제안이 함께 떠 서로 덮는다. 우리는 Alt+\\가 메모 창(빈 창에서 다시 누르면 바로 제안), 바로 제안은 Alt+Shift+\\"
+  },
+  {
+    "id": "A2",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "제안 다듬기(더 간결하게 등)",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/writing#베이직: Alt+",
+    "note": null
+  },
+  {
+    "id": "A3",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "좋아요·싫어요로 제안 평가",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/writing#Esc와 싫어요는",
+    "note": null
+  },
+  {
+    "id": "A4",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "쓰다 멈추면 저절로 제안(켜고 끄기)",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/writing#저절로 제안은",
+    "note": null
+  },
+  {
+    "id": "A5",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "고른 글을 AI로 고치고 바뀐 곳과 까닭 보기",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/writing#고른 글을 고치면",
+    "note": null
+  },
+  {
+    "id": "A6",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "되돌리기와 다시 넣기",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/writing#고른 글을 고치면",
+    "note": null
+  },
+  {
+    "id": "A7",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "AI 편집 창에서 @로 자료 부르기",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/extras#베이직: AI 편집 창에서",
+    "note": null
+  },
+  {
+    "id": "A8",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "AI 편집 창에서 웹·서재 켜고 끄기",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/extras#서재에 체크한 자료는",
+    "note": null
+  },
+  {
+    "id": "A9",
+    "area": "이어 쓰기와 AI 편집",
+    "what": "Ctrl+L로 고른 글을 대화에 붙이기",
+    "source": "InlinePromptEditor.tsx",
+    "status": "done",
+    "test": "e2e/writing#Ctrl+L은",
+    "note": null
+  },
+  {
+    "id": "C1",
+    "area": "댓글",
+    "what": "고른 글에 댓글(Ctrl+Shift+M)",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#베이직: 댓글에서",
+    "note": null
+  },
+  {
+    "id": "C2",
+    "area": "댓글",
+    "what": "@로 AI 매니저 부르고 하는 일 보기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#베이직: 댓글에서",
+    "note": null
+  },
+  {
+    "id": "C3",
+    "area": "댓글",
+    "what": "답의 근거 카드에서 원문 열기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#베이직: 댓글에서",
+    "note": null
+  },
+  {
+    "id": "C4",
+    "area": "댓글",
+    "what": "초안 채택과 되돌리기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#초안을 채택하면",
+    "note": null
+  },
+  {
+    "id": "C5",
+    "area": "댓글",
+    "what": "글을 고쳐도 핀이 따라가기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#글을 고쳐도",
+    "note": null
+  },
+  {
+    "id": "C6",
+    "area": "댓글",
+    "what": "모아 보기, 찾기, 거르기, 마무리와 다시 열기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#오른쪽 칸에서",
+    "note": null
+  },
+  {
+    "id": "C7",
+    "area": "댓글",
+    "what": "@이어쓰기로 적은 말과 자료를 본문의 제안으로",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#@이어쓰기는",
+    "note": null
+  },
+  {
+    "id": "C8",
+    "area": "댓글",
+    "what": "근거를 서재에 담기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/comments#베이직: 댓글에서 매니저를",
+    "note": null
+  },
+  {
+    "id": "C9",
+    "area": "댓글",
+    "what": "PDF 위에 댓글",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/extras#PDF의 글을 골라 댓글",
+    "note": null
+  },
+  {
+    "id": "C10",
+    "area": "댓글",
+    "what": "외부 자료(그림·동영상·웹) 붙이기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/extras#댓글에 웹 링크와",
+    "note": null
+  },
+  {
+    "id": "C11",
+    "area": "댓글",
+    "what": "붙인 자료를 격자·줄로 바꿔 보기",
+    "source": "CommentOverlay.tsx",
+    "status": "done",
+    "test": "e2e/extras#댓글에 웹 링크와",
+    "note": null
+  },
+  {
+    "id": "C12",
+    "area": "댓글",
+    "what": "불릿에 댓글",
+    "source": "OutlineInteractiveLayer.tsx",
+    "status": "done",
+    "test": "e2e/extras#불릿에도 댓글",
+    "note": null
+  },
+  {
+    "id": "N1",
+    "area": "영역 메모",
+    "what": "옆 칸의 「영역 메모」: 열린 메모 수, 하나씩 펴지는 카드, 번호를 누르면 본문의 그 줄로",
+    "source": "NotesTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#생성하면 메모가 남고",
+    "note": null
+  },
+  {
+    "id": "N2",
+    "area": "영역 메모",
+    "what": "메모마다 읽힐 자료 체크(라이브러리·볼트·외부), 모두 선택과 해제",
+    "source": "NotesTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#카드에서 체크한 자료만",
+    "note": null
+  },
+  {
+    "id": "N3",
+    "area": "영역 메모",
+    "what": "+ 자료 추가(라이브러리·볼트·컴퓨터). 지침은 건드리지 않음",
+    "source": "NotesTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#카드에서 체크한 자료만",
+    "note": null
+  },
+  {
+    "id": "N4",
+    "area": "영역 메모",
+    "what": "지침을 불릿으로 적고 @·/로 자료 칩 끼우기, 줄 여럿 고르기",
+    "source": "InlineOutlinePrompt.tsx",
+    "status": "done",
+    "test": "e2e/notes#카드의 지침과 본문의 창이",
+    "note": null
+  },
+  {
+    "id": "N5",
+    "area": "영역 메모",
+    "what": "「이 출처로 생성」: 체크한 자료와 지침만으로 그 자리에 회색 제안",
+    "source": "NotesTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#생성하면 메모가 남고",
+    "note": null
+  },
+  {
+    "id": "N6",
+    "area": "영역 메모",
+    "what": "크게 보기와 끼운 자료의 그림",
+    "source": "NotesTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#크게 보면 끼운 자료가",
+    "note": null
+  },
+  {
+    "id": "N7",
+    "area": "영역 메모",
+    "what": "완료 처리, 완료된 메모 히스토리, 다시 열기와 영구 삭제",
+    "source": "NotesTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#완료하면 번호가",
+    "note": null
+  },
+  {
+    "id": "N8",
+    "area": "영역 메모",
+    "what": "본문 줄 끝의 번호와 그 자리에 뜨는 메모 창",
+    "source": "InlineNotePopover.tsx",
+    "status": "done",
+    "test": "e2e/notes#베이직: Alt+",
+    "note": null
+  },
+  {
+    "id": "N9",
+    "area": "영역 메모",
+    "what": "고른 글에 메모가 있으면 「메모 열기」, +는 커서 줄에 새 메모",
+    "source": "SlotMemoOverlay.tsx",
+    "status": "done",
+    "test": "e2e/notes#고른 글에 이미 메모가",
+    "note": null
+  },
+  {
+    "id": "N10",
+    "area": "영역 메모",
+    "what": "아웃라인: 불릿의 메모, 하위 불릿으로 생성",
+    "source": "OutlineInteractiveLayer.tsx",
+    "status": "done",
+    "test": "e2e/notes#아웃라인: 불릿의 단추로",
+    "note": null
+  },
+  {
+    "id": "N11",
+    "area": "영역 메모",
+    "what": "아웃라인의 불릿과 파일을 지침에 끌어 놓기",
+    "source": "InlineOutlinePrompt.tsx",
+    "status": "done",
+    "test": "e2e/notes#아웃라인의 불릿을 지침에",
+    "note": null
+  },
+  {
+    "id": "L1",
+    "area": "서재",
+    "what": "본문에 적힌 자료가 저절로 나오기",
+    "source": "DocLibraryTab.tsx",
+    "status": "done",
+    "test": "e2e/library#서재: 본문에",
+    "note": null
+  },
+  {
+    "id": "L2",
+    "area": "서재",
+    "what": "자료 담고 빼기, AI 근거로 체크",
+    "source": "DocLibraryTab.tsx",
+    "status": "done",
+    "test": "e2e/library#서재: 본문에",
+    "note": null
+  },
+  {
+    "id": "L3",
+    "area": "서재",
+    "what": "쓰인 자리로 가기",
+    "source": "DocLibraryTab.tsx",
+    "status": "done",
+    "test": "e2e/library#서재: 본문에",
+    "note": null
+  },
+  {
+    "id": "L4",
+    "area": "서재",
+    "what": "본문에 넣기",
+    "source": "DocLibraryTab.tsx",
+    "status": "done",
+    "test": "e2e/library#서재: 본문에",
+    "note": null
+  },
+  {
+    "id": "L5",
+    "area": "서재",
+    "what": "체크한 자료를 AI가 읽기",
+    "source": "DocLibraryTab.tsx",
+    "status": "done",
+    "test": "e2e/notes#서재에서 체크한",
+    "note": null
+  },
+  {
+    "id": "L6",
+    "area": "서재",
+    "what": "본문으로 끌어 넣기",
+    "source": "DocLibraryTab.tsx",
+    "status": "done",
+    "test": "e2e/extras#서재의 줄과 파일 목록의",
+    "note": null
+  },
+  {
+    "id": "Q1",
+    "area": "인용",
+    "what": "고른 글로 인용 찾기",
+    "source": "Modals.tsx",
+    "status": "done",
+    "test": "e2e/library#베이직: 고른 글로",
+    "note": null
+  },
+  {
+    "id": "Q2",
+    "area": "인용",
+    "what": "인용 수·연도 차례, 공개 논문만",
+    "source": "Modals.tsx",
+    "status": "done",
+    "test": "e2e/library#베이직: 고른 글로",
+    "note": null
+  },
+  {
+    "id": "Q3",
+    "area": "인용",
+    "what": "인용 카드에서 표기·쪽·서지 바꾸기",
+    "source": "Modals.tsx",
+    "status": "done",
+    "test": "e2e/library#본문의 인용을",
+    "note": null
+  },
+  {
+    "id": "Q4",
+    "area": "인용",
+    "what": "참고문헌 넣기",
+    "source": "Modals.tsx",
+    "status": "done",
+    "test": "e2e/library#참고문헌을",
+    "note": null
+  },
+  {
+    "id": "Q5",
+    "area": "인용",
+    "what": "이번 달 AI 양과 요금제 안내 창",
+    "source": "Modals.tsx",
+    "status": "done",
+    "test": "e2e/plans#베이직: AI가 바로",
+    "note": null
+  },
+  {
+    "id": "Q6",
+    "area": "인용",
+    "what": "공유 창",
+    "source": "Modals.tsx",
+    "status": "skipped",
+    "test": null,
+    "note": "목업에서도 눌리지 않는 자리다"
+  },
+  {
+    "id": "S1",
+    "area": "목차",
+    "what": "제목 이름 고치기, 깊이 바꾸기, 끌어 옮기기",
+    "source": "ScaffoldSidebar.tsx",
+    "status": "done",
+    "test": "e2e/scaffold#베이직: 이름을",
+    "note": null
+  },
+  {
+    "id": "S2",
+    "area": "목차",
+    "what": "절만 크게 보기",
+    "source": "ScaffoldSidebar.tsx",
+    "status": "done",
+    "test": "e2e/scaffold#절만 보면",
+    "note": null
+  },
+  {
+    "id": "S3",
+    "area": "목차",
+    "what": "아웃라인과 서로 맞추기",
+    "source": "ScaffoldSidebar.tsx",
+    "status": "done",
+    "test": "e2e/scaffold#아웃라인으로 보내면",
+    "note": null
+  },
+  {
+    "id": "S4",
+    "area": "목차",
+    "what": "작은 그래프와 큰 그래프",
+    "source": "ScaffoldSidebar.tsx",
+    "status": "done",
+    "test": "e2e/scaffold#그래프: 작은",
+    "note": null
+  },
+  {
+    "id": "H1",
+    "area": "AI 대화",
+    "what": "묻고 답 받기, 대화 기록, 새 대화",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/chat#새 대화를 만들고",
+    "note": null
+  },
+  {
+    "id": "H2",
+    "area": "AI 대화",
+    "what": "@로 파일과 폴더 부르기",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/chat#파일을 @로",
+    "note": null
+  },
+  {
+    "id": "H3",
+    "area": "AI 대화",
+    "what": "파일을 끌어 붙이기",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/chatContext#파일 목록에서 끌어다",
+    "note": null
+  },
+  {
+    "id": "H4",
+    "area": "AI 대화",
+    "what": "절·문단·항목마다 보내기 단추",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/sendTo#제목에서 보내면",
+    "note": null
+  },
+  {
+    "id": "H5",
+    "area": "AI 대화",
+    "what": "Shift+클릭으로 바로 넣기",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/sendTo#Shift와 누르면",
+    "note": null
+  },
+  {
+    "id": "H6",
+    "area": "AI 대화",
+    "what": "답을 끌어 본문에 놓기",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/extras#답을 평가하면",
+    "note": null
+  },
+  {
+    "id": "H7",
+    "area": "AI 대화",
+    "what": "보낼 곳: 커서·끝·아웃라인·목차·메모·대화·서재",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/sendTo#메모와 서재에",
+    "note": null
+  },
+  {
+    "id": "H8",
+    "area": "AI 대화",
+    "what": "답을 좋아요·아쉬움으로 평가",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/extras#답을 평가하면",
+    "note": null
+  },
+  {
+    "id": "H9",
+    "area": "AI 대화",
+    "what": "답에서 원문의 자리 보기",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/chat#주장을 나누고",
+    "note": null
+  },
+  {
+    "id": "H10",
+    "area": "AI 대화",
+    "what": "문서 프롬프트 열기",
+    "source": "RightAiPanel.tsx",
+    "status": "skipped",
+    "test": null,
+    "note": "목업에서 단추를 눌러도 열리는 것이 없다(칸이 만들어져 있지만 그려지지 않음). 문서마다의 지침은 영역 메모가 맡는다"
+  },
+  {
+    "id": "K1",
+    "area": "검토",
+    "what": "근거·논리·문체를 항목별로 점검",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/proofing#베이직: 한 갈래를",
+    "note": null
+  },
+  {
+    "id": "K2",
+    "area": "검토",
+    "what": "찾은 곳으로 가고, 고친 글을 받거나 넘기기",
+    "source": "RightAiPanel.tsx",
+    "status": "done",
+    "test": "e2e/proofing#받으면 글이",
+    "note": null
+  },
+  {
+    "id": "R1",
+    "area": "자료 읽기",
+    "what": "글 옆에서 원문 열고 그 자리로 가기",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/comments#베이직: 댓글에서",
+    "note": null
+  },
+  {
+    "id": "R2",
+    "area": "자료 읽기",
+    "what": "원문을 연 본문 자리로 돌아가기",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/reader#본문의 링크로 원문을",
+    "note": null
+  },
+  {
+    "id": "R3",
+    "area": "자료 읽기",
+    "what": "이 자료로 질문하기",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/reader#요약한 줄을",
+    "note": null
+  },
+  {
+    "id": "R4",
+    "area": "자료 읽기",
+    "what": "자료 요약과 요약에서 원문으로",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/reader#베이직: 줄마다",
+    "note": null
+  },
+  {
+    "id": "R5",
+    "area": "자료 읽기",
+    "what": "요약을 내 글에 넣기",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/reader#요약한 줄을",
+    "note": null
+  },
+  {
+    "id": "R6",
+    "area": "자료 읽기",
+    "what": "PDF 영역을 끌어 그림으로 대화에 붙이기",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/reader#영역을 끌면",
+    "note": null
+  },
+  {
+    "id": "R7",
+    "area": "자료 읽기",
+    "what": "PDF에서 고른 글 설명",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/reader#PDF에서 글을 골라",
+    "note": null
+  },
+  {
+    "id": "R8",
+    "area": "자료 읽기",
+    "what": "두 쪽 보기, 어두운 배경, 맞춤",
+    "source": "SourceReaderPanel.tsx",
+    "status": "done",
+    "test": "e2e/extras#PDF를 두 쪽씩",
+    "note": null
+  },
+  {
+    "id": "X1",
+    "area": "웹 보기",
+    "what": "앱 안에서 웹 열기, 앞뒤, 새로고침, 밖에서 열기",
+    "source": "WebViewerLeaf.tsx",
+    "status": "done",
+    "test": "e2e/webViewer#주소를 치고",
+    "note": null
+  },
+  {
+    "id": "X2",
+    "area": "웹 보기",
+    "what": "웹 링크를 대화의 볼 것으로",
+    "source": "WebViewerLeaf.tsx",
+    "status": "done",
+    "test": "e2e/webViewer#보던 페이지를",
+    "note": null
+  },
+  {
+    "id": "Z1",
+    "area": "문서 둘레",
+    "what": "본문 끝의 「이 문서를 이은 문서」",
+    "source": "EditorChrome.tsx",
+    "status": "done",
+    "test": "e2e/reader#글 끝에 이 문서를",
+    "note": null
+  },
+  {
+    "id": "Z2",
+    "area": "문서 둘레",
+    "what": "아웃라인 끝의 참고 자료",
+    "source": "EditorChrome.tsx",
+    "status": "done",
+    "test": "e2e/library#아웃라인에 담은 인용은",
+    "note": null
+  },
+  {
+    "id": "Z3",
+    "area": "문서 둘레",
+    "what": "단어 수(고르면 그 글만)",
+    "source": "EditorChrome.tsx",
+    "status": "done",
+    "test": "e2e/extras#무료: PDF 댓글은",
+    "note": null
+  },
+  {
+    "id": "Z4",
+    "area": "문서 둘레",
+    "what": "문서 머리: 읽기 보기, 더 보기 메뉴",
+    "source": "EditorChrome.tsx",
+    "status": "done",
+    "test": "e2e/extras#무료: PDF 댓글은",
+    "note": null
+  },
+  {
+    "id": "Z5",
+    "area": "문서 둘레",
+    "what": "뒤로·앞으로",
+    "source": "EditorChrome.tsx",
+    "status": "done",
+    "test": "e2e/reader#글 끝에 이 문서를",
+    "note": null
+  },
+  {
+    "id": "Z6",
+    "area": "문서 둘레",
+    "what": "고른 글 막대: 댓글·대화·인용·AI 편집",
+    "source": "EditorChrome.tsx",
+    "status": "done",
+    "test": "e2e/writing#무료: 단추는 자물쇠와",
+    "note": null
+  }
+]

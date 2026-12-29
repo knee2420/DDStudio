@@ -51,3 +51,11 @@ export function placesOf(content: string, spots: readonly { start: number; end: 
   }
   return places.map(shorten);
 }
+
+/** 글의 첫 줄. 속성과 빈 줄은 건너뛴다 */
+export function firstLine(content: string): LineMatch {
+  const lines = content.split('\n').map((line) => line.trim());
+  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
+  const at = lines.findIndex((line, index) => index > end && line !== '');
+  return { line: Math.max(at, 0) + 1, text: (lines[at] ?? '').slice(0, MAX_LINE), ranges: [] };
+}

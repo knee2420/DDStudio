@@ -1,0 +1,10 @@
+/* 구멍의 그림자가 나머지를 어둡게 덮는다. 누르는 것은 막지 않는다 */
+.wt-hole { position: fixed; z-index: 9000; border-radius: 8px; box-shadow: 0 0 0 2px var(--dd-accent, #4c7ef3), 0 0 0 200vmax rgb(0 0 0 / 45%); pointer-events: none; transition: left .18s, top .18s, width .18s, height .18s; }
+.wt-hole[data-empty] { inset: 50% auto auto 50%; width: 0; height: 0; }
+.wt-card { position: fixed; z-index: 9001; box-sizing: border-box; width: min(320px, calc(100vw - 24px)); padding: 14px 16px; border: 1px solid var(--dd-border, #ddd); border-radius: 12px; outline: none; background: var(--dd-elevated, #fff); color: var(--dd-foreground, inherit); box-shadow: 0 12px 32px rgb(0 0 0 / 22%); font-size: 13px; line-height: 1.6; }
+.wt-card h2 { margin: 0 0 4px; font-size: 15px; }
+.wt-card p { margin: 0; }
+.wt-card .wt-count { color: var(--dd-muted, #777); font-size: 11px; }
+.wt-actions { display: flex; gap: 6px; align-items: center; margin-top: 12px; }
+.wt-actions span { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .wt-hole { transition: none; } }

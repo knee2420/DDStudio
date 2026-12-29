@@ -113,6 +113,9 @@ describe('링크', () => {
     ]);
     expect(await index.links('다.md')).toEqual([{ target: '없음', path: null }, { target: '가', path: '가.md' }]);
     expect(await index.brokenLinks()).toEqual([{ path: '다.md', targets: ['없음'] }]);
+    const links = await index.allLinks();
+    expect(links.length).toBeGreaterThan(0);
+    for (const { from, to } of links) expect((await index.links(from)).map(({ path }) => path)).toContain(to);
   });
   it('저장하지 않은 글을 넣으면 그 글로 본다', async () => {
     const index = indexOf(createFolder({ '가.md': '', '나.md': '[[가]]', '다.md': '' }));
@@ -149,5 +152,40 @@ describe('옮기기', () => {
   });
   it('이미 끊긴 링크는 건드리지 않는다', async () => {
     expect(await plan({ '가.md': '', '나.md': '[[없음]]' }, '가.md', '없던 것.md')).toEqual([]);
+  });
+});
+
+describe('찾기 칸의 말', () => {
+  const files = { '회의/주간.md': '# 주간 회의\n계획을 세웠다\n초안은 버렸다 #일/회의', '보고서.md': '계획과 회의를 함께 적은 글', '봄.md': '---\ntags: [일]\n---\n꽃이 핀다' };
+  const ask = async (text: string) => {
+    const index = indexOf(createFolder(files));
+    await index.open();
+    return (await index.query({ text, matchCase: false, limit: 100 })).groups;
+  };
+  const paths = async (text: string) => (await ask(text)).map(({ path }) => path);
+  it('낱말은 모두 든 글만, 줄마다 찾은 자리를 모두 짚는다', async () => {
+    expect(await ask('회의 계획')).toEqual([
+      { path: '보고서.md', matches: [{ line: 1, text: '계획과 회의를 함께 적은 글', ranges: [[0, 2], [4, 6]] }] },
+      { path: '회의/주간.md', matches: [{ line: 1, text: '# 주간 회의', ranges: [[5, 7]] }, { line: 2, text: '계획을 세웠다', ranges: [[0, 2]] }, { line: 3, text: '초안은 버렸다 #일/회의', ranges: [[11, 13]] }] },
+    ]);
+  });
+  it('빼고, 그대로 찾고, 태그와 자리로 좁힌다', async () => {
+    expect(await paths('계획 -초안')).toEqual(['보고서.md']);
+    expect(await paths('"함께 적은"')).toEqual(['보고서.md']);
+    expect(await paths('"적은 함께"')).toEqual([]);
+    expect(await paths('tag:일')).toEqual(['봄.md', '회의/주간.md']);
+    expect(await paths('tag:#일/회의 content:계획')).toEqual(['회의/주간.md']);
+    expect(await paths('path:회의')).toEqual(['회의/주간.md']);
+    expect(await paths('file:보고 계획')).toEqual(['보고서.md']);
+    expect(await paths('계획 -path:회의')).toEqual(['보고서.md']);
+  });
+  it('찾을 말이 없으면 첫 줄을 보이고, 줄표만 적으면 글자다', async () => {
+    expect(await ask('file:봄')).toEqual([{ path: '봄.md', matches: [{ line: 4, text: '꽃이 핀다', ranges: [] }] }]);
+    expect(await paths('-')).toEqual(['봄.md']);
+  });
+  it('쓰인 태그를 많이 쓴 것부터 센다', async () => {
+    const index = indexOf(createFolder({ '가.md': '#일 #봄', '나.md': '#일' }));
+    await index.open();
+    expect(await index.tags()).toEqual([{ tag: '일', count: 2 }, { tag: '봄', count: 1 }]);
   });
 });

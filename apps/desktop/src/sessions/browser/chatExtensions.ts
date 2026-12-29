@@ -13,6 +13,16 @@ const trays: ChatTray[] = [];
 export const registerChatTray = (tray: ChatTray): void => void trays.push(tray);
 export const getChatTrays = (): readonly ChatTray[] => trays.toSorted((a, b) => a.order - b.order);
 
+/** 끝난 답 아래에 */
+export interface ReplyFooter {
+  id: string;
+  order: number;
+  component: ComponentType<{ messageId: string; isDone: boolean }>;
+}
+const footers: ReplyFooter[] = [];
+export const registerReplyFooter = (footer: ReplyFooter): void => void footers.push(footer);
+export const getReplyFooters = (): readonly ReplyFooter[] => footers.toSorted((a, b) => a.order - b.order);
+
 /** command 하나의 줄을 다르게 그린다. 없으면 한 줄로 보인다 */
 export type ToolViewProps = { activity: Activity };
 const toolViews = new Map<string, ComponentType<ToolViewProps>>();

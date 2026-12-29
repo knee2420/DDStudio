@@ -1,7 +1,7 @@
 import type { OutlineItem } from 'contracts';
 import { AppError } from '../../../ipc/common/appError';
 import type { RawPiece } from '../../common/documentReader';
-import type { OpenFormat } from './format';
+import type { OpenedFile, OpenFormat } from './format';
 
 const sentences = new Intl.Segmenter('ko', { granularity: 'sentence' });
 const HEADING = /^#{1,6}\s+(.+?)\s*#*$/;
@@ -15,8 +15,8 @@ interface Section {
 }
 
 /** 글과 웹 사본. 쪽이 없으므로 제목마다 한 쪽으로 센다 */
-export const openTextFile: OpenFormat = async (bytes) => {
-  const text = new TextDecoder('utf-8').decode(bytes);
+export const openTextFile: OpenFormat = async (bytes) => openText(new TextDecoder('utf-8').decode(bytes));
+export function openText(text: string): OpenedFile {
   if (text.includes('\0')) throw new AppError('io_error', '글로 된 파일이 아닙니다');
   const sections = splitSections(text);
   return {
@@ -29,9 +29,10 @@ export const openTextFile: OpenFormat = async (bytes) => {
     }),
     pieces: async (page) => (sections[page - 1]?.lines ?? []).flatMap(piecesOfLine),
     pageImage: () => Promise.reject(new AppError('invalid', '글로 된 자료는 그림으로 받을 수 없습니다')),
+    text: () => text,
     close: async () => undefined,
   };
-};
+}
 
 function splitSections(text: string): Section[] {
   const sections: Section[] = [{ title: null, depth: 0, lines: [] }];

@@ -25,16 +25,16 @@ module.exports = {
     },
     {
       name: 'product-code-stands-alone',
-      comment: '패키지의 제품 코드(src)는 서로를 모른다. 함께 쓰는 것은 design-kit뿐이고, 이어 붙이는 일은 앱이 한다. dev와 test는 자유롭다.',
+      comment: '패키지의 제품 코드(src)는 서로를 모른다. 함께 쓰는 것은 design-kit과 contracts뿐이고, 이어 붙이는 일은 앱이 한다. dev와 test는 자유롭다.',
       severity: 'error',
       from: { path: '^packages/([^/]+)/src/', pathNot: '^packages/dev-book/' },
-      to: { path: '^packages/', pathNot: ['^packages/$1/', '^packages/design-kit/'] },
+      to: { path: '^packages/', pathNot: ['^packages/$1/', '^packages/(design-kit|contracts)/'] },
     },
     {
       name: 'engines-have-no-screen',
       comment: '화면이 없는 엔진 패키지는 design-kit도 쓰지 않는다.',
       severity: 'error',
-      from: { path: '^packages/(agent-runtime|auth|contracts|entitlement|filesystem|local-store|pipeline|process-host|release-kit|search-index)/src/' },
+      from: { path: '^packages/(agent-runtime|auth|citation-manager|comment|contracts|document-export|document-parsers|entitlement|filesystem|inline-completion|local-store|note-graph|scaffold-sync|pipeline|process-host|release-kit|search-index|template-engine)/src/' },
       to: { path: '^packages/design-kit/' },
     },
     ...[
@@ -83,8 +83,15 @@ module.exports = {
       name: 'app-contrib-is-optional',
       comment: '기능(contrib)은 빼도 앱이 켜져야 한다. 모아 부르는 *.main.ts와 *.all.ts만 안다.',
       severity: 'error',
-      from: { path: '^apps/desktop/src/', pathNot: ['/contrib/', '\\.(main|all)\\.ts$'] },
+      from: { path: '^apps/desktop/src/', pathNot: ['/contrib/', '\\.(main|all)\\.ts$', '^apps/desktop/src/sessions/'] },
       to: { path: '^apps/desktop/src/(editor|workbench|sessions)/contrib/' },
+    },
+    {
+      name: 'app-sessions-know-workbench-names',
+      comment: 'sessions의 함께 쓰는 것은 아래층 기능의 common/에 있는 이름과 모양만 안다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/sessions/', pathNot: ['/contrib/', '\\.(main|all)\\.ts$'] },
+      to: { path: '^apps/desktop/src/(editor|workbench|sessions)/contrib/', pathNot: ['^apps/desktop/src/(editor|workbench)/contrib/[^/]+/common/'] },
     },
     {
       name: 'app-contrib-talks-through-common',

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { createVersionControl, type WorkspaceFile } from '../../src/index';
 import { ReviewView } from '../../src/react';
 import { renderMarkdown, useBookTheme } from '../bookKit';
+import { readBlocks } from '../documentBlocks';
 
 const paragraphs = Array.from({ length: 3000 }, (_, i) => (i % 50 === 0 ? `## ${i / 50 + 1}장` : `${i}번째 문단입니다. 긴 문서에서도 바뀐 곳만 빨리 찾아야 합니다.`));
 const small = (i: number) => `# 문서 ${i}\n\n짧은 문서 ${i}의 첫 문단입니다.\n\n둘째 문단입니다.\n`;
@@ -16,7 +17,7 @@ function LargeDemo() {
   const { session, took } = useMemo(() => {
     const [before, after] = [files(false), files(true)];
     const start = performance.now();
-    return { session: createVersionControl().review(before, after), took: Math.round(performance.now() - start) };
+    return { session: createVersionControl(undefined, { readBlocks }).review(before, after), took: Math.round(performance.now() - start) };
   }, []);
   return (
     <>

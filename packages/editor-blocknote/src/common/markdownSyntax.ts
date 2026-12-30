@@ -32,6 +32,31 @@ export interface SyntaxCapability {
   note?: string;
 }
 
+/** 읽은 블록의 구실. 글을 견주거나 이어 붙일 때 다르게 다뤄야 하는 것에만 적는다 */
+export type BlockRole = 'paragraph' | 'listItem' | 'table' | 'code' | 'properties';
+
+/** 원문에서 읽은 블록이 편집기의 블록과 다른 점. 같으면 적지 않는다 */
+export interface BlockReading {
+  /** `readDocumentBlocks`가 붙이는 이름. 없으면 `name`과 같다 */
+  type?: string;
+  /** 고친 곳을 묶어 보일 때의 짧은 이름. 없으면 `title`과 같다 */
+  title?: string;
+  /** 안에 블록을 담는다. `:::이름` … `:::`으로 적은 것은 이 한 줄이면 안쪽까지 읽는다 */
+  holdsBlocks?: true;
+  /** 고친 것을 정하는 단위. 없으면 블록을 담는 것은 안의 블록마다, 나머지는 통째로 정한다 */
+  approve?: 'whole' | 'inside';
+  role?: BlockRole;
+}
+
+/** 읽은 블록 하나를 다루는 규칙. 편집기, 에이전트, 비교 화면이 모두 이것을 따른다 */
+export interface BlockRule {
+  type: string;
+  title: string;
+  holdsBlocks: boolean;
+  approve: 'whole' | 'inside';
+  role?: BlockRole;
+}
+
 /**
  * 편집기의 저장 표기 약속 하나. 기능이 자기 `contribution.ts`에 적는다.
  * 적힌 것이 편집기와 다르면 `test/markdownSyntax.test.ts`가 실패한다
@@ -49,6 +74,8 @@ export interface MarkdownSyntax {
   attributes?: Readonly<Record<string, SyntaxAttribute>>;
   /** 이 모양도 읽고, 파일에 적혀 있던 그대로 다시 적는다 */
   alternates?: readonly string[];
+  /** 원문에서 읽은 블록의 이름이나 다루는 법이 다를 때 */
+  block?: BlockReading;
   /** 저장은 되지만 다시 열면 다른 블록이 된다. 그 블록의 이름 */
   reopensAs?: string;
   /** 화면 UI 기준 기능별 저장 상태표 */
@@ -57,4 +84,45 @@ export interface MarkdownSyntax {
   unsaved?: readonly string[];
   /** 편집기 스키마에만 남아 있고 화면 UI는 이미 꺼 둔 내부 속성 */
   hiddenProps?: readonly string[];
+}
+
+/** 편집기에 자기 블록이 없어 원문 그대로 두는 표준 Markdown */
+const STANDARD_BLOCKS: readonly BlockRule[] = [
+  { type: 'html', title: 'HTML', holdsBlocks: false, approve: 'whole' },
+  // 항목의 자리를 찾지 못해 나누지 않은 목록
+  { type: 'list', title: '목록', holdsBlocks: false, approve: 'whole' },
+  { type: 'linkDefinition', title: '링크 정의', holdsBlocks: false, approve: 'whole' },
+];
+
+/** 등록된 약속에서 읽은 블록의 규칙을 모은다. 여러 약속이 같은 이름으로 읽히면 앞의 것을 쓴다 */
+export function blockRules(all: readonly MarkdownSyntax[]): ReadonlyMap<string, BlockRule> {
+  const rules = new Map<string, BlockRule>();
+  for (const { name, title, kind, block, reopensAs } of all) {
+    if (reopensAs || (kind !== 'block' && !block)) continue;
+    const { holdsBlocks = false, approve = holdsBlocks ? 'inside' : 'whole', role } = block ?? {};
+    const rule: BlockRule = { type: block?.type ?? name, title: block?.title ?? title, holdsBlocks, approve, ...(role && { role }) };
+    if (!rules.has(rule.type)) rules.set(rule.type, rule);
+  }
+  for (const rule of STANDARD_BLOCKS) if (!rules.has(rule.type)) rules.set(rule.type, rule);
+  return rules;
+}
+
+/** 표준 Markdown 본문 안에서 편집기가 허용하는 인라인·표 HTML 태그 */
+const STANDARD_HTML_TAGS = ['table', 'thead', 'tbody', 'tr', 'th', 'td', 'br', 'u', 'sub', 'sup', 'mark', 'span', 'kbd'] as const;
+
+/**
+ * 등록된 `MarkdownSyntax` 목록에서 편집기가 아는 `:::` 컨테이너 이름과 `<태그>` 목록을 추출한다.
+ * 새 블록 문법을 `contribution.ts`에 등록하면 자동으로 반영된다.
+ */
+export function extractKnownNotations(all: readonly MarkdownSyntax[]): { containers: readonly string[]; tags: readonly string[] } {
+  const containers = new Set<string>();
+  const tags = new Set<string>(STANDARD_HTML_TAGS);
+  for (const syntax of all) {
+    const samples = [syntax.example, ...(syntax.alternates ?? [])];
+    for (const sample of samples) {
+      for (const match of sample.matchAll(/^:{3,}\s*([\w-]+)/gm)) containers.add(match[1]!);
+      for (const match of sample.matchAll(/<\/?([a-z][\w-]*)(?=[\s/>])[^>\n]*>/gi)) tags.add(match[1]!.toLowerCase());
+    }
+  }
+  return { containers: [...containers], tags: [...tags] };
 }

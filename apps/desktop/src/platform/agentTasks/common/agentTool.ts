@@ -58,6 +58,8 @@ export interface AgentTool<I extends z.ZodRawShape = z.ZodRawShape, O extends z.
   quiet?: boolean;
   /** 요금제로 가르는 기능의 이름표. 안 되면 에이전트에게 보이지도 않는다 */
   feature?: Feature;
+  /** 잴 때 함께 남길 종류와 개수. 글과 이름은 넣지 않는다 */
+  gauge?: (input: z.output<z.ZodObject<I>>) => Readonly<Record<string, string | number>>;
   run(accessor: ServicesAccessor, input: z.output<z.ZodObject<I>>, call: ToolCall): Promise<z.input<z.ZodObject<O>>>;
 }
 

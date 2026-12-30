@@ -71,7 +71,7 @@ it('시킨 말로 문서를 고치면 맡기기 전의 버전이 먼저 남고, 
 it('권한을 「읽기만」으로 고르면 본체가 막고, 고른 것은 남는다', async () => {
   await chat().getByRole('button', { name: /고칠 권한/ }).click();
   await app.page.getByRole('menuitem', { name: /읽기만/ }).click();
-  await send('document.read {"uri":"메모.md"}', 'document.applyBlocks {"uri":"메모.md","snapshotId":"${1.content.snapshotId}","batchId":"b2","reason":"덧붙임","operations":[{"op":"insert","after":"${1.content.blocks.1.nodeId}","content":"덧붙임"}]}');
+  await send('document.inspectBlocks {"uri":"메모.md"}', 'document.applyBlocks {"uri":"메모.md","snapshotId":"${1.content.snapshotId}","batchId":"b2","reason":"덧붙임","operations":[{"op":"insert","after":"${1.content.blocks.1.nodeId}","content":"덧붙임"}]}');
   await replies().last().getByText(/읽기만 허락받았습니다/).first().waitFor();
   expect(disk('메모.md')).toBe('# 메모\n\n짧은 글.\n');
   await chat().getByRole('button', { name: '고칠 권한: 읽기만' }).click();

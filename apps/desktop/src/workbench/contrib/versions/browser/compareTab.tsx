@@ -1,8 +1,11 @@
 import { Spinner } from 'design-kit/core/display/spinner';
-import { createVersionControl, type FileOperation, type ReviewSession } from 'version-control';
+import type { FileOperation, ReviewSession } from 'version-control';
 import { ReviewView } from 'version-control/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
+import { createDocumentCompare } from '../../../../editor/common/documentCompare';
+import { isMarkdown } from '../../../../editor/common/editorRegistry';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { errorTitle, INotificationService } from '../../../../platform/notification/common/notification';
 import { ISettingsService } from '../../../../platform/settings/common/settings';
@@ -12,7 +15,7 @@ import { IFileService } from '../../../services/files/common/fileService';
 import { ITextFileService } from '../../../services/textfile/common/textfiles';
 import { IVersionsService } from '../common/versions';
 
-const engine = createVersionControl();
+const engine = createDocumentCompare();
 
 /** 두 버전을 견주는 탭. 지금과 견주면 고른 곳만 되돌릴 수도 있다 */
 export function CompareTab({ params }: { params: Readonly<Record<string, unknown>> }) {
@@ -28,6 +31,7 @@ export function CompareTab({ params }: { params: Readonly<Record<string, unknown
   const load = useCallback(async () => {
     try {
       const { before, after } = await service.compare(from, to, uri);
+      if ([...before, ...after].some(({ path }) => isMarkdown(path))) await ensureMarkdownEngine();
       setState(({ session }) => ({ session: engine.review(before, after, { previous: session?.getState() }), error: null }));
     } catch (error) {
       setState({ session: null, error });

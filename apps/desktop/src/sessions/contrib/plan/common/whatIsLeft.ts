@@ -12,7 +12,7 @@ export interface FinishCheck {
 }
 
 const EDITS = new Set(['document.applyBlocks', 'document.applyNodes']);
-const LOOKS = new Set(['document.read', 'document.find', 'document.capture', 'compare.run']);
+const LOOKS = new Set(['document.read', 'document.inspectBlocks', 'document.find', 'document.capture', 'compare.run']);
 const finished = (activity: Activity) => activity.status === 'done' || activity.status === 'partial';
 
 /** 끝내기 전에 남은 것을 센다. 잘했는지는 보지 않는다 */

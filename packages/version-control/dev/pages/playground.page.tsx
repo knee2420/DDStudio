@@ -4,9 +4,10 @@ import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react
 import { createVersionControl } from '../../src/index';
 import { ReviewView } from '../../src/react';
 import { renderMarkdown, useBookTheme } from '../bookKit';
+import { readBlocks } from '../documentBlocks';
 import { csvAfter, csvBefore, workspaceAfter, workspaceBefore } from '../samples';
 
-const vc = createVersionControl();
+const vc = createVersionControl(undefined, { readBlocks });
 const LETTER = '첫 문단은 배경을 설명한다. 이어지는 문장도 같은 문단에 있다.\n\n둘째 문단은 목표를 적는다.\n\n셋째 문단은 일정을 다룬다.\n';
 const pair = (path: string) => [path, workspaceBefore[path] as string, workspaceAfter[path] as string] as const;
 const CASES: Record<string, readonly [path: string, before: string, after: string]> = {

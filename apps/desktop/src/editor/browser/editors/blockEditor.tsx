@@ -1,10 +1,15 @@
+import * as blockNoteEngine from 'editor-blocknote';
 import type { DocumentEditor } from 'editor-blocknote';
 import { clearPickedBlocks, contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, PropertiesView, readBlockRuns, readPickedBlocks, watchPickedBlocks, WordCount } from 'editor-blocknote/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ISettingsService } from '../../../platform/settings/common/settings';
 import { DocumentPropertiesCollapsedSetting } from '../../common/documentProperties';
+import { createMarkdownEngineFromModule, registerMarkdownEngine } from '../../common/markdownEngine';
 import type { EditorPaneProps } from '../editorPane';
 import { BlockWriting } from './blockWriting';
+
+// 브라우저에서 마크다운 편집기가 로드되면 공용 헤드리스 엔진 어댑터도 즉시 등록한다
+registerMarkdownEngine(createMarkdownEngineFromModule(blockNoteEngine));
 
 /** Markdown 문서 */
 export default function BlockEditor({ model, editable, host, services, onReady, onLayout }: EditorPaneProps) {

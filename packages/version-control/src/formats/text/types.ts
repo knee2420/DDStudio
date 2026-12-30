@@ -1,7 +1,14 @@
+import type { DocumentBlock } from '../../contract/document';
 import type { DiffTools } from '../../contract/types';
 
 export interface TextBlock {
-  kind: 'paragraph' | 'heading' | 'listItem' | 'quote' | 'code' | 'table' | 'container' | 'html' | 'rule' | 'line';
+  /** 편집기가 넘긴 이름. 문서가 아닌 글은 line */
+  kind: string;
+  label?: string;
+  title?: string;
+  role?: DocumentBlock['role'];
+  /** 안의 블록을 따로 정하는 블록의 여는 줄과 닫는 줄 */
+  part?: 'open' | 'close';
   /** 줄바꿈을 \n으로 맞춘 글. 뒤의 빈 줄은 빠져 있다 */
   text: string;
   /** 1부터 센 첫 줄과 마지막 줄 */

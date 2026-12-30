@@ -1,10 +1,11 @@
 import { createVersionControl, type FileContent, type ReviewOptions, type WorkspaceFile, type WorkspaceHost } from '../src/index';
+import { readBlocks } from '../dev/documentBlocks';
 
 export const files = (contents: Record<string, FileContent>): WorkspaceFile[] => Object.entries(contents).map(([path, content]) => ({ path, content }));
 
 /** 파일 하나를 견준다 */
 export function reviewOne(path: string, before: string, after: string, options?: ReviewOptions) {
-  const session = createVersionControl().review(files({ [path]: before }), files({ [path]: after }), options);
+  const session = createVersionControl(undefined, { readBlocks }).review(files({ [path]: before }), files({ [path]: after }), options);
   const review = session.getState().files[0]!;
   return { session, review, changes: review.changes, undo: (...ids: string[]) => review.compose(new Set(ids)) as string };
 }

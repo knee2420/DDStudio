@@ -10,6 +10,7 @@ export const toggle: Contribution = {
       name: 'toggleListItem',
       title: '토글',
       kind: 'block',
+      block: { type: 'toggle', holdsBlocks: true },
       summary: '접고 펼치는 토글 블록입니다. 제목과 하위 블록은 <details>로 저장되지만 정렬·블록 색상은 저장되지 않습니다.',
       example: '<details>\n<summary>제목</summary>\n\n내용\n\n</details>',
       capabilities: [

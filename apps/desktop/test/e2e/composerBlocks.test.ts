@@ -95,7 +95,7 @@ it('붙여 두면 다른 곳을 더 고를 수 있다', async () => {
 
 it('에이전트는 고른 블록을 모두 고칠 수 있고, 밖은 막힌다. 보낸 말에 남고 입력칸은 비워진다', async () => {
   const edit = (id: string, find: string) => `document.applyBlocks {"uri":"글.md","snapshotId":"\${1.content.snapshotId}","batchId":"${id}","reason":"말을 바꿈","operations":[{"op":"replaceText","nodeId":"\${1.content.blocks.${find === '나' ? 2 : 4}.nodeId}","find":"${find} 문단","replace":"${find} 새글"}]}`;
-  await send('document.read {"uri":"글.md"}', edit('b1', '다'), edit('b2', '나'));
+  await send('document.inspectBlocks {"uri":"글.md"}', edit('b1', '다'), edit('b2', '나'));
   await chat().locator('.agent-message[data-role="user"]').getByText('블록 2개 · 글.md').waitFor();
   await until(async () => expect(await chips().count()).toBe(0));
   expect(await selected().count()).toBe(0);

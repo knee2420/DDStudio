@@ -16,6 +16,7 @@ export const APP_SIGNALS: readonly Signal[] = [
   { name: 'features.sessions.marks', kind: 'metric', shape: 'window', what: '시킨 자리의 이름표를 늘어놓은 시간', budget: { category: 'render', warn: 16, critical: 50, stat: 'max' } },
   { name: 'features.sessions.follow', kind: 'metric', shape: 'window', what: '글이 바뀔 때 시킨 자리를 따라간 시간', budget: { category: 'render', warn: 16, critical: 50, stat: 'max' } },
   { name: 'features.review.compare', kind: 'metric', shape: 'window', what: '승인할 곳을 찾느라 두 글을 견준 시간', budget: { category: 'render', warn: 50, critical: 200, stat: 'max' } },
+  { name: 'editor.engine_ms', kind: 'metric', shape: 'window', per: ['operation'], what: '문서 엔진을 한 번 부른 시간. 읽기, 각주, 표, 속성' },
   { name: 'process.private', kind: 'metric', shape: 'point', per: ['process_type', 'pid'], what: '프로세스가 혼자 쓰는 메모리' },
   { name: 'process.private_total', kind: 'metric', shape: 'point', what: '앱만 쓰는 메모리를 모두 더한 것. 다른 앱과 견줄 때는 이것으로' },
   { name: 'tasks.wait_ms', kind: 'metric', shape: 'window', per: ['kind'], what: '맡긴 뒤 시작할 때까지 자리를 기다린 시간', budget: { category: 'tasks', warn: 60_000, critical: 300_000 } },

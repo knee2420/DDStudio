@@ -66,6 +66,27 @@ function setup({ script, request = {}, execute = () => ({}), answer = {}, additi
 const say = (delta: string): ProviderEvent => ({ type: 'text', delta });
 
 describe('앱의 일을 agent-runtime으로 돌린다', () => {
+  it('단계의 시간은 앞 단계나 도구가 끝난 때부터, 합계의 시간은 처음부터 잰다', async () => {
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 60));
+    const usage = { input: 1, output: 1 };
+    const { run, uses } = setup({
+      async *script() {
+        await wait();
+        yield say('가');
+        yield { type: 'usage', usage };
+        await wait();
+        yield { type: 'usage', usage };
+        await wait();
+        yield { type: 'usage', usage, wholeTurn: true };
+      },
+    });
+    await run();
+    expect(uses.map(({ wholeTurn }) => wholeTurn)).toEqual([false, false, true]);
+    const [first, second, whole] = uses.map(({ durationMs }) => durationMs!) as [number, number, number];
+    expect(whole).toBeGreaterThanOrEqual(first + second);
+    expect(second).toBeLessThan(whole - first + 1);
+    expect(uses.map(({ firstChunkMs }) => firstChunkMs === null)).toEqual([false, true, false]);
+  });
   it('부탁, 화면, 앞 대화, 규칙을 함께 주고 쓴 양을 알린다', async () => {
     const { run, requests, text, uses } = setup({ async *script() { yield say('네'); yield { type: 'usage', usage: { input: 1_000_000, output: 500_000 } }; } });
     await run();

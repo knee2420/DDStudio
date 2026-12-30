@@ -83,6 +83,7 @@ function Change({ uri, hunk }: { uri: Uri; hunk: Hunk }) {
       <button type="button" onClick={open}>
         {hunk.before !== '' && <del>{hunk.before}</del>}
         {hunk.after !== '' && <ins>{hunk.after}</ins>}
+        {hunk.before === '' && hunk.after === '' && <div>{hunk.target.label}</div>}
         {hunk.reason !== '' && <small>{hunk.reason}</small>}
       </button>
       <span>

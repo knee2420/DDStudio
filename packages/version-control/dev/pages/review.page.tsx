@@ -7,6 +7,7 @@ import { createVersionControl, readWorkspace, type ReviewSession } from '../../s
 import { ReviewView } from '../../src/react';
 import { useApply } from '../ApplyFlow';
 import { renderMarkdown, useBookTheme } from '../bookKit';
+import { readBlocks } from '../documentBlocks';
 import { reasons, workspaceAfter, workspaceBefore } from '../samples';
 import { hostOf, memoryWorkspace } from '../workspace';
 
@@ -17,7 +18,7 @@ function ReviewDemo({ log }: { log: (message: string) => void }) {
   const [round, setRound] = useState(0);
   const { vc, files, host, tree } = useMemo(() => {
     const files = memoryWorkspace(workspaceAfter);
-    return { vc: createVersionControl(), files, host: hostOf(files), tree: createFileTreeProvider(files) };
+    return { vc: createVersionControl(undefined, { readBlocks }), files, host: hostOf(files), tree: createFileTreeProvider(files) };
   }, [round]);
   const first = useMemo(() => vc.review(toFiles(workspaceBefore), toFiles(workspaceAfter), { annotations: reasons }), [vc]);
   const [later, setLater] = useState<{ vc: typeof vc; session: ReviewSession }>();

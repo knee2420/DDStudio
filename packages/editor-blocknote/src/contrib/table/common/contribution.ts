@@ -1,7 +1,9 @@
 import { COLORS_DEFAULT } from '@blocknote/core';
 import { createTableBlockSpec } from '@blocknote/core';
 import type { Contribution } from '../../../common/DocumentEditor';
+import { tiptapExtension } from '../../../common/tiptapExtension';
 import { readTable, tableStorage, writeTable } from './Table';
+import { TableCommands } from './tableCommands';
 
 /** 셀에 칠할 수 있는 색 (BlockNote의 색) */
 const CELL_COLORS = Object.keys(COLORS_DEFAULT);
@@ -14,6 +16,7 @@ export const table: Contribution = {
       name: 'table',
       title: '합치거나 색을 넣은 표',
       kind: 'block',
+      block: { title: '표', role: 'table' },
       summary: '셀 병합·정렬·배경색이 들어간 표는 HTML <table>로 저장합니다. 표 블록 전체 글자색(textColor)은 저장되지 않습니다.',
       example: '<table>\n<tr>\n<th colspan="2" align="center" data-color="yellow">\n\n합친 칸\n\n</th>\n</tr>\n<tr>\n<td rowspan="2">\n\n하나\n\n</td>\n<td>\n\n둘\n\n</td>\n</tr>\n<tr>\n<td>\n\n셋\n\n</td>\n</tr>\n</table>',
       attributes: { colspan: {}, rowspan: {}, align: { values: ['left', 'center', 'right'] }, 'data-color': { values: CELL_COLORS } },
@@ -29,6 +32,7 @@ export const table: Contribution = {
     },
   ],
   blocks: { table: createTableBlockSpec() },
+  extensions: [tiptapExtension(TableCommands)],
   storage: tableStorage,
   storageRules: { read: { table: readTable }, write: { table: writeTable } },
 };

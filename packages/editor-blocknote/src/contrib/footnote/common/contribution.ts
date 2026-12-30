@@ -11,6 +11,7 @@ export const footnote: Contribution = {
       name: 'footnote',
       title: '각주 내용',
       kind: 'block',
+      block: { title: '각주' },
       summary: '본문 각주 번호([^2])에 대응되는 설명 블록입니다.',
       example: '본문[^2]\n\n[^2]: 출처',
       capabilities: [

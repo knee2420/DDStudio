@@ -2,9 +2,10 @@ import type { BookPage } from 'dev-book';
 import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { useMemo, useState } from 'react';
 import { createVersionControl } from '../../src/index';
+import { readBlocks } from '../documentBlocks';
 import { MergeView } from '../../src/react';
 
-const vc = createVersionControl();
+const vc = createVersionControl(undefined, { readBlocks });
 const NOTE = '# 출시 계획\n\n목표일은 2월이다.\n\n## 할 일\n\n- 서명\n- 도움말\n\n## 담당\n\n하늘이 맡는다.\n';
 const SAMPLES = {
   '같은 문장': { path: '출시 계획.md', base: NOTE, local: NOTE.replace('2월이다', '2월 3일이다').replace('하늘이', '지니가'), external: NOTE.replace('2월이다', '2월 첫 주다').replace('- 도움말', '- 도움말 초안과 검수') },

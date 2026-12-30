@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryStorage, createVersionControl, readWorkspace, resolveMerge, type MergeChoice } from '../src/index';
+import { readBlocks } from '../dev/documentBlocks';
 import { createDiskStorage } from '../src/node';
 import { files, memoryHost } from './helpers';
 
 const long = Array.from({ length: 30 }, (_, i) => `${i}번째 줄입니다`).join('\n');
-const vc = createVersionControl();
+const vc = createVersionControl(undefined, { readBlocks });
 
 it('옮기면서 고친 파일을 이동으로 알아보고, 경로와 내용을 따로 되돌린다', async () => {
   const before = { 'a/회의.md': long };

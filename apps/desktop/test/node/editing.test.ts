@@ -115,6 +115,14 @@ describe('고친 곳', () => {
     const byPerson = settleOrigins(compareHunks('글.md', doc, after.replace('50억', '55억')).hunks, first, known, null, by('나'));
     expect(owners(byPerson)[0]).toEqual(['올해 매출은 55억이다.', '가', []]);
   });
+  it('빈 줄 차이는 다른 변경이 있으면 따로 묻지 않고, 그것뿐이면 무엇인지 말한다', () => {
+    const written = compareHunks('글.md', '', '# 제목\n\n본문.\n\n');
+    expect(written.hunks.map(({ hunk }) => hunk.after)).toEqual(['# 제목', '본문.']);
+    expect(written.review!.compose(new Set([...written.hunks.map(({ changeId }) => changeId), written.blankChangeId!]))).toBe('');
+    const [only, ...rest] = compareHunks('글.md', '본문.\n', '본문.\n\n').hunks;
+    expect([rest.length, only!.hunk.group, only!.hunk.target.label]).toEqual([0, '빈 줄', '줄바꿈이나 빈 줄만 달라졌습니다']);
+    expect(compareHunks('글.md', '가.\n', '나.\r\n').hunks.map(({ hunk }) => hunk.target.label)).toContain('줄바꿈이나 빈 줄만 달라졌습니다 (LF → CRLF)');
+  });
   it('다른 곳을 정해도 남은 것의 번호는 그대로다', () => {
     const { review, hunks } = compareHunks('글.md', doc, after);
     const baseline = String(review!.compose(new Set(hunks.slice(1).map(({ changeId }) => changeId))));

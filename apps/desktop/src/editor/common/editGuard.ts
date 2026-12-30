@@ -1,7 +1,7 @@
 import type { EditOperation, Target, Uri } from 'contracts';
 import { AppError } from '../../platform/ipc/common/appError';
 import { locate, plainOfMarkdown, type TextSpan } from './anchors';
-import { readBlocks, splitText } from './documentText';
+import { readBlocks, readTextTree } from './documentText';
 import { isOutline } from './editorRegistry';
 
 // 에이전트가 고치기 전에 보는 것. 화면에 닿기 전에 본체에서 막는다
@@ -33,6 +33,7 @@ function touchesOf(blocks: readonly { nodeId: string; text: string }[], operatio
     case 'delete':
     case 'move':
       return between(operation.from, operation.to);
+    case 'editTable':
     case 'setDone':
       return [{ nodeId: operation.nodeId, range: null }];
     case 'setProperty': {
@@ -56,7 +57,7 @@ export function touchesAt(uri: Uri, text: string, { anchor }: Pick<Target, 'anch
     return block ? [{ nodeId: block.nodeId, range: { start: block.text.indexOf(anchor.exact), end: block.text.indexOf(anchor.exact) + anchor.exact.length } }] : [];
   }
   const span = locate(uri, text, anchor);
-  return span ? splitText(uri, text).flatMap((block) => (block.start < span.end && span.start < block.end ? [{ nodeId: block.nodeId, range: span.start <= block.start && block.end <= span.end ? null : { start: Math.max(0, span.start - block.start), end: Math.min(block.end, span.end) - block.start } }] : [])) : [];
+  return span ? readTextTree(uri, text).flatMap((block) => (block.start < span.end && span.start < block.end ? [{ nodeId: block.nodeId, range: span.start <= block.start && block.end <= span.end ? null : { start: Math.max(0, span.start - block.start), end: Math.min(block.end, span.end) - block.start } }] : [])) : [];
 }
 const overlaps = (a: Touch, b: Touch) => a.nodeId === b.nodeId && (!a.range || !b.range || (a.range.start < b.range.end && b.range.start < a.range.end));
 

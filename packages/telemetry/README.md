@@ -131,6 +131,9 @@ often.observe('render.commit_ms', ms, { by: { id }, about: { phase } });  // 2�
 - 개발 서버에서는 React StrictMode가 화면을 두 번 만들어 `editor.create`와 `editor.mount`도 두 번 나온다. 실제 속도는 빌드한 앱으로 잰다.
 - **재지 않을 때도 실패는 `logs/main.log`에 남는다.** 화면의 오류(같은 것은 세 번까지), 에이전트 본체의 오류, 갑자기 끝난 프로세스, 답하지 않는 화면, 켠 기록. 이 컴퓨터에만 있다.
 - 시킨 일은 `agent.run`과 `tasks.job`의 `session`으로 한 세션의 것끼리 잇는다. 대화를 거치지 않고 바로 물은 것은 `agent.ask`다. 시킨 말, 답, 문서 이름은 남기지 않는다.
+- 에이전트의 도구(`agent.tool.*`)에는 주고받은 글자 수(`input_chars`, `output_chars`), 연산의 종류와 개수(`operation_kinds`, `table_changes`), 그 안에서 문서 엔진을 부른 횟수·시간·글자 수(`engine_read_ms` 등)가 있다. 화면에 반영한 일은 그 아래의 `agent.edit.*`이다.
+- `agent.model`은 모델을 한 번 부를 때마다 한 줄이다. `context_tokens`는 그때 대화에 쌓인 양이다. 단계로 나눠 주지 않는 에이전트는 부탁 하나의 합계를 한 줄로 남기고 `whole_turn`을 단다. 이때의 시간에는 도구가 쓴 시간도 들어 있다.
+- 문서 엔진 전체는 `editor.engine_ms`로 2초씩 모은다. 본체와 화면이 같은 이름이고 `service`로 가른다.
 - 스토리북의 「앱이 남긴 기록」에 `telemetry` 폴더를 넣으면 흐름과 이름별 시간으로 보인다.
 
 ## 명령

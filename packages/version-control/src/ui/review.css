@@ -196,6 +196,13 @@ tr[data-current] {
   color: var(--dd-muted);
 }
 
+/* 안에서 바뀐 블록. 여는 줄과 닫는 줄 사이를 한 테두리에 담는다 */
+.dd-vc-inside {
+  margin: var(--dd-space-2) 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border-inline-start: 2px solid var(--dd-border);
+}
+
 /* 글 */
 .dd-vc-plain,
 .dd-vc-code {

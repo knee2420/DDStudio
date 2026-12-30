@@ -2,12 +2,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { MetricRecord, SpanRecord, TelemetryRecord } from 'telemetry';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { launchApp, until, type RunningApp } from './app';
+import { launchApp, runScript, until, type RunningApp } from './app';
 
 let app: RunningApp;
 let folder: string;
 beforeAll(async () => {
-  app = await launchApp({ '비밀 계획.md': '# 제목\n\n아무도 모르는 글\n', '둘째.md': '둘째 글\n' }, { args: ['--telemetry'] });
+  app = await launchApp({ '비밀 계획.md': '# 제목\n\n아무도 모르는 글\n', '둘째.md': '둘째 글\n' }, { args: ['--telemetry', '--agent-provider=scripted'] });
   folder = join(dirname(app.vault), 'data', 'telemetry');
   await app.page.getByRole('treeitem', { name: /비밀 계획/ }).waitFor();
 });
@@ -63,6 +63,31 @@ it('문서 열기: 파일 읽기와 편집기 안쪽까지 이어지고, 글자�
   await app.page.locator('.tiptap', { hasText: '둘째 글' }).waitFor();
   await until(() => expect(spans().filter((span) => span.name === 'editor.open')).toHaveLength(2));
   expect(spans().filter((span) => span.name === 'editor.load')).toHaveLength(1);
+});
+
+it('에이전트가 문서를 고치면 도구, 문서 엔진, 화면에 그리기까지 한 흐름이다', { timeout: 40_000 }, async () => {
+  const run = await runScript(app.page, [
+    'document.read {"uri":"둘째.md"}',
+    'document.applyBlocks {"uri":"둘째.md","snapshotId":"${1.content.snapshotId}","batchId":"b1","reason":"비밀 까닭","operations":[{"op":"setProperty","name":"비밀 속성","value":"아무도"},{"op":"insert","after":"${1.content.blocks.0.nodeId}","content":"| 아무도 | 값 |\\n| --- | --- |\\n| 하나 | 1 |"}]}',
+    'document.read {"uri":"둘째.md"}',
+    'document.applyBlocks {"uri":"둘째.md","snapshotId":"${3.content.snapshotId}","batchId":"b2","reason":"표","operations":[{"op":"editTable","nodeId":"${3.content.blocks.2.nodeId}","changes":[{"action":"addRow"},{"action":"addRow"}]}]}',
+  ]);
+  expect((await run.end()).activities.map(({ status, reason }) => [status, reason])).toEqual(Array.from({ length: 4 }, () => ['done', null]));
+  const root = await find('agent.run');
+  await inFlow(root, ['agent.tool.document.applyBlocks', 'agent.edit', 'agent.edit.apply', 'agent.edit.open', 'agent.edit.merge', 'agent.edit.propose', 'agent.edit.draw']);
+  const own = spans().filter((span) => span.traceId === root.traceId);
+  const [first, second] = own.filter(({ name }) => name === 'agent.tool.document.applyBlocks');
+  expect(first!.attributes).toMatchObject({ operations: 2, operation_kinds: 'setProperty:1 insert:1', engine_properties_count: 1, input_chars: expect.any(Number), output_chars: expect.any(Number) });
+  expect(second!.attributes).toMatchObject({ operations: 1, operation_kinds: 'editTable:1', table_changes: 'addRow:2', engine_table_count: 1, engine_table_ms: expect.any(Number) });
+  // 화면이 한 일은 맡긴 도구의 아래에 있다
+  const asked = own.filter(({ name }) => name === 'agent.edit');
+  expect(asked.map(({ parentId }) => parentId)).toEqual([first!.spanId, second!.spanId]);
+  expect(own.filter(({ name }) => name === 'agent.edit.apply').map(({ service, parentId }) => [service, parentId])).toEqual(asked.map(({ spanId }) => ['window', spanId]));
+  await until(() => {
+    const engine = all().filter((record): record is MetricRecord => record.kind === 'metric' && record.name === 'editor.engine_ms');
+    expect(new Set(engine.map(({ service }) => service))).toEqual(new Set(['main', 'window']));
+    expect(engine.map(({ attributes }) => attributes['operation'])).toEqual(expect.arrayContaining(['read', 'table', 'properties']));
+  });
 });
 
 it('폴더 바꾸기: 고른 뒤부터 새 목록이 보일 때까지 잰다', async () => {

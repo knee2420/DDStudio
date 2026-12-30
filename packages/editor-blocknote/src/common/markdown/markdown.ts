@@ -29,7 +29,7 @@ function build(contributions: readonly Contribution[]): DocumentMarkdown {
 
 export const parseMarkdown = (markdown: string, extensions?: readonly Contribution[]): JSONContent => documentMarkdown(extensions).parse(markdown);
 export const serializeMarkdown = (doc: JSONContent, extensions?: readonly Contribution[]): string => documentMarkdown(extensions).serialize(doc);
-export const splitBlocks = (markdown: string) => documentMarkdown().split(markdown);
+export const splitBlocks = (markdown: string, extensions?: readonly Contribution[]) => documentMarkdown(extensions).split(markdown);
 
 /** 블록 끝에 적은 이름 `^이름` */
 export const BLOCK_NAME = /(?:^|\s+)\^([\w-]+)$/;

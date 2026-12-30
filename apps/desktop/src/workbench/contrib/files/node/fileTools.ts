@@ -3,6 +3,7 @@ import type { LineMatch } from 'search-index';
 import { z } from 'zod';
 import { baseName, isInside, parentOf } from '../../../../base/common/path';
 import { pageBlocks, readBlocks } from '../../../../editor/common/documentText';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { isOutline } from '../../../../editor/common/editorRegistry';
 import { toReadable } from '../../../../editor/common/textExtractors';
 import { registerAgentTool, type ToolCall } from '../../../../platform/agentTasks/common/agentTool';
@@ -102,6 +103,7 @@ registerAgentTool({
     const names = (await accessor.get(IWorkspaceHostService).require().files.listNames('')).filter((entry) => entry.kind === 'file').map((entry) => entry.path);
     const uri = RULES.flatMap((rule) => names.find((name) => name.toLowerCase() === rule.toLowerCase()) ?? [])[0];
     if (uri === undefined) return { rules: null };
+    await ensureMarkdownEngine();
     const { snapshot, content } = await accessor.get(ISnapshotHostService).read(call.taskId, uri);
     return { rules: { uri, snapshotId: snapshot.snapshotId, version: snapshot.version ?? '', ...pageBlocks(readBlocks(uri, content)) } };
   },

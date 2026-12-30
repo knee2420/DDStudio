@@ -7,6 +7,7 @@ import { createVersionControl, readWorkspace, type Checkpoint, type CheckpointSt
 import { CheckpointTimeline, ReviewView } from '../../src/react';
 import { useApply } from '../ApplyFlow';
 import { renderMarkdown, useBookTheme } from '../bookKit';
+import { readBlocks } from '../documentBlocks';
 import { workspaceBefore } from '../samples';
 import { hostOf, memoryWorkspace } from '../workspace';
 
@@ -40,7 +41,7 @@ function HistoryDemo({ log }: { log: (message: string) => void }) {
   }, []);
   // 앱을 다시 켜면 엔진은 새로 만들어지고 디스크에 남은 것만 이어진다
   const [run, setRun] = useState(1);
-  const vc = useMemo(() => createVersionControl(storage), [run]);
+  const vc = useMemo(() => createVersionControl(storage, { readBlocks }), [run]);
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
   const [comparing, setComparing] = useState<{ id: string; session: ReviewSession }>();
   const [busy, setBusy] = useState(false);

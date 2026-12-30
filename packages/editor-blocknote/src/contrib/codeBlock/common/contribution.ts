@@ -7,7 +7,7 @@ export const codeBlock: Contribution = {
   name: 'codeBlock',
   syntax: [
     {
-      name: 'codeBlock', title: '코드 블록', kind: 'block',
+      name: 'codeBlock', title: '코드 블록', kind: 'block', block: { type: 'code', title: '코드', role: 'code' },
       summary: '코드와 언어를 저장합니다. 서식·정렬·색깔 버튼은 뜨지 않습니다.',
       example: '```ts\nconst a = 1;\n```',
       capabilities: [

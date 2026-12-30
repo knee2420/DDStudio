@@ -9,7 +9,7 @@
 | `./node` | `createDiskStorage`: 체크포인트를 폴더에 남기는 저장소 |
 
 ```tsx
-const vc = createVersionControl(createDiskStorage(folder)); // 인자가 없으면 메모리에만 남는다
+const vc = createVersionControl(createDiskStorage(folder), { readBlocks }); // 저장소가 없으면 메모리에만 남는다
 const before = await vc.checkpoints.create(await readWorkspace(host), { label: '에이전트 시작 전' });
 // … 에이전트가 파일을 고친다 …
 const session = await vc.checkpoints.review(before.id, await readWorkspace(host));
@@ -22,6 +22,8 @@ async function apply(operations) {
   // conflicts가 있으면 ConflictView로 묻고, 고른 결과를 함께 apply한다
 }
 ```
+
+`readBlocks`는 문서를 블록으로 나누는 법입니다. 아래 「문서를 나누는 규칙」을 보세요.
 
 이어 주는 예는 [dev/workspace.ts](dev/workspace.ts)(filesystem), [dev/bookKit.tsx](dev/bookKit.tsx)(편집기), [dev/ApplyFlow.tsx](dev/ApplyFlow.tsx)(반영과 충돌)에 있습니다.
 
@@ -75,6 +77,25 @@ const { changes } = useSyncExternalStore(tracker.subscribe, tracker.getState);
 | `src/ui` | 화면. 형식별 화면은 `ui/formats` | `ui/formats`만 |
 
 이 방향은 `pnpm lint`가 지킵니다.
+
+### 문서를 나누는 규칙
+
+이 패키지는 Markdown 문법을 모릅니다. 문서(`.md`)를 어떻게 나눌지는 편집기가 정하고, 앱이 `readBlocks`로 넘깁니다. 편집기에 새 블록이 생겨도 여기는 고치지 않습니다.
+
+```ts
+readBlocks(text) // → [{ kind, label, start, end, parent, unit, role }]
+```
+
+| 칸 | 뜻 |
+|---|---|
+| `start`, `end`, `parent` | 원문의 자리와 담은 블록 |
+| `unit` | `inside`면 안의 블록마다 따로 정하고, `whole`이면 통째로 정합니다 |
+| `role` | 다르게 다뤄야 하는 것만: 문단(나눔·합침), 목록 항목(빈 줄을 넣지 않음), `\|` 표(칸마다 보임), 코드, 맨 앞의 속성 |
+
+- `inside`인 블록이 앞뒤에 다 있으면 여는 줄, 안의 블록, 닫는 줄로 나누어 견줍니다. 통째로 새로 생기거나 사라진 블록은 한 번에 정합니다. 반만 받아 문서가 깨지는 일을 막습니다.
+- 어느 블록에도 들지 않은 글이 있으면 따로 견주어 잃지 않습니다.
+- 넘기지 않으면 문서도 다른 글처럼 줄마다 견줍니다. 이때는 끊어진 링크도 찾지 않습니다.
+- 편집기와 잇는 예: [dev/documentBlocks.ts](dev/documentBlocks.ts)
 
 ### 형식을 더할 때
 

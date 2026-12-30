@@ -11,6 +11,7 @@ export const syncedBlock: Contribution = {
       name: 'syncedSource',
       title: '동기화 원본',
       kind: 'block',
+      block: { holdsBlocks: true },
       summary: '다른 문서에서도 함께 보고 고칠 수 있도록 블록을 감싸는 원본 틀입니다.',
       example: ':::syncedSource {#s1}\n\n내용\n\n:::',
       attributes: { id: { required: true, note: '`#번호`로 적는다' } },

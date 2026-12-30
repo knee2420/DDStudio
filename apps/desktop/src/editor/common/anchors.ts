@@ -1,5 +1,5 @@
 import type { Anchor, Uri } from 'contracts';
-import { splitText } from './documentText';
+import { readTextTree, splitText } from './documentText';
 import { isOutline } from './editorRegistry';
 
 export interface TextSpan {
@@ -110,7 +110,7 @@ export function locate(uri: Uri, text: string, anchor: Anchor): TextSpan | null 
     case 'quote':
       return findQuote(text, anchor);
     case 'node': {
-      const block = splitText(uri, text).find(({ nodeId }) => nodeId === anchor.nodeId);
+      const block = readTextTree(uri, text).find(({ nodeId }) => nodeId === anchor.nodeId);
       if (!block) return null;
       const { range } = anchor;
       return range && block.start + range.end <= block.end ? { start: block.start + range.start, end: block.start + range.end } : { start: block.start, end: block.end };
@@ -161,7 +161,7 @@ export function followAnchor(uri: Uri, previous: string, text: string, anchor: A
 
 /** 고른 자리를 블록과 그 안의 범위로 */
 export function nodeAt(uri: Uri, text: string, { start, end }: TextSpan): Extract<Anchor, { kind: 'node' }> | null {
-  const block = splitText(uri, text).find((candidate) => candidate.start <= start && start < candidate.end);
+  const block = readTextTree(uri, text).findLast((candidate) => candidate.start <= start && start < candidate.end) ?? splitText(uri, text).find((candidate) => candidate.start <= start && start < candidate.end);
   if (!block) return null;
   const last = Math.min(end, block.end);
   const whole = start === block.start && last === block.end;

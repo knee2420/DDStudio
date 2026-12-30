@@ -136,6 +136,8 @@ export const BackendUse = z.object({
   /** 부른 때부터 끝날 때까지 */
   durationMs: z.number().nullable().default(null),
   firstChunkMs: z.number().nullable().default(null),
+  /** 단계로 나눠 주지 않아 부탁 하나의 합계다. 도구가 쓴 시간도 들어 있다 */
+  wholeTurn: z.boolean().default(false),
   /** 이 일이 지금까지 쓴 시간 */
   minutes: z.number(),
   rounds: z.number(),

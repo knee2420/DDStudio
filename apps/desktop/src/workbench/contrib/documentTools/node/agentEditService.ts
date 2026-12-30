@@ -7,6 +7,7 @@ import { registerSingleton } from '../../../../platform/instantiation/common/ext
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { ISnapshotHostService } from '../../../../platform/snapshots/common/snapshots';
+import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { AnswerEdit, ApplyEdit, IAgentEditHostService, ReadLive } from '../common/agentEdit';
 
 interface Reply {
@@ -21,6 +22,7 @@ class AgentEditHostService extends Disposable implements IAgentEditHostService {
   constructor(
     private readonly channel: IWindowChannel,
     private readonly snapshots: ISnapshotHostService,
+    private readonly telemetry: ITelemetryService,
   ) {
     super();
     this.register(
@@ -39,7 +41,9 @@ class AgentEditHostService extends Disposable implements IAgentEditHostService {
 
   async apply({ request, ...edit }: Parameters<IAgentEditHostService['apply']>[0], signal: AbortSignal) {
     const requestId = createId('edit');
-    const { snapshot, result } = await this.ask(requestId, () => this.channel.notify(ApplyEdit, { request: { ...request, requestId }, ...edit, skipped: [...edit.skipped] }), 30_000, signal);
+    const { snapshot, result } = await this.telemetry.measure('agent.edit', (measurement) =>
+      this.ask(requestId, () => this.channel.notify(ApplyEdit, { request: { ...request, requestId }, ...edit, skipped: [...edit.skipped], ...(this.telemetry.enabled && { carrier: measurement.carrier() }) }), 30_000, signal),
+    );
     if (!snapshot || !result) throw new AppError('io_error', '화면이 고친 결과를 돌려주지 않았습니다');
     const [saved] = await this.snapshots.save(request.taskId, [snapshot]);
     return { result, snapshot: saved! };
@@ -61,7 +65,7 @@ class AgentEditHostService extends Disposable implements IAgentEditHostService {
     }
   }
 }
-registerSingleton(IAgentEditHostService, AgentEditHostService, [IWindowChannel, ISnapshotHostService]);
+registerSingleton(IAgentEditHostService, AgentEditHostService, [IWindowChannel, ISnapshotHostService, ITelemetryService]);
 
 class AgentEditHost {
   constructor(..._services: unknown[]) {}

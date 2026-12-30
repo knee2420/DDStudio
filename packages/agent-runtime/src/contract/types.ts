@@ -23,7 +23,8 @@ export type AgentEvent =
   | { type: 'thought'; delta: string }
   | { type: 'tool_call'; callId: string; name: string; input: unknown }
   | { type: 'tool_result'; callId: string; name: string; result: ToolResult }
-  | { type: 'usage'; usage: TokenUsage; cost?: number; model?: string }
+  /** 모델을 한 번 부를 때마다 쓴 양. 그렇게 나눠 주지 않는 에이전트는 부탁 하나의 합계를 한 번 알리고 `wholeTurn`을 단다 */
+  | { type: 'usage'; usage: TokenUsage; cost?: number; model?: string; wholeTurn?: true }
   | { type: 'status'; state: TaskLifecycleState; detail?: string }
   | { type: 'interaction'; requestId: string; kind: string; payload: unknown }
   | { type: 'interaction_result'; requestId: string; kind: string; response: unknown }

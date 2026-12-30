@@ -1,3 +1,4 @@
+import type { ReadDocumentBlocks } from '../../contract/document';
 import type { FormatHandler } from '../../contract/format';
 import { extension } from '../../lib/paths';
 import { reviewText } from './compare';
@@ -18,14 +19,14 @@ function linksIn(markdown: string): string[] {
   return [...new Set([...wiki, ...inline])];
 }
 
-const textFormatOf = (document: boolean): Pick<FormatHandler<TextBody>, 'compare' | 'oneSided'> => ({
+const textFormatOf = (readBlocks: ReadDocumentBlocks | null): Pick<FormatHandler<TextBody>, 'compare' | 'oneSided'> => ({
   compare({ before, after, ignoreWhitespace }, tools) {
-    return typeof before === 'string' && typeof after === 'string' ? reviewText(before, after, { document, ignoreWhitespace }, tools) : null;
+    return typeof before === 'string' && typeof after === 'string' ? reviewText(before, after, { readBlocks, ignoreWhitespace }, tools) : null;
   },
   oneSided,
 });
 
-/** Markdown. 문단마다 정한다 */
-export const documentFormat: FormatHandler<TextBody> = { id: 'document', accepts: (path) => ['md', 'markdown'].includes(extension(path)), links: linksIn, ...textFormatOf(true) };
+/** Markdown. 편집기가 나눈 블록마다 정한다 */
+export const documentFormat = (readBlocks: ReadDocumentBlocks): FormatHandler<TextBody> => ({ id: 'document', accepts: (path) => ['md', 'markdown'].includes(extension(path)), links: linksIn, ...textFormatOf(readBlocks) });
 /** 코드와 그 밖의 모든 글. 이어진 줄마다 정한다 */
-export const textFormat: FormatHandler<TextBody> = { id: 'text', accepts: () => true, ...textFormatOf(false) };
+export const textFormat: FormatHandler<TextBody> = { id: 'text', accepts: () => true, ...textFormatOf(null) };

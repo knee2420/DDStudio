@@ -14,6 +14,7 @@ export const tabs: Contribution = {
       name: 'tabs',
       title: '탭 묶음',
       kind: 'block',
+      block: { holdsBlocks: true },
       summary: '여러 탭을 전환하며 보는 레이아웃 틀입니다.',
       example: TABS,
       capabilities: [
@@ -25,6 +26,7 @@ export const tabs: Contribution = {
       name: 'tab',
       title: '탭',
       kind: 'block',
+      block: { holdsBlocks: true },
       summary: '탭 묶음 안의 개별 탭입니다. 탭 헤더에서 제목을 바꿀 수 있습니다.',
       example: TABS,
       attributes: { title: {} },

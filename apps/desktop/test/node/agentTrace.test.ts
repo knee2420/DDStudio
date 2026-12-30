@@ -10,7 +10,7 @@ import { createRuntimeAgentProvider } from '../../src/sessions/contrib/providers
 const SECRET = 'sk-not"real';
 const command = (id: string, access: 'read' | 'record' | 'edit') => CommandInfo.parse({ id, title: id, description: `${id} 설명`, inputSchema: { type: 'object' }, outputSchema: {}, callers: ['agent'], say: { doing: '', done: '', failed: '' }, access, long: true });
 const COMMANDS = [
-  ...['document.find', 'document.read'].map((id) => command(id, 'read')),
+  ...['document.find', 'document.read', 'document.inspectBlocks'].map((id) => command(id, 'read')),
   ...['document.applyBlocks', 'document.applyNodes'].map((id) => command(id, 'edit')),
   ...['agent.askUser', 'agent.spawn', 'agent.finish', 'evaluation.save', 'task.save', 'task.finish'].map((id) => command(id, 'record')),
 ];

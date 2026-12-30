@@ -32,7 +32,7 @@ it('찾아서 고치면 승인 대기로 들어가고, 파일은 그대로다', 
 });
 
 it('「고쳐도 됨」이면 바로 파일에 들어간다', async () => {
-  const run = await runScript(app.page, ['document.read {"uri":"보고.md"}', 'document.applyBlocks {"uri":"보고.md","snapshotId":"${1.content.snapshotId}","batchId":"b2","reason":"덧붙임","operations":[{"op":"insert","after":"${1.content.blocks.2.nodeId}","content":"덧붙인 문단"}]}'], { permission: 'allow_edits' });
+  const run = await runScript(app.page, ['document.inspectBlocks {"uri":"보고.md"}', 'document.applyBlocks {"uri":"보고.md","snapshotId":"${1.content.snapshotId}","batchId":"b2","reason":"덧붙임","operations":[{"op":"insert","after":"${1.content.blocks.2.nodeId}","content":"덧붙인 문단"}]}'], { permission: 'allow_edits' });
   expect((await run.end()).activities.map(({ status }) => status)).toEqual(['done', 'done']);
   await until(() => expect(disk()).toContain('둘째 문단이다.\n\n덧붙인 문단\n'));
 });
@@ -51,7 +51,7 @@ it('폴더와 문서를 찾고 약속을 읽는다', async () => {
 
 it('짚은 표시가 문서 위에 보이고, 사람이 빼면 본체가 막는다', async () => {
   await runScript(app.page, [
-    'document.read {"uri":"보고.md"}',
+    'document.inspectBlocks {"uri":"보고.md"}',
     'document.mark {"marks":[{"markId":"m1","group":"바꿀 곳","target":{"uri":"보고.md","label":"둘째","anchor":{"kind":"node","nodeId":"${1.content.blocks.2.nodeId}"}},"kind":"change","shape":"box","tone":"warning","label":"바꿀 곳","fields":[],"linkTo":[],"askable":true}]}',
     '!wait 1500',
     'document.applyBlocks {"uri":"보고.md","snapshotId":"${1.content.snapshotId}","batchId":"b3","reason":"고침","operations":[{"op":"delete","from":"${1.content.blocks.2.nodeId}","to":"${1.content.blocks.2.nodeId}"}]}',

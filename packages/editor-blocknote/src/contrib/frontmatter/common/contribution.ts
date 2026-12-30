@@ -6,7 +6,7 @@ import { FrontmatterEditing } from './FrontmatterEditing';
 export const frontmatter: Contribution = {
   name: 'frontmatter',
   syntax: [
-    { name: 'properties', title: '문서 속성', kind: 'text', example: '---\n제목: 보고서\n---\n\n본문' },
+    { name: 'properties', title: '문서 속성', kind: 'text', block: { title: '속성', role: 'properties' }, example: '---\n제목: 보고서\n---\n\n본문' },
   ],
   extensions: [tiptapExtension(FrontmatterEditing)],
 };

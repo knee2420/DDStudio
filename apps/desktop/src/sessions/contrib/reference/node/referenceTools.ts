@@ -2,6 +2,7 @@ import { Field, Shot, SourceId, SourceInfo, Target, type Uri } from 'contracts';
 import { z } from 'zod';
 import { baseName } from '../../../../base/common/path';
 import { readBlocks } from '../../../../editor/common/documentText';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { editorRegistry } from '../../../../editor/common/editorRegistry';
 import { registerAgentTool, type ToolCall } from '../../../../platform/agentTasks/common/agentTool';
 import { IDocumentCaptureService } from '../../../../platform/capture/common/capture';
@@ -63,6 +64,7 @@ async function lookAtSource(accessor: ServicesAccessor, record: SourceRecord, ta
 
 /** 작업 폴더의 문서. 화면에 그려지는 모습으로 본다 */
 async function lookAtDocument(accessor: ServicesAccessor, uri: Uri, target: Target, look: ReadonlySet<Look>, call: ToolCall): Promise<Looked> {
+  await ensureMarkdownEngine();
   const { shots, found, missed }: Looked = { shots: [], found: [], missed: [] };
   const { content, width, snapshot } = await accessor.get(ISnapshotHostService).read(call.taskId, uri);
   const blocks = readBlocks(uri, content);

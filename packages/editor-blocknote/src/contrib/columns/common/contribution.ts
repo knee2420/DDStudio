@@ -14,6 +14,7 @@ export const columns: Contribution = {
       name: 'columns',
       title: '단 묶음',
       kind: 'block',
+      block: { holdsBlocks: true },
       summary: '2~5개 단(열)을 나란히 배치하는 레이아웃 틀입니다.',
       example: COLUMNS,
       capabilities: [
@@ -25,6 +26,7 @@ export const columns: Contribution = {
       name: 'column',
       title: '단',
       kind: 'block',
+      block: { holdsBlocks: true },
       summary: '단 묶음 안의 개별 열입니다. 경계선을 끌어 너비 비율(%)을 조절할 수 있습니다.',
       example: COLUMNS,
       attributes: { width: { note: '너비의 비율(%). 비우면 똑같이 나눈다' } },

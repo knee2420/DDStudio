@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 import type { Uri } from 'contracts';
-import { createVersionControl, type ChangeTracker, type Checkpoint, type FileContent, type VersionControl, type WorkspaceFile, type WorkspaceHost } from 'version-control';
+import type { ChangeTracker, Checkpoint, FileContent, VersionControl, WorkspaceFile, WorkspaceHost } from 'version-control';
 import { createDiskStorage } from 'version-control/node';
 import { Sequencer } from '../../../../base/common/async';
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle';
+import { createDocumentCompare } from '../../../../editor/common/documentCompare';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment';
 import { IFileHostService } from '../../../../platform/files/node/fileService';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
@@ -121,7 +122,7 @@ class VersionsHost extends Disposable {
     this.session = null;
     if (!workspace) return;
     const host = createHost(workspace);
-    const engine = createVersionControl(createDiskStorage(join(this.environment.versionsPath, workspace.id)));
+    const engine = createDocumentCompare(createDiskStorage(join(this.environment.versionsPath, workspace.id)));
     const tracker = engine.trackChanges(host);
     this.session = { host, engine, tracker };
     this.watching.add(toDisposable(tracker.subscribe(() => this.announce(false))));

@@ -163,9 +163,38 @@ describe('acp', () => {
     const toUs = new TransformStream<AnyMessage, AnyMessage>();
     replying().connect({ readable: toAgent.readable, writable: toUs.writable });
     const used: unknown[] = [];
+    const whole: unknown[] = [];
     const provider = createAcpProvider({ connect: () => ({ readable: toUs.readable, writable: toAgent.writable }) });
-    for await (const event of createAgentRuntime({ providers: [provider] }).run({ providerId: 'acp', sessionId: 's', prompt: '질문' }).events) if (event.type === 'usage') used.push(event.usage);
+    for await (const event of createAgentRuntime({ providers: [provider] }).run({ providerId: 'acp', sessionId: 's', prompt: '질문' }).events) if (event.type === 'usage') used.push(event.usage), whole.push(event.wholeTurn);
     expect(used).toEqual(expected ? [expected] : []);
+    // 단계로 나눠 주지 않았으니 합계다
+    expect(whole).toEqual(expected ? [true] : []);
+  });
+  it('쓴 양을 단계마다 더해서 주면 늘어난 만큼씩 알리고, 합은 답의 합계와 같다', async () => {
+    const usage = (inputTokens: number, outputTokens: number, cachedReadTokens: number, thoughtTokens: number) => ({ inputTokens, outputTokens, cachedReadTokens, cachedWriteTokens: 0, thoughtTokens, totalTokens: inputTokens + outputTokens + cachedReadTokens });
+    const steps = [usage(100, 10, 0, 4), usage(100, 10, 0, 4), usage(150, 25, 100, 9)];
+    let asked = 0;
+    const replying = createAcpAgentApp()
+      .onRequest('initialize', () => ({ protocolVersion: PROTOCOL_VERSION, agentCapabilities: {} }))
+      .onRequest('session/new', () => ({ sessionId: 's' }))
+      .onRequest('session/prompt', async ({ client }) => {
+        asked += 1;
+        await client.notify('session/update', { sessionId: 's', update: { sessionUpdate: 'usage_update', used: 0, size: 1000 } });
+        for (const turnUsage of steps) await client.notify('session/update', { sessionId: 's', update: { sessionUpdate: 'usage_update', used: 1, size: 1000, _meta: { antigravity: { turnUsage } } } });
+        return { stopReason: 'end_turn', usage: usage(160, 30, 200, 10) } as never;
+      });
+    const run = createAgentRuntime({ providers: [createAcpProvider({ connect: () => replying })] }).run({ providerId: 'acp', sessionId: 's', prompt: '질문' });
+    // 더한 말은 새 부탁이라 처음부터 다시 센다
+    run.steer('하나 더');
+    const used: unknown[] = [];
+    for await (const event of run.events) if (event.type === 'usage') used.push([event.usage, event.wholeTurn]);
+    const once = [
+      [{ input: 100, output: 6, cached: 0, reasoning: 4 }, undefined],
+      [{ input: 150, output: 10, cached: 100, reasoning: 5 }, undefined],
+      [{ input: 110, output: 4, cached: 100, reasoning: 1 }, undefined],
+    ];
+    expect(asked).toBe(2);
+    expect(used).toEqual([...once, ...once]);
   });
   it('묻는 곳을 정하지 않으면 허락하지 않고, 더한 말은 이어서 전한다', async () => {
     const heard: unknown[] = [];

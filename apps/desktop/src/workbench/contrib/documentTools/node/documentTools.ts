@@ -1,12 +1,13 @@
-import { BatchId, DocumentContent, EditOperation, EditResult, FindHit, FindOptions, GuideItem, Shot, SnapshotId, Target, Uri, type DocumentBlock, type TaskId } from 'contracts';
+import { BatchId, BlockInspection, DocumentText, EditOperation, EditResult, FindHit, FindOptions, GuideItem, Shot, SnapshotId, Target, Uri, type TaskId } from 'contracts';
 import { z } from 'zod';
 import { baseName } from '../../../../base/common/path';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { describeEditor, unknownNotations } from '../../../../editor/common/documentGuide';
-import { headingBefore, pageBlocks, readBlocks } from '../../../../editor/common/documentText';
+import { headingBefore, inspectDocumentBlocks, readBlocks, readDocumentText, sectionOf } from '../../../../editor/common/documentText';
 import { requireNotExcluded, requireOnlyInside, requireSameWords, touchesAt } from '../../../../editor/common/editGuard';
 import { applyOperations } from '../../../../editor/common/editOperations';
 import { editorRegistry, formatRegistry, isOutline } from '../../../../editor/common/editorRegistry';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { findInDocument, SKIPPED_TYPES } from '../../../../editor/common/findInDocument';
 import { ITaskHostService } from '../../../../platform/agentTasks/common/agentTasks';
 import { registerAgentTool, type ToolCall } from '../../../../platform/agentTasks/common/agentTool';
@@ -38,45 +39,68 @@ registerAgentTool({
   output: { items: z.array(GuideItem) },
   access: 'read',
   say: { doing: '쓸 수 있는 블록 확인하는 중', done: ({ items }) => `블록 ${items.length}가지 확인함` },
-  run: async (_, { extension }) => ({ items: [...describeEditor(extension)] }),
+  run: async (_, { extension }) => {
+    await ensureMarkdownEngine();
+    return { items: [...describeEditor(extension)] };
+  },
 });
 
-/** 제목을 가리키면 그 아래의 글까지. 아웃라인이면 딸린 줄까지 */
-function sectionOf(uri: Uri, blocks: readonly DocumentBlock[], ids: ReadonlySet<string>): DocumentBlock[] {
-  if (isOutline(uri)) {
-    const kept = new Set(ids);
-    return blocks.filter((block) => kept.has(block.nodeId) || (block.parentId !== null && kept.has(block.parentId) && kept.add(block.nodeId)));
-  }
-  let level = Infinity;
-  return blocks.filter((block) => {
-    const own = block.type === 'heading' ? Number(block.options['level']) : Infinity;
-    if (own <= level) level = Infinity;
-    if (ids.has(block.nodeId)) {
-      if (own < level) level = own;
-      return true;
-    }
-    return level !== Infinity;
-  });
+function resolveSectionIds(uri: Uri, content: string, target: Target | null): ReadonlySet<string> | null {
+  if (!target?.anchor) return null;
+  const ids = new Set(touchesAt(uri, content, target).map(({ nodeId }) => nodeId));
+  if (ids.size === 0) throw new AppError('not_found', '그 자리를 문서에서 찾지 못했습니다', { hint: 'target을 비우고 문서 전체를 읽으세요' });
+  return ids;
 }
 
 registerAgentTool({
   id: 'document.read',
   title: '문서 읽기',
-  description: '문서를 블록 번호와 함께 읽는다. 고칠 때는 여기서 받은 snapshotId와 블록 번호를 쓴다. target으로 제목이나 블록을 가리키면 그 부분만',
+  description: '문서의 원문 내용을 가볍게 읽는다. 내용 파악·요약·질문에 쓴다. target으로 제목이나 블록을 가리키면 그 구간만 읽는다. 수정할 블록의 nodeId나 표·컨테이너 구조가 필요할 때는 document.inspectBlocks를 쓴다',
   input: { uri: Uri, target: Target.nullable().default(null), next: z.string().nullable().default(null) },
-  output: { content: DocumentContent },
+  output: { content: DocumentText },
   access: 'read',
   target: ({ uri, target }) => target ?? targetOf(uri),
   say: { doing: ({ uri, target }) => `${target?.label ?? baseName(uri)} 읽는 중`, done: (_, { uri, target }) => `${target?.label ?? baseName(uri)} 읽음` },
   async run(accessor, { uri, target, next }, call) {
+    await ensureMarkdownEngine();
     const { snapshot, content } = await open(accessor, call, uri);
-    let blocks = readBlocks(uri, content);
-    if (target?.anchor) {
-      const ids = new Set(touchesAt(uri, content, target).map(({ nodeId }) => nodeId));
-      if (ids.size === 0) throw new AppError('not_found', '그 자리를 문서에서 찾지 못했습니다', { hint: 'target을 비우고 문서 전체를 읽으세요' });
-      blocks = sectionOf(uri, blocks, ids);
-    }
-    return { content: { uri, snapshotId: snapshot.snapshotId, version: snapshot.version ?? '', ...pageBlocks(blocks, next) } };
+    const sectionIds = resolveSectionIds(uri, content, target);
+    return { content: { uri, snapshotId: snapshot.snapshotId, version: snapshot.version ?? '', ...readDocumentText(uri, content, sectionIds, next) } };
+  },
+});
+
+registerAgentTool({
+  id: 'document.inspectBlocks',
+  title: '블록 구조 살펴보기',
+  description: '문서를 편집기 블록(nodeId, type, parentId, options)으로 정밀 조회한다. 수정할 블록의 nodeId가 필요하거나 표·콜아웃·다단·탭·토글·각주·중첩 목록처럼 구조가 헷갈릴 때 types·parentId·query·target·includeText로 필요한 블록만 골라 본다',
+  input: {
+    uri: Uri,
+    target: Target.nullable().default(null),
+    types: z.array(z.string()).default([]),
+    parentId: z.string().nullable().default(null),
+    query: z.string().nullable().default(null),
+    includeText: z.boolean().default(true),
+    next: z.string().nullable().default(null),
+  },
+  output: { content: BlockInspection },
+  access: 'read',
+  target: ({ uri, target }) => target ?? targetOf(uri),
+  say: {
+    doing: ({ uri, target }) => `${target?.label ?? baseName(uri)} 블록 구조 확인 중`,
+    done: ({ content }) => `블록 ${content.blocks.length}/${content.totalBlocks}개 확인함`,
+  },
+  async run(accessor, { uri, target, types, parentId, query, includeText, next }, call) {
+    await ensureMarkdownEngine();
+    const { snapshot, content } = await open(accessor, call, uri);
+    const sectionIds = resolveSectionIds(uri, content, target);
+    return {
+      content: {
+        uri,
+        snapshotId: snapshot.snapshotId,
+        version: snapshot.version ?? '',
+        ...inspectDocumentBlocks(uri, content, { sectionIds, types, parentId, query, includeText, next }),
+      },
+    };
   },
 });
 
@@ -111,6 +135,7 @@ registerAgentTool({
   say: { doing: ({ find }) => `"${find.text}" 찾는 중`, done: ({ hits, counts }) => `찾음 ${hits.length}곳 · 바꿀 곳 ${counts['change']} · 건너뜀 ${counts['skip']} · 애매함 ${counts['unsure']}` },
   async run(accessor, { uri, within, find, skip }, call) {
     if (find.text === '') throw new AppError('invalid', '찾을 말이 비어 있습니다');
+    await ensureMarkdownEngine();
     const { snapshot, content } = await open(accessor, call, uri);
     const chosen = within.length === 0 ? null : new Set(sectionOf(uri, readBlocks(uri, content), new Set(within.flatMap((target) => touchesAt(uri, content, target).map(({ nodeId }) => nodeId)))).map(({ nodeId }) => nodeId));
     const hits = findInDocument(uri, content, find, { skip: skip.length > 0 ? skip : SKIPPED_TYPES, within: chosen });
@@ -135,10 +160,22 @@ const EDIT_INPUT = {
 const EDIT_OUTPUT = { result: EditResult, /** 고친 글이 든 사본. 이어서 고칠 때 쓴다 */ snapshotId: SnapshotId };
 type EditInput = z.output<z.ZodObject<typeof EDIT_INPUT>>;
 
+/** 종류마다의 개수: `insert:2 setProperty:3` */
+function tallyOf(kinds: readonly string[]): string {
+  const counts = new Map<string, number>();
+  for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  return [...counts].map(([kind, count]) => `${kind}:${count}`).join(' ');
+}
+const gaugeEdit = ({ operations }: EditInput) => {
+  const changes = operations.flatMap((operation) => (operation.op === 'editTable' ? operation.changes.map(({ action }) => action) : []));
+  return { operations: operations.length, operation_kinds: tallyOf(operations.map(({ op }) => op)), ...(changes.length > 0 && { table_changes: tallyOf(changes) }) };
+};
+
 async function edit(accessor: ServicesAccessor, input: EditInput, call: ToolCall): Promise<z.input<z.ZodObject<typeof EDIT_OUTPUT>>> {
   const { uri, snapshotId, operations, as, mode } = input;
   const { scope, state } = call;
   requireDocument(uri);
+  await ensureMarkdownEngine();
   scope.requireEdit(uri, { onlyAdds: as === 'suggestion' || operations.every(({ op }) => op === 'addFootnote') });
   const allowed = editorRegistry.forUri(uri)!.operations;
   const index = operations.findIndex(({ op }) => !allowed.includes(op));
@@ -146,7 +183,7 @@ async function edit(accessor: ServicesAccessor, input: EditInput, call: ToolCall
 
   const snapshots = accessor.get(ISnapshotHostService);
   const { snapshot, content: base } = await snapshots.get(snapshotId);
-  if (snapshot.taskId !== call.taskId || snapshot.uri !== uri) throw new AppError('invalid', '이 문서의 사본이 아닙니다', { hint: 'document.read로 받은 snapshotId를 쓰세요' });
+  if (snapshot.taskId !== call.taskId || snapshot.uri !== uri) throw new AppError('invalid', '이 문서의 사본이 아닙니다', { hint: 'document.read 또는 document.inspectBlocks로 받은 snapshotId를 쓰세요' });
   const latest = await snapshots.latest(call.taskId, uri);
   if (latest && latest.content !== base) throw new AppError('text_changed', '이 사본 뒤에 문서를 이미 고쳤습니다', { retryable: true, hint: `새 사본(${latest.snapshot.snapshotId})으로 다시 읽으세요` });
 
@@ -176,12 +213,13 @@ const sayDone = (unit: string) => ({ result }: { result: EditResult }, { as }: E
 registerAgentTool({
   id: 'document.applyBlocks',
   title: '블록으로 고치기',
-  description: '문서를 고친다. 사람이 승인하기 전에는 파일에 들어가지 않는다. 할 일은 모두 되거나 모두 안 된다. 블록 번호는 모두 snapshotId의 글에서 본 것이고, 이어서 고칠 때는 돌려받은 snapshotId로 다시 읽는다',
+  description: '문서를 고친다. 사람이 승인하기 전에는 파일에 들어가지 않는다. 할 일은 모두 되거나 모두 안 된다. 블록 번호는 document.inspectBlocks로 받은 snapshotId 기준이며, 이어서 고칠 때는 필요한 블록만 다시 조회한다',
   input: EDIT_INPUT,
   output: EDIT_OUTPUT,
   access: 'edit',
   target: ({ uri }) => targetOf(uri),
   say: { doing: ({ operations }) => `바꾸는 중 · ${operations.length}곳`, done: sayDone('곳') },
+  gauge: gaugeEdit,
   async run(accessor, input, call) {
     if (isOutline(input.uri)) throw new AppError('invalid', '아웃라인 문서입니다', { hint: 'document.applyNodes를 쓰세요' });
     return edit(accessor, input, call);
@@ -196,6 +234,7 @@ registerAgentTool({
   access: 'edit',
   target: ({ uri }) => targetOf(uri),
   say: { doing: ({ operations }) => `줄 고치는 중 · ${operations.length}가지`, done: sayDone('줄') },
+  gauge: gaugeEdit,
   async run(accessor, input, call) {
     if (!isOutline(input.uri)) throw new AppError('invalid', '아웃라인이 아닙니다', { hint: 'document.applyBlocks를 쓰세요' });
     return edit(accessor, input, call);

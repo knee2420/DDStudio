@@ -1,4 +1,5 @@
 import type { Activity, AgentId, Ask, CommandInfo, TaskId } from 'contracts';
+import type { Measurement } from 'telemetry';
 import { z } from 'zod';
 import { onUnexpectedError } from '../../../base/common/event';
 import { createId } from '../../../base/common/ids';
@@ -11,6 +12,7 @@ import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { agentOf, GRANT, IActivityHostService, IApprovalHostService, ITaskHostService, type TaskState } from '../common/agentTasks';
 import { getAgentTool, getAgentTools, toCommandInfo, type AgentTool, type ToolCall, type ToolProgress } from '../common/agentTool';
 import { ToolScope } from '../common/toolScope';
+import { tallyTool } from './toolTally';
 
 export const ICommandGate = createServiceIdentifier<ICommandGate>('commandGate');
 export interface ICommandGate {
@@ -25,6 +27,9 @@ function refusal(tool: AgentTool, { run: { request } }: TaskState): string | nul
   return null;
 }
 const describeIssues = (error: z.ZodError) => error.issues.map((issue) => `${issue.path.map(String).join('.') || '(전체)'} ${issue.message}`).join(', ');
+
+/** 모델이 쓰거나 읽는 글의 크기. 글은 남기지 않는다 */
+const sizeOf = (value: unknown): number => JSON.stringify(value)?.length ?? 0;
 
 /** 에이전트가 부른 command를 검사하고, 실행하고, 기록하는 한 곳 */
 class CommandGate implements ICommandGate {
@@ -43,20 +48,27 @@ class CommandGate implements ICommandGate {
     return getAgentTools().filter((tool) => refusal(tool, state) === null && (!tool.feature || this.entitlements.has(tool.feature))).map(toCommandInfo);
   }
 
-  /** 부른 도구마다 걸린 시간과 실패를 남긴다. 사람의 답을 기다린 시간도 들어 있다 */
+  /** 부른 도구마다 걸린 시간, 실패, 주고받은 크기를 남긴다. 사람의 답을 기다린 시간도 들어 있다 */
   execute(request: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
     const name = getAgentTool(request.command) ? request.command : 'unknown';
     return this.telemetry.flows.within(agentFlow(request.taskId)).measure(`agent.tool.${name}`, async (measurement) => {
+      if (!this.telemetry.enabled) return this.run(request, signal);
+      const tally = new Map<string, number>();
+      measurement.set({ input_chars: sizeOf(request.input) });
       try {
-        return await this.run(request, signal);
+        const output = await tallyTool(tally, () => this.run(request, signal, measurement));
+        measurement.set({ output_chars: sizeOf(output) });
+        return output;
       } catch (error) {
         measurement.set({ error_code: AppError.from(error).code });
         throw error;
+      } finally {
+        measurement.set(Object.fromEntries([...tally].map(([name, amount]) => [name, Number(amount.toFixed(2))])));
       }
     });
   }
 
-  private async run({ taskId, agentId, command, input }: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
+  private async run({ taskId, agentId, command, input }: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal, measurement?: Measurement): Promise<Record<string, unknown>> {
     const state = this.tasks.requireRunning(taskId);
     const agent = agentOf(state, agentId);
     if (!agent) throw new AppError('denied', '이 일에 없는 에이전트입니다');
@@ -64,6 +76,7 @@ class CommandGate implements ICommandGate {
     if (!tool) throw new AppError('not_found', `없는 command입니다: ${command}`);
     const parsed = z.object(tool.input).safeParse(input);
     if (!parsed.success) throw new AppError('invalid', `받는 값이 맞지 않습니다: ${describeIssues(parsed.error)}`);
+    if (measurement && tool.gauge) measurement.set(tool.gauge(parsed.data));
 
     const stop = AbortSignal.any([this.tasks.signalOf(taskId), ...(signal ? [signal] : [])]);
     let row: Omit<Activity, 'seq' | 'at'> = {

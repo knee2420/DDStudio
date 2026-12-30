@@ -9,6 +9,7 @@ import { ActivityBar } from 'workspace-layout/react';
 import { createVersionControl, readWorkspace, type ChangeTracker, type ReviewSession, type VersionControl, type WorkspaceHost } from '../../src/index';
 import { changeMarks, ReviewView } from '../../src/react';
 import { renderMarkdown, useBookTheme } from '../bookKit';
+import { readBlocks } from '../documentBlocks';
 import { workspaceAfter, workspaceBefore } from '../samples';
 import { hostOf, memoryWorkspace } from '../workspace';
 
@@ -30,7 +31,7 @@ function setup(log: (message: string) => void): Demo {
   const real = hostOf(files);
   const read: string[] = [];
   const host: WorkspaceHost = { ...real, read: (path) => (read.push(path), real.read(path)) };
-  const vc = createVersionControl();
+  const vc = createVersionControl(undefined, { readBlocks });
   const tracker = vc.trackChanges(host);
   const accept = async () => {
     const { id } = await vc.checkpoints.create(await readWorkspace(real), { label: '검토를 마친 모습' });

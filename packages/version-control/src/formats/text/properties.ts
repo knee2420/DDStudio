@@ -1,4 +1,4 @@
-import { splitLines, type RawLine } from './markdownBlocks';
+import { splitLines, type RawLine } from './lines';
 import type { DiffTools, ReviewChange } from '../../contract/types';
 import { insertByNeighbor } from '../../lib/order';
 import type { PropertyRow } from './types';
@@ -10,14 +10,13 @@ interface Frontmatter {
   close: RawLine;
 }
 
-/** 맨 앞의 속성과 나머지 본문. 속성이 없으면 frontmatter는 null, 읽을 수 없으면 undefined */
-export function splitFrontmatter(text: string, tools: DiffTools): { frontmatter: Frontmatter | null | undefined; body: string; bodyLine: number } {
+/** 속성 블록의 글을 속성마다 나눈다. 읽을 수 없으면 undefined */
+export function readFrontmatter(text: string, tools: DiffTools): Frontmatter | undefined {
   const match = /^---[ \t]*(?:\r\n|\n)([\s\S]*?)(?<=\n)---[ \t]*(?:\r\n|\n|$)/.exec(text);
-  if (!match) return { frontmatter: null, body: text, bodyLine: 1 };
+  if (match?.[0].length !== text.length) return undefined;
   const all = splitLines(match[0]);
-  const rest = { body: text.slice(match[0].length), bodyLine: all.length + 1 };
   const values = match[1]!.trim() === '' ? {} : tools.parseYaml(match[1]!);
-  if (!values) return { frontmatter: undefined, ...rest };
+  if (!values) return undefined;
 
   const entries: Frontmatter['entries'] = new Map();
   let waiting: RawLine[] = [];
@@ -26,7 +25,7 @@ export function splitFrontmatter(text: string, tools: DiffTools): { frontmatter:
     const key = /^(?:"([^"]+)"|'([^']+)'|([^\s#\-"'{[][^:]*|-[^\s:][^:]*))\s*:(?:\s|$)/.exec(line.text);
     const name = key?.[1] ?? key?.[2] ?? key?.[3]?.trim();
     if (name !== undefined) {
-      if (!(name in values) || entries.has(name)) return { frontmatter: undefined, ...rest };
+      if (!(name in values) || entries.has(name)) return undefined;
       current = [...waiting, line];
       waiting = [];
       entries.set(name, { lines: current, value: values[name] });
@@ -35,8 +34,8 @@ export function splitFrontmatter(text: string, tools: DiffTools): { frontmatter:
     else waiting.push(line);
   }
   if (current) current.push(...waiting);
-  if (entries.size !== Object.keys(values).length) return { frontmatter: undefined, ...rest };
-  return { frontmatter: { entries, open: all[0]!, close: all.at(-1)! }, ...rest };
+  if (entries.size !== Object.keys(values).length) return undefined;
+  return { entries, open: all[0]!, close: all.at(-1)! };
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

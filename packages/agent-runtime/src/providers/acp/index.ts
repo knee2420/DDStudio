@@ -9,7 +9,7 @@ import {
 } from '@agentclientprotocol/sdk';
 import type { HistoryTurn } from '../../contract/context';
 import type { OnExchange } from '../../contract/trace';
-import type { AgentProvider, BoundTool, ProviderEvent } from '../../contract/types';
+import type { AgentProvider, BoundTool, ProviderEvent, TokenUsage } from '../../contract/types';
 import { isAuthRequired, open, type AcpConnectionOptions } from './connection';
 import { readQuota, type AcpQuotaPool } from './quota';
 
@@ -103,6 +103,16 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
         rouse();
       };
 
+      // 이번 부탁에서 이미 알린 양. 더한 값이 오므로 늘어난 만큼만 알린다
+      let told: TokenUsage | null = null;
+      const report = (total: TokenUsage | null, wholeTurn = false) => {
+        if (!total) return;
+        const step = usageSince(told, total);
+        if (step.input + step.output + (step.reasoning ?? 0) === 0) return;
+        told = total;
+        push({ type: 'usage', model: model ?? 'acp', usage: step, ...(wholeTurn && { wholeTurn }) });
+      };
+
       const names = new Map<string, string>();
       const app = createAcpClientApp()
         .onNotification(methods.client.session.update, ({ params }: { params: SessionNotification }) => {
@@ -113,6 +123,8 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
             push({ type: 'thought', delta: update.content.text });
           } else if (update.sessionUpdate === 'usage_update') {
             options.onContextSize?.({ used: update.used, size: update.size });
+            // 부탁의 처음부터 더한 값을 단계마다 주는 에이전트도 있다
+            report(usageOf(update));
           } else if (update.sessionUpdate === 'tool_call') {
             names.set(update.toolCallId, update.title);
             push({ type: 'tool_call', callId: update.toolCallId, name: update.title, input: update.rawInput ?? {} });
@@ -156,9 +168,10 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
 
             // 도는 중에는 말을 더할 수 없는 규약이다. 하던 답을 마치면 이어서 전한다
             for (let text: string | null = composePrompt(prompt, instruction, history); text !== null; ) {
+              told = null;
               const reply = await agent.request(methods.agent.session.prompt, { sessionId, prompt: [{ type: 'text', text }] });
-              const usage = usageOf(reply);
-              if (usage) push({ type: 'usage', model: model ?? 'acp', usage });
+              // 단계마다 알려 주었으면 남은 만큼만, 아니면 합계를 한 번에
+              report(usageOf(reply), told === null);
               if (reply.stopReason === 'refusal') throw new Error('에이전트가 이 부탁을 하지 않겠다고 했습니다');
               const added = shouldStop?.() ? [] : (takeAdditions?.() ?? []);
               text = added.length > 0 ? added.map((each) => each.text).join('\n\n') : null;
@@ -201,6 +214,11 @@ interface AcpUsage {
   cachedWriteTokens?: number | null;
   thoughtTokens?: number | null;
   totalTokens?: number | null;
+}
+/** 그 뒤로 늘어난 양 */
+function usageSince(before: TokenUsage | null, total: TokenUsage): TokenUsage {
+  const grown = (key: 'input' | 'output' | 'cached' | 'reasoning') => Math.max(0, (total[key] ?? 0) - (before?.[key] ?? 0));
+  return { input: grown('input'), output: grown('output'), cached: grown('cached'), reasoning: grown('reasoning') };
 }
 /** 이번 부탁에 쓴 양. 규약의 자리는 답의 usage이고, 아직 _meta로 주는 에이전트도 있다 */
 function usageOf(reply: object) {

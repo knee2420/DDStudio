@@ -11,6 +11,7 @@ const CASES: Record<string, [markdown: string, cursor: string, ...args: unknown[
   removeTab: [':::tabs\n\n:::tab {title="1"}\n\n하나\n\n:::\n\n:::tab {title="2"}\n\n둘\n\n:::\n\n:::\n', '하나'],
   renameTab: [':::tabs\n\n:::tab {title="1"}\n\n하나\n\n:::\n\n:::\n', '하나', { title: '새 이름' }],
   addFootnote: ['하나\n', '하나'],
+  editTable: ['| 하나 | 둘 |\n| --- | --- |\n| 셋 | 넷 |\n', '하나', { changes: [{ action: 'setCell', row: 1, col: 0, content: '다섯' }] }],
   wrapInSyncedSource: ['하나\n', '하나', 'one'],
   unwrapSyncedSource: [':::syncedSource {#one}\n\n하나\n\n:::\n', '하나', 'one'],
   setProperties: ['하나\n', '하나', { title: '제목' }],

@@ -8,7 +8,7 @@ export const callout: Contribution = {
   name: 'callout',
   syntax: [
     {
-      name: 'callout', title: '콜아웃', kind: 'block',
+      name: 'callout', title: '콜아웃', kind: 'block', block: { holdsBlocks: true },
       summary: '강조 상자 블록입니다. 종류(type), 제목(title), 안쪽 하위 블록까지 모두 저장됩니다.',
       example: ':::callout {type="tip" title="제목"}\n\n내용\n\n:::',
       attributes: { type: { values: CALLOUT_TYPES }, title: {} },

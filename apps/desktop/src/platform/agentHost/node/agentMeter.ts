@@ -26,17 +26,21 @@ class AgentMeter extends Disposable {
         preparing.delete(taskId);
       }),
     );
+    // 대화에 쌓인 양. 단계 사이에 늘어난 만큼이 도구가 돌려준 글과 모델의 답이다
+    const contexts = new Map<TaskId, number>();
     this.register(
-      backends.onDidUse(({ taskId, agentId, backendId, model, tokens, cost, durationMs, firstChunkMs }) => {
+      backends.onDidUse(({ taskId, agentId, backendId, model, tokens, cost, durationMs, firstChunkMs, wholeTurn, context }) => {
+        if (context) contexts.set(taskId, context.used);
         if (durationMs === null) return;
         telemetry.flows
           .within(agentFlow(taskId))
-          .start('agent.model', { at: Date.now() - durationMs, attributes: { backend: backendId, model, helper: agentId !== 'main', first_chunk_ms: firstChunkMs, input_tokens: tokens?.input, output_tokens: tokens?.output, cached_tokens: tokens?.cached, reasoning_tokens: tokens?.reasoning, cost } })
+          .start('agent.model', { at: Date.now() - durationMs, attributes: { backend: backendId, model, helper: agentId !== 'main', first_chunk_ms: firstChunkMs, input_tokens: tokens?.input, output_tokens: tokens?.output, cached_tokens: tokens?.cached, reasoning_tokens: tokens?.reasoning, cost, context_tokens: agentId === 'main' ? contexts.get(taskId) : undefined, whole_turn: wholeTurn || undefined } })
           .end();
       }),
     );
     this.register(
       tasks.onDidEnd(({ taskId, how }) => {
+        contexts.delete(taskId);
         const key = agentFlow(taskId);
         const unfinished = preparing.get(taskId);
         preparing.delete(taskId);

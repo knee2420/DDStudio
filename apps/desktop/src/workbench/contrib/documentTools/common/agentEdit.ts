@@ -13,6 +13,8 @@ export const ApplyEdit = defineNotice('agent.edit.apply', {
   /** 「고쳐도 됨」이면 묻지 않는다 */
   keep: z.boolean(),
   skipped: z.array(FindHit),
+  /** 잰 것을 맡긴 도구에 잇는 이음표. 재지 않으면 없다 */
+  carrier: z.record(z.string(), z.string()).optional(),
 });
 /** 부탁 번호로 답이 돌아온다. 화면은 본체가 시킨 일에 답을 잊지 않는다 */
 export const AnswerEdit = defineRequest('agent.edit.answer', {

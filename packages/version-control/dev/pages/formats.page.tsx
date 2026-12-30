@@ -6,6 +6,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { createVersionControl, type FileContent, type VersionControl } from '../../src/index';
 import { ReviewView } from '../../src/react';
 import { renderMarkdown, useBookTheme } from '../bookKit';
+import { readBlocks } from '../documentBlocks';
 import { envFormat, envView } from '../envFormat';
 import { csvAfter, csvBefore, workspaceAfter, workspaceBefore } from '../samples';
 
@@ -25,8 +26,8 @@ const SAMPLES: Record<string, Sample> = {
 const NAMES: Record<string, string> = { document: '문서', text: '글', outline: '아웃라인', json: 'JSON', csv: 'CSV', binary: '통째', env: '.env' };
 const ADDED = { none: '넣지 않음', engine: '비교만 넣음', both: '비교와 화면을 넣음' };
 
-const plain = createVersionControl();
-const extended = createVersionControl(undefined, { formats: [envFormat] });
+const plain = createVersionControl(undefined, { readBlocks });
+const extended = createVersionControl(undefined, { formats: [envFormat], readBlocks });
 const reviewOf = (vc: VersionControl, [path, before, after]: Sample) => vc.review([{ path, content: before }], [{ path, content: after }]).getState().files[0]!;
 const handlerOf = (vc: VersionControl, sample: Sample) => NAMES[reviewOf(vc, sample).body.type]!;
 

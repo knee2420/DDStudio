@@ -31,7 +31,7 @@ editorRegistry.register({
   title: '문서',
   extensions: ['md', 'markdown'],
   can: ['read', 'find', 'edit', 'mark', 'capture', 'footnote', 'suggest'],
-  operations: ['replaceText', 'insert', 'replace', 'move', 'delete', 'addFootnote', 'setProperty'],
+  operations: ['replaceText', 'insert', 'replace', 'move', 'delete', 'addFootnote', 'editTable', 'setProperty'],
   anchors: ['node', 'quote', 'text'],
   shapes: ['highlight', 'underline', 'box', 'strike', 'bar', 'badge', 'blank', 'dim'],
 });

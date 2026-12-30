@@ -1,5 +1,5 @@
 import { createCheckListItemBlockSpec } from '@blocknote/core';
-import { itemBody } from '../../../common/basicBlocks';
+import { itemBody, LIST_ITEM } from '../../../common/basicBlocks';
 import type { Contribution } from '../../../common/DocumentEditor';
 import { taskListStorage } from './TaskList';
 
@@ -8,7 +8,7 @@ export const taskList: Contribution = {
   name: 'taskList',
   syntax: [
     {
-      name: 'checkListItem', title: '체크 목록', kind: 'block',
+      name: 'checkListItem', title: '체크 목록', kind: 'block', block: LIST_ITEM,
       summary: '글과 체크 여부, 하위 항목은 저장되지만 정렬과 색깔은 저장되지 않습니다.',
       example: '- [x] 끝난 일\n- [ ] 남은 일',
       capabilities: [

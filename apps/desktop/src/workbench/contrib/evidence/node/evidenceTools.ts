@@ -4,6 +4,7 @@ import { createId } from '../../../../base/common/ids';
 import { locate, quoteAt } from '../../../../editor/common/anchors';
 import { readBlocks } from '../../../../editor/common/documentText';
 import { isOutline } from '../../../../editor/common/editorRegistry';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { registerAgentTool } from '../../../../platform/agentTasks/common/agentTool';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { ISnapshotHostService } from '../../../../platform/snapshots/common/snapshots';
@@ -35,6 +36,7 @@ registerAgentTool({
   access: 'record',
   say: { doing: '주장 적어 두는 중', done: ({ claims, failed }) => `주장 ${claims.length} · 근거 필요 ${claims.filter((claim) => claim.needs).length}${failed.length > 0 ? ` · 자리를 못 찾음 ${failed.length}` : ''}` },
   async run(accessor, { claims: given }, call) {
+    await ensureMarkdownEngine();
     const evidence = accessor.get(IEvidenceHostService);
     const snapshots = accessor.get(ISnapshotHostService);
     const before = new Map((await evidence.getClaims(given.flatMap((claim) => claim.claimId ?? []))).map((claim) => [claim.claimId, claim]));

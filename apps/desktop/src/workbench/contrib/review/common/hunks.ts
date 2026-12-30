@@ -2,8 +2,8 @@ import type { Hunk, Uri } from 'contracts';
 import type { FileReview, OutlineBody, TextBlock, TextBody } from 'version-control';
 import { hashText } from '../../../../base/common/ids';
 import { quoteAt, nodeAt } from '../../../../editor/common/anchors';
+import { compareText } from '../../../../editor/common/documentCompare';
 import { headingBefore, readBlocks } from '../../../../editor/common/documentText';
-import { compareText } from '../../../../platform/textMerge/common/textMerge';
 
 /** 고친 곳에 적어 둘 것. 글과 자리는 견주어 얻는다 */
 export type HunkOrigin = Pick<Hunk, 'batchId' | 'taskId' | 'alsoBy' | 'reason' | 'refs'>;
@@ -15,19 +15,25 @@ export interface ComparedHunk {
   was: { from: number; to: number } | { nodeId: string } | null;
 }
 
-const GROUPS: Readonly<Record<string, string>> = { paragraph: '본문', heading: '제목', listItem: '목록', quote: '인용', code: '코드', table: '표', container: '묶음', html: 'HTML', rule: '줄', line: '본문' };
-
 /** 누구의 것인지는 `settleOrigins`가 채운다 */
 const UNKNOWN: HunkOrigin = { batchId: 'batch', taskId: 'task', alsoBy: [], reason: '', refs: [] };
+export interface ComparedText {
+  review: FileReview | null;
+  hunks: ComparedHunk[];
+  /** 따로 묻지 않는 빈 줄 차이의 번호. 하나라도 승인하면 함께 승인되고, 모두 거절할 때 함께 되돌린다 */
+  blankChangeId: string | null;
+}
 /** 앞뒤 글을 견주어 고친 곳을 만든다. 같은 곳은 다시 견주어도 같은 번호다 */
-export function compareHunks(uri: Uri, before: string, after: string): { review: FileReview | null; hunks: ComparedHunk[] } {
+export function compareHunks(uri: Uri, before: string, after: string): ComparedText {
   const review = compareText(uri, before, after);
-  if (!review) return { review, hunks: [] };
+  if (!review) return { review, hunks: [], blankChangeId: null };
+  const blank = review.changes.length > 1 ? review.changes.find(({ target, label }) => target === 'format' && label === '') : undefined;
   const lines = lineStarts(after);
   const seen = new Map<string, number>();
   const blocks = readBlocks(uri, after);
-  const hunks = review.changes.map((change): ComparedHunk => {
-    const place = textsOf(review, change.id, change.label, after, lines);
+  const hunks = review.changes.filter((change) => change !== blank).map((change): ComparedHunk => {
+    const isFormat = change.target === 'format';
+    const place = isFormat ? FORMAT : textsOf(review, change.id, change.label, after, lines);
     const hash = hashText(`${change.kind}\n${change.target}\n${place.before}\n${place.after}`);
     const nth = (seen.get(hash) ?? 0) + 1;
     seen.set(hash, nth);
@@ -40,7 +46,7 @@ export function compareHunks(uri: Uri, before: string, after: string): { review:
       hunk: {
         hunkId,
         ...UNKNOWN,
-        target: { uri, sourceId: null, snapshotId: null, anchor, label: heading ?? change.label },
+        target: { uri, sourceId: null, snapshotId: null, anchor, label: heading ?? (isFormat ? `줄바꿈이나 빈 줄만 달라졌습니다${change.label && ` (${change.label})`}` : change.label) },
         group: place.group,
         before: place.before,
         after: place.after,
@@ -49,7 +55,7 @@ export function compareHunks(uri: Uri, before: string, after: string): { review:
       },
     };
   });
-  return { review, hunks };
+  return { review, hunks, blankChangeId: blank?.id ?? null };
 }
 
 const isSamePlace = (a: ComparedHunk['was'], b: ComparedHunk['was']): boolean =>
@@ -86,6 +92,9 @@ interface Place {
   was: ComparedHunk['was'];
 }
 
+/** 글은 같고 줄바꿈이나 빈 줄만 다른 곳. 보일 글이 없어 `target.label`로 알린다 */
+const FORMAT: Place = { before: '', after: '', span: null, nodeId: null, group: '빈 줄', was: null };
+
 function textsOf(review: FileReview, changeId: string, label: string, after: string, lines: readonly number[]): Place {
   if (review.body.type === 'outline') {
     const { rows } = review.body as OutlineBody;
@@ -109,8 +118,8 @@ function textsOf(review: FileReview, changeId: string, label: string, after: str
   const removed = own.flatMap((row) => row.before ?? []);
   const above = rows.slice(0, rows.findIndex((row) => row.change === changeId)).findLast((row) => row.before)?.before?.endLine ?? 0;
   const was = removed.length > 0 ? { from: removed[0]!.startLine, to: removed.at(-1)!.endLine } : { from: above + 0.5, to: above + 0.5 };
-  const kind = (added[0] ?? own[0]?.before)?.kind;
-  return { before: join('before'), after: join('after'), nodeId: null, was, group: kind ? GROUPS[kind]! : null, span: added.length > 0 ? spanOf(added[0]!, added.at(-1)!) : next ? spanOf(next, next) : null };
+  const shown = added[0] ?? own[0]?.before;
+  return { before: join('before'), after: join('after'), nodeId: null, was, group: shown ? (shown.label ?? '본문') : null, span: added.length > 0 ? spanOf(added[0]!, added.at(-1)!) : next ? spanOf(next, next) : null };
 }
 
 function lineStarts(text: string): number[] {

@@ -12,11 +12,15 @@ import {
 } from '@blocknote/core';
 import type { JSONContent } from '@tiptap/core';
 import type { Contribution } from './DocumentEditor';
+import type { BlockReading } from './markdownSyntax';
 import { LISTS, paragraph } from './markdown/BlockConverter';
 import type { BlockShape, Reading, Writing } from './markdown/blockShape';
 import { escape, rawBlock, rawInline } from './rawBlocks';
 
 const { bold, italic, underline, strike, code } = defaultStyleSpecs;
+
+/** 목록은 종류가 달라도 항목 하나하나를 같은 이름으로 읽는다 */
+export const LIST_ITEM: BlockReading = { type: 'listItem', title: '목록', holdsBlocks: true, role: 'listItem' };
 
 /** 바탕 블록과 서식 (BlockNote의 기본 블록). 기능(contrib)은 여기에 더해진다 */
 export const basicBlocks: Contribution = {
@@ -26,6 +30,7 @@ export const basicBlocks: Contribution = {
       name: 'paragraph',
       title: '텍스트 블록',
       kind: 'block',
+      block: { title: '본문', role: 'paragraph' },
       summary: '기본 본문 문단입니다. 인라인 서식과 링크는 그대로 저장되지만, 정렬·블록 색상·일반 문단 들여쓰기는 저장되지 않아 정리 대상입니다.',
       example: '**굵게** *기울임* <u>밑줄</u> ~~취소선~~ `코드` ==형광펜== [링크](https://example.com)',
       capabilities: [
@@ -71,7 +76,7 @@ export const basicBlocks: Contribution = {
       unsaved: ['textColor', 'backgroundColor'],
     },
     {
-      name: 'bulletListItem', title: '글머리 목록', kind: 'block',
+      name: 'bulletListItem', title: '글머리 목록', kind: 'block', block: LIST_ITEM,
       summary: '글과 하위 항목은 저장되지만 정렬과 색깔은 저장되지 않습니다.',
       example: '- 하나\n  - 둘',
       capabilities: [
@@ -84,7 +89,7 @@ export const basicBlocks: Contribution = {
       unsaved: ['textAlignment', 'textColor', 'backgroundColor'],
     },
     {
-      name: 'numberedListItem', title: '번호 목록', kind: 'block',
+      name: 'numberedListItem', title: '번호 목록', kind: 'block', block: LIST_ITEM,
       summary: '글과 시작 번호, 하위 항목은 저장되지만 정렬과 색깔은 저장되지 않습니다.',
       example: '3. 셋째\n4. 넷째',
       capabilities: [

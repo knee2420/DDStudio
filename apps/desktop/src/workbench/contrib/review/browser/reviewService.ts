@@ -7,6 +7,8 @@ import { ObservableValue } from '../../../../base/common/observable';
 import { isInside, movedPath } from '../../../../base/common/path';
 import { locate } from '../../../../editor/common/anchors';
 import { applyOperations } from '../../../../editor/common/editOperations';
+import { isMarkdown } from '../../../../editor/common/editorRegistry';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
@@ -33,6 +35,7 @@ interface Moment {
 class ReviewState implements IDisposable {
   readonly view = new ObservableValue<DocumentReview | null>(null);
   compared: ComparedHunk[] = [];
+  blankChangeId: string | null = null;
   compose: ((rejected: ReadonlySet<string>) => string) | null = null;
   suggestions: readonly Hunk[] = [];
   skipped: readonly FindHit[] = [];
@@ -50,10 +53,11 @@ class ReviewState implements IDisposable {
   /** 글이 바뀌었으니 다시 견준다. 에이전트가 고친 것이면 누가 고쳤는지 준다 */
   refresh(by: HunkOrigin | null = null): void {
     const { baseline, text, uri } = this.model;
-    const { review, hunks: found } = baseline === null ? { review: null, hunks: [] } : this.compare(uri, baseline, text);
+    const { review, hunks: found, blankChangeId } = baseline === null ? { review: null, hunks: [], blankChangeId: null } : this.compare(uri, baseline, text);
     const hunks = settleOrigins(found, this.compared, this.origins, by, this.latest);
     for (const { hunk } of hunks) this.origins.set(hunk.hunkId, originOf(hunk));
     this.compared = hunks;
+    this.blankChangeId = blankChangeId;
     this.compose = review && ((rejected) => String(review.compose(rejected)));
     const all = [...hunks.map(({ hunk }) => hunk), ...this.suggestions];
     this.view.set(all.length > 0 || this.skipped.length > 0 ? { uri, before: baseline ?? text, after: text, hunks: all, skipped: this.skipped } : null);
@@ -154,7 +158,10 @@ class ReviewService extends Disposable implements IReviewService {
   /** 껐다 켜거나 다시 열었을 때 승인 대기를 되살린다 */
   private async loadInto(state: ReviewState): Promise<void> {
     const { model } = state;
-    const { review } = await this.channel.call(LoadReview, { uri: model.uri });
+    const [{ review }] = await Promise.all([
+      this.channel.call(LoadReview, { uri: model.uri }),
+      isMarkdown(model.uri) ? ensureMarkdownEngine() : Promise.resolve(),
+    ]);
     if (!review || model.baseline !== null) return;
     for (const hunk of review.hunks) state.origins.set(hunk.hunkId, originOf(hunk));
     const [first] = review.hunks;
@@ -173,6 +180,7 @@ class ReviewService extends Disposable implements IReviewService {
 
   /** 문서를 잡고 일한다. 닫힌 문서도 된다 */
   private async withState<T>(uri: Uri, work: (state: ReviewState) => Promise<T>): Promise<T> {
+    if (isMarkdown(uri)) await ensureMarkdownEngine();
     const reference = await this.texts.acquire(uri);
     try {
       return await this.sequence.run(uri, async () => {
@@ -273,7 +281,11 @@ class ReviewService extends Disposable implements IReviewService {
     let { text } = model;
     if (chosen.length > 0 && state.compose) {
       if (status === 'kept') baseline = state.compose(changeIds(false));
-      else text = state.compose(changeIds(true));
+      else {
+        const rejected = changeIds(true);
+        if (state.blankChangeId !== null && chosen.length === state.compared.length) rejected.add(state.blankChangeId);
+        text = state.compose(rejected);
+      }
     }
     if (status === 'kept') {
       for (const hunk of suggested) {

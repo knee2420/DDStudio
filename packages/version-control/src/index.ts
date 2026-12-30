@@ -4,6 +4,7 @@ import { mergeTexts } from './apply/merge';
 import { applyOperations, prepareOperations } from './apply/operations';
 import { createChangeTracker, type ChangeTracker } from './checkpoints/changeTracker';
 import { createCheckpoints, createMemoryStorage, type Checkpoints, type CreateCheckpointOptions } from './checkpoints/checkpoints';
+import type { ReadDocumentBlocks } from './contract/document';
 import type { FormatHandler } from './contract/format';
 import { createWorkspaceIndex, type WorkspaceIndex } from './checkpoints/workspaceIndex';
 import type { ApplyResult, Checkpoint, CheckpointStorage, FileMeta, FileOperation, MergeResult, PreparedOperations, WorkspaceFile, WorkspaceHost } from './contract/types';
@@ -16,11 +17,13 @@ import { createFormatRegistry } from './review/registry';
 import { createReviewSession, type ReviewOptions, type ReviewSession } from './review/reviewSession';
 
 /** 들어 있는 형식. 앞이 먼저 맡고, 맨 뒤의 text가 남은 것을 모두 맡는다 */
-const FORMATS: readonly FormatHandler[] = [binaryFormat, outlineFormat, jsonFormat, csvFormat, documentFormat, textFormat];
+const formatsOf = (readBlocks: ReadDocumentBlocks | undefined): readonly FormatHandler[] => [binaryFormat, outlineFormat, jsonFormat, csvFormat, ...(readBlocks ? [documentFormat(readBlocks)] : []), textFormat];
 
 export interface VersionControlOptions {
   /** 앱이 더하는 형식. 들어 있는 형식보다 먼저 맡는다 */
   formats?: readonly FormatHandler[];
+  /** 문서(.md)를 블록으로 나누는 법. 편집기의 것을 그대로 넘긴다. 없으면 문서도 줄마다 견준다 */
+  readBlocks?: ReadDocumentBlocks;
 }
 
 export interface RestoreResult {
@@ -51,7 +54,7 @@ export interface VersionControl {
 }
 
 export function createVersionControl(storage: CheckpointStorage = createMemoryStorage(), options: VersionControlOptions = {}): VersionControl {
-  const formats = createFormatRegistry([...(options.formats ?? []), ...FORMATS], diffTools);
+  const formats = createFormatRegistry([...(options.formats ?? []), ...formatsOf(options.readBlocks)], diffTools);
   const checkpoints = createCheckpoints(storage, formats, diffTools);
   // 같은 작업 폴더를 저마다 다시 읽지 않게 지문을 함께 쓴다
   const indexes = new WeakMap<WorkspaceHost, WorkspaceIndex>();
@@ -107,6 +110,7 @@ export { resolveConflict, type ConflictAnswer } from './apply/conflicts';
 export { resolveMerge } from './apply/merge';
 export type { ChangeState, ChangeTracker } from './checkpoints/changeTracker';
 export { createMemoryStorage, type Checkpoints, type CreateCheckpointOptions, type ReadContent } from './checkpoints/checkpoints';
+export type * from './contract/document';
 export type * from './contract/format';
 export type * from './contract/types';
 export type { BinaryBody } from './formats/binary/index';

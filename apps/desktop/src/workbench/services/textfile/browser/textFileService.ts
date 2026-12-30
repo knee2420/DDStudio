@@ -3,6 +3,8 @@ import { Debouncer, Sequencer } from '../../../../base/common/async';
 import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, toDisposable } from '../../../../base/common/lifecycle';
 import { isInside } from '../../../../base/common/path';
+import { isMarkdown } from '../../../../editor/common/editorRegistry';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import type { TextChange } from '../../../../editor/common/textModel';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
@@ -88,7 +90,10 @@ class TextFileService extends Disposable implements ITextFileService {
   }
 
   private async open(uri: Uri): Promise<Entry> {
-    const { content, version } = await this.telemetry.flows.within(documentFlow(uri)).measure('files.read', () => this.files.read(uri));
+    const [{ content, version }] = await Promise.all([
+      this.telemetry.flows.within(documentFlow(uri)).measure('files.read', () => this.files.read(uri)),
+      isMarkdown(uri) ? ensureMarkdownEngine() : Promise.resolve(),
+    ]);
     this.telemetry.flows.get(documentFlow(uri))?.set({ chars: content.length });
     const model = new TextFileModel(uri, content, version, (touched) => this.touched(touched));
     const entry: Entry = { model, references: 0, saving: new Debouncer(SAVE_DELAY) };

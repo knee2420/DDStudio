@@ -174,11 +174,16 @@ class RuntimeTask {
     }
     let failure: string | null = null;
     let text = '';
-    let calledAt = Date.now();
+    const startedAt = Date.now();
+    let calledAt = startedAt;
     let firstChunkMs: number | null = null;
+    let turnFirstChunkMs: number | null = null;
     try {
       for await (const event of run.events) {
-        if (event.type === 'text' || event.type === 'thought') firstChunkMs ??= Date.now() - calledAt;
+        if (event.type === 'text' || event.type === 'thought') {
+          firstChunkMs ??= Date.now() - calledAt;
+          turnFirstChunkMs ??= Date.now() - startedAt;
+        }
         if (event.type === 'text') {
           text += event.delta;
           task.say({ kind: 'text', text: event.delta, agentId });
@@ -189,7 +194,11 @@ class RuntimeTask {
           const tokens = { input: event.usage.input, output: event.usage.output, cached: event.usage.cached ?? 0, reasoning: event.usage.reasoning ?? 0 };
           const cost = event.cost ?? costOf(tokens, price);
           this.guard.cost += cost ?? 0;
-          this.use({ agentId, model: event.model ?? model, tokens, cost, durationMs: Date.now() - calledAt, firstChunkMs });
+          const { wholeTurn = false } = event;
+          // 합계를 마지막 단계의 시간과 짝지으면 속도가 틀린다
+          this.use({ agentId, model: event.model ?? model, tokens, cost, wholeTurn, durationMs: Date.now() - (wholeTurn ? startedAt : calledAt), firstChunkMs: wholeTurn ? turnFirstChunkMs : firstChunkMs });
+          calledAt = Date.now();
+          firstChunkMs = null;
         } else if (event.type === 'tool_result') {
           calledAt = Date.now();
           firstChunkMs = null;
@@ -322,7 +331,7 @@ class RuntimeTask {
     return (await compactHistory(turns, { maxHistoryTokens: HISTORY_TOKENS, keepRecentTurns: KEEP_RECENT })).turns;
   }
   private use(use: Partial<Parameters<AgentTask['use']>[0]>): void {
-    this.task.use({ model: this.task.backend.model, tokens: null, cost: null, durationMs: null, firstChunkMs: null, meters: null, context: null, ...use, minutes: this.guard.minutes, rounds: this.guard.rounds });
+    this.task.use({ model: this.task.backend.model, tokens: null, cost: null, durationMs: null, firstChunkMs: null, wholeTurn: false, meters: null, context: null, ...use, minutes: this.guard.minutes, rounds: this.guard.rounds });
   }
 }
 

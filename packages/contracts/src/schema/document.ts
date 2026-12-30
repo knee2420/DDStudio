@@ -66,6 +66,49 @@ export const DocumentContent = z.object({
 });
 export type DocumentContent = z.infer<typeof DocumentContent>;
 
+/** 읽은 문서 원문 (내용 파악 전용 — 블록 래퍼 없이 원문 그대로) */
+export const DocumentText = z.object({
+  /** 문서 */
+  uri: Uri,
+  /** 읽은 사본 */
+  snapshotId: SnapshotId,
+  /** 읽은 때의 버전 */
+  version: Version,
+  /** 문서 원문 (target 지정 시 해당 구간만) */
+  text: z.string(),
+  /** 이어 읽을 자리. 다 읽었으면 없음 */
+  next: z.string().nullable().default(null),
+});
+export type DocumentText = z.infer<typeof DocumentText>;
+
+/** 구조·편집용 블록 요약. 기본값(parentId=null, options={}, inView=true)은 생략한다 */
+export const CompactDocumentBlock = z.object({
+  nodeId: z.string(),
+  type: z.string(),
+  parentId: z.string().optional(),
+  options: z.record(z.string(), z.unknown()).optional(),
+  text: z.string().optional(),
+  inView: z.boolean().optional(),
+});
+export type CompactDocumentBlock = z.infer<typeof CompactDocumentBlock>;
+
+/** 블록 구조 정밀 조회 결과 */
+export const BlockInspection = z.object({
+  /** 문서 */
+  uri: Uri,
+  /** 읽은 사본 */
+  snapshotId: SnapshotId,
+  /** 읽은 때의 버전 */
+  version: Version,
+  /** 문서 전체 블록 수 */
+  totalBlocks: z.number(),
+  /** 조건에 맞는 블록들 */
+  blocks: z.array(CompactDocumentBlock),
+  /** 이어 읽을 자리. 다 읽었으면 없음 */
+  next: z.string().nullable().default(null),
+});
+export type BlockInspection = z.infer<typeof BlockInspection>;
+
 /** 찾은 자리 하나 */
 export const FindHit = z.object({
   /** 번호 */
@@ -91,6 +134,24 @@ export const FindHit = z.object({
 });
 export type FindHit = z.infer<typeof FindHit>;
 
+/** 표 셀 정렬 */
+export const TableCellAlign = z.enum(['left', 'center', 'right']).nullable();
+export type TableCellAlign = z.infer<typeof TableCellAlign>;
+
+/** 표 구조 변경 하나 */
+export const TableChange = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('setCell'), row: z.int().nonnegative(), col: z.int().nonnegative(), content: z.string() }),
+  z.object({ action: z.literal('addRow'), at: z.int().nonnegative().optional(), cells: z.array(z.string()).optional() }),
+  z.object({ action: z.literal('deleteRow'), row: z.int().nonnegative() }),
+  z.object({ action: z.literal('addColumn'), at: z.int().nonnegative().optional(), header: z.string().optional(), cells: z.array(z.string()).optional() }),
+  z.object({ action: z.literal('deleteColumn'), col: z.int().nonnegative() }),
+  z.object({ action: z.literal('mergeCells'), fromRow: z.int().nonnegative(), fromCol: z.int().nonnegative(), toRow: z.int().nonnegative(), toCol: z.int().nonnegative() }),
+  z.object({ action: z.literal('splitCell'), row: z.int().nonnegative(), col: z.int().nonnegative() }),
+  z.object({ action: z.literal('setCellStyle'), row: z.int().nonnegative(), col: z.int().nonnegative(), align: TableCellAlign.optional(), backgroundColor: z.string().nullable().optional() }),
+  z.object({ action: z.literal('setHeader'), headerRows: z.int().nonnegative().optional(), headerCols: z.int().nonnegative().optional() }),
+]);
+export type TableChange = z.infer<typeof TableChange>;
+
 /** 할 일 하나 */
 export const EditOperation = z.discriminatedUnion('op', [
   /** 블록 안의 글만 바꾼다. nth는 그 블록에서 몇 번째인지(1부터) */
@@ -111,8 +172,10 @@ export const EditOperation = z.discriminatedUnion('op', [
     claimId: ClaimId.nullable().default(null),
     markIds: z.array(MarkId).default([]),
   }),
-  /** 문서 속성 */
-  z.object({ op: z.literal('setProperty'), name: z.string().min(1), value: z.string() }),
+  /** 표의 셀·행·열·병합·정렬·배경색·헤더를 구조 단위로 고친다 */
+  z.object({ op: z.literal('editTable'), nodeId: z.string().min(1), changes: z.array(TableChange).min(1) }),
+  /** 문서 속성. value가 null이면 속성을 지운다 */
+  z.object({ op: z.literal('setProperty'), name: z.string().min(1), value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()]) }),
   /** 아웃라인의 완료 표시 */
   z.object({ op: z.literal('setDone'), nodeId: z.string().min(1), done: z.boolean() }),
 ]);

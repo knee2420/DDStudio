@@ -10,6 +10,7 @@ export const math: Contribution = {
       name: 'mathBlock',
       title: '수식 블록',
       kind: 'block',
+      block: { title: '수식', role: 'code' },
       summary: 'LaTeX 수식을 블록으로 표시합니다. 클릭 시 원문 팝업에서 직접 편집합니다.',
       example: '$$\nE = mc^2\n$$',
       alternates: ['$$E = mc^2$$'],

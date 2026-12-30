@@ -5,6 +5,8 @@ export interface SyntaxAttribute {
   /** 정해진 값. 없으면 아무 글이나 */
   values?: readonly string[];
   note?: string;
+  /** 사람이 읽는 글. 본문처럼 찾아 바꿔도 된다. 없으면 이름이나 주소, 크기다 */
+  words?: true;
 }
 
 /**
@@ -57,6 +59,28 @@ export interface BlockRule {
   role?: BlockRole;
 }
 
+/** 표기가 가리키는 것. `by` 속성에 적혀 있다 */
+export interface SyntaxReference {
+  /** 작업 폴더의 문서, 태그, 주소(파일이나 웹) */
+  to: 'document' | 'tag' | 'address';
+  by: string;
+  /** 줄임 표기로 적은 것. `target`(태그면 `tag`)이라는 이름의 묶음이 가리키는 것이다. 문서를 열지 않고 훑을 때 쓴다 */
+  typed?: RegExp;
+}
+
+/**
+ * 표기를 문장 안에서 읽는 법. 찾기, 자리 찾기, 자료 목록, 색인이 모두 이것을 따른다.
+ * 적지 않으면 통째로 하나인 것으로 보아, 안의 글을 바꾸지 않고 화면에 보이는 글에서도 뺀다
+ */
+export interface InlineReading {
+  /** `name`과 다른 이름으로 읽히는 토큰 */
+  tokens?: readonly string[];
+  /** 여러 표기가 한 토큰을 나눠 쓸 때 원문으로 가린다 */
+  pattern?: RegExp;
+  /** 본문의 글로 보이는 속성. 차례대로 이어진다. `raw`면 적힌 글자가 그대로, `inside`면 앞뒤의 기호를 뺀 안쪽이 보인다 */
+  shows?: 'raw' | 'inside' | readonly string[] | ((attributes: Readonly<Record<string, unknown>>) => readonly string[]);
+}
+
 /**
  * 편집기의 저장 표기 약속 하나. 기능이 자기 `contribution.ts`에 적는다.
  * 적힌 것이 편집기와 다르면 `test/markdownSyntax.test.ts`가 실패한다
@@ -76,6 +100,10 @@ export interface MarkdownSyntax {
   alternates?: readonly string[];
   /** 원문에서 읽은 블록의 이름이나 다루는 법이 다를 때 */
   block?: BlockReading;
+  /** 문장 안에서 읽는 법. 안에 블록이 없는 블록도 `shows`를 적는다 */
+  inline?: InlineReading;
+  /** 다른 문서나 태그, 주소를 가리키면 */
+  refers?: SyntaxReference;
   /** 저장은 되지만 다시 열면 다른 블록이 된다. 그 블록의 이름 */
   reopensAs?: string;
   /** 화면 UI 기준 기능별 저장 상태표 */

@@ -11,7 +11,7 @@ export const callout: Contribution = {
       name: 'callout', title: '콜아웃', kind: 'block', block: { holdsBlocks: true },
       summary: '강조 상자 블록입니다. 종류(type), 제목(title), 안쪽 하위 블록까지 모두 저장됩니다.',
       example: ':::callout {type="tip" title="제목"}\n\n내용\n\n:::',
-      attributes: { type: { values: CALLOUT_TYPES }, title: {} },
+      attributes: { type: { values: CALLOUT_TYPES }, title: { words: true } },
       alternates: ['> [!tip] 제목\n> 내용'],
       capabilities: [
         { menu: 'selection', label: '블록 전환 · 인라인 서식 5종 · 링크 · 형광펜 · 마커', status: 'saved', note: '콜아웃 안 본문에 그대로 저장' },

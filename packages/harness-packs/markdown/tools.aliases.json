@@ -1,4 +1,0 @@
-{
-  "md.read": { "target": "markdown.read" },
-  "md.propose": { "target": "markdown.propose_patch" }
-}

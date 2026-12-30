@@ -7,6 +7,12 @@ export interface FoundLink {
   start: number;
   end: number;
 }
+/** 글에 적힌 태그. start와 end는 이름이 적힌 자리다 */
+export interface FoundTag {
+  tag: string;
+  start: number;
+  end: number;
+}
 export interface FoundHeading {
   text: string;
   level: number;
@@ -19,7 +25,8 @@ export interface Extracted {
   /** '#' 없이, 적힌 그대로 */
   tags: readonly string[];
 }
-export type Extractor = (text: string) => Extracted;
+/** 태그의 자리는 줄을 보일 때만 쓰고 담아 두지 않는다 */
+export type Extractor = (text: string) => Extracted & { tagPlaces?: readonly FoundTag[] };
 
 export interface IndexedFile {
   path: string;

@@ -32,6 +32,10 @@ export const StoredHashtag = Node.create({
   renderMarkdown: (node) => (node.attrs?.short ? `#${node.attrs.name}` : stored.renderMarkdown(node)),
 });
 
+/** 글로 적은 태그. 숫자만으로는 되지 않는다 */
+export const TYPED_TAG = String.raw`#(?=[\p{N}_/-]*\p{L})(?<tag>[\p{L}\p{N}_/-]+)`;
+const typedTag = new RegExp(`^${TYPED_TAG}`, 'u');
+
 /** 다른 편집기가 적은 `#태그`. 앞이 빈칸이나 줄의 처음일 때만이다 */
 export const TypedHashtag = Extension.create({
   name: 'typedHashtag',
@@ -41,7 +45,7 @@ export const TypedHashtag = Extension.create({
     start: (src) => src.search(/(?<=^|\s)#(?=[\p{N}_/-]*\p{L})/u),
     tokenize: (src, tokens) => {
       const before = tokens.at(-1)?.raw;
-      const match = before === undefined || /\s$/.test(before) ? /^#(?=[\p{N}_/-]*\p{L})([\p{L}\p{N}_/-]+)/u.exec(src) : null;
+      const match = before === undefined || /\s$/.test(before) ? typedTag.exec(src) : null;
       return match ? { type: 'typedHashtag', raw: match[0], attributes: { name: match[1], short: true } } : undefined;
     },
   },

@@ -1,6 +1,6 @@
 import type { EditOperation, Target, Uri } from 'contracts';
 import { AppError } from '../../platform/ipc/common/appError';
-import { locate, plainOfMarkdown, type TextSpan } from './anchors';
+import { locate, plainOfSource, type TextSpan } from './anchors';
 import { readBlocks, readTextTree } from './documentText';
 import { isOutline } from './editorRegistry';
 
@@ -100,7 +100,7 @@ export function requireOnlyInside(uri: Uri, original: string, before: string, af
 export function requireSameWords(uri: Uri, before: string, after: string): void {
   const words = (text: string) =>
     isOutline(uri)
-      ? readBlocks(uri, text).map((block) => plainOfMarkdown(block.text).text).filter(Boolean).sort().join('\n')
-      : plainOfMarkdown(text.replaceAll(/^\s*:{3,}.*$/gm, '').replaceAll(/\\([^\w\s])/g, '$1')).text;
+      ? readBlocks(uri, text).map((block) => plainOfSource(uri, block.text).text).filter(Boolean).sort().join('\n')
+      : plainOfSource(uri, text).text;
   if (words(before) !== words(after)) throw new AppError('invalid', '모양만 바꾸기로 했는데 글이 달라집니다', { hint: '글도 고치려면 mode를 text로 하세요' });
 }

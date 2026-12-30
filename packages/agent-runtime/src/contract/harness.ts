@@ -25,8 +25,10 @@ export type ToolRiskLevel = 'read' | 'ui' | 'stage' | 'write';
 
 export interface PackToolSpec {
   readonly name: string;
+  readonly title?: string;
   readonly description: string;
-  readonly risk: ToolRiskLevel;
+  readonly operations?: readonly string[];
+  readonly risk?: ToolRiskLevel;
   readonly execution?: 'client' | 'server';
   readonly parameters?: Readonly<Record<string, unknown>>;
 }

@@ -1,6 +1,8 @@
 import type { Anchor, Uri } from 'contracts';
+import { parseInline } from 'editor-outline';
 import { readTextTree, splitText } from './documentText';
-import { isOutline } from './editorRegistry';
+import { isMarkdown, isOutline } from './editorRegistry';
+import { requireMarkdownEngine } from './markdownEngine';
 
 export interface TextSpan {
   start: number;
@@ -16,49 +18,25 @@ export interface PlainText {
 
 const DROPPED = /[\s\u200b\ufeff*_`~#>|\\[\]()!:=^@-]/;
 
-/** 파일의 글에서. 링크 주소처럼 화면에 보이지 않는 것도 뺀다 */
-export function plainOfMarkdown(text: string): PlainText {
-  const hidden = /\]\([^()\s]*(?:\([^()]*\)[^()\s]*)*(?:\s+"[^"]*")?\)|\[\^[^\]]+\]|<[^>\n]+>|^\s*\d+[.)]\s/gm;
-  const skip: TextSpan[] = [];
-  for (const match of text.matchAll(hidden)) skip.push({ start: match.index, end: match.index + match[0].length });
-  // `[wikilink target="문서" heading="제목" label="보일 글"]`은 화면에 보이는 값만 남긴다
-  for (const match of text.matchAll(/\[(?:wikilink|mention|tag|date)\s[^\]\n]*\]/g)) {
-    const values = new Map([...match[0].matchAll(/(\w+)="([^"]*)"/g)].map((found) => [found[1]!, { start: match.index + found.index + found[1]!.length + 2, end: match.index + found.index + found[0].length - 1 }]));
-    const shown = values.has('label') ? ['label'] : ['target', 'heading', 'name', 'date', 'time', 'id'];
-    let from = match.index;
-    for (const name of shown) {
-      const value = values.get(name);
-      if (!value) continue;
-      skip.push({ start: from, end: value.start });
-      from = value.end;
-    }
-    skip.push({ start: from, end: match.index + match[0].length });
-  }
-  // `[[문서|보일 글]]`과 `![[넣은 것]]`
-  for (const match of text.matchAll(/(!?)\[\[([^[\]\n]+)\]\]/g)) {
-    const label = match[2]!.indexOf('|');
-    if (match[1]) skip.push({ start: match.index, end: match.index + match[0].length });
-    else if (label >= 0) skip.push({ start: match.index, end: match.index + 2 + label + 1 });
-  }
-  for (const match of text.matchAll(/^>\s*\[!\w+\][+-]?.*$/gm)) skip.push({ start: match.index, end: match.index + match[0].length });
-  skip.sort((a, b) => a.start - b.start);
-  let next = 0;
-  return keep(text, (index) => {
-    while (skip[next] && skip[next]!.end <= index) next += 1;
-    return !(skip[next] && skip[next]!.start <= index);
-  });
+/** 파일의 글에서. 화면에 보이는 것만 남긴다. 무엇이 보이는지는 그 문서의 편집기가 안다 */
+export function plainOfSource(uri: Uri, text: string): PlainText {
+  if (isMarkdown(uri)) return plainOfPieces(requireMarkdownEngine().readNotations(text).shown);
+  if (isOutline(uri)) return plainOfPieces(parseInline(text));
+  return plainOf(text);
 }
 /** 화면의 글에서 */
-export const plainOf = (text: string): PlainText => keep(text, () => true);
+export const plainOf = (text: string): PlainText => plainOfPieces([{ start: 0, text }]);
 
-function keep(text: string, shown: (index: number) => boolean): PlainText {
+function plainOfPieces(pieces: readonly { start: number; text: string }[]): PlainText {
   let kept = '';
   const at: number[] = [];
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index]!;
-    if (DROPPED.test(char) || !shown(index)) continue;
-    kept += char;
-    at.push(index);
+  for (const { start, text } of pieces) {
+    for (let index = 0; index < text.length; index += 1) {
+      const char = text[index]!;
+      if (DROPPED.test(char)) continue;
+      kept += char;
+      at.push(start + index);
+    }
   }
   return { text: kept, at };
 }
@@ -86,15 +64,23 @@ export const countBefore = (text: string, wanted: string, before: number): numbe
   return count;
 };
 
+interface Quote {
+  exact: string;
+  prefix?: string;
+  suffix?: string;
+}
 /** 앞뒤 글까지 견주어 인용한 자리를 찾는다. 글자 그대로 없으면 표기를 빼고 찾는다 */
-export function findQuote(text: string, { exact, prefix = '', suffix = '' }: { exact: string; prefix?: string; suffix?: string }): TextSpan | null {
+export function findQuote(uri: Uri, text: string, quote: Quote): TextSpan | null {
+  return findExactQuote(text, quote) ?? findPlain(plainOfSource(uri, text), plainOf(quote.exact).text);
+}
+/** 글자 그대로 있는 것만 */
+export function findExactQuote(text: string, { exact, prefix = '', suffix = '' }: Quote): TextSpan | null {
   let best: { start: number; score: number } | null = null;
   for (let at = text.indexOf(exact); at >= 0; at = text.indexOf(exact, at + 1)) {
     const score = common(text.slice(0, at), prefix, true) + common(text.slice(at + exact.length), suffix, false);
     if (!best || score > best.score) best = { start: at, score };
   }
-  if (best) return { start: best.start, end: best.start + exact.length };
-  return findPlain(plainOfMarkdown(text), plainOf(exact).text);
+  return best && { start: best.start, end: best.start + exact.length };
 }
 function common(text: string, wanted: string, fromEnd: boolean): number {
   let count = 0;
@@ -108,7 +94,7 @@ export function locate(uri: Uri, text: string, anchor: Anchor): TextSpan | null 
     case 'text':
       return anchor.end <= text.length ? { start: anchor.start, end: anchor.end } : null;
     case 'quote':
-      return findQuote(text, anchor);
+      return findQuote(uri, text, anchor);
     case 'node': {
       const block = readTextTree(uri, text).find(({ nodeId }) => nodeId === anchor.nodeId);
       if (!block) return null;

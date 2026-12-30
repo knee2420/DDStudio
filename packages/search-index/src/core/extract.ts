@@ -1,4 +1,4 @@
-import type { Extracted, Extractor, FoundHeading, FoundLink } from '../contract/types';
+import type { Extractor, FoundHeading, FoundLink, FoundTag } from '../contract/types';
 
 /** `target`이라는 이름의 묶음이 있어야 한다 */
 export const WIKI_LINK = /\[\[(?<target>[^\]|#\n]+)/g;
@@ -9,7 +9,7 @@ export const MARKDOWN_LINK_IN_BRACKETS = /\]\(<(?<target>[^<>#\n]+)/g;
 const WEB = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 const CODE = /^[ \t]*(`{3,}|~{3,})[\s\S]*?(?:^[ \t]*\1|(?![\s\S]))|`[^`\n]+`/gm;
 const HEADING = /^(#{1,6})[ \t]+(.+?)[ \t]*#*$/gm;
-const TAG = /(?<=^|\s)#([\p{L}\p{N}_/-]*[\p{L}_/-][\p{L}\p{N}_/-]*)/gmu;
+const TAG = /(?<=^|\s)#(?<tag>[\p{L}\p{N}_/-]*[\p{L}_/-][\p{L}\p{N}_/-]*)/gmu;
 const PROPERTIES = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const TAG_PROPERTY = /^tags?:[ \t]*(.*)((?:\r?\n[ \t]*-[ \t]+.*)*)/m;
 
@@ -28,13 +28,15 @@ export interface TextExtractorOptions {
   links: readonly RegExp[];
   /** 마크다운의 제목, 태그, 코드 칸을 안다 */
   markdown: boolean;
-  /** 마크다운이 아닌 글의 태그. `tag`라는 이름의 묶음이 있어야 한다 */
-  tags?: RegExp;
+  /** 태그. `tag`라는 이름의 묶음이 있어야 한다. 마크다운이면 적지 않아도 `#태그`를 안다 */
+  tags?: RegExp | readonly RegExp[];
 }
 
-export function createTextExtractor({ links: patterns, markdown, tags: tagPattern }: TextExtractorOptions): Extractor {
-  const linkPatterns = patterns.map((pattern) => new RegExp(pattern.source, [...new Set(`${pattern.flags}gd`)].join('')));
-  return (text): Extracted => {
+export function createTextExtractor({ links: patterns, markdown, tags: tagPatterns = markdown ? [TAG] : [] }: TextExtractorOptions): Extractor {
+  const withPlaces = (pattern: RegExp) => new RegExp(pattern.source, [...new Set(`${pattern.flags}gd`)].join(''));
+  const linkPatterns = patterns.map(withPlaces);
+  const tagSources = [tagPatterns].flat().map(withPlaces);
+  return (text) => {
     // 코드에 적힌 [[ ]]와 #은 링크도 태그도 아니다
     const prose = markdown ? text.replace(CODE, blank) : text;
     const links: FoundLink[] = [];
@@ -47,10 +49,11 @@ export function createTextExtractor({ links: patterns, markdown, tags: tagPatter
     }
     links.sort((a, b) => a.start - b.start);
     const headings: FoundHeading[] = markdown ? [...prose.matchAll(HEADING)].map((match) => ({ level: match[1]!.length, text: match[2]!, start: match.index })) : [];
-    const tags = markdown
-      ? [...new Set([...propertyTags(text), ...[...prose.matchAll(TAG)].map((match) => match[1]!)])] 
-      : [...new Set(tagPattern ? [...text.matchAll(tagPattern)].map((match) => match.groups!['tag']!) : [])];
-    return { links, headings, tags };
+    const tagPlaces: FoundTag[] = tagSources
+      .flatMap((pattern) => [...prose.matchAll(pattern)].map((match) => ({ tag: match.groups!['tag']!, start: match.indices!.groups!['tag']![0], end: match.indices!.groups!['tag']![1] })))
+      .sort((a, b) => a.start - b.start);
+    const tags = [...new Set([...(markdown ? propertyTags(text) : []), ...tagPlaces.map(({ tag }) => tag)])];
+    return { links, headings, tags, tagPlaces };
   };
 }
 

@@ -4,6 +4,7 @@ import { createSearchIndex, rewriteLinks, type IndexFiles, type IndexRecord, typ
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle';
 import { createLinkResolver } from '../../../../editor/common/linkResolver';
+import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { EXTRACTOR_VERSION, extractorFor, toReadable } from '../../../../editor/common/textExtractors';
 import { IFileHostService } from '../../../../platform/files/node/fileService';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
@@ -107,7 +108,10 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
         store.close();
       }),
     );
-    this.telemetry.measure('index.open', () => index.open()).catch(report);
+    // 문서의 표기는 편집기가 안다. 불러오는 사이에 폴더를 닫았으면 열지 않는다
+    ensureMarkdownEngine()
+      .then(() => (this.index === index ? this.telemetry.measure('index.open', () => index.open()) : undefined))
+      .catch(report);
   }
 
   rebuild(): void {

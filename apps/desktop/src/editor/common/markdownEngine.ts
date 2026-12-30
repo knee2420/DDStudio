@@ -3,8 +3,10 @@ import type {
   Contribution,
   InsertFootnoteMarkdownOptions,
   MarkdownBlock,
+  MarkdownReading,
   MarkdownSyntax,
   PropertyValue,
+  SyntaxReference,
   TableChange,
 } from 'editor-blocknote';
 import { toDisposable, type IDisposable } from '../../base/common/lifecycle';
@@ -16,6 +18,10 @@ export interface MarkdownEngine {
   readonly blockRules: ReadonlyMap<string, BlockRule>;
   readonly knownNotations: { readonly containers: readonly string[]; readonly tags: readonly string[] };
   readBlocks(markdown: string): MarkdownBlock[];
+  /** 화면에 보이는 글과, 글이 아닌 표기(태그, 링크, 수식)의 자리 */
+  readNotations(markdown: string): MarkdownReading;
+  /** 문서나 태그를 가리키는 표기를 문서를 열지 않고 훑는 규칙 */
+  referencePatterns(to: SyntaxReference['to']): readonly RegExp[];
   insertFootnote(markdown: string, options: Omit<InsertFootnoteMarkdownOptions, 'extensions'>): string;
   editTable(tableMarkdown: string, changes: readonly TableChange[]): string;
   writeFrontmatter(markdown: string, changes: Record<string, PropertyValue | undefined>): string;
@@ -27,6 +33,8 @@ export interface MarkdownEngineModule {
   extractKnownNotations: (all: readonly MarkdownSyntax[]) => { containers: readonly string[]; tags: readonly string[] };
   documentBlockRules: (extensions: readonly Contribution[]) => ReadonlyMap<string, BlockRule>;
   readDocumentBlocks: (markdown: string, extensions?: readonly Contribution[]) => MarkdownBlock[];
+  readDocumentNotations: (markdown: string, extensions?: readonly Contribution[], blocks?: readonly MarkdownBlock[]) => MarkdownReading;
+  referencePatterns: (all: readonly MarkdownSyntax[], to: SyntaxReference['to']) => RegExp[];
   insertFootnoteInMarkdown: (markdown: string, options: InsertFootnoteMarkdownOptions) => string;
   editTableInMarkdown: (tableMarkdown: string, changes: readonly TableChange[], extensions?: readonly Contribution[]) => string;
   writeFrontmatter: (markdown: string, changes: Record<string, PropertyValue | undefined>) => string;
@@ -34,7 +42,7 @@ export interface MarkdownEngineModule {
 
 /** 엔진을 한 번 부른 것. 글은 넘기지 않고 크기만 알린다 */
 export interface EngineCall {
-  operation: 'read' | 'footnote' | 'table' | 'properties';
+  operation: 'read' | 'notations' | 'footnote' | 'table' | 'properties';
   durationMs: number;
   /** 받은 글자 수 */
   chars: number;
@@ -71,11 +79,26 @@ let loading: Promise<MarkdownEngine> | null = null;
 export function createMarkdownEngineFromModule(mod: MarkdownEngineModule): MarkdownEngine {
   const extensions = mod.contribExtensions();
   const knownNotations = mod.extractKnownNotations(mod.markdownSyntax);
+  const readBlocks = (markdown: string) => timed('read', markdown.length, () => mod.readDocumentBlocks(markdown, extensions), (blocks) => blocks.length);
+  // 화면은 같은 글의 블록과 표기를 잇달아 묻는다
+  let last: { markdown: string; blocks: MarkdownBlock[] } | null = null;
+  let reading: { markdown: string; result: MarkdownReading } | null = null;
   return {
     syntax: mod.markdownSyntax,
     blockRules: mod.documentBlockRules(extensions),
     knownNotations,
-    readBlocks: (markdown) => timed('read', markdown.length, () => mod.readDocumentBlocks(markdown, extensions), (blocks) => blocks.length),
+    readBlocks(markdown) {
+      if (last?.markdown !== markdown) last = { markdown, blocks: readBlocks(markdown) };
+      return last.blocks;
+    },
+    readNotations(markdown) {
+      if (reading?.markdown !== markdown) {
+        const blocks = last?.markdown === markdown ? last.blocks : undefined;
+        reading = { markdown, result: timed('notations', markdown.length, () => mod.readDocumentNotations(markdown, extensions, blocks)) };
+      }
+      return reading.result;
+    },
+    referencePatterns: (to) => mod.referencePatterns(mod.markdownSyntax, to),
     insertFootnote: (markdown, options) => timed('footnote', markdown.length, () => mod.insertFootnoteInMarkdown(markdown, { ...options, extensions })),
     editTable: (tableMarkdown, changes) => timed('table', tableMarkdown.length, () => mod.editTableInMarkdown(tableMarkdown, changes, extensions)),
     writeFrontmatter: (markdown, changes) => timed('properties', markdown.length, () => mod.writeFrontmatter(markdown, changes)),

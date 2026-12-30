@@ -5,6 +5,7 @@ import { createLocalLightProvider } from 'filesystem/node';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Emitter } from '../../src/base/common/event';
 import { createLinkResolver } from '../../src/editor/common/linkResolver';
+import { rewriteLinks } from 'search-index';
 import { extractorFor, toReadable } from '../../src/editor/common/textExtractors';
 import { FileHostService } from '../../src/platform/files/node/fileService';
 import type { HostWorkspace, IWorkspaceHostService } from '../../src/platform/workspaces/common/workspaces';
@@ -40,7 +41,8 @@ describe('링크가 가리키는 파일', () => {
 
 it('앱의 문법과 아웃라인에서도 뽑는다', () => {
   const targets = (uri: string, text: string) => extractorFor(uri)!(text).links.map(({ target }) => target);
-  expect(targets('가.md', '[wikilink target="폴더/나"] ![[그림.png]] [documentEmbed target="다.md#제목"]')).toEqual(['폴더/나', '그림.png', '다.md']);
+  expect(targets('가.md', '[wikilink target="폴더/나"] ![[그림.png]] \n\n:::documentEmbed {target="다.md" heading="제목"} :::\n\n:::syncedBlock {target="라" block="s1"} :::\n\n[[#제목]] `[[코드]]`')).toEqual(['폴더/나', '그림.png', '다.md', '라']);
+  expect(extractorFor('가.md')!('[tag name="여행/일본"] #봄 [tag name="봄"] 글#아님 `#코드`').tags.toSorted()).toEqual(['봄', '여행/일본']);
   const outline = JSON.stringify({ title: '일', rootNodes: [{ id: 'a', text: '[[가]] 보기 #급함', color: '#ff00aa', file: { target: '그림/표.png' }, children: [] }] }, null, 2);
   expect(targets('일.outline', outline)).toEqual(['가', '그림/표.png']);
   expect(extractorFor('일.outline')!(outline).tags).toEqual(['급함']);
@@ -49,6 +51,11 @@ it('앱의 문법과 아웃라인에서도 뽑는다', () => {
   expect(toReadable('일.outline', { line: 5, text: line, ranges: [[at, at + 1]] })).toEqual({ line: 5, text: '[[가]] 보기 #급함', ranges: [[2, 3]] });
   expect(extractorFor('그림.png')).toBeNull();
   expect(targets('글.md', ':::video {src="폴더/내 영상 #1.mp4"} :::\n\n:::audio {title="a } b" src="소리.mp3" controls} :::\n\n:::pdf {src="보고서.pdf" page="3"} :::\n\n:::video {src="https://a.b/c.mp4"} :::')).toEqual(['폴더/내 영상 #1.mp4', '소리.mp3', '보고서.pdf']);
+});
+
+it('문서를 옮기면 저장 표기의 링크도 고친다', () => {
+  const text = '[[가]] [wikilink target="가" label="가"] `[[가]]`\n\n:::documentEmbed {target="가"} :::\n';
+  expect(rewriteLinks(text, extractorFor('글.md')!, new Map([['가', '나']]))).toEqual({ text: '[[나]] [wikilink target="나" label="가"] `[[가]]`\n\n:::documentEmbed {target="나"} :::\n', count: 3 });
 });
 
 const cleanups: (() => Promise<void> | void)[] = [];
@@ -99,6 +106,12 @@ describe('작업 폴더의 색인', () => {
     write('나.md', '새 계획 [[가]]');
     await vi.waitFor(async () => expect((await service.current.backlinks('가.md')).map(({ path }) => path)).toEqual(['나.md']), 5000);
     expect(await find('새 계획')).toEqual(['나.md']);
+  });
+  it('편집기에서 만든 태그도 태그로 찾고, 그 줄을 보인다', async () => {
+    const { service } = await startIndex({ '가.md': '첫 줄\n\n둘째 [tag name="여행"] 글', '나.md': '#여행/일본 간다', '다.md': '여행 #봄' });
+    const { groups } = await service.current.query({ text: 'tag:여행', matchCase: false, limit: 100 });
+    expect(groups.map(({ path, matches }) => [path, ...matches.map(({ line, text, ranges }) => [line, ...ranges.map(([from, to]) => text.slice(from, to))])])).toEqual([['가.md', [3, '여행']], ['나.md', [1, '#여행']]]);
+    expect(await service.current.tags()).toEqual(expect.arrayContaining([{ tag: '여행', count: 1 }, { tag: '여행/일본', count: 1 }, { tag: '봄', count: 1 }]));
   });
   it('폴더마다 따로 담고, 바꾸면 그 폴더의 것만 본다', async () => {
     const { service, storage, find, switchTo } = await startIndex({ '가.md': '하나의 글' });

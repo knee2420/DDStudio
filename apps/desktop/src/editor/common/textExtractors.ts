@@ -2,6 +2,7 @@ import type { Uri } from 'contracts';
 import { createTextExtractor, MARKDOWN_LINK, MARKDOWN_LINK_IN_BRACKETS, plainTextExtractor, WIKI_LINK, type Extractor, type LineMatch } from 'search-index';
 import { extensionOf } from '../../base/common/path';
 import { isTextFile } from '../../platform/files/common/files';
+import { requireMarkdownEngine, type MarkdownEngine } from './markdownEngine';
 
 interface TextExtractor {
   extensions: readonly string[];
@@ -16,7 +17,7 @@ export function registerTextExtractor(extractor: TextExtractor): void {
   for (const extension of extractor.extensions) extractors.set(extension, extractor);
 }
 /** 뽑는 법을 바꾸면 올린다. 모든 작업 폴더를 다시 색인한다 */
-export const EXTRACTOR_VERSION = '2';
+export const EXTRACTOR_VERSION = '3';
 
 /** 글이 든 파일이 아니면 null */
 export const extractorFor = (uri: Uri): Extractor | null => extractors.get(extensionOf(uri))?.extract ?? (isTextFile(uri) ? plainTextExtractor : null);
@@ -29,20 +30,24 @@ export function toReadable<T extends LineMatch>(uri: Uri, match: T): T {
   return ranges.length > 0 ? { ...match, text: match.text.slice(from, to), ranges } : match;
 }
 
-const LINKS = [WIKI_LINK, MARKDOWN_LINK, MARKDOWN_LINK_IN_BRACKETS];
-/** `:::video {src="영상.mp4"} :::` */
-const MEDIA_BLOCK = /:::(?:video|audio|pdf)[ \t]*\{(?:"[^"\n]*"|[^"}\n])*?\bsrc="(?<target>[^"\n]+)/;
-registerTextExtractor({
-  extensions: ['md', 'markdown'],
-  // 문서 이름표, 끼워 넣은 문서, 함께 쓰는 블록. 그다음은 영상, 소리, PDF 블록
-  extract: createTextExtractor({ links: [...LINKS, /(?:wikilink|documentEmbed|syncedBlock)[^\]\n]*?target="(?<target>[^"#]+)/, MEDIA_BLOCK], markdown: true }),
-});
+/** 표준 Markdown의 링크 */
+const LINKS = [MARKDOWN_LINK, MARKDOWN_LINK_IN_BRACKETS];
+/** 문서(.md)의 표기는 편집기의 약속에서 받는다. 편집기를 불러온 뒤에 처음 쓸 때 만든다. 많은 파일을 훑으므로 문서로 읽지는 않는다 */
+let markdown: { engine: MarkdownEngine; extract: Extractor } | null = null;
+const extractMarkdown: Extractor = (text) => {
+  const engine = requireMarkdownEngine();
+  if (markdown?.engine !== engine) {
+    markdown = { engine, extract: createTextExtractor({ links: [...LINKS, ...engine.referencePatterns('document'), ...engine.referencePatterns('address')], tags: engine.referencePatterns('tag'), markdown: true }) };
+  }
+  return markdown.extract(text);
+};
+registerTextExtractor({ extensions: ['md', 'markdown'], extract: extractMarkdown });
 /** 불릿의 글과 메모가 한 줄에 하나씩 있다 */
 const OUTLINE_LINE = /^(\s*"(?:text|note|title)":\s*")(.*?)"?,?\s*$/;
 registerTextExtractor({
   extensions: ['outline'],
   extract: createTextExtractor({
-    links: [...LINKS, /"target":\s*"(?<target>[^"#]+)/],
+    links: [WIKI_LINK, ...LINKS, /"target":\s*"(?<target>[^"#]+)/],
     markdown: false,
     tags: /(?<=\s|\\n|"(?:text|note)":\s*")#(?<tag>[\p{L}\p{N}_/-]*[\p{L}_/-][\p{L}\p{N}_/-]*)/gu,
   }),

@@ -7,7 +7,7 @@
 export type HarnessPackFiles = Readonly<Record<string, string>>;
 export type HarnessPackBundle = Readonly<Record<string, HarnessPackFiles>>;
 
-const RAW_FILES = import.meta.glob<string>('../{core,authoring,markdown,outline,resource,desktop}/**/*.{json,md}', {
+const RAW_FILES = import.meta.glob<string>('../{core,authoring,blocknote-markdown,outline,resource,desktop}/**/*.{json,md}', {
   eager: true,
   query: '?raw',
   import: 'default',

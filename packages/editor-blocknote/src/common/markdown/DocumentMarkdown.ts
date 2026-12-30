@@ -32,4 +32,12 @@ export class DocumentMarkdown {
   split(markdown: string) {
     return this.manager.instance.lexer(markdown);
   }
+
+  /** 문장 하나를 토큰으로 나눈다. links는 문서에 적힌 링크 정의(`[이름]: 주소`)다 */
+  splitInline(text: string, links: Record<string, { href: string; title: string }> = {}) {
+    const { instance } = this.manager;
+    const lexer = new instance.Lexer(instance.defaults);
+    lexer.tokens.links = links;
+    return lexer.inlineTokens(text);
+  }
 }

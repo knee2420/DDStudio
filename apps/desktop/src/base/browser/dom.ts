@@ -19,8 +19,11 @@ export interface ElementText {
   offsetOf(node: Node, offset: number): number;
 }
 
-/** 글을 보고 그려 넣은 것. 문서의 글이 아니다 */
-const DRAWN = '.dd-rendered, .dd-app-embed, .dd-document-embed, .dd-callout-head';
+/**
+ * 화면이 그려 넣은 것. 문서의 글이 아니다. 목차에는 제목이 한 번 더 나오고, 다른 문서의 글도 함께 보인다.
+ * 빠뜨리면 마킹의 자리가 어긋난다. `test/e2e/shownText.test.ts`가 모든 표기에서 견준다
+ */
+export const DRAWN = ['.dd-rendered', '.dd-app-embed', '.dd-document-embed', '.dd-callout-head', '.dd-controls', '.dd-media', '.dd-synced-block', '.dd-footnote-reference', '.katex', '.bn-code-block-source-popup-ok-button-wrapper', '[data-content-type="codeBlock"] select'].join(', ');
 
 export function readElementText(root: Element): ElementText {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ALL, (node) => (node instanceof Text ? NodeFilter.FILTER_ACCEPT : node instanceof Element && node.matches(DRAWN) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));

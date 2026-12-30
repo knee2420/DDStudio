@@ -1,5 +1,6 @@
 import { DocumentSource, type Citation, type CommentMaterial, type CitationId, type DocumentSourceId, type Uri } from 'contracts';
 import type { IObservable } from '../../../../base/common/observable';
+import { readNotations } from '../../../../editor/common/documentNotations';
 import { readBlocks } from '../../../../editor/common/documentText';
 import { isOutline } from '../../../../editor/common/editorRegistry';
 import { defineCommand } from '../../../../platform/commands/common/commands';
@@ -40,9 +41,8 @@ export interface LibraryEntry {
   uses: LibraryUse[];
 }
 
-const LINK = /!?\[\[([^\]|#\n]+)(#[^\]|\n]+)?(?:\|([^\]\n]+))?\]\]/g;
-const CITATION = /\[([^\]\n]+)\]\(#cite-([\w-]+)[^)]*\)/g;
-const WEB = /(?<!!)\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g;
+/** 앱이 링크의 주소에 적는 인용 (citations) */
+const CITATION = /^#cite-([\w-]+)/;
 
 /** 담아 둔 것과 본문에 적힌 것을 한 목록으로 */
 export function readLibrary(uri: Uri, text: string, kept: readonly DocumentSource[], find: { citation(id: CitationId): Citation | undefined; file(target: string): Uri }): LibraryEntry[] {
@@ -56,23 +56,22 @@ export function readLibrary(uri: Uri, text: string, kept: readonly DocumentSourc
     }
     entry.uses.push(place);
   };
-  for (const match of text.matchAll(CITATION)) {
-    const [, label = '', id = ''] = match;
-    const start = match.index + 1;
-    use((source) => source.citationId === id, () => ({ kind: 'citation', citationId: id, title: find.citation(id)?.title ?? label, excerpt: find.citation(id)?.abstract.slice(0, 280) ?? '' }), { start, end: start + label.length, text: label });
-  }
-  for (const match of text.matchAll(LINK)) {
-    const target = match[1]!.trim();
-    const file = find.file(target);
-    if (file === uri) continue;
-    const label = match[3] ?? target;
-    const start = match.index + match[0].indexOf(label);
-    use((source) => source.kind === 'file' && source.fileUri === file, () => ({ kind: 'file', fileUri: file, title: nameOf(file) }), { start, end: start + label.length, text: label });
-  }
-  for (const match of text.matchAll(WEB)) {
-    const [, label = '', url = ''] = match;
-    const start = match.index + 1;
-    use((source) => source.url === url, () => ({ kind: 'web', url, title: label }), { start, end: start + label.length, text: label });
+  for (const { name, words, label: seen, refers } of readNotations(uri, text)) {
+    if (!refers) continue;
+    const { to, value } = refers;
+    // 화면에 보이는 글이 쓰인 자리다. 그림처럼 없으면 적힌 이름
+    const shown = seen ?? words[0] ?? { start: refers.start, end: refers.end };
+    const label = text.slice(shown.start, shown.end);
+    const place = { ...shown, text: label };
+    if (to === 'document') {
+      const file = find.file(value.trim());
+      if (file !== uri) use((source) => source.kind === 'file' && source.fileUri === file, () => ({ kind: 'file', fileUri: file, title: nameOf(file) }), place);
+      continue;
+    }
+    if (to !== 'address') continue;
+    const id = CITATION.exec(value)?.[1];
+    if (id !== undefined) use((source) => source.citationId === id, () => ({ kind: 'citation', citationId: id, title: find.citation(id)?.title ?? label, excerpt: find.citation(id)?.abstract.slice(0, 280) ?? '' }), place);
+    else if (name !== 'inlineImage' && words.length > 0 && /^https?:\/\//.test(value)) use((source) => source.url === value, () => ({ kind: 'web', url: value, title: label }), place);
   }
   // 따온 글은 본문에 그대로 적혔을 때
   for (const entry of entries) {

@@ -27,6 +27,7 @@ export const syncedBlock: Contribution = {
       summary: '다른 문서의 동기화 원본(#번호)을 불러와 같은 자리에서 함께 수정합니다.',
       example: ':::syncedBlock {target="문서" block="s1"} :::',
       attributes: { target: { required: true }, block: { required: true, note: '원본의 번호' } },
+      refers: { to: 'document', by: 'target' },
       capabilities: [
         { menu: 'selection', label: '별도 선택 툴바 없음', status: 'saved', note: '원본 문서의 내용을 실시간 동기화해 표시' },
         { menu: 'block', label: '복제 · 삭제 · 마커 달기', status: 'saved', note: '동기화 블록 단위 조작 반영' },

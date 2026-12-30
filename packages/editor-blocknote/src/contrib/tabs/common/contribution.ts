@@ -29,7 +29,7 @@ export const tabs: Contribution = {
       block: { holdsBlocks: true },
       summary: '탭 묶음 안의 개별 탭입니다. 탭 헤더에서 제목을 바꿀 수 있습니다.',
       example: TABS,
-      attributes: { title: {} },
+      attributes: { title: { words: true } },
       capabilities: [
         { menu: 'selection', label: '안쪽 블록 툴바 사용', status: 'saved', note: '탭 내부 블록의 SelectionMenu가 뜸' },
         { menu: 'block', label: '탭 추가 · 삭제 · 제목 수정', prop: 'title', markdown: 'title="첫째"', status: 'saved', note: '탭 바에서 바꾼 제목과 순서가 그대로 저장' },

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "document.describe",
+    "title": "문서 안내서",
+    "description": "지원 블록·표기·속성 계약 조회"
+  },
+  {
+    "name": "document.read",
+    "title": "문서 읽기",
+    "description": "Markdown 원문 읽기 및 snapshotId 확보"
+  },
+  {
+    "name": "document.inspectBlocks",
+    "title": "블록 구조 살펴보기",
+    "description": "필터 기반 블록 구조(nodeId·type·parentId) 조회"
+  },
+  {
+    "name": "document.find",
+    "title": "문서에서 모두 찾기",
+    "description": "패턴 일괄 검색·조사 맞춤·미지원 표기 검사"
+  },
+  {
+    "name": "document.applyBlocks",
+    "title": "블록으로 고치기",
+    "description": "블록 단위 원자적 편집을 승인 큐에 제출",
+    "operations": [
+      "replaceText",
+      "insert",
+      "replace",
+      "move",
+      "delete",
+      "addFootnote",
+      "editTable",
+      "setProperty"
+    ]
+  },
+  {
+    "name": "document.capture",
+    "title": "고친 모습 찍기",
+    "description": "렌더링된 변경 구간 스크린샷 확인"
+  },
+  {
+    "name": "document.mark",
+    "title": "문서와 원문 위에 짚기",
+    "description": "원문 수정 없이 화면 위에 근거·대상 표시"
+  }
+]

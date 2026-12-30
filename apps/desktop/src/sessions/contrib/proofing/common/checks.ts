@@ -2,7 +2,7 @@ import { Anchor, Uri } from 'contracts';
 import { z } from 'zod';
 import { Emitter } from '../../../../base/common/event';
 import { hashText } from '../../../../base/common/ids';
-import { findQuote, quoteAt } from '../../../../editor/common/anchors';
+import { findExactQuote, quoteAt } from '../../../../editor/common/anchors';
 import { splitText } from '../../../../editor/common/documentText';
 import { defineCommand } from '../../../../platform/commands/common/commands';
 import type { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation';
@@ -139,7 +139,7 @@ export function readFindings(answer: string, blocks: readonly ProofBlock[], text
 /** 찾은 글이 지금도 문서에 그대로 있는 자리. 고쳐졌으면 null */
 export function placeOf(text: string, { anchor, quote }: Finding): { start: number; end: number } | null {
   if (anchor.kind !== 'quote') return null;
-  const span = findQuote(text, anchor);
+  const span = findExactQuote(text, anchor);
   return span && text.slice(span.start, span.end) === quote ? span : null;
 }
 /** 다시 살필 때 이어 갈 것. 그대로인 문단의 것과, 넘긴 것 */

@@ -67,9 +67,9 @@ it('문서 열기: 파일 읽기와 편집기 안쪽까지 이어지고, 글자�
 
 it('에이전트가 문서를 고치면 도구, 문서 엔진, 화면에 그리기까지 한 흐름이다', { timeout: 40_000 }, async () => {
   const run = await runScript(app.page, [
-    'document.read {"uri":"둘째.md"}',
+    'document.inspectBlocks {"uri":"둘째.md"}',
     'document.applyBlocks {"uri":"둘째.md","snapshotId":"${1.content.snapshotId}","batchId":"b1","reason":"비밀 까닭","operations":[{"op":"setProperty","name":"비밀 속성","value":"아무도"},{"op":"insert","after":"${1.content.blocks.0.nodeId}","content":"| 아무도 | 값 |\\n| --- | --- |\\n| 하나 | 1 |"}]}',
-    'document.read {"uri":"둘째.md"}',
+    'document.inspectBlocks {"uri":"둘째.md"}',
     'document.applyBlocks {"uri":"둘째.md","snapshotId":"${3.content.snapshotId}","batchId":"b2","reason":"표","operations":[{"op":"editTable","nodeId":"${3.content.blocks.2.nodeId}","changes":[{"action":"addRow"},{"action":"addRow"}]}]}',
   ]);
   expect((await run.end()).activities.map(({ status, reason }) => [status, reason])).toEqual(Array.from({ length: 4 }, () => ['done', null]));

@@ -26,7 +26,7 @@ function HarnessPacksGatesPage({ log }: { log: (message: string) => void }) {
   const allFiles = loader.listFiles();
   const composedPrompt = loader.compose(composeRecipe, 'core');
   const sandbox = loader.sandboxPolicy();
-  const allToolSpecs = ['markdown', 'outline', 'resource'].flatMap((p) => loader.toolSpecs(p));
+  const allToolSpecs = ['blocknote-markdown', 'outline', 'resource'].flatMap((p) => loader.toolSpecs(p));
 
   const runGates = () => {
     const candidates: GateCandidateInput[] = [
@@ -164,8 +164,8 @@ function HarnessPacksGatesPage({ log }: { log: (message: string) => void }) {
                       {allToolSpecs.map((t) => (
                         <tr key={t.name}>
                           <td><code>{t.name}</code></td>
-                          <td><Badge variant={t.risk === 'stage' || t.risk === 'write' ? 'warning' : 'neutral'}>{t.risk}</Badge></td>
-                          <td>{t.execution ?? 'client'}</td>
+                          <td><Badge variant={t.risk === 'stage' || t.risk === 'write' ? 'warning' : 'neutral'}>{t.risk ?? '-'}</Badge></td>
+                          <td>{t.execution ?? '-'}</td>
                           <td>{t.description}</td>
                         </tr>
                       ))}
@@ -263,7 +263,7 @@ export default {
   title: '하네스 팩 · 검증 게이트',
   badge: 'harness-packs',
   exportPath: 'agent-runtime',
-  description: '선언적 하네스 팩(core · authoring · markdown · outline · resource)의 핫리로드, 규칙 compose(), 도구/샌드박스 명세, 제안 품질 게이트를 검증합니다.',
+  description: '선언적 하네스 팩(core · authoring · blocknote-markdown · outline · resource)의 핫리로드, 규칙 compose(), 도구/샌드박스 명세, 제안 품질 게이트를 검증합니다.',
   spec: [
     { name: 'createPackLoader', type: '(bundle) => PackLoader', description: '"<pack>:<path>" 해석 · 핫리로드 · 규칙 조립 · 도구/메시지 조회' },
     { name: 'runProposalGates', type: '(loader, ctx, candidates) => GateReport', description: 'authoring.scope/restore/diversity 및 resource.sources_read/unsourced_numbers 검증' },

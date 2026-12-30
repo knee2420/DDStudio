@@ -46,8 +46,8 @@ describe('글을 덩이로', () => {
   it('인용한 자리는 앞뒤 글까지 견주어 찾는다', () => {
     const text = '값은 10이다. 다른 값은 10이다.';
     const second = { start: text.lastIndexOf('10'), end: text.lastIndexOf('10') + 2 };
-    expect(findQuote(text, quoteAt(text, second))).toEqual(second);
-    expect(findQuote('매출은 **40억**이다', { exact: '매출은 40억이다' })).toEqual({ start: 0, end: 13 });
+    expect(findQuote('글.md', text, quoteAt(text, second))).toEqual(second);
+    expect(findQuote('글.md', '매출은 **40억**이다', { exact: '매출은 40억이다' })).toEqual({ start: 0, end: 13 });
   });
   it('고른 자리를 블록과 범위로 바꿨다가 되찾는다', () => {
     const start = doc.indexOf('40억');

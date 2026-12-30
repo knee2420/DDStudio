@@ -24,6 +24,10 @@ describe('뽑기', () => {
     const extract = createTextExtractor({ links: [WIKI_LINK, /block target="(?<target>[^"]+)"/], markdown: false, tags: /"#(?<tag>[^\s"]+)/g });
     expect(extract('"[[가]]" block target="나.md" "#일" # 제목 아님')).toMatchObject({ links: [{ target: '가' }, { target: '나.md' }], headings: [], tags: ['일'] });
   });
+  it('마크다운에서도 태그의 문법을 바꿔 넣는다', () => {
+    const extract = createTextExtractor({ links: [], markdown: true, tags: [/#(?<tag>[가-힣]+)/, /\[tag name="(?<tag>[^"]+)"/] });
+    expect(extract('---\ntags: 일\n---\n[tag name="여행"] #봄 `#코드`')).toMatchObject({ tags: ['일', '여행', '봄'], tagPlaces: [{ tag: '여행', start: 27, end: 29 }, { tag: '봄' }] });
+  });
   it('링크만 고치고 나머지 글은 그대로 둔다', () => {
     expect(rewriteLinks('[[가]] 가 [[가|이름]] `[[가]]` [[나]]', markdownExtractor, new Map([['가', '다']]))).toEqual({ text: '[[다]] 가 [[다|이름]] `[[가]]` [[나]]', count: 2 });
   });

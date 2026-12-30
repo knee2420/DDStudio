@@ -1,0 +1,5 @@
+{
+  "md.read": { "target": "document.read" },
+  "md.inspect": { "target": "document.inspectBlocks" },
+  "md.propose": { "target": "document.applyBlocks" }
+}

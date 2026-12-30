@@ -1,4 +1,4 @@
-import type { AskOptions, Backlinks, IndexedFile, IndexRecord, IndexStatus, SearchIndex, LineMatch, SearchIndexOptions, TextQuery, TextResult } from '../contract/types';
+import type { AskOptions, Backlinks, Extractor, IndexedFile, IndexRecord, IndexStatus, SearchIndex, LineMatch, SearchIndexOptions, TextQuery, TextResult } from '../contract/types';
 import { findLines, firstLine, placesOf } from './lines';
 import { LinkGraph } from './linkGraph';
 import { parseQuery } from './query';
@@ -169,6 +169,11 @@ class Index implements SearchIndex {
           else if (same.text === match.text) same.ranges = [...same.ranges, ...match.ranges].sort((a, b) => a[0] - b[0]);
         }
       }
+      // `#`으로 적지 않은 태그의 줄
+      if (words.length === 0 && shown.length > 0) {
+        const places = (this.extract(path, content).tagPlaces ?? []).filter(({ tag }) => shown.some((text) => isInside(tag.toLowerCase(), text.replace(/^#+/, '').toLowerCase())));
+        for (const { line, text, ranges } of placesOf(content, places, [])) if (!byLine.has(line)) byLine.set(line, { line, text, ranges });
+      }
       const matches = byLine.size > 0 ? [...byLine.values()].sort((a, b) => a.line - b.line) : [firstLine(content)];
       left -= matches.length;
       groups.push({ path, matches });
@@ -273,8 +278,8 @@ class Index implements SearchIndex {
       // 지금 읽지 못한 것은 적지 않고 남겨 둔다. 다음에 다시 뽑는다
       const entries = read.flatMap(({ file, content }) => (content === undefined ? [] : [{ file, content }])).map(({ file, content }) => {
         // 담을 글이 없는 파일(너무 큰 것)도 적어 두어 켤 때마다 다시 읽지 않는다
-        const extracted = content === null ? EMPTY : this.extract(file.path, content);
-        return { record: { path: file.path, stamp: this.stampOf(file), ...extracted }, terms: content === null ? [] : termsOf(content) };
+        const { links, headings, tags } = content === null ? EMPTY : this.extract(file.path, content);
+        return { record: { path: file.path, stamp: this.stampOf(file), links, headings, tags }, terms: content === null ? [] : termsOf(content) };
       });
       await this.options.store.put(entries);
       for (const { record } of entries) {
@@ -295,7 +300,7 @@ class Index implements SearchIndex {
   private read(path: string): Promise<string | null> {
     return this.options.files.read(path).catch(() => null);
   }
-  private extract(path: string, content: string) {
+  private extract(path: string, content: string): ReturnType<Extractor> {
     try {
       return this.options.extractorFor(path)?.(content) ?? EMPTY;
     } catch (error) {

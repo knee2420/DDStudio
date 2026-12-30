@@ -6,7 +6,7 @@
     "composer": [
       "core:rules/workspace-head.md",
       "core:rules/composer.md",
-      "markdown:rules/markdown.md",
+      "blocknote-markdown:rules/markdown.md",
       "outline:rules/outline.md",
       "resource:rules/resource.md",
       "core:sandbox/rules.md",

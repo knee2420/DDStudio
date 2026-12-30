@@ -55,13 +55,18 @@ export function documentBlockRules(extensions: readonly Contribution[]): Readonl
  * - CRLF(`\r\n`) 파일에서도 `markdown.slice(block.start, block.end) === block.text`를 보장한다.
  */
 export function readDocumentBlocks(markdown: string, extensions: readonly Contribution[] = []): MarkdownBlock[] {
+  return readBlocksOf(markdown, extensions, true);
+}
+
+/** 문서가 아니라 블록 안의 글이면 맨 앞의 `---`를 문서 속성으로 보지 않는다 */
+export function readBlocksOf(markdown: string, extensions: readonly Contribution[], isDocument: boolean): MarkdownBlock[] {
   const { norm, toOrig } = normalizeOffsets(markdown);
   const blocks: MarkdownBlock[] = [];
   const converter = documentMarkdown(extensions);
   const rules = documentBlockRules(extensions);
   const lex = (source: string) => converter.split(source) as unknown as LexToken[];
 
-  const { frontmatter, body } = splitFrontmatter(norm);
+  const { frontmatter, body } = isDocument ? splitFrontmatter(norm) : { frontmatter: '', body: norm };
   let baseOffset = 0;
   if (frontmatter) {
     const trimmed = trimTrailingNewlines(frontmatter);
@@ -446,7 +451,7 @@ function trimTrailingNewlines(text: string): string {
 }
 
 /** `\r\n` / `\r`를 `\n`으로 정규화하되, 모든 오프셋을 원본 인덱스로 정확히 되돌릴 수 있는 맵을 만든다 */
-function normalizeOffsets(source: string): { norm: string; toOrig: (index: number) => number } {
+export function normalizeOffsets(source: string): { norm: string; toOrig: (index: number) => number } {
   if (!source.includes('\r')) return { norm: source, toOrig: (index) => index };
   const chars: string[] = [];
   const map: number[] = [];

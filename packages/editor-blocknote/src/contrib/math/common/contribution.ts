@@ -14,6 +14,7 @@ export const math: Contribution = {
       summary: 'LaTeX 수식을 블록으로 표시합니다. 클릭 시 원문 팝업에서 직접 편집합니다.',
       example: '$$\nE = mc^2\n$$',
       alternates: ['$$E = mc^2$$'],
+      inline: { shows: 'inside' },
       capabilities: [
         { menu: 'selection', label: '수식 원문 팝업', markdown: '$$ ... $$', status: 'saved', note: '일반 서식 툴바 대신 블록 클릭 시 뜨는 수식 입력창으로 편집·저장' },
         { menu: 'block', label: '복제 · 삭제 · 마커 달기', status: 'saved', note: '수식 블록 단위 조작 반영' },

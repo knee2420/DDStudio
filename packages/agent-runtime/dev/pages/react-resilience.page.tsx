@@ -40,7 +40,7 @@ function ReactResiliencePage({ log }: { log: (message: string) => void }) {
 
   const runReactDemo = async () => {
     const trace = createRunTrace(`react-${Date.now().toString(36)}`);
-    const skill = parseSkillMarkdown('markdown-editor', loader.text('markdown:skills/markdown_editor/SKILL.md'));
+    const skill = parseSkillMarkdown('blocknote-markdown', loader.text('blocknote-markdown:skills/markdown_editor/SKILL.md'));
     const skillPrompt = formatSkillAsPrompt(skill, { maxChars: 6000 });
     const logs: string[] = [];
 

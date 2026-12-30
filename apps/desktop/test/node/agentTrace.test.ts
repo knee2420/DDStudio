@@ -18,7 +18,7 @@ type Reply = { text: string } | { calls: [name: string, input: unknown][] };
 const BRIEF = { goal: '숫자 찾기', look: [], doneWhen: '찾으면', returns: '숫자', known: [], limits: { minutes: 5, rounds: 1, cost: null } };
 
 /** 앱의 어댑터와 진짜 provider를 그대로 쓴다. 서버의 답만 정해 둔다 */
-async function record(replies: Reply[], { execute = () => ({}), additions = [] }: { execute?: (name: string) => unknown; additions?: Addition[] } = {}): Promise<TraceEntry[]> {
+async function record(replies: Reply[], { execute = () => ({}), additions = [], prompt = `고쳐 줘 ${SECRET}`, extraCommands = [] }: { execute?: (name: string) => unknown; additions?: Addition[]; prompt?: string; extraCommands?: CommandInfo[] } = {}): Promise<TraceEntry[]> {
   const lines: string[] = [];
   const trace = (body: TraceBody) => void lines.push(toTraceLine(body, SECRET));
   const fetchImpl = (async () => {
@@ -27,13 +27,13 @@ async function record(replies: Reply[], { execute = () => ({}), additions = [] }
     return Response.json({ choices: [{ message }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
   }) as typeof fetch;
   const task: AgentTask = {
-    request: TaskRequest.parse({ taskId: 't', conversationId: 'c', prompt: `고쳐 줘 ${SECRET}`, context: [], activeDocument: '글.md', openDocuments: [], snapshotIds: [], claimId: null, allowed: [], scope: { uris: [], sourceIds: [], web: 'off' }, permission: 'ask', limits: { minutes: 60, rounds: 5, cost: null }, previousReview: [], resume: false }),
+    request: TaskRequest.parse({ taskId: 't', conversationId: 'c', prompt, context: [], activeDocument: '글.md', openDocuments: [], snapshotIds: [], claimId: null, allowed: [], scope: { uris: [], sourceIds: [], web: 'off' }, permission: 'ask', limits: { minutes: 60, rounds: 5, cost: null }, previousReview: [], resume: false }),
     backend: { backendId: 'b', provider: 'x', model: 'm', fields: {}, secret: SECRET, price: null, workFolder: '.' },
     history: [{ role: 'user', text: '앞 질문' }, { role: 'assistant', text: '앞 "답"' }],
     signal: new AbortController().signal,
     beginHelper: async () => undefined,
     signalOf: () => new AbortController().signal,
-    commands: async () => COMMANDS,
+    commands: async () => [...COMMANDS, ...extraCommands],
     execute: async (name) => (name === 'agent.spawn' ? { agent: { agentId: 'helper-1', parentId: 'main', status: 'running' } } : execute(name)) as Record<string, unknown>,
     say: () => undefined,
     use: () => undefined,
@@ -113,6 +113,31 @@ describe('에이전트가 맞게 도는지 원문으로 점검한다', () => {
     ['end', '갑자기 끊김', (entries) => entries.map((entry) => (entry.kind === 'end' ? { ...entry, how: 'cut' } : entry))],
   ])('%s: %s', async (id, _, damage) => {
     expect(verdicts(damage(await record(GOOD(), { execute: (name) => ({ from: name }), additions: steer() })))[id]).toBe('bad');
+  });
+
+  it('질문 트리거가 맞고 필요한 도구가 있으면 pinpoint-reading 스킬이 프롬프트에 합쳐진다', async () => {
+    const entries = await record(
+      [{ calls: [['document_find', { uri: '글.md' }]] }, { calls: [['document_mark', { marks: [] }]] }, { text: '여기에 있습니다.' }],
+      {
+        prompt: '인증 규칙이 어디 있는지 찾아서 표시해 줘',
+        extraCommands: [command('files.find', 'read'), command('document.mark', 'read')],
+      },
+    );
+    expect(verdicts(entries)).toMatchObject({ 'pack.parts': 'ok', 'pack.mentions': 'ok', 'react.answer': 'ok', end: 'ok' });
+    const [main] = readTurns(entries);
+    expect(main!.start.parts.some(({ source, name, text }) => source === 'pack' && name === 'blocknote-markdown:skills/pinpoint_reading/SKILL.md' && text.includes('# SKILL: pinpoint-reading'))).toBe(true);
+  });
+
+  it('질문이 편집 지시일 때는 pinpoint-reading 스킬을 붙이지 않는다', async () => {
+    const entries = await record(
+      [{ calls: [['document_read', { uri: '글.md' }]] }, { text: '확인했습니다.' }],
+      {
+        prompt: '문단을 더 간결하게 다듬어 줘',
+        extraCommands: [command('files.find', 'read'), command('document.mark', 'read')],
+      },
+    );
+    const [main] = readTurns(entries);
+    expect(main!.start.parts.some(({ name }) => name.includes('pinpoint_reading'))).toBe(false);
   });
 
   it('잘린 줄은 넘어가고, 키는 가린다', () => {

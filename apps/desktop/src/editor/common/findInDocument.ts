@@ -1,10 +1,13 @@
 import type { FindHit, FindOptions, Uri } from 'contracts';
+import type { MarkdownNotation } from 'editor-blocknote';
 import { hashText } from '../../base/common/ids';
 import { AppError } from '../../platform/ipc/common/appError';
-import { headingBefore, readBlocks } from './documentText';
+import { readNotations } from './documentNotations';
+import { headingBefore, readBlocks, readTextTree } from './documentText';
+import { isMarkdown } from './editorRegistry';
 
-/** 비워 두면 건너뛰는 종류. 코드, 링크 주소, 문서 링크, 인용, 속성 */
-export const SKIPPED_TYPES = ['code', 'link', 'documentLink', 'quote', 'properties'] as const;
+/** 비워 두면 건너뛰는 종류. 코드, 링크 주소, 문서 링크, 인용, 속성, 그 밖의 표기(태그, 사람, 수식, 크기 값) */
+export const SKIPPED_TYPES = ['code', 'link', 'documentLink', 'quote', 'properties', 'notation'] as const;
 const REASONS: Readonly<Record<string, string>> = { code: '코드', link: '링크 주소', documentLink: '문서 링크', quote: '인용', properties: '문서 속성' };
 
 /** 받침이 있을 때와 없을 때의 조사. 긴 것부터 맞춘다 */
@@ -35,19 +38,15 @@ export function matchParticle(replacement: string, tail: string): { from: string
   return null;
 }
 
-/** 블록 안에서 글이 아닌 자리 */
-function innerTypes(text: string): { type: string; start: number; end: number }[] {
-  const spans = (type: string, pattern: RegExp, group = 0) =>
-    [...text.matchAll(pattern)].map((match) => {
-      const start = match.index + (group ? match[0].indexOf(match[group]!) : 0);
-      return { type, start, end: start + match[group]!.length };
-    });
-  return [
-    ...spans('code', /`+[^`]+`+/g),
-    ...spans('documentLink', /\[(?:wikilink|mention|tag|date|@)\s[^\]\n]*\]/g),
-    ...spans('link', /\]\(([^()\s]*(?:\([^()]*\)[^()\s]*)*)/g, 1),
-    ...spans('link', /https?:\/\/[^\s)>\]]+/g),
-  ];
+/** 찾은 글이 글이 아니라 표기에 걸렸으면 그 종류와 이름. 무엇이 표기인지는 그 문서의 편집기가 안다 */
+function notationAt(notations: readonly MarkdownNotation[], start: number, end: number): { type: string; title: string } | null {
+  const own = notations.findLast((each) => each.start < end && start < each.end && !each.words.some((span) => span.start <= start && end <= span.end));
+  if (!own) return null;
+  const { name, title, refers } = own;
+  if (name === 'code') return { type: 'code', title };
+  if (refers?.to === 'document') return { type: 'documentLink', title };
+  const isAddress = name === 'link' || name === 'linkDefinition' || (refers?.to === 'address' && refers.start < end && start < refers.end);
+  return { type: isAddress ? 'link' : 'notation', title };
 }
 
 const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
@@ -62,10 +61,15 @@ export function findInDocument(uri: Uri, text: string, find: FindOptions, { skip
     throw new AppError('invalid', '찾을 말이 정규식으로 맞지 않습니다', { cause: error });
   }
   const blocks = readBlocks(uri, text);
+  const notations = isMarkdown(uri) ? readNotations(uri, text) : [];
+  const places = new Map(isMarkdown(uri) ? readTextTree(uri, text).map((block) => [block.nodeId, block]) : []);
   const hits: FindHit[] = [];
   for (const block of blocks) {
     if (within && !within.has(block.nodeId)) continue;
-    const inner = innerTypes(block.text);
+    const place = places.get(block.nodeId);
+    // 블록을 담는 것은 원문 대신 머리글만 온다. 제목이 아니면 번호나 너비다
+    const isHead = place !== undefined && !place.text.startsWith(block.text);
+    const inner = isHead ? [] : !place ? readNotations(uri, block.text) : notations.filter((each) => each.start < place.end && place.start < each.end);
     const seen = new Map<string, { nth: number; until: number }>();
     for (const match of block.text.matchAll(pattern)) {
       if (match[0] === '') continue;
@@ -75,7 +79,8 @@ export function findInDocument(uri: Uri, text: string, find: FindOptions, { skip
       const joinedBefore = LETTER.test(match[0][0]!) && LETTER.test(block.text[start - 1] ?? '');
       const joinedAfter = LETTER.test(match[0].at(-1)!) && tail !== '' && !PARTICLE.test(tail);
       if (find.wholeWord && (joinedBefore || joinedAfter)) continue;
-      const nodeType = inner.find((span) => span.start < end && start < span.end)?.type ?? block.type;
+      const notation = isHead && block.options['title'] !== block.text ? { type: 'notation', title: '블록의 속성' } : notationAt(inner, (place?.start ?? 0) + start, (place?.start ?? 0) + end);
+      const nodeType = notation?.type ?? block.type;
 
       const base = find.replacement === null ? null : find.regex ? match[0].replace(new RegExp(pattern.source, pattern.flags.replace('g', '')), find.replacement) : find.replacement;
       const particle = base !== null && base !== '' && !joinedAfter && tail !== '' ? matchParticle(base, tail) : null;
@@ -96,7 +101,7 @@ export function findInDocument(uri: Uri, text: string, find: FindOptions, { skip
         after: block.text.slice(start + found.length, start + found.length + 30),
         nth,
         group: skipped ? 'skip' : joinedBefore || joinedAfter ? 'unsure' : 'change',
-        reason: skipped ? (REASONS[nodeType] ?? nodeType) : joinedBefore || joinedAfter ? '앞뒤로 이어진 낱말' : null,
+        reason: skipped ? (REASONS[nodeType] ?? notation?.title ?? nodeType) : joinedBefore || joinedAfter ? '앞뒤로 이어진 낱말' : null,
         replacement: base === null ? null : base + (particle?.to ?? ''),
       });
       if (hits.length >= MAX_HITS) return hits;

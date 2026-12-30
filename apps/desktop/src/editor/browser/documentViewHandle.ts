@@ -4,12 +4,12 @@ import { setHighlight } from '../../base/browser/highlights';
 import { Emitter } from '../../base/common/event';
 import { ObservableValue } from '../../base/common/observable';
 import type { ITelemetryService } from '../../platform/telemetry/common/telemetry';
-import { countBefore, findPlain, locate, nodeAt, plainOf, plainOfMarkdown, quoteAt, type TextSpan } from '../common/anchors';
+import { countBefore, findPlain, locate, nodeAt, plainOf, plainOfSource, quoteAt, type TextSpan } from '../common/anchors';
 import type { IDocumentWriting } from '../common/documentWriting';
 import type { DocumentCaret, DocumentSelection, IDocumentView } from '../common/documentView';
 import { DocumentPicks } from './documentPicks';
 import { readBlocks } from '../common/documentText';
-import { isMarkdown, isOutline } from '../common/editorRegistry';
+import { isOutline } from '../common/editorRegistry';
 import type { ITextModel } from '../common/textModel';
 import type { EditorControls } from './editorPane';
 
@@ -79,7 +79,7 @@ export class DocumentViewHandle implements IDocumentView {
     const shown = readElementText(this.content);
     const plainShown = plainOf(shown.text);
     const source = this.sourceText();
-    const plainSource = source.markdown ? plainOfMarkdown(source.text) : plainOf(source.text);
+    const plainSource = plainOfSource(this.uri, source.text);
     return anchors.map((anchor) => {
       const span = source.locate(anchor);
       if (!span) return null;
@@ -179,7 +179,7 @@ export class DocumentViewHandle implements IDocumentView {
   }
   private spanOf(range: Range): TextSpan | null {
     const { wanted, nth } = this.shownIn(range);
-    return findPlain(plainOfMarkdown(this.model.text), wanted, nth);
+    return findPlain(plainOfSource(this.uri, this.model.text), wanted, nth);
   }
   /** 그려진 글의 범위를 파일의 자리로 */
   private selectionOf(range: Range, text: string): DocumentSelection {
@@ -188,7 +188,7 @@ export class DocumentViewHandle implements IDocumentView {
       const block = readBlocks(this.uri, this.model.text).find((candidate) => plainOf(candidate.text).text.includes(wanted));
       return { text, anchor: block ? { kind: 'node', nodeId: block.nodeId, range: null } : { kind: 'quote', exact: text, prefix: '', suffix: '' } };
     }
-    const span = findPlain(plainOfMarkdown(this.model.text), wanted, nth);
+    const span = findPlain(plainOfSource(this.uri, this.model.text), wanted, nth);
     return span ? this.toSelection(text, span) : { text, anchor: { kind: 'quote', exact: text, prefix: '', suffix: '' } };
   }
 
@@ -227,9 +227,9 @@ export class DocumentViewHandle implements IDocumentView {
   }
 
   /** 아웃라인은 파일이 JSON이라 불릿의 글만 이어 붙인 것에서 찾는다 */
-  private sourceText(): { text: string; markdown: boolean; locate(anchor: Anchor): TextSpan | null } {
+  private sourceText(): { text: string; locate(anchor: Anchor): TextSpan | null } {
     const { uri, model } = this;
-    if (!isOutline(uri)) return { text: model.text, markdown: isMarkdown(uri), locate: (anchor) => locate(uri, model.text, anchor) };
+    if (!isOutline(uri)) return { text: model.text, locate: (anchor) => locate(uri, model.text, anchor) };
     let text = '';
     const spans = new Map<string, TextSpan>();
     for (const block of readBlocks(uri, model.text)) {
@@ -239,9 +239,8 @@ export class DocumentViewHandle implements IDocumentView {
     }
     return {
       text,
-      markdown: true,
       locate(anchor) {
-        if (anchor.kind !== 'node') return locate('x.txt', text, anchor);
+        if (anchor.kind !== 'node') return locate(uri, text, anchor);
         const span = spans.get(anchor.nodeId);
         return span && anchor.range ? { start: span.start + anchor.range.start, end: Math.min(span.end, span.start + anchor.range.end) } : (span ?? null);
       },

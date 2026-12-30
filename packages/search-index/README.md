@@ -27,7 +27,7 @@ await index.open();
 | 끊긴 링크, 태그 | `brokenLinks()`, `tagged(tag)` |
 | 바뀐 파일 다시 보기 | `refresh(paths)` |
 | 이름을 바꾸면 고칠 곳 | `planMove(moves)`로 계획하고 `rewriteLinks(text, extract, replace)`로 고친다 |
-| 새 문법의 링크 | `createTextExtractor({ links: [/…(?<target>…)/], markdown })` |
+| 새 문법의 링크와 태그 | `createTextExtractor({ links: [/…(?<target>…)/], tags: [/…(?<tag>…)/], markdown })` |
 
 ## 알아 둘 것
 

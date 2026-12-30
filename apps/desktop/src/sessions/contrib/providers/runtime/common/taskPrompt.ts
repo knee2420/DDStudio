@@ -30,11 +30,17 @@ const describeItem = ({ role, target, preview, use, blocks, find }: ContextItem)
 // 제목은 페이지를 만든 쪽이 적은 것이라 따옴표에 가둔다
 const describePage = ({ tabId, title, address, shown }: OpenPage): string => `${shown ? '지금 보는' : '열린'} 웹 탭: ${JSON.stringify(title.slice(0, 120))} · ${address} · tabId=${tabId}. 본문은 web.readTab으로 읽는다`;
 
-/** 규칙 팩의 글 뒤에 이 일의 권한과 작업 폴더의 약속을 붙인다. 이으면 지시문이 된다 */
-export function describeInstruction(rules: readonly { ref: string; text: string }[], { permission, scope }: Pick<TaskRequest, 'permission' | 'scope'>, workspaceRules: string | null): InstructionPart[] {
+/** 규칙 팩의 글 뒤에 활성 스킬, 이 일의 권한, 작업 폴더의 약속을 붙인다. 이으면 지시문이 된다 */
+export function describeInstruction(
+  rules: readonly { ref: string; text: string }[],
+  { permission, scope }: Pick<TaskRequest, 'permission' | 'scope'>,
+  workspaceRules: string | null,
+  skills: readonly { ref: string; text: string }[] = [],
+): InstructionPart[] {
   const web = { off: '웹은 볼 수 없다.', ask: '웹을 볼 때는 앱이 사람에게 허락을 받는다.', on: '웹을 봐도 된다.' }[scope.web];
   return [
     ...rules.map(({ ref, text }): InstructionPart => ({ source: 'pack', name: ref, text: text.trim() })),
+    ...skills.map(({ ref, text }): InstructionPart => ({ source: 'pack', name: ref, text: text.trim() })),
     { source: 'task', name: '이번 일의 권한', text: `## 이번 일의 권한\n- ${PERMISSIONS[permission]}\n- ${web}${scope.uris.length > 0 || scope.onlyListed ? `\n- 볼 수 있는 곳: ${[...scope.uris, '붙인 것'].join(', ')}. 나머지는 막혀 있다` : ''}` },
     ...(workspaceRules ? [{ source: 'workspace' as const, name: 'AGENT.md', text: `## 이 작업 폴더의 약속\n${workspaceRules}` }] : []),
   ];

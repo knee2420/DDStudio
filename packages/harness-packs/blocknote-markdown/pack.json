@@ -1,0 +1,16 @@
+{
+  "name": "blocknote-markdown",
+  "version": "1.0.0",
+  "description": "BlockNote 기반 Markdown(.md) 단일 엔진 에이전트 도구 정본 · 규칙 · 스킬",
+  "tools": [
+    {
+      "file": "tools.json",
+      "aliases": "tools.aliases.json",
+      "source": "blocknote-markdown"
+    }
+  ],
+  "skills": [
+    "skills/markdown_editor/SKILL.md",
+    "skills/pinpoint_reading/SKILL.md"
+  ]
+}

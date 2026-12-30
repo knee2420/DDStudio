@@ -76,7 +76,8 @@ function buildDocumentGuide(): GuideItem[] {
     if (HIDDEN_FROM_GUIDE.has(entry.name) || seen.has(entry.name)) continue;
     seen.add(entry.name);
     const hint = USAGE_HINTS[entry.name];
-    items.push(item(entry.name, entry.example, hint?.use ?? entry.summary ?? entry.title, hint?.avoid ?? '', optionsOf(entry, hint?.extraOptions)));
+    const short = entry.alternates?.length ? ` 이 모양도 같은 것으로 읽는다: ${entry.alternates.map((each) => `\`${each}\``).join(', ')}` : '';
+    items.push(item(entry.name, entry.example, `${hint?.use ?? entry.summary ?? entry.title}${short && `.${short}`}`, hint?.avoid ?? '', optionsOf(entry, hint?.extraOptions)));
   }
   return items;
 }

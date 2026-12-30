@@ -59,6 +59,8 @@ const CODES: [string, string][] = [['"', '&quot;'], ['{', '&#123;'], ['}', '&#12
 const encode = (value: string) =>
   CODES.reduce((text, [char, code]) => text.replaceAll(char, code), value.replace(/\n/g, ' ').replace(/&(?=\w+;|#\d+;)/g, '&amp;'));
 const decode = (value: string) => CODES.reduce((text, [char, code]) => text.replaceAll(code, char), value).replaceAll('&amp;', '&');
+/** 글에 적힌 문자 참조(`&lt;`)를 보이는 글자로 */
+export const decodeText = (value: string) => decode(value.replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
 
 const mapText = (attrs: Record<string, unknown>, change: (value: string) => string) =>
   Object.fromEntries(Object.entries(attrs).map(([key, value]) => [key, typeof value === 'string' ? change(value) : value]));

@@ -23,7 +23,7 @@ import { writeReActPrompt } from '../dev/prompts';
 describe('harness-packs & packLoader', () => {
   it('순수 Markdown · Outline · Resource 팩만 로드하고 vdoc/vasset/reference/ag-ui 를 포함하지 않는다', () => {
     const loader = createPackLoader(BUILTIN_HARNESS_PACKS);
-    expect(loader.packs()).toEqual(['authoring', 'core', 'desktop', 'markdown', 'outline', 'resource']);
+    expect(loader.packs()).toEqual(['authoring', 'blocknote-markdown', 'core', 'desktop', 'outline', 'resource']);
 
     const composed = loader.compose('composer', 'core');
     expect(composed).toContain('Markdown(.md)');
@@ -45,7 +45,7 @@ describe('harness-packs & packLoader', () => {
 
   it('Node 디스크 로더(harness-packs/node)가 실제 .json/.md 파일을 직접 읽고 mtime 캐시 및 경로 탈출 차단을 수행한다', () => {
     const reader = createDiskPackReader();
-    expect(reader.packs()).toEqual(['authoring', 'core', 'desktop', 'markdown', 'outline', 'resource']);
+    expect(reader.packs()).toEqual(['authoring', 'blocknote-markdown', 'core', 'desktop', 'outline', 'resource']);
     expect(reader.readText('core:rules/workspace-head.md')).toContain('Markdown(.md)');
     expect(() => reader.readText('core:../package.json')).toThrow();
 
@@ -172,8 +172,8 @@ describe('FallbackRouter · ProviderState · RunLifecycle · ReActLoop · Sessio
 
   it('ReActLoop · SKILL.md 직렬화 · RunLifecycleManager(대기/승인/재개/고아정리/원장) 연동', async () => {
     const loader = createPackLoader(BUILTIN_HARNESS_PACKS);
-    const skill = parseSkillMarkdown('md', loader.text('markdown:skills/markdown_editor/SKILL.md'));
-    expect(formatSkillAsPrompt(skill)).toContain('# SKILL: markdown-editor');
+    const skill = parseSkillMarkdown('md', loader.text('blocknote-markdown:skills/markdown_editor/SKILL.md'));
+    expect(formatSkillAsPrompt(skill)).toContain('# SKILL: blocknote-markdown');
 
     const approvals = createApprovalService();
     const ledgerRecords: unknown[] = [];

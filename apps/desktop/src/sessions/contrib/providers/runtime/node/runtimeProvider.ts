@@ -1,4 +1,4 @@
-import { compactHistory, createAgentRuntime, createPackLoader, defineTool, type AgentProvider as RuntimeProvider, type HistoryTurn, type ToolDefinition } from 'agent-runtime';
+import { compactHistory, createAgentRuntime, createPackLoader, createSkillRegistry, defineTool, formatSkillAsPrompt, type AgentProvider as RuntimeProvider, type HistoryTurn, type ToolDefinition } from 'agent-runtime';
 import type { AgentId, AgentInfo, Brief, CommandInfo, Limits } from 'contracts';
 import { BUILTIN_HARNESS_PACKS } from 'harness-packs';
 import { randomUUID } from 'node:crypto';
@@ -24,6 +24,23 @@ const MAX_MODEL_CALLS = 200;
 /** 사람이 답해야 끝나는 도구 */
 const ASKS_HUMAN = new Set(['agent.askUser']);
 const packs = createPackLoader(BUILTIN_HARNESS_PACKS);
+const skillRegistry = createSkillRegistry();
+const skillRefs = new Map<string, string>();
+for (const pack of packs.packs()) {
+  for (const rel of packs.manifest(pack).skills ?? []) {
+    const ref = `${pack}:${rel}`;
+    const skill = skillRegistry.registerMarkdown(ref, packs.text(ref));
+    skillRefs.set(skill.id, ref);
+  }
+}
+
+function resolveTriggeredSkills(prompt: string, commands: readonly CommandInfo[]): readonly { ref: string; text: string }[] {
+  const available = new Set(commands.map(({ id }) => id));
+  return skillRegistry
+    .resolve([], prompt)
+    .filter((skill) => !skill.recommendedTools || skill.recommendedTools.every((tool) => available.has(tool)))
+    .map((skill) => ({ ref: skillRefs.get(skill.id) ?? skill.id, text: formatSkillAsPrompt(skill) }));
+}
 
 export interface OpenContext {
   readonly launch: BackendLaunch;
@@ -127,7 +144,7 @@ class RuntimeTask {
     this.guard.start();
     try {
       const commands = await task.commands();
-      const parts = describeInstruction(packs.sections('main', 'desktop'), task.request, await this.readRules(commands));
+      const parts = describeInstruction(packs.sections('main', 'desktop'), task.request, await this.readRules(commands), resolveTriggeredSkills(task.request.prompt, commands));
       const tools = this.bind(commands, undefined, signal);
       let prompt = buildPrompt(task.request, task.request.resume ? await this.readProgress() : null);
       let history = await this.recall();

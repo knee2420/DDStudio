@@ -151,6 +151,8 @@ export const Hunk = z.object({
   batchId: BatchId,
   /** 어느 일에서 고쳤는지 */
   taskId: TaskId,
+  /** 같은 곳을 먼저 고친 다른 일들. 정하면 이 일들에도 남는다 */
+  alsoBy: z.array(TaskId).default([]),
   /** 어디인지 */
   target: Target,
   /** 묶음별 승인에 쓰는 이름. 「본문」, 「표」 */

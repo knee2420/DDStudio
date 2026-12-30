@@ -17,7 +17,10 @@
 }
 .dd-pdf-frame {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
+  /* 안쪽은 PDF가 받으므로, 블록을 누를 자리를 둘레에 남긴다 */
+  padding: 8px;
 }
 .dd-pdf-host {
   width: 100%;
@@ -33,17 +36,17 @@
   width: 30px;
   height: 8px;
   transform: translateX(-50%);
-  border: 1px solid #fff;
+  border: 1px solid var(--dd-on-color);
   border-radius: 4px;
-  background-color: #000;
+  background-color: var(--dd-pdf-handle);
   cursor: ns-resize;
   z-index: 3;
 }
 .dd-pdf-resize-handle[data-edge='top'] {
-  top: 4px;
+  top: 12px;
 }
 .dd-pdf-resize-handle[data-edge='bottom'] {
-  bottom: 4px;
+  bottom: 12px;
 }
 .bn-visual-media-wrapper:hover .dd-pdf-resize-handle,
 .dd-pdf-frame:hover .dd-pdf-resize-handle,

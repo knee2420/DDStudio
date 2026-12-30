@@ -10,6 +10,18 @@ export interface SessionsTable {
   updated_at: number;
 }
 
+export interface SessionMetaTable {
+  session_id: string;
+  owner_id: string;
+  kind: string;
+  parent_session_id: string;
+  target_uri: string;
+  archived: number;
+  pinned: number;
+  unread: number;
+  metadata_json: string;
+}
+
 export type MessageRole = 'user' | 'assistant' | 'system' | 'tool';
 
 export interface MessagesTable {
@@ -70,44 +82,8 @@ export interface WorkspaceSnapshotsTable {
   updated_at: number;
 }
 
-/** 표 이름 → 찾을 때 쓰는 칸. 나머지 내용은 body_json에 통째로 담고, 모양은 앱이 검사한다 */
-export const RECORD_TABLES = {
-  runs: ['conversation_id', 'status'],
-  asks: ['task_id', 'kind'],
-  activities: ['task_id'],
-  snapshots: ['task_id', 'uri'],
-  reviews: ['uri'],
-  evaluations: ['task_id'],
-  sources: ['uri', 'content_hash'],
-  searches: ['task_id', 'claim_id'],
-  viewings: ['task_id', 'source_id'],
-  mark_sets: ['task_id'],
-  marks: ['mark_set_id', 'source_id'],
-  links: ['from_id', 'to_id'],
-  cards: ['source_id'],
-  claims: ['task_id', 'uri'],
-  verdicts: ['claim_id'],
-  settings: [],
-  comments: ['uri'],
-  citations: ['source_id'],
-  document_sources: ['uri', 'source_id'],
-  notes: ['uri'],
-  mirrors: ['outline_uri', 'document_uri'],
-  checks: ['uri'],
-  summaries: ['source_id'],
-  ratings: ['conversation_id'],
-} as const satisfies Record<string, readonly string[]>;
-export type RecordTable = keyof typeof RECORD_TABLES;
-export type RecordKey<T extends RecordTable> = (typeof RECORD_TABLES)[T][number];
-
-export type RecordRow = {
-  id: string;
-  /** 어느 작업 폴더의 것인지. 폴더와 상관없으면 빈 글 */
-  workspace_id: string;
-  body_json: string;
-  created_at: number;
-  updated_at: number;
-} & Partial<Record<string, string | number | null>>;
+/** 앱이 정하는 기록 표. 표 이름 → 찾을 때 쓰는 칸. 나머지 내용은 body_json에 통째로 담고, 모양은 앱이 검사한다 */
+export type RecordTables = Readonly<Record<string, readonly string[]>>;
 
 export interface PiecesTable {
   row: Generated<number>;
@@ -118,9 +94,11 @@ export interface PiecesTable {
   body_json: string;
 }
 
-export interface LocalStoreDatabase extends Record<RecordTable, RecordRow> {
+/** 패키지의 저장소가 직접 다루는 표. 기록 표는 앱이 정하므로 여기 없다 */
+export interface LocalStoreDatabase {
   pieces: PiecesTable;
   sessions: SessionsTable;
+  session_meta: SessionMetaTable;
   messages: MessagesTable;
   approvals: ApprovalsTable;
   tasks: TasksTable;
@@ -128,18 +106,16 @@ export interface LocalStoreDatabase extends Record<RecordTable, RecordRow> {
   workspace_snapshots: WorkspaceSnapshotsTable;
 }
 
-export const STORE_TABLES = [
+export const BASE_TABLES = [
   'sessions',
+  'session_meta',
   'messages',
   'approvals',
   'tasks',
   'task_runs',
   'workspace_snapshots',
   'pieces',
-  ...(Object.keys(RECORD_TABLES) as RecordTable[]),
 ] as const satisfies readonly (keyof LocalStoreDatabase)[];
-
-export type StoreTable = (typeof STORE_TABLES)[number];
 
 export const MIGRATION_TABLE = 'meta_migrations';
 export const MIGRATION_LOCK_TABLE = 'meta_migrations_lock';

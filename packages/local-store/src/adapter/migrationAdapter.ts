@@ -2,7 +2,7 @@ import type Database from 'better-sqlite3';
 import type { Kysely } from 'kysely';
 import { Migrator } from 'kysely/migration';
 import { LocalStoreError } from '../core/errors';
-import type { StoreMigration, StoreMigrations } from '../core/migrations/types';
+import type { StoreMigration, StoreMigrations } from '../core/migrations';
 import { MIGRATION_LOCK_TABLE, MIGRATION_TABLE } from '../core/schemaTypes';
 
 export function readAppliedMigrations(raw: Database.Database): string[] {

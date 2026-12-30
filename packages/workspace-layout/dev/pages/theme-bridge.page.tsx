@@ -16,7 +16,7 @@ const page: WorkspacePageMeta = {
   order: 4,
   title: 'DockviewThemeBridge (--dd-*)',
   layer: 'browser',
-  exportPath: "import { ddstudioTheme } from 'workspace-layout/react';",
+  exportPath: "import { workspaceTheme } from 'workspace-layout/react';",
   description: 'Dockview의 --dv-* CSS 변수를 design-kit의 --dd-* 토큰에 1:1로 매핑해 Light / Dark 모드 전환 시 추가 JS 없이 테마가 즉시 동기화됩니다.',
   render: () => (
     <table className="wl-spec-table">

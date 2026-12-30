@@ -25,9 +25,12 @@ export interface JobContext {
 }
 export interface JobKind<P = unknown> {
   kind: string;
+  /** 사람에게 보일 이름 */
+  label: string;
   payload: z.ZodType<P>;
   /** 앱이 꺼졌다 켜지면 처음부터 다시 부른다. 두 번 해도 괜찮아야 한다 */
-  run(payload: P, context: JobContext): Promise<void>;
+  /** 무엇을 했는지 한 줄로 돌려준다 */
+  run(payload: P, context: JobContext): Promise<string>;
 }
 
 export const IJobHostService = createServiceIdentifier<IJobHostService>('jobHostService');
@@ -35,11 +38,7 @@ export const IJobHostService = createServiceIdentifier<IJobHostService>('jobHost
 export interface IJobHostService {
   readonly onDidChange: Event<{ job: JobInfo; owner: JobOwner | null; error: string | null }>;
   registerKind<P>(kind: JobKind<P>): void;
-  enqueue<P>(kind: JobKind<P>, payload: P, owner?: JobOwner | null): Promise<JobInfo>;
+  enqueue<P>(kind: JobKind<P>, title: string, payload: P, owner?: JobOwner | null): Promise<JobInfo>;
   get(jobId: JobId): Promise<{ job: JobInfo; payload: unknown; error: string | null } | null>;
-  /** 끝날 때까지 기다린다. 실패하면 던진다 */
-  whenDone(jobId: JobId, signal?: AbortSignal): Promise<JobInfo>;
   control(jobId: JobId, action: 'skip' | 'first' | 'stop', pages: readonly number[] | null): Promise<JobInfo>;
-  /** 하던 일을 이어 한다. 기능을 모두 켠 뒤에 한 번 */
-  start(): void;
 }

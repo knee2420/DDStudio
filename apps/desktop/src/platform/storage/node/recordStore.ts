@@ -3,9 +3,9 @@ import type { z } from 'zod';
 import { onUnexpectedError } from '../../../base/common/event';
 import type { IWorkspaceHostService } from '../../workspaces/common/workspaces';
 
-type TableOf<R> = R extends RecordRepo<infer T> ? T : never;
-type KeysOf<R> = RecordInput<TableOf<R>>['keys'];
-type Filter<R> = Omit<RecordFilter<TableOf<R>>, 'workspaceId'>;
+type KeyOf<R> = R extends RecordRepo<infer K> ? K : never;
+type KeysOf<R> = RecordInput<KeyOf<R>>['keys'];
+type Filter<R> = Omit<RecordFilter<KeyOf<R>>, 'workspaceId'>;
 
 /** 기록 표 하나를 정해진 모양으로 읽고 쓴다. 열린 작업 폴더의 것만 다룬다 */
 export class RecordStore<T, R extends RecordRepo<any>> {

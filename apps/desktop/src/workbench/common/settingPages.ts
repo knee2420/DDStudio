@@ -10,6 +10,8 @@ export interface SettingPage {
   id: string;
   title: string;
   order: number;
+  /** 개발 중인 앱에서만 보인다. 묶어서 나간 앱의 목록에는 없다 */
+  isDeveloperOnly?: boolean;
   /** 줄로 다 보일 수 없는 것. 없으면 이 쪽에 등록한 설정만 줄로 나온다 */
   component?: ComponentType;
   /** 줄들의 위에 둘 것. 미리 보기처럼. tabs는 묶음마다 지금 고른 것 */

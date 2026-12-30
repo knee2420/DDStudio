@@ -61,7 +61,7 @@ export type MetricRecord = z.infer<typeof MetricRecord>;
 export const UsageRecord = z.object({ kind: z.literal('usage'), ...common });
 export type UsageRecord = z.infer<typeof UsageRecord>;
 
-export const INCIDENT_CATEGORIES = ['frame', 'loop', 'ipc', 'memory', 'render', 'storage', 'budget'] as const;
+export const INCIDENT_CATEGORIES = ['frame', 'loop', 'ipc', 'memory', 'render', 'storage', 'tasks', 'budget'] as const;
 export type IncidentCategory = (typeof INCIDENT_CATEGORIES)[number];
 
 /** 정한 기준을 넘은 일 하나 */

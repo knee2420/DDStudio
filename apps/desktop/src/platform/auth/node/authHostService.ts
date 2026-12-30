@@ -7,10 +7,12 @@ import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
 import { ISecretStorage } from '../../secrets/common/secrets';
-import { AuthChanged, CancelSignIn, GetAuth, IAuthHostService, SignIn, SignOut, type AuthInfo } from '../common/auth';
+import { AuthChanged, CancelSignIn, GetAuth, IAuthHostService, Profile, SignIn, SignOut, UpdateProfile, type AuthInfo } from '../common/auth';
 import { devAccounts } from './devAccounts';
 
 const SECRET = 'account.session';
+/** 개발용 계정에서 고친 이름과 이메일. 서버가 없어서 여기에 간직한다 */
+const devProfile = (userId: string) => `account.profile.${userId}`;
 const unavailable = (): never => {
   throw new AuthError('failed', '아직 로그인 서버가 없습니다');
 };
@@ -25,10 +27,13 @@ class AuthHostService extends Disposable implements IAuthHostService {
   private picked: Identity | null = null;
   private readonly session;
 
-  constructor(channel: IWindowChannel, secrets: ISecretStorage, private readonly environment: IEnvironmentService) {
+  constructor(channel: IWindowChannel, private readonly secrets: ISecretStorage, private readonly environment: IEnvironmentService) {
     super();
     const provider = environment.isDevelopment
-      ? createLocalProvider({ pick: () => this.picked ?? unavailable() })
+      ? createLocalProvider({
+          pick: () => (this.picked ? this.withEdits(this.picked) : unavailable()),
+          save: ({ userId, name, email }) => secrets.set(devProfile(userId), JSON.stringify({ name, email })),
+        })
       : noProvider;
     this.session = createAuthSession({ provider, store: { read: () => secrets.get(SECRET), write: async (value) => secrets.set(SECRET, value), clear: () => secrets.delete(SECRET) } });
     this.register(toDisposable(this.session.subscribe(() => {
@@ -50,6 +55,14 @@ class AuthHostService extends Disposable implements IAuthHostService {
     }));
     this.register(channel.handle(SignOut, async () => {
       await this.session.signOut();
+      return { info: this.describe() };
+    }));
+    this.register(channel.handle(UpdateProfile, async ({ profile }) => {
+      try {
+        await this.session.updateProfile(profile);
+      } catch (error) {
+        throw error instanceof AuthError ? new AppError(error.code === 'expired' ? 'needs_sign_in' : 'io_error', error.message, { cause: error }) : error;
+      }
       return { info: this.describe() };
     }));
   }
@@ -74,6 +87,16 @@ class AuthHostService extends Disposable implements IAuthHostService {
       throw new AppError(error.code === 'cancelled' ? 'cancelled' : 'io_error', error.message, { cause: error });
     }
   }
+  private async withEdits(identity: Identity): Promise<Identity> {
+    const text = await this.secrets.get(devProfile(identity.userId)).catch(() => null);
+    if (text === null) return identity;
+    try {
+      return { ...identity, ...Profile.parse(JSON.parse(text)) };
+    } catch {
+      // 알아볼 수 없으면 처음의 것을 쓴다
+      return identity;
+    }
+  }
   private describe(): AuthInfo {
     const state = this.session.getState();
     const identity = state.status === 'signed_in' ? state.identity : null;
@@ -81,7 +104,8 @@ class AuthHostService extends Disposable implements IAuthHostService {
     return {
       status: state.status,
       expired: state.status === 'signed_out' && state.reason === 'expired',
-      person: identity && { name: identity.name, email: identity.email, team: identity.team?.name ?? null },
+      person: identity && { userId: identity.userId, name: identity.name, email: identity.email, team: identity.team?.name ?? null, role: identity.role },
+      canEdit: identity !== null && this.session.canUpdateProfile,
       isRemembered: state.status === 'signed_in' && state.isRemembered,
       available: isDevelopment,
       devAccounts: isDevelopment ? devAccounts.map(({ id, label }) => ({ id, label })) : [],

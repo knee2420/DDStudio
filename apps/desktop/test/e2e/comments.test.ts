@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { callHost, launchApp, until, type RunningApp } from './app';
+import { askedWorks, callHost, launchApp, until, type RunningApp } from './app';
 
 // 댓글. 흉내 모델은 물음에 적힌 `!답 …`을 그대로 답한다
 let app: RunningApp;
@@ -74,6 +74,7 @@ it('베이직: 댓글에서 매니저를 부르면 하는 일이 보이고, 진�
   await app.page.getByText('서재에 담았습니다').waitFor();
   const { records } = (await callHost(app.page, 'workbench.library.list', {})) as { records: { uri: string }[] };
   expect(records.filter(({ uri }) => uri === '글.md')).toHaveLength(1);
+  await until(async () => expect((await askedWorks(app.page, '댓글')).at(-1)?.status).toBe('done'));
 });
 
 it('초안을 채택하면 본문이 바뀌고, 되돌리면 처음 글이 된다', async () => {

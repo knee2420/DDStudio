@@ -1,4 +1,4 @@
-import type { NewCitation, ScholarFound, ScholarProvider, ScholarQuery } from '../contract/types';
+import type { Citation, NewCitation, ScholarFound, ScholarProvider, ScholarQuery } from '../contract/types';
 import { createCitations, uniqueCitations, type CitationsOptions } from './citations';
 import { parseName } from './names';
 
@@ -56,16 +56,16 @@ export const crossref: ScholarProvider = {
     }),
 };
 
-export interface ScholarOptions extends CitationsOptions {
+export interface ScholarOptions<C extends Citation> extends CitationsOptions<C> {
   providers: readonly ScholarProvider[];
   /** 앱이 주는 인터넷. 답의 JSON을 돌려준다 */
   fetchJson(url: string, signal?: AbortSignal): Promise<unknown>;
 }
 /** 여러 곳에 함께 묻고 같은 것은 하나로. 한 곳이 답하지 않아도 나머지로 답한다 */
-export function createScholarSearch({ providers, fetchJson, ...options }: ScholarOptions) {
-  const { create } = createCitations(options);
+export function createScholarSearch<C extends Citation = Citation>({ providers, fetchJson, ...options }: ScholarOptions<C>) {
+  const { create } = createCitations<C>(options);
   return {
-    async search({ signal, max = 20, openAccessOnly = false, query }: Partial<ScholarQuery> & { query: string; signal?: AbortSignal }): Promise<ScholarFound> {
+    async search({ signal, max = 20, openAccessOnly = false, query }: Partial<ScholarQuery> & { query: string; signal?: AbortSignal }): Promise<ScholarFound<C>> {
       const wanted = query.trim();
       if (wanted === '') return { citations: [], failed: [] };
       const answers = await Promise.allSettled(providers.map(async (provider) => provider.read(await fetchJson(provider.url({ query: wanted, max, openAccessOnly }), signal))));
@@ -74,7 +74,7 @@ export function createScholarSearch({ providers, fetchJson, ...options }: Schola
       const lists = answers.map((answer) => (answer.status === 'fulfilled' ? answer.value : []));
       // 한 곳의 것만 앞에 몰리지 않게 번갈아 놓는다
       const mixed = Array.from({ length: Math.max(0, ...lists.map((list) => list.length)) }, (_, at) => lists.flatMap((list) => list[at] ?? [])).flat();
-      const citations = uniqueCitations(mixed.map(create)).filter((citation) => !openAccessOnly || citation.openAccess === true);
+      const citations = uniqueCitations(mixed.map((found) => create(found as NewCitation<C>))).filter((citation) => !openAccessOnly || citation.openAccess === true);
       return { citations: citations.slice(0, max), failed };
     },
   };

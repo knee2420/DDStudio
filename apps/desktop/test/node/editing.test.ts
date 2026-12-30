@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { findQuote, locate, nodeAt, quoteAt } from '../../src/editor/common/anchors';
 import { headingBefore, readBlocks, splitMarkdown } from '../../src/editor/common/documentText';
 import { applyOperations } from '../../src/editor/common/editOperations';
-import { compareHunks } from '../../src/workbench/contrib/review/common/hunks';
+import { compareHunks, originOf, settleOrigins } from '../../src/workbench/contrib/review/common/hunks';
 
 const doc = `---
 제목: 보고서
@@ -98,18 +98,27 @@ describe('할 일을 글에 적용', () => {
 });
 
 describe('고친 곳', () => {
-  const origin = () => ({ batchId: 'b', taskId: 't', reason: '', refs: [] });
+  const by = (taskId: string) => ({ batchId: taskId, taskId, alsoBy: [], reason: taskId, refs: [] });
   const after = doc.replace('40억', '50억').replace('- 둘째\n', '').replace('끝 문단.', '끝 문단.\n\n더한 문단.');
   it('앞뒤 글과 자리, 묶음을 안다', () => {
-    const { hunks } = compareHunks('글.md', doc, after, origin);
+    const { hunks } = compareHunks('글.md', doc, after);
     expect(hunks.map(({ hunk }) => [hunk.group, hunk.before, hunk.after])).toEqual([['본문', '올해 매출은 40억이다.', '올해 매출은 50억이다.'], ['목록', '- 둘째', ''], ['본문', '', '더한 문단.']]);
     const span = locate('글.md', after, hunks[0]!.hunk.target.anchor!)!;
     expect(after.slice(span.start, span.end)).toBe('올해 매출은 50억이다.');
   });
+  it('같은 곳을 두 일이 고치면 둘 다 남고, 사람이 손봐도 임자는 그대로다', () => {
+    const first = settleOrigins(compareHunks('글.md', doc, after).hunks, [], new Map(), by('가'), by('가'));
+    const known = new Map(first.map(({ hunk }) => [hunk.hunkId, originOf(hunk)]));
+    const owners = (hunks: typeof first) => hunks.map(({ hunk }) => [hunk.after, hunk.taskId, hunk.alsoBy]);
+    const second = settleOrigins(compareHunks('글.md', doc, after.replace('50억', '60억').replace('더한 문단.', '더 고친 문단.')).hunks, first, known, by('나'), by('나'));
+    expect(owners(second)).toEqual([['올해 매출은 60억이다.', '나', ['가']], ['', '가', []], ['더 고친 문단.', '나', ['가']]]);
+    const byPerson = settleOrigins(compareHunks('글.md', doc, after.replace('50억', '55억')).hunks, first, known, null, by('나'));
+    expect(owners(byPerson)[0]).toEqual(['올해 매출은 55억이다.', '가', []]);
+  });
   it('다른 곳을 정해도 남은 것의 번호는 그대로다', () => {
-    const { review, hunks } = compareHunks('글.md', doc, after, origin);
+    const { review, hunks } = compareHunks('글.md', doc, after);
     const baseline = String(review!.compose(new Set(hunks.slice(1).map(({ changeId }) => changeId))));
     expect(baseline).toBe(doc.replace('40억', '50억'));
-    expect(compareHunks('글.md', baseline, after, origin).hunks.map(({ hunk }) => hunk.hunkId)).toEqual(hunks.slice(1).map(({ hunk }) => hunk.hunkId));
+    expect(compareHunks('글.md', baseline, after).hunks.map(({ hunk }) => hunk.hunkId)).toEqual(hunks.slice(1).map(({ hunk }) => hunk.hunkId));
   });
 });

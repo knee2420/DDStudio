@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { callHost, launchApp, until, type RunningApp } from './app';
+import { askedWorks, callHost, launchApp, until, type RunningApp } from './app';
 
 // 문서 검토: 갈래마다 찾고, 문서에 짚고, 받거나 넘긴다
 let app: RunningApp;
@@ -58,6 +58,7 @@ it('베이직: 한 갈래를 돌리면 찾은 것이 나오고 문서에 밑줄�
   expect(await check('맞춤법과 문장').locator('.app-finding').count()).toBe(2);
   await until(async () => expect(await highlighted('app-proof')).toEqual(['많아다', '반드시 성공한다']));
   await app.page.screenshot({ path: 'out/e2e/proof-basic.png' });
+  await until(async () => expect(await askedWorks(app.page, 'AI 검토')).toEqual([{ title: '맞춤법과 문장', status: 'done' }]));
 });
 
 it('카드를 누르면 그 자리로 가고, 문서의 밑줄을 누르면 그 카드가 짚인다', async () => {

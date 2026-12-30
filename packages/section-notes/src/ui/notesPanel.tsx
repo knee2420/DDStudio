@@ -6,26 +6,26 @@ import { noteLines } from '../core/noteText';
 import { useHost, useNoteActions } from './host';
 import { CopyButton, NoteBody, NoteNumber, ResolveButton } from './noteCard';
 
-export interface PlacedNote {
-  note: SectionNote;
+export interface PlacedNote<A = unknown> {
+  note: SectionNote<A>;
   /** 문서의 몇째 줄인지. 모르면 null */
   line: number | null;
 }
-export interface NotesPanelProps {
+export interface NotesPanelProps<A = unknown> {
   /** 열린 메모. 본문의 차례대로이고, 이 차례가 번호가 된다 */
-  open: readonly SectionNote[];
-  resolved: readonly PlacedNote[];
+  open: readonly SectionNote<A>[];
+  resolved: readonly PlacedNote<A>[];
   look: NotesLook;
   onLook: (look: Partial<NotesLook>) => void;
   /** 커서 자리에 새 메모. 비우면 누를 수 없다 */
   onAdd?: (() => Promise<void>) | undefined;
   /** 본문의 그 자리로 */
-  onJump: (note: SectionNote) => void;
+  onJump: (note: SectionNote<A>) => void;
   /** 하나도 없을 때 어떻게 더하는지 */
   hint: string;
 }
 /** 한 문서의 영역 메모 */
-export function NotesPanel({ open, resolved, look, onLook, onAdd, onJump, hint }: NotesPanelProps) {
+export function NotesPanel<A>({ open, resolved, look, onLook, onAdd, onJump, hint }: NotesPanelProps<A>) {
   const host = useHost();
   const large = open.find(({ noteId }) => noteId === look.large);
   if (large) return <div className="sn-panel"><LargeNote key={large.noteId} note={large} number={open.indexOf(large) + 1} onBack={() => onLook({ large: null, opened: large.noteId })} /></div>;

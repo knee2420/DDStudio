@@ -16,12 +16,16 @@ import '../platform/agentBackends/node/agentBackendService';
 import '../platform/agentHost/node/agentHostStarter';
 import '../platform/agentHost/node/agentMeter';
 import '../platform/agentTrace/node/agentTraceHostService';
+import '../platform/agentRuns/node/agentRunHostService';
+import '../platform/backgroundTasks/node/backgroundTasksHostService';
 import '../platform/documentReader/node/documentReaderService';
 import '../platform/images/node/imageService';
 import '../platform/jobs/node/jobService';
 import '../platform/ocr/node/ocrService';
+import '../platform/quickAsk/node/askedWorkHost';
 import '../platform/snapshots/node/snapshotService';
 import '../platform/webContentExtractor/node/webContentService';
+import '../platform/webCrawler/node/webCrawlerHostService';
 
 import './services/searchIndex/node/searchIndexHostService';
 
@@ -31,6 +35,8 @@ import './contrib/files/node/files.host.contribution';
 import './contrib/versions/node/versions.host.contribution';
 import './contrib/review/node/review.host.contribution';
 import './contrib/sources/node/sources.host.contribution';
+import './contrib/webCrawl/node/webCrawl.host.contribution';
+import './contrib/webViewer/node/webTabTools';
 import './contrib/marks/node/marks.host.contribution';
 import './contrib/evidence/node/evidence.host.contribution';
 import './contrib/citations/node/citations.host.contribution';

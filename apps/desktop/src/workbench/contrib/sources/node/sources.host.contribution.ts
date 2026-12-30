@@ -11,12 +11,12 @@ import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { INativeHost } from '../../../../platform/native/common/nativeHost';
 import { IWebContentExtractor } from '../../../../platform/webContentExtractor/common/webContentExtractor';
 import { ReadCover } from '../../../common/documentCover';
+import { keepWebPage } from '../common/keepWebPage';
 import { ISourceHostService, type SourceRecord } from '../common/sourceHost';
 import { AddSource, AddWebPage, CorrectSource, KeepSource, ListOutsideSources, ReadImage, ReadSource, ReadSourceText, RemoveSource, SummarizeSources } from '../common/sources';
 import { writeScrap } from './scrapWriter';
 import './sourceService';
 import './sourceTools';
-import './webTools';
 
 const MAX_SIZE = 300 * 1024 * 1024;
 
@@ -53,9 +53,7 @@ class SourcesHost extends Disposable {
     this.register(
       channel.handle(AddWebPage, async (page, { signal }) => {
         entitlements.require('webViewer');
-        const { url, title, author, content } = await web.extract(page, signal);
-        if (content.kind !== 'text') throw new AppError('invalid', '글로 된 페이지만 담을 수 있습니다');
-        const record = await sources.describe(await sources.add({ name: `${title.slice(0, 80) || new URL(url).hostname}.md`, bytes: new TextEncoder().encode(content.markdown), title, url, author }), signal);
+        const record = await keepWebPage(sources, web, page, signal);
         return { source: (await sources.toInfos([record]))[0]! };
       }),
     );

@@ -3,7 +3,7 @@
 파일을 보여 주고, 사용자와 에이전트가 PDF를 함께 다루게 합니다. PDF 엔진은 EmbedPDF입니다.
 
 - `.`: 형식 고르기, 자리 계산, 근거 태그(`evidenceMarkers`, `parseEvidenceTag`). 화면 없이 쓴다
-- `./react`: `RendererView`, `pdfProvider` · `imageProvider`, 에이전트 도구 `pdfTools`, 글꼴 `addPdfFonts`
+- `./react`: `RendererView`, `pdfProvider` · `imageProvider` · `webProvider`, 에이전트 도구 `pdfTools`, 글꼴 `addPdfFonts`
 - `./node`: `openPdf(bytes)`. 화면 없이 같은 명령을 쓴다
 
 ## 쓰는 법
@@ -34,6 +34,23 @@
 | 기록 | `undo` `redo` `save` |
 
 에이전트에게는 `pdfTools(session, 이름)`을 줍니다. 자기가 단 표시만 고칠 수 있고, `deletePages`와 `applyRedactions`는 `approve`가 허락해야 합니다.
+
+## 웹 페이지
+
+```tsx
+<RendererView
+  providers={DEFAULT_PROVIDERS}
+  source={{ id, name, mime: 'text/html', url, bytes }} // 담아 둔 HTML
+  quotes={[{ id, kind: 'evidence', label, quote }]}     // 문장으로 찾아 짚는다
+  onQuotesFound={(found) => …}                          // id마다 exact · close · none
+  target={{ page: 1, quote }}
+  onOpenLink={(url) => …}                               // 링크를 어디서 열지는 앱이 정한다
+/>
+```
+
+- 페이지는 `allow-scripts`가 없는 iframe 안에 있습니다. 태그를 다시 걷어 내고, CSP로 바깥 요청도 막습니다. 그림은 [그림 불러오기]를 눌러야 불러옵니다.
+- 너비와 글자 크기에 따라 줄이 바뀌므로 자리가 아니라 문장으로 짚습니다. 원문에 없는 문장(`close`, `none`)은 표시하지 않습니다.
+- 살아 있는 사이트를 여는 보기가 아닙니다. 페이지를 가져오는 일은 `web-crawler`가 합니다.
 
 ## 알아 둘 것
 

@@ -1,4 +1,4 @@
-import type { CommentMaterial, Uri } from 'contracts';
+import type { Anchor, CommentMaterial, Uri } from 'contracts';
 import { hasThumbnail, kindOf, type NotesHost } from 'section-notes';
 import { NotesProvider } from 'section-notes/react';
 import { Dialog } from 'design-kit/core/overlays/dialog';
@@ -20,6 +20,7 @@ import { IDocumentIndex } from '../../../../workbench/services/files/common/docu
 import { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import { materialsOfDrag } from '../../../common/materialDrag';
 import { IMaterialService } from '../../../services/materials/common/materials';
+import { NOTE_SOURCES } from '../common/noteSources';
 import { ISectionNotesService } from '../common/sectionNotes';
 
 const picture = new ObservableValue<{ title: string; url: string } | null>(null);
@@ -55,11 +56,12 @@ export function AppNotesProvider({ uri, children }: { uri: Uri; children: ReactN
     else if (material.uri !== null || sourceId !== null) commands.run(OpenDocument, { target: { uri: material.uri, sourceId, anchor }, beside: true });
     else if (url !== null) commands.run(OpenLink, { url });
   };
-  const host: NotesHost = {
+  const host: NotesHost<Anchor> = {
+    sourcePlaces: NOTE_SOURCES,
     canEdit: features.includes('notes'),
     workingId,
     sourcesOf: (note) => notes.sourcesOf(note),
-    find: async (note, from, query) => (from === 'library' ? notes.libraryOf(note.uri).filter(({ title }) => title.toLowerCase().includes(query.toLowerCase())).slice(0, 12) : (await materials.search(query)).filter((each) => each.uri !== note.uri)),
+    find: async (note, placeId, query) => (placeId === 'library' ? notes.libraryOf(note.uri).filter(({ title }) => title.toLowerCase().includes(query.toLowerCase())).slice(0, 12) : (await materials.search(query)).filter((each) => each.uri !== note.uri)),
     upload: async (files) => (await sources.add(files)).map(({ sourceId, title }) => ({ title, quote: '', detail: '', uri: null, sourceId, url: null, anchor: null })),
     readDrag: (get) => materialsOfDrag(get(FILES_DRAG_TYPE)),
     resolveLink: (target, from) => index.resolveNow(target, from),

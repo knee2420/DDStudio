@@ -17,9 +17,10 @@ export interface GoogleAdkOptions {
   /** 추론(thought)을 모델에 부탁하고 thought 이벤트로 내보낼지. 추론하지 않는 모델에 켜면 실패한다 (기본: false) */
   emitThoughts?: boolean;
   id?: string;
+  /** ADK가 대화를 나누어 담는 이름. 앱의 이름을 준다 */
+  appName?: string;
 }
 
-const APP_NAME = 'ddstudio';
 const USER_ID = 'local';
 const AGENT_NAME = 'assistant';
 
@@ -64,7 +65,7 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
               execute: (input: unknown) => tool.call(input),
             }) as unknown as BaseTool);
 
-      const address = { appName: APP_NAME, userId: USER_ID, sessionId };
+      const address = { appName: options.appName ?? 'agent-runtime', userId: USER_ID, sessionId };
       if (history) {
         if (await sessions.getSession(address)) await sessions.deleteSession(address);
         const session = await sessions.createSession(address);
@@ -72,7 +73,7 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
       }
 
       const runner = new adk.Runner({
-        appName: APP_NAME,
+        appName: options.appName ?? 'agent-runtime',
         sessionService: sessions,
         autoCreateSession: true,
         agent: new adk.LlmAgent({

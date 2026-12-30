@@ -1,6 +1,5 @@
 import { createAggregator, createTelemetry } from 'telemetry';
 import { observeBrowser, observeFrames, untilPainted } from 'telemetry/browser';
-import { setUnexpectedErrorHandler } from '../../../base/common/event';
 import type { IContractChannel } from '../../ipc/common/ipc';
 import { APP_FLOW, AppendTelemetry, AppShown, toTelemetryService, type ITelemetryService } from '../common/telemetry';
 
@@ -39,10 +38,6 @@ export function createWindowTelemetry(traceparent: string): WindowTelemetry {
       addEventListener('pagehide', () => {
         stopFrames();
         void service.flush();
-      });
-      setUnexpectedErrorHandler((error) => {
-        console.error(error);
-        telemetry.log.error('받는 곳이 없는 실패', error);
       });
     },
   };

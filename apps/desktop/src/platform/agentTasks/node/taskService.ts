@@ -74,6 +74,9 @@ class TaskHostService extends Disposable implements ITaskHostService {
     this.ended.fire({ taskId, how });
     this.channel.notify(TaskEnded, { taskId, how });
   }
+  async finish(taskId: TaskId, how: 'done' | 'stopped' | 'failed'): Promise<void> {
+    if (this.running.has(taskId)) await this.end(taskId, how);
+  }
   async cutAll(): Promise<void> {
     await Promise.all([...this.running.keys()].map((taskId) => this.end(taskId, 'cut')));
   }

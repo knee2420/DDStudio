@@ -11,6 +11,7 @@ import { hostContributions } from '../../../../platform/instantiation/common/con
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { INativeHost } from '../../../../platform/native/common/nativeHost';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
+import { product } from '../../../../platform/product/common/product';
 import { IWorkspaceHostService } from '../../../../platform/workspaces/common/workspaces';
 import { EXPORT_FORMATS, PreviewExport, RunExport, type ExportDocument, type ExportFormat } from '../common/export';
 
@@ -59,7 +60,7 @@ class ExportHost extends Disposable {
       case 'docx':
         return toDocx(input);
       case 'epub':
-        return toEpub(input);
+        return toEpub(input, { idPrefix: product.applicationName });
       case 'markdown':
         return Buffer.from(await toPlainMarkdown(input));
     }

@@ -61,5 +61,19 @@
   "closeAssistant": "에이전트 닫기",
   "copyCode": "코드 복사",
   "addition": "전한 말",
-  "loading": "대화를 불러오는 중"
+  "loading": "대화를 불러오는 중",
+  "pin": "상단 고정",
+  "unpin": "고정 해제",
+  "markUnread": "안 읽음으로 표시",
+  "markRead": "읽음으로 표시",
+  "moreActions": "더 보기",
+  "searchConversations": "대화 검색",
+  "filterAll": "전체",
+  "filterChat": "채팅",
+  "filterInline": "인라인",
+  "filterRunning": "진행 중",
+  "sortRecent": "최근 활동순",
+  "sortName": "이름순",
+  "emptySearch": "맞는 대화가 없습니다",
+  "justNow": "방금"
 }

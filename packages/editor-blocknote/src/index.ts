@@ -22,4 +22,5 @@ export type { WritingPlace } from './contrib/inlineSuggestion/common/writingPlac
 export { getMarkers } from './contrib/marker/common/Marker';
 export { MARKER_KINDS } from './contrib/marker/common/markerTypes';
 export type { Marker, MarkerKind, MarkerText, NewMarker, ViewTarget } from './contrib/marker/common/markerTypes';
-export { contribExtensions } from './editor.all';
+export type { MarkdownSyntax, SyntaxAttribute, SyntaxCapability, SyntaxCapabilityMenu, SyntaxCapabilityStatus } from './common/markdownSyntax';
+export { contribExtensions, markdownSyntax } from './editor.all';

@@ -37,6 +37,8 @@ export interface ITaskHostService {
   get(taskId: TaskId): Promise<TaskState | null>;
   /** 한 번에 하나씩 고친다 */
   update(taskId: TaskId, change: (state: TaskState) => TaskState): Promise<TaskState>;
+  /** 에이전트가 마쳤다고 했다. 화면이 사라졌어도 끝을 적는다. 이미 끝났으면 아무 일도 없다 */
+  finish(taskId: TaskId, how: 'done' | 'stopped' | 'failed'): Promise<void>;
   /** 에이전트가 갑자기 사라졌을 때, 하던 일을 모두 「끊김」으로 적는다 */
   cutAll(): Promise<void>;
   /** 일이 끝나거나 멈추면 켜진다 */

@@ -1,183 +1,122 @@
-import type { JobId, JobInfo } from 'contracts';
-import type { Task } from 'local-store';
+import { TaskError, type JobView } from 'background-tasks';
+import { AgentId, type JobId, type JobInfo } from 'contracts';
 import { z } from 'zod';
-import { Emitter, onUnexpectedError } from '../../../base/common/event';
-import { createId } from '../../../base/common/ids';
+import { Emitter } from '../../../base/common/event';
 import { Disposable } from '../../../base/common/lifecycle';
-import { ITaskHostService } from '../../agentTasks/common/agentTasks';
+import { BY_PERSON, IBackgroundTasksHostService } from '../../backgroundTasks/common/backgroundTasks';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
 import { IWindowChannel } from '../../ipc/common/channels';
-import { IDatabase } from '../../storage/common/storage';
 import { ControlJob, IJobHostService, JobChanged, type JobKind, type JobOwner } from '../common/jobs';
 
-const LEASE_MS = 60_000;
-/** 한 번에 도는 수. 자료를 여는 일꾼의 수보다 많아도 줄을 서므로 괜찮다 */
-const PARALLEL = 2;
-const Payload = z.object({ owner: z.object({ taskId: z.string(), agentId: z.string() }).nullable(), data: z.unknown() });
+const Input = z.object({ agentId: AgentId.nullable(), data: z.unknown() });
+type Input = z.infer<typeof Input>;
 
+/** 도는 동안에만 아는 것. 앱을 껐다 켜면 잊는다 */
 interface Live {
-  done: number | null;
-  total: number | null;
   needs: JobInfo['needs'];
   skipped: Set<number>;
   first: number[];
-  abort: AbortController;
 }
+const STATUS: Readonly<Record<JobView['status'], JobInfo['status']>> = { waiting: 'queued', running: 'running', stopping: 'running', done: 'succeeded', partial: 'succeeded', failed: 'failed', interrupted: 'failed', stopped: 'cancelled' };
 
+/** 쪽을 하나씩 훑는 일. 줄을 세우고, 돌리고, 이어 하는 것은 backgroundTasks가 하고 여기서는 쪽을 다루는 것만 더한다 */
 class JobHostService extends Disposable implements IJobHostService {
   private readonly changed = this.register(new Emitter<{ job: JobInfo; owner: JobOwner | null; error: string | null }>());
   readonly onDidChange = this.changed.event;
-  private readonly kinds = new Map<string, JobKind<any>>();
+  private readonly kinds = new Set<string>();
   private readonly live = new Map<JobId, Live>();
-  private started = false;
-  private busy = 0;
+  /** 마지막으로 알린 모양. 같은 것을 두 번 알리면 에이전트가 두 번 깬다 */
+  private readonly told = new Map<JobId, string>();
 
   constructor(
     private readonly channel: IWindowChannel,
-    private readonly database: IDatabase,
-    tasks: ITaskHostService,
+    private readonly tasks: IBackgroundTasksHostService,
   ) {
     super();
     this.register(channel.handle(ControlJob, async ({ jobId, action, pages }) => ({ job: await this.control(jobId, action, pages) })));
-    // 시킨 일을 멈추면 맡긴 일도 함께 멈춘다
-    this.register(tasks.onDidEnd(({ taskId, how }) => how !== 'done' && void this.stopOf(taskId).catch(onUnexpectedError)));
+    this.register(tasks.onDidChange((jobId) => this.announce(jobId)));
   }
 
-  registerKind<P>(kind: JobKind<P>): void {
-    this.kinds.set(kind.kind, kind);
-  }
-  async enqueue<P>({ kind }: JobKind<P>, payload: P, owner: JobOwner | null = null): Promise<JobInfo> {
-    const { task } = await this.database.tasks.enqueue({ id: createId('job'), kind, payload: { owner, data: payload }, maxAttempts: 2 });
-    this.liveOf(task.id);
-    this.pump();
-    return this.toInfo(task);
-  }
-  async get(jobId: JobId): Promise<{ job: JobInfo; payload: unknown; error: string | null } | null> {
-    const task = await this.database.tasks.get(jobId);
-    return task && { job: this.toInfo(task), payload: Payload.parse(task.payload).data, error: task.error };
-  }
-  async whenDone(jobId: JobId, signal?: AbortSignal): Promise<JobInfo> {
-    const settled = (job: JobInfo, error: string | null): JobInfo | null => {
-      if (job.status === 'succeeded') return job;
-      if (job.status === 'cancelled') throw new AppError('cancelled', '맡긴 일을 멈췄습니다');
-      if (job.status === 'failed') throw new AppError('io_error', error ?? '맡긴 일을 하지 못했습니다');
-      return null;
-    };
-    return new Promise((resolve, reject) => {
-      const finish = (work: () => JobInfo | null) => {
+  registerKind<P>({ kind, label, payload, run }: JobKind<P>): void {
+    this.kinds.add(kind);
+    this.tasks.registerKind({
+      name: kind,
+      label,
+      parse: (input) => {
+        const { agentId, data } = Input.parse(input);
+        return { agentId, data: payload.parse(data) };
+      },
+      split: (input: Input) => [{ key: 'all', label, input }],
+      uses: ['cpu'],
+      retry: { times: 1, baseDelayMs: 500 },
+      afterRestart: 'continue',
+      run: async ({ data }: Input, { jobId, signal, report }) => {
+        const live = this.liveOf(jobId);
         try {
-          const job = work();
-          if (!job) return;
-          resolve(job);
+          const summary = await run(payload.parse(data), {
+            jobId,
+            signal,
+            progress: (done, total) => report({ done, total }),
+            needs: (what) => void (live.needs = what),
+            isSkipped: (page) => live.skipped.has(page),
+            inOrder: (pages) => [...new Set([...live.first.filter((page) => pages.includes(page)), ...pages])],
+          });
+          return { summary };
         } catch (error) {
-          reject(error as Error);
+          signal.throwIfAborted();
+          const { code, message, retryable } = AppError.from(error);
+          throw new TaskError(code, message, { temporary: retryable, cause: error });
         }
-        listening.dispose();
-        signal?.removeEventListener('abort', onAbort);
-      };
-      const onAbort = () => finish(() => settled({ jobId, kind: '', status: 'cancelled', done: null, total: null, needs: null }, null));
-      const listening = this.onDidChange(({ job, error }) => job.jobId === jobId && finish(() => settled(job, error)));
-      signal?.addEventListener('abort', onAbort);
-      if (signal?.aborted) onAbort();
-      this.get(jobId).then((found) => found && finish(() => settled(found.job, found.error)), reject);
+      },
     });
   }
-
+  async enqueue<P>({ kind }: JobKind<P>, title: string, payload: P, owner: JobOwner | null = null): Promise<JobInfo> {
+    const input: Input = { agentId: owner?.agentId ?? null, data: payload };
+    return this.toInfo(await this.tasks.submit({ kind, title, input, owner: owner?.taskId ?? BY_PERSON }));
+  }
+  async get(jobId: JobId): Promise<{ job: JobInfo; payload: unknown; error: string | null } | null> {
+    const job = this.find(jobId);
+    return job && { job: this.toInfo(job), payload: this.inputOf(job).data, error: errorOf(job) };
+  }
   async control(jobId: JobId, action: 'skip' | 'first' | 'stop', pages: readonly number[] | null): Promise<JobInfo> {
+    if (!this.find(jobId)) throw new AppError('not_found', '없는 일입니다');
     const live = this.liveOf(jobId);
-    if (action === 'stop') {
-      await this.database.tasks.cancel(jobId);
-      live.abort.abort();
-    } else if (action === 'skip') for (const page of pages ?? []) live.skipped.add(page);
+    if (action === 'stop') await this.tasks.stop(jobId);
+    else if (action === 'skip') for (const page of pages ?? []) live.skipped.add(page);
     else live.first = [...(pages ?? []), ...live.first];
-    const task = await this.database.tasks.get(jobId);
-    if (!task) throw new AppError('not_found', '없는 일입니다');
-    this.announce(task);
-    return this.toInfo(task);
+    return this.toInfo(this.find(jobId)!);
   }
 
-  start(): void {
-    this.started = true;
-    void this.database.tasks.recover('all').then(() => this.pump(), onUnexpectedError);
+  private find(jobId: JobId): JobView | null {
+    const job = this.tasks.get(jobId);
+    return job && this.kinds.has(job.kind) ? job : null;
   }
-  private pump(): void {
-    if (!this.started) return;
-    while (this.busy < PARALLEL) {
-      this.busy += 1;
-      void this.runNext()
-        .catch((error: unknown) => {
-          onUnexpectedError(error);
-          return false;
-        })
-        .then((ran) => {
-          this.busy -= 1;
-          if (ran) this.pump();
-        });
-    }
-  }
-  private async runNext(): Promise<boolean> {
-    const { tasks } = this.database;
-    const task = await tasks.claimNext({ leaseMs: LEASE_MS, kinds: [...this.kinds.keys()] });
-    if (!task) return false;
-    const live = this.liveOf(task.id);
-    const renew = setInterval(() => void tasks.extendLease(task, LEASE_MS).then((kept) => !kept && live.abort.abort(), onUnexpectedError), LEASE_MS / 3);
-    this.announce(task);
-    try {
-      const kind = this.kinds.get(task.kind)!;
-      await kind.run(kind.payload.parse(Payload.parse(task.payload).data), {
-        jobId: task.id,
-        signal: live.abort.signal,
-        progress: (done, total) => {
-          Object.assign(live, { done, total });
-          this.announce(task);
-        },
-        needs: (what) => {
-          live.needs = what;
-          this.announce(task);
-        },
-        isSkipped: (page) => live.skipped.has(page),
-        inOrder: (pages) => {
-          const first = live.first.filter((page) => pages.includes(page));
-          return [...new Set([...first, ...pages])];
-        },
-      });
-      await tasks.complete(task);
-    } catch (error) {
-      const failure = AppError.from(error);
-      if (live.abort.signal.aborted) await tasks.cancel(task.id);
-      else await tasks.fail(task, failure.message, { retry: failure.retryable });
-    } finally {
-      clearInterval(renew);
-    }
-    const after = await tasks.get(task.id);
-    if (after) this.announce(after);
-    return true;
-  }
-
-  private async stopOf(taskId: string): Promise<void> {
-    const waiting = (await Promise.all((['queued', 'running'] as const).map((status) => this.database.tasks.list({ status, limit: 500 })))).flat();
-    for (const task of waiting) if (Payload.safeParse(task.payload).data?.owner?.taskId === taskId) await this.control(task.id, 'stop', null);
+  private inputOf({ items }: JobView): Input {
+    return Input.parse(this.tasks.input(items[0]!.id));
   }
   private liveOf(jobId: JobId): Live {
     let live = this.live.get(jobId);
-    if (!live) this.live.set(jobId, (live = { done: null, total: null, needs: null, skipped: new Set(), first: [], abort: new AbortController() }));
+    if (!live) this.live.set(jobId, (live = { needs: null, skipped: new Set(), first: [] }));
     return live;
   }
-  private toInfo({ id, kind, status }: Task): JobInfo {
-    const { done = null, total = null, needs = null } = this.live.get(id) ?? {};
-    return { jobId: id, kind, status, done, total, needs };
+  private toInfo({ id, kind, status, items }: JobView): JobInfo {
+    const progress = items[0]?.progress;
+    return { jobId: id, kind, status: STATUS[status], done: progress?.done ?? null, total: progress?.total ?? null, needs: this.live.get(id)?.needs ?? null };
   }
-  private announce(task: Task): void {
-    const job = this.toInfo(task);
-    const owner = Payload.safeParse(task.payload).data?.owner ?? null;
-    this.channel.notify(JobChanged, { job, taskId: owner?.taskId ?? null, error: task.error });
-    this.changed.fire({ job, owner, error: task.error });
-  }
-  override dispose(): void {
-    this.started = false;
-    for (const { abort } of this.live.values()) abort.abort();
-    super.dispose();
+  private announce(jobId: string): void {
+    const found = this.find(jobId);
+    if (!found) return;
+    const job = this.toInfo(found);
+    const shape = JSON.stringify(job);
+    if (this.told.get(jobId) === shape) return;
+    this.told.set(jobId, shape);
+    const { agentId } = this.inputOf(found);
+    const owner = agentId === null ? null : { taskId: found.owner, agentId };
+    const error = errorOf(found);
+    this.channel.notify(JobChanged, { job, taskId: owner?.taskId ?? null, error });
+    this.changed.fire({ job, owner, error });
   }
 }
-registerSingleton(IJobHostService, JobHostService, [IWindowChannel, IDatabase, ITaskHostService]);
+const errorOf = ({ items }: JobView): string | null => items[0]?.failure?.message ?? null;
+registerSingleton(IJobHostService, JobHostService, [IWindowChannel, IBackgroundTasksHostService]);

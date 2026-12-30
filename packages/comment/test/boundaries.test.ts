@@ -7,5 +7,6 @@ const probe = (code: string) => probeBoundaries(join(import.meta.dirname, '..'),
 it('화면과 본체에서 똑같이 쓰도록 외부 모듈과 Node 모듈을 막는다', async () => {
   expect(await probe("import 'node:fs';")).toHaveLength(1);
   expect(await probe("import 'react';")).toHaveLength(1);
+  expect(await probe("import 'contracts';")).toHaveLength(1);
   expect(await probe("import '../contract/types';")).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SCHEMA } from '../../dev/schema';
 import { openLocalStore } from '../../src/node';
 
 // scripts/electron-smoke.mjs가 묶어서 Electron main 프로세스로 띄운다. 결과는 파일로 넘긴다.
@@ -8,7 +9,7 @@ const dir = process.env['LOCAL_STORE_SMOKE_DIR']!;
 app.setPath('userData', join(dir, 'user-data'));
 
 async function check() {
-  const options = { dbPath: join(dir, 'store.db'), backupDir: join(dir, 'backups') };
+  const options = { dbPath: join(dir, 'store.db'), backupDir: join(dir, 'backups'), ...SCHEMA };
   const first = await openLocalStore(options);
   await first.conversations.createSession({ id: 's1', title: 'electron' });
   await first.backup();

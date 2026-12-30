@@ -200,6 +200,8 @@
 
 .agent-bubble {
   display: flex;
+  box-sizing: border-box;
+  max-width: 100%;
   flex-direction: column;
   gap: var(--dd-space-2);
   padding: var(--dd-space-2) var(--dd-space-3);
@@ -1494,6 +1496,10 @@
 
 .agent-session-dot[data-status='running'] {
   background: var(--dd-accent);
+}
+
+.agent-session-dot[data-status='done'] {
+  background: var(--dd-success);
 }
 
 .agent-session-dot[data-status='queued'] {

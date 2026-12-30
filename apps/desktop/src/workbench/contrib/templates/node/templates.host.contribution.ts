@@ -1,4 +1,4 @@
-import { createDocuments, defaultValues, findTemplate, isOutdated, mergeKits, readKits, templateOf, type Kit } from 'template-engine';
+import { createDocuments, defaultValues, findTemplate, isOutdated, mergeKits, readKits, templateOf } from 'template-engine';
 import { Uri } from 'contracts';
 import { z } from 'zod';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -13,6 +13,7 @@ import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { ILogService } from '../../../../platform/log/common/log';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { IWorkspaceHostService } from '../../../../platform/workspaces/common/workspaces';
+import { templateExtra } from '../common/templateExtra';
 import { CreateFromTemplate, DeleteCustomTemplate, ListTemplates, SaveCustomTemplate, TemplateFolderSetting, TemplatesChanged } from '../common/templates';
 
 // 맨 위 templates 폴더를 앱에 함께 묶는다
@@ -20,7 +21,7 @@ const ROOT = '../../../../../../../templates/';
 const builtinRaw = import.meta.glob<string>('../../../../../../../templates/*/**/*.{json,md}', { query: '?raw', import: 'default', eager: true });
 const { kits: builtinKits, problems: builtinProblems } = readKits(
   Object.fromEntries(Object.entries(builtinRaw).map(([path, text]) => [path.slice(ROOT.length), text.replace(/\r\n/g, '\n')])),
-  { source: 'builtin' },
+  { extra: templateExtra('builtin') },
 );
 
 const CUSTOM_ROOT = TemplateFolderSetting.initial;
@@ -31,9 +32,10 @@ const safeSlug = (raw: string, fallback: string): string =>
     .replace(/[^a-z0-9가-힣_-]+/g, '-')
     .replace(/^-+|-+$/g, '') || fallback;
 
-let cachedKits: Kit[] = builtinKits;
+type Kits = typeof builtinKits;
+let cachedKits: Kits = builtinKits;
 
-async function loadWorkspaceKits(workspaces: IWorkspaceHostService, log: ILogService): Promise<Kit[]> {
+async function loadWorkspaceKits(workspaces: IWorkspaceHostService, log: ILogService): Promise<Kits> {
   const provider = workspaces.current?.files;
   if (!provider) return [];
   const exists = await provider.exists(CUSTOM_ROOT).catch(() => false);
@@ -54,7 +56,7 @@ async function loadWorkspaceKits(workspaces: IWorkspaceHostService, log: ILogSer
       }
     }),
   );
-  const { kits, problems } = readKits(files, { source: 'workspace' });
+  const { kits, problems } = readKits(files, { extra: templateExtra('workspace') });
   for (const { path, message } of problems) log.warn(`내 틀을 읽지 못했습니다 (${path}): ${message}`);
   return kits;
 }
@@ -71,7 +73,7 @@ class TemplatesHost extends Disposable {
     super();
     for (const { path, message } of builtinProblems) log.error('틀을 읽지 못했습니다', new Error(`${path}: ${message}`));
 
-    const refresh = async (): Promise<Kit[]> => {
+    const refresh = async (): Promise<Kits> => {
       const workspaceKits = await loadWorkspaceKits(this.workspaces, this.log);
       cachedKits = mergeKits(builtinKits, workspaceKits);
       return cachedKits;

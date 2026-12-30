@@ -39,8 +39,12 @@ export interface IChatService {
   readonly list: IObservable<ConversationList | null>;
   readonly current: IObservable<CurrentTask | null>;
   readonly options: IObservable<SendOptions>;
+  /** 문서에 딸리지 않은 대화 가운데 마지막으로 보던 것을 연다. 없으면 새로 만든다 */
+  showMain(): void;
+  /** 그 대화에서 시킨 일들 */
+  jobsOf(conversationId: ConversationId): readonly TaskId[];
   setOptions(change: Partial<SendOptions>): void;
-  /** 입력칸에 붙인 조각까지 함께 보낸다. 일하는 중이면 줄을 선다 */
+  /** 입력칸에 붙인 조각까지 함께, 문서에 딸리지 않은 대화에 보낸다. 일하는 중이면 줄을 선다 */
   send(prompt: string, extra?: Partial<SentExtra>): void;
   /** 입력칸의 것을 꺼낸다. 꺼내면 비워진다 */
   takeExtra(): SentExtra;
@@ -52,6 +56,10 @@ export interface IChatService {
   taskOf(messageId: string): TaskId | null;
   /** 보고 있는 갈래의 마지막 답변인지 */
   isLastReply(messageId: string): boolean;
+  /** 제목·메시지 본문으로 현재 계정의 대화를 검색한다 */
+  search(query: string): Promise<ConversationId[]>;
+  /** 대화 전문을 Markdown 문자열로 만든다 */
+  formatMarkdown(conversationId: ConversationId): Promise<string>;
 }
 
 export const IComposerContext = createServiceIdentifier<IComposerContext>('composerContext');

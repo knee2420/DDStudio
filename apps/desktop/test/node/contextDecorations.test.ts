@@ -22,6 +22,7 @@ const baseSent = (over: Partial<SentContext> = {}): SentContext => ({
   onlyPicked: false,
   activeDocument: null,
   openDocuments: [],
+  openPages: [],
   web: 'off',
   notes: [],
   ...over,

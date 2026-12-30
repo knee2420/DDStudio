@@ -55,7 +55,13 @@ const blocked = async () => {
 const dropAfter = async (from: Locator, text: string) => {
   const target = editor().getByText(text);
   const box = (await target.boundingBox())!;
-  await from.dragTo(target, { targetPosition: { x: box.width - 1, y: box.height / 2 } });
+  const end = { x: box.x + box.width - 1, y: box.y + box.height / 2 };
+  // 줄 끝에는 시킨 일의 이름표가 있을 수 있다. 사람처럼 끌고 와야 이름표가 비켜 준다
+  await from.hover();
+  await app.page.mouse.down();
+  await app.page.mouse.move(end.x - 40, end.y, { steps: 8 });
+  await app.page.mouse.move(end.x, end.y, { steps: 4 });
+  await app.page.mouse.up();
 };
 
 it('무료: PDF 댓글은 안내만 하고, 읽기 보기와 단어 수는 된다', async () => {
@@ -118,7 +124,7 @@ it('서재의 줄과 파일 목록의 파일을 본문으로 끌면 그 자리�
   await dropAfter(side().getByRole('listitem').filter({ hasText: '받침' }).first(), '고객은 셋이다.');
   await until(() => expect(saved()).toMatch(/고객은 셋이다\.\s?\[\[받침\]\]/));
   await dropAfter(file(/^그림/), '시장은 작다.');
-  await until(() => expect(saved()).toMatch(/시장은 작다\.\s+!\[\[그림\.png\]\]/));
+  await until(() => expect(saved()).toMatch(/시장은 작다\.\s+!\[그림\]\(그림\.png\)/));
   await app.page.screenshot({ path: 'out/e2e/extras-dropped.png' });
 });
 

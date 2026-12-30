@@ -9,6 +9,8 @@ import { defineSetting } from '../../../../platform/settings/common/settings';
 import { defineRecords } from '../../../../platform/storage/common/records';
 
 export const CitationRecords = defineRecords('citations', Citation);
+/** `citation-manager`의 서지에 더하는 칸. 원문을 가지고 있으면 그것을 가리킨다 */
+export const newCitationExtra = (): Pick<Citation, 'sourceId' | 'uri'> => ({ sourceId: null, uri: null });
 /** 학술 검색. 바깥으로 나가는 것은 찾는 말뿐이다 */
 export const SearchScholar = defineRequest('workbench.citations.search', { query: z.string().min(1).max(500), openAccessOnly: z.boolean() }, { citations: z.array(Citation), failed: z.array(z.object({ provider: z.string(), reason: z.string() })) });
 

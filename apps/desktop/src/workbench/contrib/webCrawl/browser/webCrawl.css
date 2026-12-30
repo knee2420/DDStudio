@@ -1,0 +1,20 @@
+.app-web-grants {
+  font-size: var(--dd-ui-size-sm);
+}
+.app-web-grants > summary {
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+.app-web-grants > div {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-web-grants > div > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-web-grants > p {
+  color: var(--dd-muted);
+}

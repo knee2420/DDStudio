@@ -48,9 +48,9 @@ import { keepScroll } from './keepScroll';
 import { SidebarPane } from './SidebarPane';
 import { createWorkspaceWatermark } from './WorkspaceWatermark';
 
-export const ddstudioTheme: DockviewTheme = {
-  name: 'ddstudio',
-  className: 'dockview-theme-ddstudio',
+export const workspaceTheme: DockviewTheme = {
+  name: 'workspace',
+  className: 'dockview-theme-workspace',
   dndTabIndicator: 'line',
   tabAnimation: 'smooth',
 };
@@ -669,7 +669,7 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
           <div ref={dockHost} className="dd-ws-dock-host" onDoubleClick={evenOut}>
             <TabAccentContext.Provider value={tabAccents}>
               <DockviewReact
-                theme={ddstudioTheme}
+                theme={workspaceTheme}
                 components={components}
                 defaultTabComponent={customTab}
                 rightHeaderActionsComponent={rightHeaderActions}

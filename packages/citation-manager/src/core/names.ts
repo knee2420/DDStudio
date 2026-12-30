@@ -1,4 +1,4 @@
-import type { CitationAuthor } from 'contracts';
+import type { CitationAuthor } from '../contract/types';
 
 const HANGUL = /^[가-힣]{2,5}$/;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff가-힣]/;

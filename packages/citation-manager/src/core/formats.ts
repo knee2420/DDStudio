@@ -1,5 +1,4 @@
-import type { Citation } from 'contracts';
-import type { NewCitation } from '../contract/types';
+import type { Citation, NewCitation } from '../contract/types';
 import { parseName } from './names';
 
 const KINDS: Readonly<Record<string, Citation['kind']>> = {

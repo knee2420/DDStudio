@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addHeading, headingAt, keepIds, markdownToNodes, moveHeading, nodesToMarkdown, readHeadings, removeHeading, renameHeading, shiftHeading, spreadMirror } from '../src/index';
+import { addHeading, headingAt, keepIds, markdownToNodes, moveHeading, nodesToMarkdown, readHeadings, removeHeading, renameHeading, shiftHeading } from '../src/index';
 
 const DOC = '---\ntitle: x\n# 속성\n---\n머리말\n\n# 가\n\n가의 글\n\n## 가1\n\n```md\n# 코드\n```\n\n# 나\n\n| a |\n|---|\n\n## 나1\n끝';
 const idOf = (markdown: string, title: string) => readHeadings(markdown).find((heading) => heading.title === title)!.id;
@@ -54,11 +54,4 @@ it('아웃라인과 문서를 오간다', () => {
   expect(nodesToMarkdown(markdownToNodes(text))).toBe(text);
   expect(nodesToMarkdown(markdownToNodes(text), { listFrom: 2 })).toBe('## 가\n\n가의 글\n\n- 가1\n\n## 나\n');
   expect(nodesToMarkdown([])).toBe('');
-});
-
-it('한 곳만 바뀌면 퍼뜨리고, 다르게 바뀌면 알린다', () => {
-  const at = (...texts: string[]) => texts.map((text, index) => ({ id: String(index), text }));
-  expect(spreadMirror('a', at('a', 'a'))).toEqual({ kind: 'same' });
-  expect(spreadMirror('a', at('a', 'b', 'b'))).toEqual({ kind: 'spread', text: 'b', to: ['0'] });
-  expect(spreadMirror('a', at('c', 'b', 'a'))).toMatchObject({ kind: 'conflict', texts: [{ text: 'c', ids: ['0'] }, { text: 'b', ids: ['1'] }] });
 });

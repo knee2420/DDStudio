@@ -20,6 +20,7 @@ export class EnvironmentService implements IEnvironmentService {
   readonly isDevelopment: boolean;
   readonly devPlan: string | null;
   readonly scholarOrigin: string | null;
+  readonly webOrigins: readonly string[];
 
   constructor(userDataPath: string, args: readonly string[], env: Readonly<Record<string, string | undefined>>, isPackaged = true) {
     const option = (name: string) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -43,5 +44,6 @@ export class EnvironmentService implements IEnvironmentService {
     // 설치한 앱에서는 켤 때의 말로 요금제를 바꿀 수 없다
     this.devPlan = isPackaged ? null : (option('dev-plan') ?? null);
     this.scholarOrigin = isPackaged ? null : (option('scholar-origin') ?? null);
+    this.webOrigins = isPackaged ? [] : (option('web-origins')?.split(',') ?? []);
   }
 }

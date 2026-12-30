@@ -18,6 +18,7 @@ import {
   runReActLoop,
   type StructuredLlmHarness,
 } from '../src/index';
+import { writeReActPrompt } from '../dev/prompts';
 
 describe('harness-packs & packLoader', () => {
   it('순수 Markdown · Outline · Resource 팩만 로드하고 vdoc/vasset/reference/ag-ui 를 포함하지 않는다', () => {
@@ -211,6 +212,7 @@ describe('FallbackRouter · ProviderState · RunLifecycle · ReActLoop · Sessio
     const { run, result } = await lifecycle.execute('audit', async (_report, runId) => {
       const res = await runReActLoop({
         task: '문서 점검',
+        writePrompt: writeReActPrompt,
         harness,
         tools: [
           { name: 'list', description: '목차 조회', run: () => ({ ok: true, observation: { count: 2 } }) },

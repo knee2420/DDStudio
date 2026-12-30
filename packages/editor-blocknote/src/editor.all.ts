@@ -1,3 +1,5 @@
+import { basicBlocks } from './common/basicBlocks';
+import type { MarkdownSyntax } from './common/markdownSyntax';
 import type { Contribution } from './common/DocumentEditor';
 import type { EditorServices } from './common/services';
 import { callout } from './contrib/callout/common/contribution';
@@ -63,6 +65,9 @@ export const contributions: Contribution[] = [
   suggestions,
   wordCount,
 ];
+
+/** 우리가 정한 저장 표기 모두 */
+export const markdownSyntax: readonly MarkdownSyntax[] = [basicBlocks, ...contributions].flatMap(({ syntax = [] }) => syntax);
 
 /** 등록한 기능 모두. 화면 없이 쓴다 */
 export const contribExtensions = (services: EditorServices = {}): Contribution[] => [{ name: 'services', services }, ...contributions];

@@ -47,7 +47,7 @@ export function CompletionConfirm({
 }) {
   if (!request) return null;
   return (
-    <div className="agent-dialog-backdrop" role="dialog" aria-modal="true" aria-label="세션 완료 확인">
+    <div className="agent-dialog-backdrop" role="dialog" aria-modal="true" aria-label="세션 완료 확인" onKeyDown={(event) => event.key === 'Escape' && onCancel()}>
       <div className="agent-dialog-card">
         <div className="agent-dialog-title">
           <AlertTriangle size={15} />
@@ -57,7 +57,7 @@ export function CompletionConfirm({
           <strong>{request.title}</strong> 세션을 완료하면 진행 중인 실행이 종료됩니다. 남아 있는 변경안을 어떻게 처리할까요?
         </p>
         <div className="agent-dialog-actions">
-          <Button size="sm" variant="ghost" onClick={onCancel}>
+          <Button size="sm" variant="ghost" autoFocus onClick={onCancel}>
             취소
           </Button>
           <Button size="sm" variant="outline" onClick={onDiscardAndComplete}>

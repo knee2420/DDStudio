@@ -72,6 +72,7 @@ export type ComposerSessionStatus =
   | 'queued'
   | 'awaiting_approval'
   | 'needs_review'
+  | 'done'
   | 'error'
   | 'interrupted';
 
@@ -173,11 +174,3 @@ export interface InlineQuickAction {
   readonly label: string;
   readonly instruction: string;
 }
-
-export const DEFAULT_INLINE_QUICK_ACTIONS: readonly InlineQuickAction[] = [
-  { id: 'summarize', label: '요약', instruction: '선택한 영역의 핵심 내용만 간결하게 요약해 줘' },
-  { id: 'polish', label: '다듬기', instruction: '선택한 영역의 문장과 흐름을 더 명확하고 자연스럽게 다듬어 줘' },
-  { id: 'evidence', label: '근거 보강', instruction: '선택한 영역의 주장에 맞는 리소스 근거와 출처를 확인해 보강해 줘' },
-  { id: 'expand', label: '확장', instruction: '선택한 영역의 내용을 맥락에 맞게 더 구체적으로 확장해 줘' },
-  { id: 'translate', label: '영문 번역', instruction: '선택한 영역을 자연스러운 영어로 번역해 줘' },
-];

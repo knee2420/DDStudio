@@ -19,6 +19,7 @@
   --dd-marquee-border: color-mix(in srgb, var(--dd-accent) 36%, transparent);
   --dd-handle-active-bg: var(--dd-hover);
   --dd-on-color: #ffffff; /* 진한 색 위의 글자 */
+  --dd-pdf-handle: #000000; /* PDF의 높이를 끄는 손잡이 */
   --dd-dim: rgb(0 0 0 / 50%); /* 이미지에서 잘려 나갈 곳 */
   --dd-radius: 8px;
   --dd-shadow: 0 6px 24px rgb(0 0 0 / 14%), 0 0 0 1px rgb(0 0 0 / 6%);

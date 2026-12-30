@@ -25,11 +25,12 @@ import {
 } from '../common/resourceSelection';
 import { ChoiceList, type Choices } from './choices';
 
-const Resources = z.object({ reach: z.enum(['all', 'picked']), items: z.array(ContextItem) });
+const Reach = z.preprocess((value) => (value === 'picked' ? 'off' : value), z.enum(['all', 'off']));
+const Resources = z.object({ reach: Reach, items: z.array(ContextItem) });
 type Resources = z.infer<typeof Resources>;
 const REACH: Choices<Resources['reach']> = {
   all: { label: '작업 폴더 전체', detail: '고른 것부터 보고, 모자라면 나머지에서 찾습니다' },
-  picked: { label: '고른 것만', detail: '고른 것과 알린 탭 밖은 열지 못하게 막습니다' },
+  off: { label: '리소스 안 봄', detail: '작업 폴더와 리소스를 보지 않습니다. 알린 탭과 붙인 자료만 봅니다' },
 };
 const SEARCH_LIMIT = 50;
 
@@ -248,97 +249,101 @@ function ResourcesPanel({ value, onChange }: { value: Resources; onChange: (valu
   return (
     <>
       <ChoiceList label="볼 범위" choices={REACH} value={value.reach} onChange={(reach) => onChange({ ...value, reach })} />
-      <Input
-        size="sm"
-        value={query}
-        placeholder={value.reach === 'all' ? '우선 참고할 디렉토리 검색' : '허용할 디렉토리 검색'}
-        aria-label="더할 리소스"
-        spellCheck={false}
-        onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || event.nativeEvent.isComposing || trimmed === '' || visibleDirectories.length === 0) return;
-          const first = visibleDirectories[0]!;
-          const state = getDirectorySelection(lookup, pathIndex, first.uri);
-          handleToggleDirectory(first.uri, !state.checked);
-        }}
-      />
-      <div className="app-context-section">
-        <span>{trimmed === '' ? '디렉토리' : `검색 결과 ${visibleDirectories.length}개`}</span>
-        <span className="app-context-count">
-          {value.items.length > 0 ? `선택됨 · 파일 ${coveredCount}개` : `전체 파일 ${pathIndex.uris.length}개`}
-        </span>
-      </div>
-      <div className="app-context-scroll">
-        {visibleDirectories.length === 0 ? (
-          <p className="app-context-empty">{trimmed === '' ? '디렉토리가 없습니다' : '맞는 디렉토리가 없습니다'}</p>
-        ) : (
-          <ul className="app-context-tree" aria-label={trimmed === '' ? '디렉토리 목록' : '찾은 리소스'}>
-            {visibleDirectories.map((dir) => (
-              <DirectoryNode
-                key={dir.id}
-                uri={dir.uri}
-                label={dir.label}
-                detail={trimmed === '' ? undefined : dir.detail}
-                pathIndex={pathIndex}
-                lookup={lookup}
-                expanded={expanded}
-                onToggleExpand={toggleExpand}
-                onToggleDirectory={handleToggleDirectory}
-                onToggleFile={handleToggleFile}
-                onUpdateRole={updateRole}
-              />
-            ))}
-          </ul>
-        )}
-        {trimmed === '' && outside.length > 0 && (
-          <>
-            <div className="app-context-section app-context-subhead">
-              <span>폴더 밖 자료</span>
-              <span className="app-context-count">{outside.length}개</span>
-            </div>
-            <ul className="app-context-list" aria-label="폴더 밖 자료">
-              {outside.map(({ sourceId, title }) => {
-                const item = sourceItemById.get(sourceId);
-                return (
-                  <li key={sourceId}>
-                    <label title={title}>
-                      <Checkbox checked={item !== undefined} onCheckedChange={(on) => toggleSource(sourceId, title, on)} />
-                      <Icon name="library" size={12} />
-                      <span>{title}</span>
-                    </label>
-                    {item && <RoleMenu item={item} onSelect={(role) => updateRole(item.id, role)} />}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-        {trimmed === '' && extraSelected.length > 0 && (
-          <>
-            <div className="app-context-section app-context-subhead">
-              <span>고정된 개별 항목</span>
-              <span className="app-context-count">{extraSelected.length}개</span>
-            </div>
-            <ul className="app-context-list" aria-label="고른 리소스">
-              {extraSelected.map((item) => (
-                <li key={item.id}>
-                  <label title={item.target.uri ?? item.target.label}>
-                    <Checkbox
-                      checked
-                      onCheckedChange={(on) => {
-                        if (!on) onChange({ ...value, items: value.items.filter((each) => each.id !== item.id) });
-                      }}
-                    />
-                    <Icon name={item.kind === 'folder' ? 'folder-closed' : item.kind === 'selection' ? 'quote' : 'file'} size={12} />
-                    <span>{item.preview}</span>
-                  </label>
-                  <RoleMenu item={item} onSelect={(role) => updateRole(item.id, role)} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+      {value.reach === 'all' && (
+        <>
+          <Input
+            size="sm"
+            value={query}
+            placeholder="우선 참고할 디렉토리 검색"
+            aria-label="더할 리소스"
+            spellCheck={false}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing || trimmed === '' || visibleDirectories.length === 0) return;
+              const first = visibleDirectories[0]!;
+              const state = getDirectorySelection(lookup, pathIndex, first.uri);
+              handleToggleDirectory(first.uri, !state.checked);
+            }}
+          />
+          <div className="app-context-section">
+            <span>{trimmed === '' ? '디렉토리' : `검색 결과 ${visibleDirectories.length}개`}</span>
+            <span className="app-context-count">
+              {value.items.length > 0 ? `선택됨 · 파일 ${coveredCount}개` : `전체 파일 ${pathIndex.uris.length}개`}
+            </span>
+          </div>
+          <div className="app-context-scroll">
+            {visibleDirectories.length === 0 ? (
+              <p className="app-context-empty">{trimmed === '' ? '디렉토리가 없습니다' : '맞는 디렉토리가 없습니다'}</p>
+            ) : (
+              <ul className="app-context-tree" aria-label={trimmed === '' ? '디렉토리 목록' : '찾은 리소스'}>
+                {visibleDirectories.map((dir) => (
+                  <DirectoryNode
+                    key={dir.id}
+                    uri={dir.uri}
+                    label={dir.label}
+                    detail={trimmed === '' ? undefined : dir.detail}
+                    pathIndex={pathIndex}
+                    lookup={lookup}
+                    expanded={expanded}
+                    onToggleExpand={toggleExpand}
+                    onToggleDirectory={handleToggleDirectory}
+                    onToggleFile={handleToggleFile}
+                    onUpdateRole={updateRole}
+                  />
+                ))}
+              </ul>
+            )}
+            {trimmed === '' && outside.length > 0 && (
+              <>
+                <div className="app-context-section app-context-subhead">
+                  <span>폴더 밖 자료</span>
+                  <span className="app-context-count">{outside.length}개</span>
+                </div>
+                <ul className="app-context-list" aria-label="폴더 밖 자료">
+                  {outside.map(({ sourceId, title }) => {
+                    const item = sourceItemById.get(sourceId);
+                    return (
+                      <li key={sourceId}>
+                        <label title={title}>
+                          <Checkbox checked={item !== undefined} onCheckedChange={(on) => toggleSource(sourceId, title, on)} />
+                          <Icon name="library" size={12} />
+                          <span>{title}</span>
+                        </label>
+                        {item && <RoleMenu item={item} onSelect={(role) => updateRole(item.id, role)} />}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+            {trimmed === '' && extraSelected.length > 0 && (
+              <>
+                <div className="app-context-section app-context-subhead">
+                  <span>고정된 개별 항목</span>
+                  <span className="app-context-count">{extraSelected.length}개</span>
+                </div>
+                <ul className="app-context-list" aria-label="고른 리소스">
+                  {extraSelected.map((item) => (
+                    <li key={item.id}>
+                      <label title={item.target.uri ?? item.target.label}>
+                        <Checkbox
+                          checked
+                          onCheckedChange={(on) => {
+                            if (!on) onChange({ ...value, items: value.items.filter((each) => each.id !== item.id) });
+                          }}
+                        />
+                        <Icon name={item.kind === 'folder' ? 'folder-closed' : item.kind === 'selection' ? 'quote' : 'file'} size={12} />
+                        <span>{item.preview}</span>
+                      </label>
+                      <RoleMenu item={item} onSelect={(role) => updateRole(item.id, role)} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </>
+      )}
     </>
   );
 }
@@ -347,11 +352,11 @@ registerContextSource<Resources>({
   id: 'resources', title: '리소스', detail: '어떤 문서와 자료를 바탕으로 일할지 정합니다', icon: 'library', order: 20,
   schema: Resources,
   initial: { reach: 'all', items: [] },
-  summarize: (_, { reach, items }) => (items.length === 0 ? (reach === 'all' ? '작업 폴더 전체' : '리소스 안 봄') : `리소스 ${items.length}개${reach === 'picked' ? '만' : ''}`),
-  isActive: (_, { reach, items }) => reach === 'all' || items.length > 0,
+  summarize: (_, { reach, items }) => (reach === 'off' ? '리소스 안 봄' : items.length === 0 ? '작업 폴더 전체' : `리소스 ${items.length}개`),
+  isActive: (_, { reach }) => reach === 'all',
   Panel: ResourcesPanel,
-  resolve: (_, { reach, items }) => ({ items, onlyPicked: reach === 'picked' }),
-  pin: ({ reach, items }, item) => ({ reach: item.use === 'only' ? 'picked' : reach, items: withItem(items, item.use === 'only' ? { ...item, use: 'first' } : item) }),
+  resolve: (_, { reach, items }) => (reach === 'off' ? { items: [], onlyPicked: true } : { items, onlyPicked: false }),
+  pin: ({ items }, item) => ({ reach: 'all', items: withItem(items, item.use === 'only' ? { ...item, use: 'first' } : item) }),
   followFiles: (value, moved) => ({
     ...value,
     items: value.items.flatMap((item) => {

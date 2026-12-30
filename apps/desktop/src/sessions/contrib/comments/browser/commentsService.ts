@@ -1,4 +1,4 @@
-import { createComments, findMentions, isWriting, type NewReply, type NewThread } from 'comment';
+import { findMentions, isWriting } from 'comment';
 import type { Anchor, Comment, CommentThread, CommentId, ThreadId, Uri } from 'contracts';
 import { Debouncer } from '../../../../base/common/async';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -15,12 +15,13 @@ import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { INotificationService } from '../../../../platform/notification/common/notification';
-import { IQuickAskService } from '../../../../platform/quickAsk/common/quickAsk';
+import { askedIn, IQuickAskService } from '../../../../platform/quickAsk/common/quickAsk';
 import { IFileService } from '../../../../workbench/services/files/common/fileService';
 import { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import { IWorkspaceService } from '../../../../workbench/services/workspace/common/workspace';
 import { IWritingGuides } from '../../../services/writingGuides/common/writingGuides';
 import { IMaterialService } from '../../../services/materials/common/materials';
+import { createCommentRules, type CommentRules, type NewReply, type NewThread } from '../common/commentRules';
 import { ICommentsService, type AnswerProgress, type CommentDraftPlace } from '../common/commentsService';
 import { ListThreads, RemoveThreads, SaveThreads } from '../common/comments';
 import { answerInstruction, answerPrompt, MANAGERS, readAnswer, type Manager } from '../common/managers';
@@ -33,7 +34,7 @@ class CommentsService extends Disposable implements ICommentsService {
   readonly active = new ObservableValue<ThreadId | null>(null);
   readonly draft = new ObservableValue<CommentDraftPlace | null>(null);
   readonly progress = new ObservableValue<ReadonlyMap<ThreadId, AnswerProgress>>(new Map());
-  private readonly rules = createComments({ createId: () => createId('comment'), now: Date.now, me: '나' });
+  private readonly rules = createCommentRules({ createId: () => createId('comment'), now: Date.now, me: '나' });
   private readonly running = new Map<ThreadId, AbortController>();
   private readonly byUri = new Map<Uri, IObservable<readonly CommentThread[]>>();
   /** 글을 따라 옮긴 자리. 치는 동안에는 저장하지 않는다 */
@@ -152,7 +153,7 @@ class CommentsService extends Disposable implements ICommentsService {
     await this.save([next]);
     this.callManager(next);
   }
-  async change(threadId: ThreadId, change: (thread: CommentThread, rules: ReturnType<typeof createComments>) => CommentThread | null): Promise<void> {
+  async change(threadId: ThreadId, change: (thread: CommentThread, rules: CommentRules) => CommentThread | null): Promise<void> {
     const before = this.find(threadId);
     const next = change(before, this.rules);
     if (next === null) await this.remove(threadId);
@@ -184,8 +185,7 @@ class CommentsService extends Disposable implements ICommentsService {
     await this.save([asked]);
     const controller = new AbortController();
     this.running.set(threadId, controller);
-    const { signal } = controller;
-    try {
+    const write = async (signal: AbortSignal) => {
       this.report(threadId, { text: '작업 폴더에서 자료를 찾는 중', materials: [] });
       const attached = await Promise.all(question.attached.map((material) => this.materials.read(material)));
       const own = new Set(attached.map(({ material }) => material.uri));
@@ -199,8 +199,12 @@ class CommentsService extends Disposable implements ICommentsService {
       const { dropped, ...result } = readAnswer(answer, materials);
       const text = dropped > 0 ? `${result.text}\n\n(자료에 없는 글을 근거로 든 ${dropped}개는 뺐습니다)` : result.text;
       await this.change(threadId, (now, rules) => rules.finishAnswer(now, id, { ...result, text }));
+      return result.draft === null ? text : `${text}\n\n${result.draft}`;
+    };
+    try {
+      await this.ask.work({ kind: 'ask.comment', title: question.text, session: `comment/${threadId}`, quote: thread.quote, places: [askedIn(uri, thread.anchor)], ended: (answer) => ({ summary: `${manager.name}의 답을 달았습니다`, answer }) }, write, controller.signal);
     } catch (error) {
-      const problem = signal.aborted || isAppError(error, 'cancelled') ? '멈췄습니다' : AppError.from(error).message;
+      const problem = controller.signal.aborted || isAppError(error, 'cancelled') ? '멈췄습니다' : AppError.from(error).message;
       if (this.threads.get().some((each) => each.threadId === threadId)) await this.change(threadId, (now, rules) => rules.failAnswer(now, id, problem));
     } finally {
       if (this.running.get(threadId) === controller) this.running.delete(threadId);

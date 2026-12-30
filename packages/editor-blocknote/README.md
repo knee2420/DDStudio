@@ -179,6 +179,8 @@ Tiptap 표기 하나로 통일합니다. 다른 편집기의 표기를 섞지 �
 2. Tiptap 확장이 있으면 그 확장과 표기를 그대로 쓴다.
 3. 없으면 확장은 만들되 표기는 Tiptap의 세 가지로만 적는다 (`common/markdown/tiptapNotation.ts`).
 
+표준 Markdown이 아닌 표기는 기능의 `contribution.ts`에 `syntax`로 적습니다: 예시, 속성과 값, 함께 읽는 모양, 저장되지 않는 속성. 앱은 출구의 `markdownSyntax`로 모두 읽습니다. 빠뜨리거나 실제 동작과 다르게 적으면 `test/markdownSyntax.test.ts`가 실패합니다.
+
 | 모양 | 표기 | 쓰는 기능 |
 |---|---|---|
 | 안에 블록을 담는 것 | `:::이름 {키="값"}` … `:::` | `callout`, `columns`, `column`, `tabs`, `tab`, `syncedSource` |

@@ -1,11 +1,32 @@
-import type { MessageRole, RecordKey, RecordTable, StoreTable, TaskRunStatus, TaskStatus } from './schemaTypes';
+import type { StoreMigrations } from './migrations';
+import type { MessageRole, RecordTables, TaskRunStatus, TaskStatus } from './schemaTypes';
+
+/** 소유자를 적지 않은 세션의 소유자 */
+export const LOCAL_SESSION_OWNER = 'local';
 
 export interface Session {
   id: string;
   title: string;
   workspacePath: string | null;
+  ownerId: string;
+  kind: string;
+  parentSessionId: string;
+  targetUri: string;
+  archived: boolean;
+  pinned: boolean;
+  unread: boolean;
+  metadata: Record<string, unknown>;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface SessionPatch {
+  title?: string;
+  archived?: boolean;
+  pinned?: boolean;
+  unread?: boolean;
+  targetUri?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface Message {
@@ -17,11 +38,48 @@ export interface Message {
 }
 
 export interface ConversationRepo {
-  createSession(input: { id: string; title: string; workspacePath?: string | null }): Promise<Session>;
-  /** 최근에 바뀐 순서 */
-  listSessions(options?: { limit?: number; offset?: number; /** 이 작업 폴더의 것만 */ workspacePath?: string }): Promise<Session[]>;
+  createSession(input: {
+    id: string;
+    title: string;
+    workspacePath?: string | null;
+    ownerId?: string;
+    kind?: string;
+    parentSessionId?: string;
+    targetUri?: string;
+    archived?: boolean;
+    pinned?: boolean;
+    unread?: boolean;
+    metadata?: Record<string, unknown>;
+  }): Promise<Session>;
+  /** 없으면 null */
+  getSession(id: string): Promise<Session | null>;
+  /** 고정 우선 + 최근에 바뀐 순서 */
+  listSessions(options?: {
+    limit?: number;
+    offset?: number;
+    /** 이 작업 폴더의 것만 */
+    workspacePath?: string;
+    /** 이 소유자의 것만 (적지 않은 것은 'local') */
+    ownerId?: string;
+    /** 특정 세션 유형만 */
+    kind?: string;
+    /** 부모 세션에 딸린 하위 세션만 */
+    parentSessionId?: string;
+  }): Promise<Session[]>;
+  /** 제목 또는 메시지 본문에서 대소문자 구분 없이 찾는다 */
+  searchSessions(options: {
+    query: string;
+    workspacePath?: string;
+    ownerId?: string;
+    kind?: string;
+    limit?: number;
+  }): Promise<Session[]>;
   /** 목록 순서(최근에 바뀐 순서)는 그대로 둔다. 없는 세션이면 false */
   renameSession(id: string, title: string): Promise<boolean>;
+  /** 상태·메타(보관·고정·미확인·제목·메타데이터)를 갱신한다. 없는 세션이면 false */
+  updateSession(id: string, patch: SessionPatch): Promise<boolean>;
+  /** 한 소유자의 세션을 모두 다른 소유자에게 넘긴다. 넘긴 수를 돌려준다 */
+  changeOwner(from: string, to: string): Promise<number>;
   /** 메시지도 함께 지워진다. 없는 세션이면 false */
   deleteSession(id: string): Promise<boolean>;
   appendMessage(input: { id: string; sessionId: string; role: MessageRole; payload: unknown }): Promise<Message>;
@@ -100,7 +158,7 @@ export interface TaskRepo {
 
 export interface WorkspaceSnapshot {
   workspaceId: string;
-  /** 아직 저장한 배치가 없으면 null */
+  /** 아직 저장한 레이아웃이 없으면 null */
   layoutJson: string | null;
   recentDocuments: string[];
   updatedAt: number;
@@ -111,36 +169,37 @@ export interface WorkspaceRepo {
   get(workspaceId: string): Promise<WorkspaceSnapshot | null>;
   /** 최근 문서는 건드리지 않는다 */
   saveLayout(workspaceId: string, layoutJson: string): Promise<void>;
-  /** 최근 순서대로 통째로 바꾼다. 배치는 건드리지 않는다 */
+  /** 최근 순서대로 통째로 바꾼다. 레이아웃은 건드리지 않는다 */
   saveRecentDocuments(workspaceId: string, documentIds: readonly string[]): Promise<void>;
 }
 
-export interface RecordFilter<T extends RecordTable> {
+/** K는 그 표에서 찾을 때 쓰는 칸의 이름 */
+export interface RecordFilter<K extends string> {
   ids?: readonly string[];
   workspaceId?: string;
-  keys?: Partial<Record<RecordKey<T>, string>>;
+  keys?: Partial<Record<K, string>>;
   /** 최근에 넣은 것부터 이만큼. 돌려주는 차례는 넣은 순서 그대로 */
   latest?: number;
 }
 
-export interface RecordInput<T extends RecordTable> {
+export interface RecordInput<K extends string> {
   id: string;
   workspaceId: string;
-  keys: Record<RecordKey<T>, string | null>;
+  keys: Record<K, string | null>;
   body: unknown;
 }
 
 /** 번호 하나에 내용 하나. 모든 기록 표가 같은 모양이라 표를 더해도 코드가 늘지 않는다 */
-export interface RecordRepo<T extends RecordTable> {
+export interface RecordRepo<K extends string> {
   /** 있으면 바꾸고 없으면 넣는다. 여럿이면 모두 되거나 모두 안 된다 */
-  put(...records: readonly RecordInput<T>[]): Promise<void>;
+  put(...records: readonly RecordInput<K>[]): Promise<void>;
   get(id: string): Promise<unknown | null>;
   /** 넣은 순서 */
-  list(filter?: RecordFilter<T>): Promise<unknown[]>;
+  list(filter?: RecordFilter<K>): Promise<unknown[]>;
   /** 지운 수. 아무 조건도 주지 않으면 지우지 않는다 */
-  remove(filter: RecordFilter<T>): Promise<number>;
+  remove(filter: RecordFilter<K>): Promise<number>;
 }
-export type RecordRepos = { readonly [T in RecordTable]: RecordRepo<T> };
+export type RecordRepos<R extends RecordTables> = { readonly [T in keyof R]: RecordRepo<R[T][number]> };
 
 export interface PieceInput {
   id: string;
@@ -188,31 +247,36 @@ export interface StoreOverview {
   foreignKeys: boolean;
   sizeBytes: number;
   appliedMigrations: string[];
-  rowCounts: Record<StoreTable, number>;
+  rowCounts: Record<string, number>;
 }
 
 /** 개발·진단 화면용 읽기 전용 조회 */
 export interface StoreDiagnostics {
   overview(): StoreOverview;
-  readTable(table: StoreTable, limit?: number): Record<string, unknown>[];
+  /** `overview`의 rowCounts에 있는 표만 */
+  readTable(table: string, limit?: number): Record<string, unknown>[];
   /** 문제가 없으면 빈 배열 */
   checkIntegrity(): string[];
 }
 
-export interface OpenLocalStoreOptions {
+export interface OpenLocalStoreOptions<R extends RecordTables = RecordTables> {
   /** 파일 경로 또는 ":memory:" */
   dbPath: string;
+  /** 표를 만드는 차례. `baseTables`와 `pieceTables`가 들어 있어야 한다. 한 번 내보낸 이름과 내용은 바꾸지 않는다 */
+  migrations: StoreMigrations;
+  /** 앱의 기록 표. migrations가 만드는 것과 맞아야 한다 */
+  records: R;
   /** 마이그레이션 전 자동 백업과 backup()이 쓰는 폴더. 파일 DB에는 꼭 필요하다 */
   backupDir?: string;
   /** 기본값 true. ":memory:"에는 적용되지 않는다 */
   pragmaWal?: boolean;
 }
 
-export interface LocalStore {
+export interface LocalStore<R extends RecordTables = RecordTables> {
   readonly conversations: ConversationRepo;
   readonly tasks: TaskRepo;
   readonly workspaces: WorkspaceRepo;
-  readonly records: RecordRepos;
+  readonly records: RecordRepos<R>;
   readonly pieces: PieceRepo;
   readonly diagnostics: StoreDiagnostics;
   /** 이번에 열면서 만든 마이그레이션 전 백업 파일. 없으면 null */

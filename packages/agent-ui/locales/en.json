@@ -61,5 +61,19 @@
   "closeAssistant": "Close agent",
   "copyCode": "Copy code",
   "addition": "Added while working",
-  "loading": "Loading conversation"
+  "loading": "Loading conversation",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "markUnread": "Mark Unread",
+  "markRead": "Mark Read",
+  "moreActions": "More actions",
+  "searchConversations": "Search conversations",
+  "filterAll": "All",
+  "filterChat": "Chat",
+  "filterInline": "Inline",
+  "filterRunning": "Running",
+  "sortRecent": "Recent",
+  "sortName": "Name",
+  "emptySearch": "No matching conversations",
+  "justNow": "now"
 }

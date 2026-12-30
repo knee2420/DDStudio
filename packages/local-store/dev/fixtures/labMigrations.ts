@@ -1,10 +1,9 @@
 import { sql, type Kysely } from 'kysely';
-import { MIGRATIONS } from '../../src/core/migrations';
-import type { StoreMigration, StoreMigrations } from '../../src/core/migrations/types';
+import { baseTables, type StoreMigration, type StoreMigrations } from '../../src/node';
 import type { LabScenario } from '../sandboxContract';
 
 // 아직 없는 v2를 흉내 내는 마이그레이션. 시뮬레이터와 테스트만 쓰고 앱에는 들어가지 않는다.
-const V1: StoreMigrations = { v001_initial: MIGRATIONS.v001_initial! };
+const V1: StoreMigrations = { v001_initial: baseTables };
 const noDown = async () => {
   throw new Error('시뮬레이션용 마이그레이션은 되돌리지 않는다');
 };

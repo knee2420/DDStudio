@@ -1,10 +1,11 @@
-import { onUnexpectedError } from '../../base/common/event';
+import { onUnexpectedError, setUnexpectedErrorHandler } from '../../base/common/event';
 import { windowContributions } from '../../platform/instantiation/common/contributions';
 import { getSingletonServices } from '../../platform/instantiation/common/extensions';
 import { InstantiationService } from '../../platform/instantiation/common/instantiation';
 import { IAgentChannel, IWorkbenchChannel } from '../../platform/ipc/common/channels';
 import { connectToHosts } from '../../platform/ipc/electron-browser/mainProcessService';
 import { ILifecycleService } from '../../platform/lifecycle/common/lifecycle';
+import { createErrorReporter, ReportWindowError } from '../../platform/log/common/windowErrors';
 import { ISettingsService } from '../../platform/settings/common/settings';
 import { APP_FLOW, createIpcMeter, ITelemetryService, NoTelemetry, TELEMETRY_PARAM } from '../../platform/telemetry/common/telemetry';
 import { renderWorkbench } from '../browser/workbench';
@@ -17,6 +18,15 @@ export async function startDesktop(root: HTMLElement): Promise<void> {
   const telemetry = measured?.service ?? new NoTelemetry();
   const { workbench, agent } = connectToHosts(createIpcMeter(telemetry));
   measured?.connect(workbench);
+  // 재고 있지 않아도 실패는 이 컴퓨터의 로그에 남긴다
+  const report = createErrorReporter((error) => workbench.notify(ReportWindowError, { error }));
+  setUnexpectedErrorHandler((error) => {
+    console.error(error);
+    report(error);
+    telemetry.log.error('받는 곳이 없는 실패', error);
+  });
+  addEventListener('error', (event) => report(event.error ?? event.message));
+  addEventListener('unhandledrejection', (event) => report(event.reason));
   const services = new InstantiationService(getSingletonServices(), [
     [IWorkbenchChannel, workbench],
     [IAgentChannel, agent],

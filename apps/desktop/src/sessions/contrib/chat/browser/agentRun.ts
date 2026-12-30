@@ -9,14 +9,15 @@ import { AppError } from '../../../../platform/ipc/common/appError';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { DiscardSnapshots, SaveSnapshots } from '../../../../platform/snapshots/common/snapshots';
 import { toLiveSnapshot } from '../../../../workbench/contrib/documentTools/common/liveSnapshot';
-import type { IReviewService } from '../../../../workbench/contrib/review/common/review';
 import type { IVersionsService } from '../../../../workbench/contrib/versions/common/versions';
 import type { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import type { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import { toRequestContext, type SentContext } from '../../../services/contextSources/common/contextSources';
+import type { IJobOutcomes } from '../../../services/jobOutcomes/common/jobOutcomes';
 import { GetRun, type ITaskViewService } from '../../../services/tasks/common/tasks';
 import { DEFAULT_LIMITS, type SentExtra } from '../common/chatService';
 import { isEnded, isTopLevel, toToolRecord } from '../common/conversationCodec';
+import { EventQueue } from './eventQueue';
 
 export interface AgentRunServices {
   workbench: IContractChannel;
@@ -24,7 +25,7 @@ export interface AgentRunServices {
   tasks: ITaskViewService;
   texts: ITextFileService;
   editors: IEditorService;
-  reviews: IReviewService;
+  outcomes: IJobOutcomes;
   versions: IVersionsService;
 }
 export interface AgentRunInput {
@@ -32,29 +33,8 @@ export interface AgentRunInput {
   prompt: string;
   extra: SentExtra & { sent: SentContext };
   history: HistoryMessage[];
-}
-
-/** 넣은 차례대로 나온다. 닫으면 끝난다 */
-class EventQueue implements AsyncIterable<AgentUiEvent> {
-  private readonly waiting: AgentUiEvent[] = [];
-  private closed = false;
-  private wake: () => void = () => undefined;
-  push(event: AgentUiEvent): void {
-    this.waiting.push(event);
-    this.wake();
-  }
-  close(): void {
-    this.closed = true;
-    this.wake();
-  }
-  async *[Symbol.asyncIterator](): AsyncGenerator<AgentUiEvent> {
-    for (;;) {
-      const event = this.waiting.shift();
-      if (event) yield event;
-      else if (this.closed) return;
-      else await new Promise<void>((resolve) => (this.wake = resolve));
-    }
-  }
+  /** 이 대화에서 앞서 시킨 일들 */
+  jobIds: readonly TaskId[];
 }
 
 /** 시킨 일 하나를 맡기고, 끝날 때까지 지켜본다 */
@@ -96,8 +76,8 @@ export class AgentRun {
   }
 
   private async createRequest(): Promise<TaskRequest> {
-    const { workbench, editors, texts, reviews } = this.services;
-    const { conversationId, prompt, extra } = this.input;
+    const { workbench, editors, texts, outcomes } = this.services;
+    const { conversationId, prompt, extra, jobIds } = this.input;
     // 저장하지 않은 글이 있을 수 있어, 알려 주지 않는 탭이라도 사본은 모두 맡긴다
     const uris = [...new Set(editors.tabs.get().flatMap((tab) => tab.uri ?? []))];
     const documents = uris.flatMap((uri) => texts.get(uri) ?? []).map((model) => toLiveSnapshot(model, editors));
@@ -114,7 +94,7 @@ export class AgentRun {
       scope: { ...seen.scope, ...(extra.web !== null && { web: extra.web }) },
       permission: extra.permission,
       limits: extra.limits ?? DEFAULT_LIMITS,
-      previousReview: reviews.takeSummaries(),
+      previousReview: await outcomes.take(jobIds),
       resume: false,
     };
   }

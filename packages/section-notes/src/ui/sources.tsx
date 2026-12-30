@@ -1,6 +1,6 @@
-import type { CommentMaterial, Uri } from 'contracts';
 import { FileText, Film, Globe, Image, ListTree, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { NoteMaterial } from '../contract/note';
 import type { SourceKind } from '../contract/sources';
 import { useHost } from './host';
 
@@ -10,7 +10,7 @@ export function SourceIcon({ kind, size = 13 }: { kind: SourceKind; size?: numbe
   return <Picture size={size} aria-hidden />;
 }
 /** 그림이나 PDF 첫 쪽 */
-export function Thumbnail({ material, from }: { material: CommentMaterial; from: Uri }) {
+export function Thumbnail({ material, from }: { material: NoteMaterial; from: string }) {
   const host = useHost();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {

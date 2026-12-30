@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type R
 import { AddressButton, AddressHtml } from '../../../browser/AddressButton';
 import { blockWithView, updateProps, type BlockViewProps } from '../../../browser/blockView';
 import { OnDemandFrame } from '../../../browser/OnDemandFrame';
+import { OWN_INPUT } from '../../../common/blockHandoff';
 import { addressRules } from '../../../common/blockSpec';
 import type { DocumentEditor } from '../../../common/DocumentEditor';
 import { pdfConfig, pdfRules, youtubeConfig } from '../common/Media';
@@ -88,12 +89,8 @@ function PdfPreview({
   return (
     <div ref={frameRef} className="dd-pdf-frame" contentEditable={false} data-resizing={dragging ? 'true' : undefined}>
       {own ? (
-        <div
-          className="dd-pdf-host"
-          // 뷰어의 칸과 버튼은 편집기가 가로채지 않게 한다. 빈 바탕을 누르면 블록이 골라진다
-          onMouseDown={(event) => (event.target as Element).closest('input, button, select, textarea, a, [role="button"]') && event.stopPropagation()}
-          onKeyDown={(event) => (event.target as Element).matches('input, textarea, select') && event.stopPropagation()}
-        >
+        // 블록은 이 상자 둘레의 여백을 눌러 고른다
+        <div className="dd-pdf-host" {...OWN_INPUT}>
           {own}
         </div>
       ) : (

@@ -64,7 +64,7 @@ export { createRuleRegistry, type RuleRegistry } from './profiles/ruleRegistry';
 export { createSkillRegistry, formatSkillAsPrompt, parseSkillMarkdown, type SkillRegistry } from './profiles/skillRegistry';
 export { scopeToolsForProfile, type ScopedToolsResult } from './profiles/toolScoping';
 export { createProfileRegistry, type ProfileRegistry, type ProfileRegistryOptions, type ResolvedProfile } from './profiles/profileRegistry';
-export { createSkillUpManager, type ProfilePerformanceSummary, type SkillUpManager } from './profiles/skillUp';
+export { createSkillUpManager, type ProfilePerformanceSummary, type SkillUpAdvice, type SkillUpManager, type SkillUpOptions } from './profiles/skillUp';
 
 // Extensible context manager
 export { createContextRegistry, type ContextRegistry } from './context/contextRegistry';
@@ -83,7 +83,7 @@ export { createCancellationTree, type CancellationTree } from './orchestration/c
 export { createInProcessWorkerExecutor, createWorkerPoolExecutor, validateSubagentLimits, type WorkerExecutor, type WorkerSlotInfo } from './orchestration/workerPort';
 export { createSubagentScheduler, type ScheduledTaskSnapshot, type SubagentScheduler, type SubagentSchedulerOptions } from './orchestration/scheduler';
 export { runOrchestrationGraph, type GraphNodeSpec, type GraphNodeStatus, type GraphRunResult } from './orchestration/graphRunner';
-export { compactJson, runReActLoop, type ReActToolOutcome, type ReActToolSpec, type ReActTraceWriter, type RunReActLoopInput } from './orchestration/reactLoop';
+export { compactJson, runReActLoop, type ReActToolOutcome, type ReActToolSpec, type ReActTraceWriter, type ReActTurn, type RunReActLoopInput } from './orchestration/reactLoop';
 export {
   createOrchestrator,
   type MissionHandle,

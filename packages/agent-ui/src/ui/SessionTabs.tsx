@@ -8,6 +8,7 @@ export const SESSION_STATUS_LABEL: Readonly<Record<ComposerSessionStatus, string
   queued: '대기열',
   awaiting_approval: '승인 대기',
   needs_review: '검토 필요',
+  done: '끝남',
   error: '오류',
   interrupted: '중단됨',
 };
@@ -46,9 +47,7 @@ export function SessionTabs({
 }: SessionTabsProps) {
   const byKey = new Map(sessions.map((s) => [s.key, s]));
   const fg = byKey.get(foregroundKey) ?? null;
-  const showStrip = openTabKeys.length > 1;
-
-  if (!showStrip) return null;
+  if (openTabKeys.length <= 1) return null;
 
   return (
     <div className="agent-session-tabs-wrap">
@@ -80,6 +79,7 @@ export function SessionTabs({
                 <button
                   type="button"
                   className="agent-session-tab-btn"
+                  aria-pressed={active}
                   onClick={() => onSelect(key)}
                   title={view?.instruction ?? view?.title ?? key}
                 >
@@ -93,7 +93,7 @@ export function SessionTabs({
                     className="agent-session-tab-close"
                     onClick={() => onCloseTab(key)}
                     title="탭 닫기 (백그라운드 세션 유지)"
-                    aria-label="탭 닫기"
+                    aria-label={`${view?.title ?? key} 탭 닫기`}
                   >
                     <X size={11} />
                   </button>
@@ -107,7 +107,7 @@ export function SessionTabs({
       {fg && fg.key !== mainKey && fg.anchorLabel && (
         <div className="agent-anchor-bar" data-testid="composer-anchor-bar">
           <span className="agent-anchor-bar-label">
-            기준점: {fg.anchorLabel}
+            {fg.anchorLabel}
             {fg.lifecycle === 'anchor-lost' ? ' (삭제됨)' : ''}
           </span>
           {onRevealAnchor && (

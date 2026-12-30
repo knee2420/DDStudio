@@ -1,9 +1,10 @@
 import type { CommentMaterial } from 'contracts';
 import { describe, expect, it } from 'vitest';
 import { indentBullet, insertBullets, readBullets, removeBullets, splitBullet, visibleBullets, writeBullets } from '../src/core/bullets';
-import { addRevision, addSources, createNote, fitSources, nameNote, noteInstruction, noteLines, plainNote, readBulletAnswer, readSources, refIdsOf, refToken, SectionNote, titleOf, toggleAll, toggleOne, withoutRef } from '../src/index';
+import { addRevision, addSources, createNote, fitSources, nameNote, noteLines, plainNote, readSources, refIdsOf, refToken, titleOf, toggleAll, toggleOne, withoutRef, type SectionNote } from '../src/index';
+import { placeOf } from '../dev/places';
 
-const note = (noteId: string, change: Partial<SectionNote> = {}): SectionNote => SectionNote.parse({ noteId, uri: '글.md', title: noteId, createdAt: 1, updatedAt: 1, ...change });
+const note = (noteId: string, change: Partial<SectionNote> = {}): SectionNote => ({ ...createNote({ noteId, uri: '글.md', anchor: null, isBelow: false, now: 1, line: null }), title: noteId, ...change });
 const material = (title: string, change: Partial<CommentMaterial> = {}): CommentMaterial => ({ title, quote: '', detail: '', uri: title, sourceId: null, url: null, anchor: null, ...change });
 
 describe('지침의 불릿', () => {
@@ -56,22 +57,16 @@ describe('자료 체크 목록', () => {
   const own = note('n', { text: `- ${refToken('r1', '조사.md')}`, refs: { r1: material('조사.md') }, added: [material('볼트.md'), material('예시', { uri: null, url: 'https://example.com' })] });
   const library = [material('조사.md'), material('표.pdf')];
   it('겹치면 하나고, 어디 것인지로 묶고, 처음엔 모두 켜져 있다', () => {
-    expect(readSources(own, library).map(({ material: { title }, group, isChecked }) => [title, group, isChecked])).toEqual([['조사.md', 'library', true], ['볼트.md', 'vault', true], ['예시', 'external', true], ['표.pdf', 'library', true]]);
+    expect(readSources(own, library, placeOf).map(({ material: { title }, placeId, isChecked }) => [title, placeId, isChecked])).toEqual([['조사.md', 'library', true], ['볼트.md', 'vault', true], ['예시', 'external', true], ['표.pdf', 'library', true]]);
   });
   it('끈 것만 기억하고, 모두 켜져 있을 때만 모두 끈다', () => {
     const excluded = toggleOne([], '표.pdf');
-    const sources = readSources({ ...own, excluded }, library);
+    const sources = readSources({ ...own, excluded }, library, placeOf);
     expect(sources.filter(({ isChecked }) => !isChecked).map(({ key }) => key)).toEqual(['표.pdf']);
     expect(toggleAll(sources)).toEqual([]);
-    expect(toggleAll(readSources(own, library))).toHaveLength(4);
+    expect(toggleAll(readSources(own, library, placeOf))).toHaveLength(4);
     expect(addSources({ added: [], excluded: ['가.md'] }, [material('가.md')])).toEqual({ added: [material('가.md')], excluded: [] });
   });
-});
-
-it('부탁에는 지침과 앞서 쓴 글이 들어가고, 답에서는 불릿만 읽는다', () => {
-  const asked = noteInstruction({ title: 'L3 빈칸 메모', text: '- 시장 크기', revisions: [{ prompt: '', text: '앞 글', sources: [], createdAt: 1 }] }, true);
-  for (const part of ['- 시장 크기', '앞 글', '[[자료 이름]]']) expect(asked).toContain(part);
-  expect(readBulletAnswer('* 하나\n  * 둘\n셋')).toBe('- 하나\n  - 둘\n- 셋');
 });
 
 describe('메모 하나', () => {

@@ -13,6 +13,18 @@ export interface AnchorPlace {
   position: number;
 }
 
+/** 자리가 끝나는 문단의 마지막 줄 끝. 표시를 글자 위에 덮지 않으려고 자리가 줄 가운데여도 여기에 둔다 */
+export function lineEndOf(view: DocumentViewHandle, { range, top, right }: AnchorPlace): { top: number; left: number; height: number } {
+  const end = range.endContainer;
+  const block = (end instanceof Element ? end : end.parentElement)?.closest('.bn-block-content, [data-row-text]');
+  const line = document.createRange();
+  line.selectNodeContents(block ?? end);
+  const last = [...line.getClientRects()].findLast(({ width }) => width > 0);
+  if (!last) return { top, left: right, height: 0 };
+  const own = view.element.getBoundingClientRect();
+  return { top: last.top - own.top + view.element.scrollTop, left: last.right - own.left + view.element.scrollLeft, height: last.height };
+}
+
 /** 자리마다 지금 그려진 곳. 글이나 창의 크기가 바뀌면 다시 잰다 */
 export function useAnchorPlaces(view: DocumentViewHandle, anchors: readonly (Anchor | null)[]): readonly (AnchorPlace | null)[] {
   const [places, setPlaces] = useState<readonly (AnchorPlace | null)[]>([]);

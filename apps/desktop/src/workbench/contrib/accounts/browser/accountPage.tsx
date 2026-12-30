@@ -5,6 +5,7 @@ import { ICommandService } from '../../../../platform/commands/common/commands';
 import { planTitle } from '../../../../platform/entitlement/common/catalog';
 import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { ProfileForm } from './profileForm';
 import { PlanCards } from '../../../browser/planCards';
 import { SignInAccount, SignOutAccount } from '../../../services/accounts/common/accounts';
 
@@ -12,17 +13,19 @@ import { SignInAccount, SignOutAccount } from '../../../services/accounts/common
 export function AccountPage() {
   const auth = useService(IAuthService);
   const commands = useService(ICommandService);
-  const { status, expired, person, isRemembered, available, devAccounts } = useObservable(auth.info);
+  const { status, expired, person, canEdit, isRemembered, available, devAccounts } = useObservable(auth.info);
   const { plan } = useObservable(useService(IEntitlementService).state);
   return (
     <div className="app-account-page">
       <h2>계정과 요금제</h2>
       {person ? (
-        <div className="app-account-row">
-          <p><b>{person.name}</b> · {planTitle(plan)}{person.team && ` · ${person.team}`}</p>
-          <Button size="sm" variant="outline" onClick={() => commands.run(SignOutAccount)}>로그아웃</Button>
-          {!isRemembered && <small>이 컴퓨터에 로그인을 보관하지 못했습니다. 앱을 다시 켜면 다시 로그인해야 합니다</small>}
-        </div>
+        <>
+          <div className="app-account-row">
+            <p><b>{person.name}</b> · {planTitle(plan)}{person.team && ` · ${person.team}`}</p>
+            <Button size="sm" variant="outline" onClick={() => commands.run(SignOutAccount)}>로그아웃</Button>
+          </div>
+          <ProfileForm key={person.userId} person={person} canEdit={canEdit} isRemembered={isRemembered} plan={planTitle(plan)} />
+        </>
       ) : (
         <>
           <p>{expired ? '로그인이 풀렸습니다. 다시 로그인하세요.' : '로그인하지 않아도 문서를 열고, 쓰고, 저장할 수 있습니다.'}</p>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Kit, Template, TemplateProblem, TemplateSource } from '../contract/types';
+import type { Kit, Template, TemplateProblem } from '../contract/types';
 import { namesIn } from './render';
 
 const KitFile = z.strictObject({ title: z.string().min(1), order: z.number().default(100) });
@@ -22,17 +22,20 @@ const TemplateFile = z.strictObject({
     )
     .default([]),
   files: z.array(z.strictObject({ from: z.string(), to: z.string(), when: z.string().nullable().default(null) })).min(1),
-  guide: z.string().nullable().default(null),
-  criteria: z.array(z.string()).default([]),
-  sectionNotes: z.array(z.strictObject({ heading: z.string().min(1), note: z.string().min(1) })).default([]),
 });
 
-export interface ReadKitsOptions {
-  source?: TemplateSource;
+/** `template.json`에 앱이 더하는 칸 */
+export interface TemplateExtra<S extends z.ZodRawShape, X extends object> {
+  shape: S;
+  /** 적힌 것을 틀에 더할 칸으로. textOf는 틀의 폴더 안에 있는 글 */
+  read(fields: z.output<z.ZodObject<S>>, textOf: (path: string) => string | undefined): X;
 }
+export const defineTemplateExtra = <S extends z.ZodRawShape, X extends object>(extra: TemplateExtra<S, X>): TemplateExtra<S, X> => extra;
+type Found = z.infer<typeof TemplateFile>;
 
-/** `game-kit/gdd/template.json`처럼 적은 길과 글을 받아 틀로 읽는다 */
-export function readKits(files: Readonly<Record<string, string>>, { source = 'builtin' }: ReadKitsOptions = {}): { kits: Kit[]; problems: TemplateProblem[] } {
+/** `game-kit/gdd/template.json`처럼 적은 길과 글을 받아 틀로 읽는다. 모르는 칸이 있으면 잘못된 틀이다 */
+export function readKits<S extends z.ZodRawShape = Record<never, never>, X extends object = Record<never, never>>(files: Readonly<Record<string, string>>, { extra }: { extra?: TemplateExtra<S, X> } = {}): { kits: Kit<Template & X>[]; problems: TemplateProblem[] } {
+  const shape = (extra ? TemplateFile.extend(extra.shape) : TemplateFile) as z.ZodType<Found>;
   const problems: TemplateProblem[] = [];
   const read = <Shape>(path: string, shape: z.ZodType<Shape>): Shape | null => {
     try {
@@ -42,13 +45,13 @@ export function readKits(files: Readonly<Record<string, string>>, { source = 'bu
       return null;
     }
   };
-  const kits = Object.keys(files).flatMap((path): Kit[] => {
+  const kits = Object.keys(files).flatMap((path): Kit<Template & X>[] => {
     const id = /^([^/]+)\/kit\.json$/.exec(path)?.[1];
     const kit = id && read(path, KitFile);
     if (!kit) return [];
     const templates = Object.keys(files).filter((each) => each.startsWith(`${id}/`) && each.split('/').length === 3 && each.endsWith('/template.json')).sort().flatMap((each) => {
-      const found = read(each, TemplateFile);
-      const template = found && toTemplate(each, found, files, source);
+      const found = read(each, shape);
+      const template = found && toTemplate(each, found, files, extra);
       if (!template) return [];
       const wrong = validateTemplate(template);
       problems.push(...wrong.map((message) => ({ path: each, message })));
@@ -59,15 +62,15 @@ export function readKits(files: Readonly<Record<string, string>>, { source = 'bu
   return { kits: kits.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)), problems };
 }
 
-function toTemplate(path: string, { guide, ...found }: z.infer<typeof TemplateFile>, files: Readonly<Record<string, string>>, source: TemplateSource): Template {
+function toTemplate<S extends z.ZodRawShape, X extends object>(path: string, found: Found, files: Readonly<Record<string, string>>, extra?: TemplateExtra<S, X>): Template & X {
   const folder = path.slice(0, path.lastIndexOf('/') + 1);
-  return {
-    ...found,
-    source,
-    id: folder.slice(0, -1),
-    guide: guide === null ? '' : (files[folder + guide] ?? ''),
+  const { title, description, version, tags, inputs } = found;
+  const template: Template = {
+    id: folder.slice(0, -1), title, description, version, tags, inputs, files: found.files,
     sources: Object.fromEntries(found.files.flatMap(({ from }) => (files[folder + from] === undefined ? [] : [[from, files[folder + from]!]]))),
   };
+  // 앱의 칸이 틀의 칸을 덮지는 못한다
+  return { ...extra?.read(found as unknown as z.output<z.ZodObject<S>>, (each) => files[folder + each]), ...template } as Template & X;
 }
 
 /** 틀의 입력·파일·변수 참조가 맞는지 검사해 문제 목록을 돌려준다 */

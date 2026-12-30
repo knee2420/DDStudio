@@ -1,8 +1,10 @@
-import { SectionNote } from 'section-notes';
+import { createNote } from 'section-notes';
 import { describe, expect, it } from 'vitest';
 import { insertUnder } from '../../src/editor/common/editOperations';
 import { readBlocks } from '../../src/editor/common/documentText';
 import { lineOf, noteAt, placeOf, sortNotes } from '../../src/sessions/contrib/sectionNotes/common/notePlaces';
+import { noteInstruction, readBulletAnswer } from '../../src/sessions/contrib/sectionNotes/common/notePrompt';
+import { SectionNote } from '../../src/sessions/contrib/sectionNotes/common/noteRecords';
 
 const quote = (exact: string) => ({ kind: 'quote' as const, exact, prefix: '', suffix: '' });
 const note = (noteId: string, change: Partial<SectionNote> = {}): SectionNote => SectionNote.parse({ noteId, uri: '글.md', title: noteId, createdAt: 1, updatedAt: 1, ...change });
@@ -32,4 +34,15 @@ it('아웃라인은 그 불릿의 맨 아래 하위로 넣는다', () => {
   const tree = (text: string) => { const blocks = readBlocks('일.outline', text); return blocks.map(({ text: own, parentId }) => [own, blocks.find(({ nodeId }) => nodeId === parentId)?.text ?? null]); };
   expect(tree(insertUnder(outline, 'a', '- 새것\n  - 속'))).toEqual([['하나', null], ['둘', '하나'], ['새것', '하나'], ['속', '새것'], ['셋', null]]);
   expect(tree(insertUnder(outline, 'c', '- 새것'))).toEqual([['하나', null], ['둘', '하나'], ['셋', null], ['새것', '셋']]);
+});
+
+it('부탁에는 지침과 앞서 쓴 글이 들어가고, 답에서는 불릿만 읽는다', () => {
+  const asked = noteInstruction({ title: 'L3 빈칸 메모', text: '- 시장 크기', revisions: [{ prompt: '', text: '앞 글', sources: [], createdAt: 1 }] }, true);
+  for (const part of ['- 시장 크기', '앞 글', '[[자료 이름]]']) expect(asked).toContain(part);
+  expect(readBulletAnswer('* 하나\n  * 둘\n셋')).toBe('- 하나\n  - 둘\n- 셋');
+});
+
+it('패키지가 만든 메모가 저장할 모양에 맞는다', () => {
+  const made = createNote({ noteId: 'n', uri: '글.md', anchor: quote('하나'), isBelow: true, now: 1, line: 3 });
+  expect(SectionNote.parse(made)).toEqual(made);
 });

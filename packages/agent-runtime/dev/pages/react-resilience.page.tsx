@@ -20,6 +20,7 @@ import {
   type ReActLoopResult,
   type StructuredLlmHarness,
 } from '../../src/index';
+import { writeReActPrompt } from '../prompts';
 
 function ReactResiliencePage({ log }: { log: (message: string) => void }) {
   const loader = useMemo(() => createPackLoader(BUILTIN_HARNESS_PACKS), []);
@@ -96,6 +97,7 @@ function ReactResiliencePage({ log }: { log: (message: string) => void }) {
       async (reportProgress, runId) => {
         const res = await runReActLoop({
           task: 'docs/runtime-spec.md 의 목차를 확인하고 누락된 폴백 설명을 보강 완료하라.',
+          writePrompt: writeReActPrompt,
           harness: routed,
           skillPrompt,
           trace,

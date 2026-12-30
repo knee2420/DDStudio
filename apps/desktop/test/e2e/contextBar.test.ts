@@ -50,26 +50,31 @@ it('처음에는 열린 탭과 폴더 전체를 알리고, 웹은 묻는다', as
   expect(await lastRequest()).toMatchObject({ activeDocument: '메모.md', openDocuments: ['보고.md', '메모.md'], scope: { uris: [], onlyListed: false, web: 'ask' } });
 });
 
-it('고른 탭만 알리고, 「고른 것만」이면 나머지는 본체가 막는다', async () => {
+it('고른 탭만 알리고, 「리소스 안 봄」이면 알린 탭 밖은 본체가 막는다', async () => {
   await chip(/^탭/).click();
   await panel().getByRole('list', { name: '고를 탭' }).getByRole('checkbox', { name: '메모.md' }).click();
   await app.page.screenshot({ path: 'out/e2e/context-tabs.png' });
   await app.page.keyboard.press('Escape');
   await chip('탭: 고른 탭 1개').waitFor();
+  await choose(/^리소스/, /리소스 안 봄/);
+  await chip('리소스: 리소스 안 봄').waitFor();
+  await send('document.read {"uri":"메모.md"}');
+  await replies().last().getByText(/맡긴 범위에 없는 문서입니다/).first().waitFor();
+  await send('document.read {"uri":"보고.md"}');
+  await until(async () => expect(await lastRequest()).toMatchObject({ activeDocument: null, openDocuments: ['보고.md'], scope: { uris: ['보고.md'], onlyListed: true } }));
+  await chat().locator('.agent-message[data-role="user"]').last().getByLabel('그때 볼 것').getByText('고른 탭 1개 · 리소스 안 봄').waitFor();
+  expect(await replies().last().getByText(/맡긴 범위에 없는/).count()).toBe(0);
+  // 다시 작업 폴더 전체로 돌려 우선 참고 디렉토리를 고른다
   await chip(/^리소스/).click();
-  await panel().getByRole('radio', { name: /고른 것만/ }).click();
+  await panel().getByRole('radio', { name: /작업 폴더 전체/ }).click();
   await panel().getByRole('textbox', { name: '더할 리소스' }).fill('자료');
   await panel().getByRole('list', { name: '찾은 리소스' }).getByRole('checkbox', { name: /자료/ }).first().click();
   await panel().getByRole('list', { name: '자료 하위 항목' }).getByRole('checkbox', { name: '조사.md' }).waitFor();
   await app.page.screenshot({ path: 'out/e2e/context-resources.png' });
   await app.page.keyboard.press('Escape');
-  await chip('리소스: 리소스 1개만').waitFor();
-  await send('document.read {"uri":"메모.md"}');
-  await replies().last().getByText(/맡긴 범위에 없는 문서입니다/).first().waitFor();
-  await send('document.read {"uri":"보고.md"}', 'document.read {"uri":"자료/조사.md"}');
-  await until(async () => expect(await lastRequest()).toMatchObject({ activeDocument: null, openDocuments: ['보고.md'], scope: { uris: ['자료', '보고.md'], onlyListed: true } }));
-  await chat().locator('.agent-message[data-role="user"]').last().getByLabel('그때 볼 것').getByText('고른 탭 1개 · 리소스 1개만').waitFor();
-  expect(await replies().last().getByText(/맡긴 범위에 없는/).count()).toBe(0);
+  await chip('리소스: 리소스 1개').waitFor();
+  await send('document.read {"uri":"자료/조사.md"}');
+  await until(async () => expect(await lastRequest()).toMatchObject({ activeDocument: null, openDocuments: ['보고.md'], scope: { uris: [], onlyListed: false } }));
 });
 
 it('웹을 끄면 본체가 막는다', async () => {
@@ -82,7 +87,7 @@ it('웹을 끄면 본체가 막는다', async () => {
 it('조각을 고정하면 대화 내내 걸린다', async () => {
   await app.page.getByRole('treeitem', { name: /메모/ }).dragTo(chat().locator('textarea.agent-input'));
   await chat().getByRole('button', { name: '메모.md 고정' }).click();
-  await chip('리소스: 리소스 2개만').waitFor();
+  await chip('리소스: 리소스 2개').waitFor();
   await chat().locator('.agent-composer').getByRole('list', { name: '붙인 것' }).waitFor({ state: 'detached' });
   await send('고정한 뒤');
   await replies().last().getByText('고정한 뒤').waitFor();
@@ -91,7 +96,7 @@ it('조각을 고정하면 대화 내내 걸린다', async () => {
 
 it('새 대화는 마지막 값에서 시작하고, 바꿔도 앞 대화는 그대로다', async () => {
   await chat().getByRole('button', { name: '새 대화' }).first().click();
-  await chip('리소스: 리소스 2개만').waitFor();
+  await chip('리소스: 리소스 2개').waitFor();
   await choose(/^웹/, /웹도 봄/);
   await chip(/^리소스/).click();
   await panel().getByRole('button', { name: '처음 값으로' }).click();
@@ -101,7 +106,7 @@ it('새 대화는 마지막 값에서 시작하고, 바꿔도 앞 대화는 그�
   await replies().last().getByText('둘째 대화').waitFor();
   await chat().getByRole('button', { name: '대화 기록' }).click();
   await chat().getByText('처음 말').first().click();
-  await chip('리소스: 리소스 2개만').waitFor();
+  await chip('리소스: 리소스 2개').waitFor();
   await chip('웹: 웹 안 봄').waitFor();
 });
 
@@ -121,7 +126,7 @@ it('앱에서 이름을 바꾸면 고른 것도 따라가고, 다시 켜도 남�
   if (!(await chat().isVisible())) await app.page.getByRole('button', { name: 'AI 채팅' }).click();
   await chat().getByRole('button', { name: '대화 기록' }).click();
   await chat().getByText('처음 말').first().click();
-  await chip('리소스: 리소스 2개만').waitFor();
+  await chip('리소스: 리소스 2개').waitFor();
   await app.page.screenshot({ path: 'out/e2e/context-bar.png' });
 });
 

@@ -49,6 +49,10 @@ export const ConversationMessage = z.object({
 });
 export type ConversationMessage = z.infer<typeof ConversationMessage>;
 
+/** 세션의 종류 */
+export const SessionKind = z.enum(['chat', 'subagent', 'inline', 'background']);
+export type SessionKind = z.infer<typeof SessionKind>;
+
 /** 대화 하나 */
 export const ConversationInfo = z.object({
   /** 번호 */
@@ -57,6 +61,22 @@ export const ConversationInfo = z.object({
   title: z.string(),
   /** 마지막에 바뀐 때 */
   updatedAt: z.number(),
+  /** 소유자 계정 */
+  ownerId: z.string(),
+  /** 세션 종류 */
+  kind: SessionKind.default('chat'),
+  /** 부모 세션 번호 (최상위면 '') */
+  parentSessionId: z.string().default(''),
+  /** 문서 종속 세션(인라인 AI 등)의 대상 문서 주소 (없으면 '') */
+  targetUri: z.string().default(''),
+  /** 보관 여부 */
+  archived: z.boolean().default(false),
+  /** 상단 고정 여부 */
+  pinned: z.boolean().default(false),
+  /** 미확인 새 응답 여부 */
+  unread: z.boolean().default(false),
+  /** 확장 메타(서브 에이전트 역할, 향후 분기 원점 등) */
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 export type ConversationInfo = z.infer<typeof ConversationInfo>;
 

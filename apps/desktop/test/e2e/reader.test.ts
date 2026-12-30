@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { join, resolve } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { callHost, launchApp, until, type RunningApp } from './app';
+import { askedWorks, callHost, launchApp, until, type RunningApp } from './app';
 
 // 자료 읽기: 요약, 그림과 표, 질문, 영역. 그리고 글 끝 칸과 뒤로·앞으로
 const samples = resolve(import.meta.dirname, '../../../../packages/renderer/dev/samples');
@@ -94,6 +94,7 @@ it('베이직: 줄마다 근거가 달린 요약을 만들고, 근거 없는 줄
   await app.page.screenshot({ path: 'out/e2e/reader-summary.png' });
   await reader().getByText('마지막 이야기').click();
   await until(async () => expect(await reader().locator('li[aria-current]').innerText()).toContain('마지막 이야기'));
+  await until(async () => expect(await askedWorks(app.page, '자료 요약')).toEqual([{ title: expect.stringMatching(/요약$/), status: 'done' }]));
 });
 
 it('요약한 줄을 대화에 붙이고, 문서로 보내고, 껐다 켜도 남는다', async () => {

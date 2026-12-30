@@ -26,6 +26,7 @@ import {
   SAMPLE_CONTEXT_ITEMS,
   SAMPLE_HISTORY,
 } from '../dev/fixtures';
+import { adviseSkillUp } from '../dev/prompts';
 
 const collect = async (events: AsyncIterable<AgentEvent>) => {
   const all: AgentEvent[] = [];
@@ -86,7 +87,7 @@ describe('2) 서브에이전트 프로파일 · Skill-up · 도구/MCP 격리', 
 
   it('실패 패턴 기반 Skill-up 패치를 제안·적용하고 이전 버전으로 롤백할 수 있다', () => {
     const profiles = createSampleProfileRegistry();
-    const skillUp = createSkillUpManager(profiles);
+    const skillUp = createSkillUpManager(profiles, { advise: adviseSkillUp });
 
     skillUp.recordRun({
       profileId: 'researcher',

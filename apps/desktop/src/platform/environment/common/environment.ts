@@ -1,5 +1,8 @@
 import { createServiceIdentifier } from '../../instantiation/common/instantiation';
 
+/** 개발 중인 앱이라고 화면에 알리는, 창 주소의 이름표 */
+export const DEVELOPMENT_PARAM = 'development';
+
 /** 앱의 보관 폴더. 작업 폴더의 파일은 여기 없다 */
 export const IEnvironmentService = createServiceIdentifier<IEnvironmentService>('environmentService');
 export interface IEnvironmentService {
@@ -33,4 +36,6 @@ export interface IEnvironmentService {
   readonly devPlan: string | null;
   /** 학술 검색을 대신 받을 곳. 시험에만 쓴다. null이면 진짜 주소로 */
   readonly scholarOrigin: string | null;
+  /** 안쪽 주소지만 크롤러가 읽어도 되는 곳. 시험에만 쓴다 */
+  readonly webOrigins: readonly string[];
 }

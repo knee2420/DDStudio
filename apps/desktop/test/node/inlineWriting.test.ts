@@ -24,7 +24,8 @@ function fakeWriting(text: string, selected: string) {
 describe('고른 글 고치기', () => {
   it('답을 바로 넣고, 빼고, 다시 넣는다', async () => {
     const { doc, writing } = fakeWriting('하나 둘 셋', '둘');
-    const edit = new EditSession(writing, async ({ selected, before, after }) => ({ text: `${before.trim()}+${selected}+${after.trim()}`, changes: [] }));
+    const told: boolean[] = [];
+    const edit = new EditSession(writing, async ({ selected, before, after }) => ({ text: `${before.trim()}+${selected}+${after.trim()}`, changes: [] }), (_, isApplied) => told.push(isApplied));
     edit.open();
     await edit.run('늘려');
     expect(doc.text).toBe('하나 하나+둘+셋 셋');
@@ -32,6 +33,7 @@ describe('고른 글 고치기', () => {
     expect(doc.text).toBe('하나 둘 셋');
     edit.apply();
     expect(doc.text).toBe('하나 하나+둘+셋 셋');
+    expect(told).toEqual([true, false, true]);
   });
   it('다시 시키면 처음 글에서 시작하고, 앞의 답도 알린다', async () => {
     const { doc, writing } = fakeWriting('하나 둘', '둘');

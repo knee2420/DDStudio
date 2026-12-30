@@ -47,6 +47,7 @@ import {
   SAMPLE_HISTORY,
 } from '../fixtures';
 import { createStudioTelemetry, StudioTelemetryPanel, toAgentUiEvent } from '../studio';
+import { adviseSkillUp } from '../prompts';
 
 const ACP_LIVE_SESSION_KEY = 'playground:live-acp';
 
@@ -66,7 +67,7 @@ const SUGGESTIONS: readonly Suggestion[] = [
 function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
   const studio = useMemo(() => createStudioTelemetry('agent-runtime.playground'), []);
   const profiles = useMemo(() => createSampleProfileRegistry(), []);
-  const skillUp = useMemo(() => createSkillUpManager(profiles), [profiles]);
+  const skillUp = useMemo(() => createSkillUpManager(profiles, { advise: adviseSkillUp }), [profiles]);
   const contextManager = useMemo(() => createSampleContextManager(), []);
   const interactionRegistry = useMemo(() => createInteractionRegistry(BUILTIN_INTERACTIONS), []);
   const interactionBridge = useMemo(() => createInteractionBridge(interactionRegistry), [interactionRegistry]);

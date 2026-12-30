@@ -5,6 +5,7 @@ import type { EditorView } from '@tiptap/pm/view';
 import type { CollaborationSession } from './collaborationSession';
 import type { StorageRules } from './markdown/blockShape';
 import type { DocumentMarkdown } from './markdown/DocumentMarkdown';
+import type { MarkdownSyntax } from './markdownSyntax';
 import type { MessageKey } from './messageKey';
 import type { EditorServices } from './services';
 
@@ -93,6 +94,8 @@ export interface Contribution {
   storage?: AnyExtension[];
   /** 편집기의 블록과 저장 표기의 모양이 다를 때 옮기는 법 */
   storageRules?: StorageRules;
+  /** 이 기능이 정한 저장 표기의 약속. 표준 Markdown이면 적지 않는다 */
+  syntax?: readonly MarkdownSyntax[];
   /** / 메뉴, 블록 메뉴, 선택 메뉴에 나오는 항목 */
   menuItems?: MenuItem[];
   /** 앱이 편집기에 넣어 주는 기능. contribExtensions(services)가 넣는다 */

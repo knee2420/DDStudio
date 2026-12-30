@@ -2,9 +2,9 @@ import type { Citation } from 'contracts';
 import type { BookPage } from 'dev-book';
 import { Button } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
-import { citationLink, citationStyles, createCitations, formatInText, parseNames, readCitationLinks, restyle, writeReferences } from '../../src/index';
+import { citationStyles, formatInText, parseNames } from '../../src/index';
+import { citationLink, create, readLabels, restyle } from '../documentCitations';
 
-const { create } = createCitations({ createId: () => crypto.randomUUID(), now: Date.now });
 const KNOWN: Citation[] = [
   create({ kind: 'article', title: 'Museum visitors in motion', authors: parseNames('Smith, John; Lee, Ann'), year: 2015, venue: 'Tourism', volume: '4', issue: '2', pages: '10-20' }),
   create({ kind: 'book', title: '미술관의 하루', authors: parseNames('배재훈'), year: 2020, venue: '망고출판' }),
@@ -20,10 +20,10 @@ function Playground() {
       <div className="db-row">{KNOWN.map((citation) => <Button key={citation.citationId} size="sm" variant="outline" onClick={() => setText(restyle(text.replace(/(\n\n## 참고문헌|\n?$)/, ` ${citationLink(citation, style)}$1`), byId, style))}>{formatInText(citation, 'apa')} 넣기</Button>)}</div>
       <div className="db-row">
         {citationStyles.map(({ id, title }) => <Button key={id} size="sm" variant={id === style ? 'primary' : 'ghost'} onClick={() => { setStyle(id); setText(restyle(text, byId, id)); }}>{title}</Button>)}
-        <Button size="sm" variant="outline" onClick={() => setText(writeReferences(text, byId, style))}>참고문헌 넣기</Button>
+        <Button size="sm" variant="outline" onClick={() => setText(restyle(text, byId, style, true))}>참고문헌 넣기</Button>
       </div>
       <pre data-testid="document" style={{ whiteSpace: 'pre-wrap' }}>{text}</pre>
-      <p data-testid="labels">{readCitationLinks(text).map(({ label }) => label).join(' ')}</p>
+      <p data-testid="labels">{readLabels(text).join(' ')}</p>
     </div>
   );
 }

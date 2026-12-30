@@ -18,6 +18,7 @@ const ENTRY: Record<Feature, string | null> = {
   citations: '인용 찾기',
   reader: '자료 요약',
   webViewer: '웹 보기',
+  webCrawl: null, // 에이전트의 도구. webCrawl이 본다
   office: null, // 파일을 열 때. formats가 본다
   convert: null, // 파일 목록의 메뉴. fileConversion이 본다
   scaffold: '목차를 아웃라인으로 보내기',

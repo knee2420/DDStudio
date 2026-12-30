@@ -1,5 +1,4 @@
 import { NotesPanel } from 'section-notes/react';
-import type { SectionNote } from 'section-notes';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { useModelText } from '../../../../editor/browser/useModelText';
 import { isOutline } from '../../../../editor/common/editorRegistry';
@@ -9,6 +8,7 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { PlanNotice } from '../../../../workbench/browser/planNotice';
 import type { DocumentSideProps } from '../../../../workbench/common/documentSides';
 import { lineOf, placeOf } from '../common/notePlaces';
+import type { SectionNote } from '../common/noteRecords';
 import { ISectionNotesService } from '../common/sectionNotes';
 import { AppNotesProvider } from './notesHost';
 

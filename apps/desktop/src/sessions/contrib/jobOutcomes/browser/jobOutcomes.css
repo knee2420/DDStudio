@@ -1,0 +1,4 @@
+.app-reply-outcome {
+  color: var(--dd-text-secondary);
+  font-size: var(--dd-ui-size-xs);
+}

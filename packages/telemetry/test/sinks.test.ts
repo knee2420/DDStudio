@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemorySink, createOtlpSink, createTelemetry, maskText, redact, toOtlpTraces, type Sink, type SpanRecord } from '../src/index';
 import { toRecord } from '../src/core/spans';
 import { createFileSink, readRecords, sampleProcess } from '../src/node';
+import { isAsleep } from '../src/node/processSampler';
 import { setup, wait } from './helpers';
 
 describe('남길 곳', () => {
@@ -207,4 +208,10 @@ it('프로세스의 상태를 정한 간격으로 남긴다', async () => {
   expect(new Set(memory.getRecords().map(({ name }) => name))).toEqual(new Set(['process.cpu', 'process.memory', 'process.heap', 'process.loop_delay_max', 'gpu.memory']));
   await wait(40);
   expect(memory.getRecords()).toHaveLength(count);
+});
+
+it('컴퓨터가 잠든 시간은 멈춘 것으로 세지 않는다. 오래 일하느라 멈춘 것은 센다', () => {
+  expect(isAsleep(2_735_894, 40)).toBe(true);
+  expect(isAsleep(40_000, 39_000)).toBe(false);
+  expect(isAsleep(900, 0)).toBe(false);
 });

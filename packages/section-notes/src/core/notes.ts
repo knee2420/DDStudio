@@ -1,11 +1,10 @@
-import type { Anchor, Uri } from 'contracts';
 import type { SectionNote } from '../contract/note';
 import { noteLines, titleOf } from './noteText';
 
-export interface NewNote {
+export interface NewNote<A = unknown> {
   noteId: string;
-  uri: Uri;
-  anchor: Anchor | null;
+  uri: string;
+  anchor: A | null;
   isBelow: boolean;
   now: number;
   /** 붙은 줄의 번호. 아웃라인이면 null */
@@ -14,16 +13,16 @@ export interface NewNote {
   bullet?: string | null;
   text?: string;
 }
-export const createNote = ({ noteId, uri, anchor, isBelow, now, line, bullet = null, text = '' }: NewNote): SectionNote => ({
+export const createNote = <A>({ noteId, uri, anchor, isBelow, now, line, bullet = null, text = '' }: NewNote<A>): SectionNote<A> => ({
   noteId, uri, anchor, isBelow, title: titleOf({ text, bullet, line }), text, refs: {}, added: [], excluded: [], revisions: [], resolvedAt: null, createdAt: now, updatedAt: now,
 });
 /** 저장할 때 적은 것이 있으면 그 첫 줄이, 없으면 더한 자료가 이름이 된다 */
-export function nameNote(note: SectionNote): SectionNote {
+export function nameNote<N extends SectionNote>(note: N): N {
   if (noteLines(note.text).length > 0) return { ...note, title: titleOf({ text: note.text, bullet: null, line: null }) };
   return note.added[0] ? { ...note, title: note.added[0].title } : note;
 }
 /** 지은 글을 남긴다. 같은 제안을 다듬은 것이면 마지막 것을 바꾼다 */
-export function addRevision(note: SectionNote, { text, sources, now, isRefined = false }: { text: string; sources: readonly string[]; now: number; isRefined?: boolean }): SectionNote {
+export function addRevision<N extends SectionNote>(note: N, { text, sources, now, isRefined = false }: { text: string; sources: readonly string[]; now: number; isRefined?: boolean }): N {
   const revision = { prompt: noteLines(note.text)[0] ?? note.title, text, sources: [...sources], createdAt: now };
   return { ...note, revisions: [...(isRefined ? note.revisions.slice(0, -1) : note.revisions), revision] };
 }

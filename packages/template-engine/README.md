@@ -29,8 +29,13 @@ templates/
 | `title`, `description`, `version` | 이름, 한 줄 설명, 고칠 때마다 올리는 번호 |
 | `inputs` | 사람에게 물을 것. `text`, `longText`, `choice`, `date` |
 | `files` | `{ from, to }`. `to`에도 입력값을 쓸 수 있다. `when`에 적은 입력값이 있을 때만 만들게 할 수 있다 |
-| `guide` | 지침 파일 |
-| `criteria` | 다 됐는지의 기준. 에이전트가 이것으로 스스로 견준다 |
+
+앱이 칸을 더할 수 있다. 더하지 않은 칸이 적혀 있으면 잘못된 틀로 알린다. 우리 앱은 작성 지침(`guide`), 다 됐는지의 기준(`criteria`), 영역 메모(`sectionNotes`)를 이렇게 더한다. 본보기는 `dev/guidedTemplates.ts`에 있다.
+
+```ts
+const extra = defineTemplateExtra({ shape: { criteria: z.array(z.string()).default([]) }, read: ({ criteria }) => ({ criteria }) });
+readKits(files, { extra }).kits[0].templates[0].criteria;
+```
 
 ## 원본에 쓰는 표기
 

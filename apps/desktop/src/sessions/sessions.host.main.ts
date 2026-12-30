@@ -2,6 +2,7 @@
 import '../workbench/workbench.host.main';
 import './services/conversations/node/conversationStore';
 import './services/tasks/node/taskViewHost';
+import './services/jobOutcomes/node/jobOutcomesHost';
 
 import './contrib/providers/googleAdk/node/googleAdk.host.contribution';
 import './contrib/providers/openaiApi/node/openaiApi.host.contribution';

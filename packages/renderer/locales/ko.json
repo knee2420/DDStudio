@@ -81,5 +81,11 @@
   "applyRedactionsTitle": "이 내용을 영구히 지울까요?",
   "applyRedactionsDetail": "후보로 표시한 글과 그림이 문서에서 사라지고 되돌릴 수 없습니다. 이전 실행 취소 기록도 지워집니다.",
   "applyRedactionsConfirm": "영구히 지우기",
-  "cancel": "취소"
+  "cancel": "취소",
+  "openOriginal": "원래 페이지 열기",
+  "loadImages": "그림 불러오기",
+  "imagesNote": "그림을 불러오면 그 사이트에 읽는다는 것이 알려집니다",
+  "smallerText": "글자 작게",
+  "largerText": "글자 크게",
+  "savedPage": "담아 둔 페이지"
 }

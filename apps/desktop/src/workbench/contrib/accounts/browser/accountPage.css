@@ -16,3 +16,26 @@
 .app-account-page small {
   color: var(--dd-muted);
 }
+.app-account-profile {
+  display: grid;
+  gap: var(--dd-space-3);
+  max-width: 420px;
+}
+.app-account-profile dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--dd-space-2) var(--dd-space-4);
+  margin: 0;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-account-profile dt {
+  color: var(--dd-muted);
+}
+.app-account-profile dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.app-account-profile dd small {
+  display: block;
+}

@@ -25,7 +25,7 @@ registerAction(SummarizeSource, { title: '자료 요약', icon: 'sparkles', feat
 
 registerWebAction({
   id: 'chat', order: 1,
-  component: function AttachPage({ page: { url, title, html } }) {
+  component: function AttachPage({ page: { url, title, read } }) {
     const context = useService(IComposerContext);
     const commands = useService(ICommandService);
     const sources = useService(ISourcesService);
@@ -35,7 +35,7 @@ registerWebAction({
     const attach = async () => {
       setIsAdding(true);
       try {
-        const added = await sources.addPage({ url, html: await html() });
+        const added = await sources.addPage({ url, ...(await read()) });
         context.add({ kind: 'source', role: 'material', target: { uri: null, sourceId: added.sourceId, snapshotId: null, anchor: null, label: added.title || title } });
         commands.run(ShowChat);
       } catch (error) {

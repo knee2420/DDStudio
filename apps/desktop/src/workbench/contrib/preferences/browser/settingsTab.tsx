@@ -2,8 +2,9 @@ import { NumberField } from 'design-kit/core/inputs/number-field';
 import { Select } from 'design-kit/core/inputs/select';
 import { Switch } from 'design-kit/core/inputs/switch';
 import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
-import { useId, useState } from 'react';
+import { Suspense, useId, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
+import { isDevelopment } from '../../../../platform/environment/browser/development';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { ISettingsService, type Setting } from '../../../../platform/settings/common/settings';
 import { Icon } from '../../../browser/icons';
@@ -13,7 +14,7 @@ import { getSettingPages, getSettingRows, type SettingRange, type SettingRow } f
 /** 기능들이 등록한 설정을 한곳에서 고친다. 고치면 바로 적용되고 저장된다 */
 export function SettingsTab({ tabId, params }: { tabId: string; params: Readonly<Record<string, unknown>> }) {
   const layout = useService(ILayoutService);
-  const pages = getSettingPages();
+  const pages = getSettingPages().filter(({ isDeveloperOnly }) => !isDeveloperOnly || isDevelopment());
   const page = pages.find(({ id }) => id === params['page']) ?? pages[0]!;
   const Content = page.component;
   const Header = page.header;
@@ -25,7 +26,7 @@ export function SettingsTab({ tabId, params }: { tabId: string; params: Readonly
         {pages.map(({ id, title }) => <button key={id} type="button" aria-current={id === page.id ? 'page' : undefined} onClick={() => layout.updateTab(tabId, { params: { page: id } })}>{title}</button>)}
       </nav>
       <div className="app-settings-page">
-        {Content ? <Content /> : (
+        {Content ? <Suspense fallback={null}><Content /></Suspense> : (
           <>
             <h2>{page.title}</h2>
             {Header && <Header tabs={picked} />}

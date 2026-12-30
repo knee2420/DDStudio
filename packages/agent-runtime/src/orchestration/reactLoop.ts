@@ -29,8 +29,23 @@ export interface ReActTraceWriter {
   writeJson(name: string, content: unknown): string;
 }
 
+/** 한 턴의 프롬프트를 지을 재료. 말은 앱이 정한다 */
+export interface ReActTurn {
+  readonly task: string;
+  readonly tools: readonly Pick<ReActToolSpec, 'name' | 'description' | 'terminal'>[];
+  /** 길이에 맞게 자른 스킬 본문. 없으면 빈 글 */
+  readonly skill: string;
+  /** 지금까지의 생각, 도구, 관찰. 첫 턴이면 빈 글 */
+  readonly history: string;
+  readonly step: number;
+  readonly maxSteps: number;
+  readonly remainingSeconds: number;
+}
+
 export interface RunReActLoopInput {
   readonly task: string;
+  /** 답은 JSON `{ thought, action, args }` 하나여야 한다. 그렇게 답하도록 부탁하는 글을 짓는다 */
+  readonly writePrompt: (turn: ReActTurn) => string;
   readonly harness: StructuredLlmHarness;
   readonly tools: readonly ReActToolSpec[];
   readonly skillPrompt?: string;
@@ -39,13 +54,6 @@ export interface RunReActLoopInput {
   readonly signal?: AbortSignal;
   readonly onStep?: (record: ReActStepRecord, terminal: boolean) => void;
 }
-
-const PROTOCOL = `너는 구조화 ReAct 에이전트다. 매 턴 JSON 객체 하나만 출력한다.
-형식: {"thought": "<관찰 근거 판단, 3문장 이내>", "action": "<도구 이름>", "args": {<도구 인자>}}
-규칙:
-- 아래 목록에 있는 도구만 한 턴에 하나씩 호출한다.
-- 실행하지 않은 결과를 사실처럼 쓰지 않는다.
-- 작업을 끝내려면 terminal 도구("finish")를 호출한다.`;
 
 export function compactJson(value: unknown, maxChars = 800): string {
   const raw = JSON.stringify(value);
@@ -59,7 +67,6 @@ function buildHistoryText(
   observationChars: number,
   oldObservationChars: number,
 ): string {
-  if (steps.length === 0) return '(아직 없음)';
   const cut = steps.length - fullHistorySteps;
   const lines: string[] = [];
   for (let i = 0; i < steps.length; i += 1) {
@@ -86,10 +93,9 @@ export async function runReActLoop(input: RunReActLoopInput): Promise<ReActLoopR
 
   const toolMap = new Map(input.tools.map((t) => [t.name, t]));
   const toolNames = input.tools.map((t) => t.name);
-  const toolsDescription = input.tools.map((t) => `- ${t.name}: ${t.description}`).join('\n');
   const trimmedSkill = input.skillPrompt
     ? input.skillPrompt.length > skillChars
-      ? `${input.skillPrompt.slice(0, skillChars)}\n…(스킬 본문 일부 생략)`
+      ? `${input.skillPrompt.slice(0, skillChars)}…`
       : input.skillPrompt
     : '';
 
@@ -133,14 +139,15 @@ export async function runReActLoop(input: RunReActLoopInput): Promise<ReActLoopR
     }
 
     input.trace?.setStep(step);
-    const prompt = [
-      PROTOCOL,
-      ...(trimmedSkill ? [trimmedSkill] : []),
-      `# 도구\n${toolsDescription}`,
-      `# 과제\n${input.task}`,
-      `# 지금까지의 기록\n${buildHistoryText(steps, fullHistorySteps, observationChars, oldObservationChars)}`,
-      `# 이번 턴\nstep ${step} / 최대 ${maxSteps}, 남은 시간 약 ${Math.max(1, Math.floor(remainingSec))}초. JSON 하나만 출력.`,
-    ].join('\n\n');
+    const prompt = input.writePrompt({
+      task: input.task,
+      tools: input.tools,
+      skill: trimmedSkill,
+      history: buildHistoryText(steps, fullHistorySteps, observationChars, oldObservationChars),
+      step,
+      maxSteps,
+      remainingSeconds: Math.max(1, Math.floor(remainingSec)),
+    });
 
     const promptFile = input.trace?.writeStepFile(step, 'prompt.txt', prompt);
     input.trace?.event('llm_request', { step, promptChars: prompt.length, promptFile });

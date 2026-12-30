@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Identity } from './identity';
+import { Identity, type ProfileChange } from './identity';
 
 export const Tokens = z.object({
   access: z.string().min(1),
@@ -19,6 +19,8 @@ export interface AuthProvider {
   signIn(signal: AbortSignal): Promise<SignedIn>;
   /** 새 토큰을 받는다. 되살릴 수 없으면 `expired`, 닿지 않으면 `offline` */
   refresh(current: SignedIn): Promise<SignedIn>;
+  /** 고친 뒤의 모습을 돌려준다. 없으면 이 방식에서는 고칠 수 없다 */
+  updateProfile?(current: SignedIn, change: ProfileChange): Promise<Identity>;
   /** 서버에서도 토큰을 못 쓰게 한다 */
   signOut?(current: SignedIn): Promise<void>;
 }

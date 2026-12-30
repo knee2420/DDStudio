@@ -1,5 +1,4 @@
 export type InputKind = 'text' | 'longText' | 'choice' | 'date' | 'boolean';
-export type TemplateSource = 'builtin' | 'workspace';
 
 export interface TemplateInput {
   id: string;
@@ -16,10 +15,7 @@ export interface TemplateFile {
   /** 이 입력값이 있을 때만 만든다 */
   when: string | null;
 }
-export interface SectionNoteSeed {
-  heading: string;
-  note: string;
-}
+/** 틀 하나. 작성 지침이나 기준 같은 것은 앱이 칸을 더한다 */
 export interface Template {
   /** `묶음/틀` */
   id: string;
@@ -27,21 +23,16 @@ export interface Template {
   description: string;
   version: number;
   tags: string[];
-  source: TemplateSource;
   inputs: TemplateInput[];
   files: TemplateFile[];
-  criteria: string[];
-  sectionNotes: SectionNoteSeed[];
-  /** 에이전트가 읽는 작성 지침. 없으면 빈 글 */
-  guide: string;
   /** `files`의 from마다 원본 글 */
   sources: Record<string, string>;
 }
-export interface Kit {
+export interface Kit<T extends Template = Template> {
   id: string;
   title: string;
   order: number;
-  templates: Template[];
+  templates: T[];
 }
 export type InputValues = Readonly<Record<string, string>>;
 export interface CreatedFile {

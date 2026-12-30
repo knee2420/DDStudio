@@ -1,0 +1,412 @@
+[
+ {
+  "type": "table",
+  "name": "meta_migrations",
+  "sql": "CREATE TABLE \"meta_migrations\" (\"name\" varchar(255) not null primary key, \"timestamp\" varchar(255) not null)"
+ },
+ {
+  "type": "table",
+  "name": "meta_migrations_lock",
+  "sql": "CREATE TABLE \"meta_migrations_lock\" (\"id\" varchar(255) not null primary key, \"is_locked\" integer default 0 not null)"
+ },
+ {
+  "type": "table",
+  "name": "sessions",
+  "sql": "CREATE TABLE \"sessions\" (\"id\" text not null primary key, \"title\" text not null, \"workspace_path\" text, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sessions_updated",
+  "sql": "CREATE INDEX \"idx_sessions_updated\" on \"sessions\" (\"updated_at\")"
+ },
+ {
+  "type": "table",
+  "name": "messages",
+  "sql": "CREATE TABLE \"messages\" (\"id\" text not null primary key, \"session_id\" text not null references \"sessions\" (\"id\") on delete cascade, \"role\" text not null check (role in ('user', 'assistant', 'system', 'tool')), \"payload_json\" text not null, \"created_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_messages_session_created",
+  "sql": "CREATE INDEX \"idx_messages_session_created\" on \"messages\" (\"session_id\", \"created_at\")"
+ },
+ {
+  "type": "table",
+  "name": "approvals",
+  "sql": "CREATE TABLE \"approvals\" (\"id\" text not null primary key, \"session_id\" text references \"sessions\" (\"id\") on delete set null, \"requester\" text not null, \"target\" text not null, \"decision\" text not null check (decision in ('approved', 'rejected')), \"reason\" text, \"created_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_approvals_session",
+  "sql": "CREATE INDEX \"idx_approvals_session\" on \"approvals\" (\"session_id\")"
+ },
+ {
+  "type": "table",
+  "name": "tasks",
+  "sql": "CREATE TABLE \"tasks\" (\"id\" text not null primary key, \"kind\" text not null, \"payload_json\" text not null, \"status\" text not null check (status in ('queued', 'running', 'succeeded', 'failed', 'cancelled')), \"attempts\" integer default 0 not null, \"max_attempts\" integer default 3 not null, \"idempotency_key\" text unique, \"run_at\" integer not null, \"lease_expires_at\" integer, \"error\" text, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_tasks_status_run_at",
+  "sql": "CREATE INDEX \"idx_tasks_status_run_at\" on \"tasks\" (\"status\", \"run_at\")"
+ },
+ {
+  "type": "table",
+  "name": "task_runs",
+  "sql": "CREATE TABLE \"task_runs\" (\"id\" text not null primary key, \"task_id\" text not null references \"tasks\" (\"id\") on delete cascade, \"attempt\" integer not null, \"status\" text not null check (status in ('running', 'succeeded', 'failed', 'cancelled', 'interrupted')), \"error\" text, \"started_at\" integer not null, \"finished_at\" integer)"
+ },
+ {
+  "type": "index",
+  "name": "idx_task_runs_task",
+  "sql": "CREATE INDEX \"idx_task_runs_task\" on \"task_runs\" (\"task_id\")"
+ },
+ {
+  "type": "table",
+  "name": "workspace_snapshots",
+  "sql": "CREATE TABLE \"workspace_snapshots\" (\"workspace_id\" text not null primary key, \"layout_json\" text not null, \"recent_documents_json\" text default '[]' not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "table",
+  "name": "runs",
+  "sql": "CREATE TABLE \"runs\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"conversation_id\" text, \"status\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_runs_conversation_id",
+  "sql": "CREATE INDEX \"idx_runs_conversation_id\" on \"runs\" (\"conversation_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_runs_status",
+  "sql": "CREATE INDEX \"idx_runs_status\" on \"runs\" (\"status\")"
+ },
+ {
+  "type": "table",
+  "name": "asks",
+  "sql": "CREATE TABLE \"asks\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"kind\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asks_task_id",
+  "sql": "CREATE INDEX \"idx_asks_task_id\" on \"asks\" (\"task_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_asks_kind",
+  "sql": "CREATE INDEX \"idx_asks_kind\" on \"asks\" (\"kind\")"
+ },
+ {
+  "type": "table",
+  "name": "activities",
+  "sql": "CREATE TABLE \"activities\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_activities_task_id",
+  "sql": "CREATE INDEX \"idx_activities_task_id\" on \"activities\" (\"task_id\")"
+ },
+ {
+  "type": "table",
+  "name": "snapshots",
+  "sql": "CREATE TABLE \"snapshots\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_snapshots_task_id",
+  "sql": "CREATE INDEX \"idx_snapshots_task_id\" on \"snapshots\" (\"task_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_snapshots_uri",
+  "sql": "CREATE INDEX \"idx_snapshots_uri\" on \"snapshots\" (\"uri\")"
+ },
+ {
+  "type": "table",
+  "name": "reviews",
+  "sql": "CREATE TABLE \"reviews\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_reviews_uri",
+  "sql": "CREATE INDEX \"idx_reviews_uri\" on \"reviews\" (\"uri\")"
+ },
+ {
+  "type": "table",
+  "name": "evaluations",
+  "sql": "CREATE TABLE \"evaluations\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_evaluations_task_id",
+  "sql": "CREATE INDEX \"idx_evaluations_task_id\" on \"evaluations\" (\"task_id\")"
+ },
+ {
+  "type": "table",
+  "name": "sources",
+  "sql": "CREATE TABLE \"sources\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"uri\" text, \"content_hash\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sources_uri",
+  "sql": "CREATE INDEX \"idx_sources_uri\" on \"sources\" (\"uri\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_sources_content_hash",
+  "sql": "CREATE INDEX \"idx_sources_content_hash\" on \"sources\" (\"content_hash\")"
+ },
+ {
+  "type": "table",
+  "name": "searches",
+  "sql": "CREATE TABLE \"searches\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"claim_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_searches_task_id",
+  "sql": "CREATE INDEX \"idx_searches_task_id\" on \"searches\" (\"task_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_searches_claim_id",
+  "sql": "CREATE INDEX \"idx_searches_claim_id\" on \"searches\" (\"claim_id\")"
+ },
+ {
+  "type": "table",
+  "name": "viewings",
+  "sql": "CREATE TABLE \"viewings\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"source_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_viewings_task_id",
+  "sql": "CREATE INDEX \"idx_viewings_task_id\" on \"viewings\" (\"task_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_viewings_source_id",
+  "sql": "CREATE INDEX \"idx_viewings_source_id\" on \"viewings\" (\"source_id\")"
+ },
+ {
+  "type": "table",
+  "name": "mark_sets",
+  "sql": "CREATE TABLE \"mark_sets\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_mark_sets_task_id",
+  "sql": "CREATE INDEX \"idx_mark_sets_task_id\" on \"mark_sets\" (\"task_id\")"
+ },
+ {
+  "type": "table",
+  "name": "marks",
+  "sql": "CREATE TABLE \"marks\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"mark_set_id\" text, \"source_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_marks_mark_set_id",
+  "sql": "CREATE INDEX \"idx_marks_mark_set_id\" on \"marks\" (\"mark_set_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_marks_source_id",
+  "sql": "CREATE INDEX \"idx_marks_source_id\" on \"marks\" (\"source_id\")"
+ },
+ {
+  "type": "table",
+  "name": "links",
+  "sql": "CREATE TABLE \"links\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"from_id\" text, \"to_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_links_from_id",
+  "sql": "CREATE INDEX \"idx_links_from_id\" on \"links\" (\"from_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_links_to_id",
+  "sql": "CREATE INDEX \"idx_links_to_id\" on \"links\" (\"to_id\")"
+ },
+ {
+  "type": "table",
+  "name": "cards",
+  "sql": "CREATE TABLE \"cards\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"source_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_cards_source_id",
+  "sql": "CREATE INDEX \"idx_cards_source_id\" on \"cards\" (\"source_id\")"
+ },
+ {
+  "type": "table",
+  "name": "claims",
+  "sql": "CREATE TABLE \"claims\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"task_id\" text, \"uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_claims_task_id",
+  "sql": "CREATE INDEX \"idx_claims_task_id\" on \"claims\" (\"task_id\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_claims_uri",
+  "sql": "CREATE INDEX \"idx_claims_uri\" on \"claims\" (\"uri\")"
+ },
+ {
+  "type": "table",
+  "name": "verdicts",
+  "sql": "CREATE TABLE \"verdicts\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"claim_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_verdicts_claim_id",
+  "sql": "CREATE INDEX \"idx_verdicts_claim_id\" on \"verdicts\" (\"claim_id\")"
+ },
+ {
+  "type": "table",
+  "name": "settings",
+  "sql": "CREATE TABLE \"settings\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "table",
+  "name": "pieces",
+  "sql": "CREATE TABLE \"pieces\" (\"row\" integer primary key autoincrement, \"id\" text not null unique, \"source_id\" text not null, \"page\" integer, \"text\" text not null, \"body_json\" text not null)"
+ },
+ {
+  "type": "table",
+  "name": "sqlite_sequence",
+  "sql": "CREATE TABLE sqlite_sequence(name,seq)"
+ },
+ {
+  "type": "index",
+  "name": "idx_pieces_source_page",
+  "sql": "CREATE INDEX \"idx_pieces_source_page\" on \"pieces\" (\"source_id\", \"page\")"
+ },
+ {
+  "type": "table",
+  "name": "pieces_fts",
+  "sql": "CREATE VIRTUAL TABLE pieces_fts using fts5(text, content='pieces', content_rowid='row', tokenize='trigram')"
+ },
+ {
+  "type": "table",
+  "name": "pieces_fts_data",
+  "sql": "CREATE TABLE 'pieces_fts_data'(id INTEGER PRIMARY KEY, block BLOB)"
+ },
+ {
+  "type": "table",
+  "name": "pieces_fts_idx",
+  "sql": "CREATE TABLE 'pieces_fts_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID"
+ },
+ {
+  "type": "table",
+  "name": "pieces_fts_docsize",
+  "sql": "CREATE TABLE 'pieces_fts_docsize'(id INTEGER PRIMARY KEY, sz BLOB)"
+ },
+ {
+  "type": "table",
+  "name": "pieces_fts_config",
+  "sql": "CREATE TABLE 'pieces_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID"
+ },
+ {
+  "type": "trigger",
+  "name": "pieces_ai",
+  "sql": "CREATE TRIGGER pieces_ai after insert on pieces begin insert into pieces_fts(rowid, text) values (new.row, new.text); end"
+ },
+ {
+  "type": "trigger",
+  "name": "pieces_ad",
+  "sql": "CREATE TRIGGER pieces_ad after delete on pieces begin insert into pieces_fts(pieces_fts, rowid, text) values ('delete', old.row, old.text); end"
+ },
+ {
+  "type": "trigger",
+  "name": "pieces_au",
+  "sql": "CREATE TRIGGER pieces_au after update on pieces begin insert into pieces_fts(pieces_fts, rowid, text) values ('delete', old.row, old.text); insert into pieces_fts(rowid, text) values (new.row, new.text); end"
+ },
+ {
+  "type": "table",
+  "name": "comments",
+  "sql": "CREATE TABLE \"comments\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_comments_uri",
+  "sql": "CREATE INDEX \"idx_comments_uri\" on \"comments\" (\"uri\")"
+ },
+ {
+  "type": "table",
+  "name": "citations",
+  "sql": "CREATE TABLE \"citations\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"source_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_citations_source_id",
+  "sql": "CREATE INDEX \"idx_citations_source_id\" on \"citations\" (\"source_id\")"
+ },
+ {
+  "type": "table",
+  "name": "document_sources",
+  "sql": "CREATE TABLE \"document_sources\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"uri\" text, \"source_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_document_sources_uri",
+  "sql": "CREATE INDEX \"idx_document_sources_uri\" on \"document_sources\" (\"uri\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_document_sources_source_id",
+  "sql": "CREATE INDEX \"idx_document_sources_source_id\" on \"document_sources\" (\"source_id\")"
+ },
+ {
+  "type": "table",
+  "name": "notes",
+  "sql": "CREATE TABLE \"notes\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_notes_uri",
+  "sql": "CREATE INDEX \"idx_notes_uri\" on \"notes\" (\"uri\")"
+ },
+ {
+  "type": "table",
+  "name": "mirrors",
+  "sql": "CREATE TABLE \"mirrors\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"outline_uri\" text, \"document_uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_mirrors_outline_uri",
+  "sql": "CREATE INDEX \"idx_mirrors_outline_uri\" on \"mirrors\" (\"outline_uri\")"
+ },
+ {
+  "type": "index",
+  "name": "idx_mirrors_document_uri",
+  "sql": "CREATE INDEX \"idx_mirrors_document_uri\" on \"mirrors\" (\"document_uri\")"
+ },
+ {
+  "type": "table",
+  "name": "checks",
+  "sql": "CREATE TABLE \"checks\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"uri\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_checks_uri",
+  "sql": "CREATE INDEX \"idx_checks_uri\" on \"checks\" (\"uri\")"
+ },
+ {
+  "type": "table",
+  "name": "summaries",
+  "sql": "CREATE TABLE \"summaries\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"source_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_summaries_source_id",
+  "sql": "CREATE INDEX \"idx_summaries_source_id\" on \"summaries\" (\"source_id\")"
+ },
+ {
+  "type": "table",
+  "name": "ratings",
+  "sql": "CREATE TABLE \"ratings\" (\"id\" text not null primary key, \"workspace_id\" text not null, \"conversation_id\" text, \"body_json\" text not null, \"created_at\" integer not null, \"updated_at\" integer not null)"
+ },
+ {
+  "type": "index",
+  "name": "idx_ratings_conversation_id",
+  "sql": "CREATE INDEX \"idx_ratings_conversation_id\" on \"ratings\" (\"conversation_id\")"
+ }
+]

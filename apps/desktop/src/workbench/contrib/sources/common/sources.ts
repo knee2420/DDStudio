@@ -9,7 +9,7 @@ export const SummarizeSources = defineRequest('workbench.source.summarize', { ta
 /** 작업 폴더 밖의 자료. 사본을 두고 번호로만 가리킨다 */
 export const AddSource = defineRequest('workbench.source.add', { pick: z.boolean(), name: z.string().nullable().default(null), bytes: Bytes.nullable().default(null) }, { sources: z.array(SourceInfo) });
 /** 앱 안에서 보고 있는 웹 페이지의 본문을 사본으로 고정한다 */
-export const AddWebPage = defineRequest('workbench.source.addPage', { url: z.url({ protocol: /^https?$/ }), html: z.string().max(20_000_000) }, { source: SourceInfo });
+export const AddWebPage = defineRequest('workbench.source.addPage', { url: z.url({ protocol: /^https?$/ }), html: z.string().max(20_000_000), text: z.string().max(2_000_000).default('') }, { source: SourceInfo });
 /** 들여 놓은 자료의 목록 */
 export const ListOutsideSources = defineRequest('workbench.source.list', {}, { sources: z.array(SourceInfo) });
 /** 목록에서 뺀다. 사본도 지운다 */
@@ -49,7 +49,7 @@ export interface ISourcesService {
   /** 문서나 자료 하나에 딸린 것. 아직 받지 못했으면 null */
   stateOf(key: SourceKey): IObservable<SourceState | null>;
   add(files: readonly File[] | null): Promise<readonly SourceInfo[]>;
-  addPage(page: { url: string; html: string }): Promise<SourceInfo>;
+  addPage(page: { url: string; html: string; text: string }): Promise<SourceInfo>;
   remove(sourceId: SourceId): Promise<void>;
   pieces(sourceId: SourceId, page: number | null): Promise<readonly Piece[]>;
   text(key: SourceKey, max?: number): Promise<string>;

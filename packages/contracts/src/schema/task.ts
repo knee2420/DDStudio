@@ -79,6 +79,16 @@ export const Scope = z.object({
 });
 export type Scope = z.infer<typeof Scope>;
 
+/** 사람이 앱에서 보고 있는 웹 탭. 본문은 없고, 주소는 `?` 뒤를 뗀 것이다 */
+export const OpenPage = z.object({
+  tabId: z.string(),
+  title: z.string(),
+  address: z.string(),
+  /** 화면에 보이고 있는지. 뒤에 가려진 탭이면 false */
+  shown: z.boolean(),
+});
+export type OpenPage = z.infer<typeof OpenPage>;
+
 /** 맡길 일 한 묶음 */
 export const TaskRequest = z.object({
   /** 작업 번호 */
@@ -93,6 +103,8 @@ export const TaskRequest = z.object({
   activeDocument: Uri.nullable().default(null),
   /** 열린 탭 */
   openDocuments: z.array(Uri),
+  /** 열린 웹 탭 */
+  openPages: z.array(OpenPage).default([]),
   /** 맡겨 둔 사본 */
   snapshotIds: z.array(SnapshotId),
   /** 판정 하나만 다시 볼 때 */

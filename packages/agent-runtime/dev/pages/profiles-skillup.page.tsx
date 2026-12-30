@@ -8,10 +8,11 @@ import { RotateCcw, Sliders, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { createSkillUpManager } from '../../src/index';
 import { createSampleProfileRegistry, createSampleTools } from '../fixtures';
+import { adviseSkillUp } from '../prompts';
 
 function ProfilesSkillUpDemo({ log }: { log: (message: string) => void }) {
   const registry = useMemo(() => createSampleProfileRegistry(), []);
-  const skillUp = useMemo(() => createSkillUpManager(registry), [registry]);
+  const skillUp = useMemo(() => createSkillUpManager(registry, { advise: adviseSkillUp }), [registry]);
   const allTools = useMemo(() => createSampleTools(), []);
 
   const [selectedId, setSelectedId] = useState('researcher');
@@ -231,7 +232,7 @@ export default {
   description: '서브에이전트별 Rule · Skill(SKILL.md) · MCP 서버 · Tool 스코핑과, 평가 실패 패턴 기반 자동 Skill-up 패치 및 버전 롤백을 테스트합니다.',
   spec: [
     { name: 'createProfileRegistry', type: '(options) => ProfileRegistry', description: '프로파일 상속, 규칙/스킬/MCP 합성, 버전 롤백을 관리한다' },
-    { name: 'createSkillUpManager', type: '(registry) => SkillUpManager', description: '실행 평가 지표를 집계하고 실패 패턴별 최적화 패치를 제안·적용한다' },
+    { name: 'createSkillUpManager', type: '(registry, { advise }) => SkillUpManager', description: '실행 평가 지표를 집계하고 실패 패턴별 최적화 패치를 제안·적용한다' },
   ],
   render: (log) => <ProfilesSkillUpDemo log={log} />,
 } satisfies BookPage;

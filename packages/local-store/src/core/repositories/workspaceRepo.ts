@@ -18,7 +18,7 @@ export function createWorkspaceRepo(db: Kysely<LocalStoreDatabase>, now: () => n
       if (!row) return null;
       return {
         workspaceId: row.workspace_id,
-        // 배치보다 최근 문서가 먼저 저장되면 배치 칸은 비어 있다
+        // 레이아웃보다 최근 문서가 먼저 저장되면 레이아웃 칸은 비어 있다
         layoutJson: row.layout_json || null,
         recentDocuments: JSON.parse(row.recent_documents_json) as string[],
         updatedAt: row.updated_at,

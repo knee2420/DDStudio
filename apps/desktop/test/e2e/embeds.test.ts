@@ -170,6 +170,42 @@ it('PDF 블록을 넘겨 읽고 쪽을 적어 옮겨도 문서는 그대로다',
   await app.page.screenshot({ path: 'out/e2e/pdf-block-read.png' });
 });
 
+it('PDF 안을 누르고 끌고 지우는 키를 눌러도 블록이 골라지거나 지워지지 않는다. 여백으로 고르면 테두리만 두른다', async () => {
+  const given = '글 앞\n\n:::pdf {src="보고서.pdf" page="1" height="320"} :::\n\n![[보고서.pdf#page=1&height=300]]\n\n글 뒤\n';
+  writeFileSync(join(app.vault, 'pdf조작.md'), given);
+  await app.page.getByRole('treeitem', { name: /^pdf조작/ }).click();
+  await until(async () => expect(await editor().locator('.app-embed-pdf .renderer-stage').count()).toBe(2));
+  const picked = () => editor().locator('.ProseMirror-selectednode').count();
+  const mouse = app.page.mouse;
+  for (const [name, box] of [['block', editor().locator('.dd-pdf-host .app-embed-pdf')], ['embed', editor().locator('.app-embed .app-embed-pdf')]] as const) {
+    await box.scrollIntoViewIfNeeded();
+    await box.locator('.renderer-stage img, .renderer-stage canvas').first().waitFor();
+    await editor().getByText('글 앞').click();
+    const stage = (await box.locator('.renderer-stage').boundingBox())!;
+    await mouse.move(stage.x + stage.width * 0.3, stage.y + 60);
+    await mouse.down();
+    await mouse.move(stage.x + stage.width * 0.7, stage.y + 130, { steps: 8 });
+    expect(await picked()).toBe(0);
+    await app.page.screenshot({ path: `out/e2e/pdf-${name}-dragging.png` });
+    await mouse.up();
+    expect(await picked()).toBe(0);
+    for (const key of ['Backspace', 'Delete', 'x']) await app.page.keyboard.press(key);
+    expect(await editor().locator('.app-embed-pdf').count()).toBe(2);
+  }
+  const frame = editor().locator('.dd-pdf-frame');
+  await frame.scrollIntoViewIfNeeded();
+  await frame.click({ position: { x: 80, y: 3 } });
+  await until(async () => expect(await picked()).toBe(1));
+  await app.page.getByRole('button', { name: 'PDF 교체' }).waitFor();
+  await app.page.screenshot({ path: 'out/e2e/pdf-block-picked.png' });
+  await frame.locator('.renderer-stage').click();
+  await until(async () => expect(await picked()).toBe(0));
+  await app.page.keyboard.press('Delete');
+  // 저장은 글이 바뀐 뒤 잠깐 있다가 된다
+  await app.page.waitForTimeout(1500);
+  expect(disk('pdf조작.md')).toBe(given);
+});
+
 it('한 문서에 같은 PDF를 여러 번 넣어도 모두 그려진다', async () => {
   writeFileSync(join(app.vault, '두 번.md'), '![[보고서.pdf#height=200]]\n\n![[보고서.pdf#height=200]]\n\n:::pdf {src="보고서.pdf" height="200"} :::\n\n:::pdf {src="보고서.pdf" height="200"} :::\n');
   await app.page.getByRole('treeitem', { name: /^두 번/ }).click();

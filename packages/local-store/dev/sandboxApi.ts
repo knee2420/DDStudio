@@ -3,8 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { LocalStoreError, openLocalStore, STORE_TABLES, type LocalStore, type StoreTable, type TaskClaim } from '../src/node';
+import { LocalStoreError, openLocalStore, type LocalStore, type TaskClaim } from '../src/node';
 import { runMigrationLab } from './migrationLab';
+import { SCHEMA } from './schema';
 import { LAB_SCENARIOS, type LabScenario, type QueueState } from './sandboxContract';
 
 export interface SandboxStoreApiOptions {
@@ -42,7 +43,7 @@ export function sandboxStoreApi(options: SandboxStoreApiOptions = {}): Plugin {
   const getDir = () => (dirPromise ??= options.dir ? Promise.resolve(options.dir) : mkdtemp(join(tmpdir(), 'local-store-')));
   const getStore = async () => {
     const dir = await getDir();
-    return (store ??= await openLocalStore({ dbPath: join(dir, 'store.db'), backupDir: join(dir, 'backups') }));
+    return (store ??= await openLocalStore({ dbPath: join(dir, 'sandbox.db'), backupDir: join(dir, 'backups'), ...SCHEMA }));
   };
   const closeStore = async () => {
     const open = store;
@@ -64,9 +65,7 @@ export function sandboxStoreApi(options: SandboxStoreApiOptions = {}): Plugin {
   const routes: Record<string, (req: IncomingMessage, url: URL) => Promise<unknown>> = {
     'GET /overview': async () => (await getStore()).diagnostics.overview(),
     'GET /table': async (_req, url) => {
-      const name = url.searchParams.get('name') as StoreTable;
-      if (!STORE_TABLES.includes(name)) throw new LocalStoreError('IO_ERROR', `모르는 테이블입니다: ${name}`);
-      return { rows: (await getStore()).diagnostics.readTable(name) };
+      return { rows: (await getStore()).diagnostics.readTable(url.searchParams.get('name') ?? '') };
     },
     'POST /sample': async () => {
       const { conversations } = await getStore();
@@ -147,7 +146,7 @@ export function sandboxStoreApi(options: SandboxStoreApiOptions = {}): Plugin {
     'POST /reset': async () => {
       await closeStore();
       const dir = await getDir();
-      for (const suffix of ['', '-wal', '-shm']) await rm(join(dir, `store.db${suffix}`), { force: true });
+      for (const suffix of ['', '-wal', '-shm']) await rm(join(dir, `sandbox.db${suffix}`), { force: true });
       return (await getStore()).diagnostics.overview();
     },
     'POST /migration-lab': async (req) => {

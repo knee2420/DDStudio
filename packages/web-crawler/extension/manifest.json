@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Web Crawler Browser Companion",
+  "version": "1.0.0",
+  "description": "Connect your active Chrome/Edge/Whale browser tabs safely to a local Web Crawler Companion Bridge.",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "scripting",
+    "activeTab",
+    "debugger",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "Browser Companion",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

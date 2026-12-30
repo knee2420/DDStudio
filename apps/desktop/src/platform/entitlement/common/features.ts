@@ -16,6 +16,7 @@ export const FEATURES = {
   citations: '인용과 참고문헌',
   reader: '자료 읽기 바와 요약',
   webViewer: '앱 안에서 웹 보기',
+  webCrawl: '사이트에서 여러 쪽 모으기',
   office: '워드·엑셀·파워포인트 열기',
   convert: '파일을 문서로 바꿔 가져오기',
   scaffold: '아웃라인과 문서 맞추기',

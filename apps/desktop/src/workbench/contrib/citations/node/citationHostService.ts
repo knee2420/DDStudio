@@ -9,7 +9,7 @@ import { IDatabase } from '../../../../platform/storage/common/storage';
 import { RecordStore } from '../../../../platform/storage/node/recordStore';
 import { IWorkspaceHostService } from '../../../../platform/workspaces/common/workspaces';
 import { ICitationHostService, type ScholarAnswer } from './citationHost';
-import { CitationRecords, CitationsChanged } from '../common/citations';
+import { CitationRecords, CitationsChanged, newCitationExtra } from '../common/citations';
 
 const TIMEOUT = 15_000;
 const KEEP_MS = 10 * 60_000;
@@ -22,7 +22,7 @@ class CitationHostService implements ICitationHostService {
   /** 받은 답을 잠시 둔다. 같은 것을 다시 묻지 않는다 */
   private readonly answers = new Map<string, { at: number; answer: unknown }>();
   private readonly found = new Map<CitationId, Citation>();
-  private readonly scholar = createScholarSearch({ providers: [openAlex, crossref], createId: () => createId('cite'), now: Date.now, fetchJson: (url, signal) => this.fetchJson(url, signal) });
+  private readonly scholar = createScholarSearch<Citation>({ providers: [openAlex, crossref], extra: newCitationExtra, createId: () => createId('cite'), now: Date.now, fetchJson: (url, signal) => this.fetchJson(url, signal) });
 
   constructor(private readonly channel: IWindowChannel, database: IDatabase, workspaces: IWorkspaceHostService, private readonly environment: IEnvironmentService) {
     this.store = new RecordStore(database.records.citations, CitationRecords.schema, workspaces, (citation) => ({ id: citation.citationId, keys: { source_id: citation.sourceId } }));

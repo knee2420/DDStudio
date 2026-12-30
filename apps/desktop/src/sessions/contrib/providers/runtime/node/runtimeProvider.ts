@@ -273,17 +273,22 @@ class RuntimeTask {
   /** 보조를 끝까지 돌리고 결론만 돌려준다. 보조가 실패해도 맡긴 쪽은 이어 간다 */
   private async runHelper(agent: AgentInfo, brief: Brief, commands: readonly CommandInfo[], signal: AbortSignal): Promise<unknown> {
     const { agentId } = agent;
-    const deadline = AbortSignal.timeout(Math.min(2 ** 31 - 1, Math.max(1, Math.round(brief.limits.minutes * 60_000))));
-    const stop = AbortSignal.any([signal, deadline]);
+    const own = this.task.signalOf(agentId);
+    let deadline = new AbortController().signal;
     const finish = async (status: 'done' | 'stopped' | 'failed', result: string) => {
       await this.task.execute('agent.finish', { agentId, status, summary: result.slice(0, 200) });
       return { agent: { ...agent, status }, result };
     };
     try {
+      // 차례를 기다린 시간은 한도에 넣지 않는다
+      await this.guard.whileHuman(() => this.task.beginHelper(agentId));
+      deadline = AbortSignal.timeout(Math.min(2 ** 31 - 1, Math.max(1, Math.round(brief.limits.minutes * 60_000))));
+      const stop = AbortSignal.any([signal, deadline, own]);
       const parts = describeInstruction(packs.sections('helper', 'desktop'), { ...this.task.request, permission: 'read_only' }, null);
       return await finish('done', await this.turn({ agentId, recipe: 'helper', parts, prompt: buildBriefPrompt(brief), history: [], tools: this.bind(commands, agentId, stop), signal: stop }));
     } catch (error) {
       if (signal.aborted) throw error;
+      if (own.aborted) return finish('stopped', '사람이 이 보조를 멈췄습니다. 같은 일을 다시 맡기지 마세요');
       return finish(deadline.aborted ? 'stopped' : 'failed', deadline.aborted ? '맡긴 시간 안에 끝내지 못했습니다' : AppError.from(error).message);
     }
   }

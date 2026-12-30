@@ -15,7 +15,7 @@ class AgentMeter extends Disposable {
     const preparing = new Map<TaskId, Measurement>();
     this.register(
       tasks.onDidBegin(({ taskId }) => {
-        const run = telemetry.flows.begin(agentFlow(taskId), 'agent.run', { parent: null, untilEnd: true });
+        const run = telemetry.flows.begin(agentFlow(taskId), 'agent.run', { parent: null, untilEnd: true, attributes: { session: tasks.requireRunning(taskId).run.request.conversationId } });
         preparing.set(taskId, run.start('agent.prepare'));
       }),
     );

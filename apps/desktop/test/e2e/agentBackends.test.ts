@@ -69,7 +69,7 @@ it('모델이 문서를 읽고 고치면 화면에 보인다', async () => {
   );
   await send('말을 맞춰 줘');
   await replies().getByText('사용자로 맞췄습니다').waitFor();
-  await replies().getByText(/승인 대기/).waitFor();
+  await replies().getByText(/바꿈 · 승인 대기/).waitFor();
   const [first] = server.requests;
   expect(first!.model).toBe('large');
   expect(first!.messages[0]!.content).toContain('숫자에는 단위를 붙인다');

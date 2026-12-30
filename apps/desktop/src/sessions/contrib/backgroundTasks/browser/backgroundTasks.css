@@ -1,0 +1,148 @@
+.app-tasks {
+  display: grid;
+  gap: var(--dd-space-3);
+  align-content: start;
+}
+.app-tasks > section {
+  display: grid;
+  gap: var(--dd-space-1);
+}
+.app-tasks h4 {
+  margin: 0;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+}
+.app-task-row {
+  display: grid;
+  gap: var(--dd-space-1);
+  min-width: 0;
+  padding: var(--dd-space-2);
+  border-radius: var(--dd-radius-sm);
+}
+.app-task-row:hover {
+  background: var(--dd-hover);
+}
+.app-task-row[data-unseen] {
+  box-shadow: inset 2px 0 0 var(--dd-accent);
+}
+.app-task-title {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.app-task-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  min-width: 0;
+}
+.app-task-head > :last-child:not(strong) {
+  flex-shrink: 0;
+}
+.app-task-head > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-task-title > small {
+  color: var(--dd-muted);
+}
+/* 두 줄까지. 나머지는 눌러서 본다 */
+.app-task-note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: var(--dd-space-1);
+  font-size: var(--dd-ui-size-sm);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.app-task-title mark {
+  background: none;
+  color: var(--dd-accent);
+}
+.app-task-actions > small {
+  color: var(--dd-muted);
+}
+.app-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.app-task-row > .app-task-actions > :last-child {
+  margin-inline-start: auto;
+}
+.app-task-question {
+  display: grid;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-warning);
+  border-radius: var(--dd-radius-sm);
+  font-size: var(--dd-ui-size-sm);
+  overflow-wrap: anywhere;
+}
+.app-task-question p {
+  margin: 0;
+}
+.app-task-tab {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--dd-space-4);
+  overflow: auto;
+}
+.app-task-job {
+  display: grid;
+  gap: var(--dd-space-2);
+}
+.app-task-job > .app-task-job {
+  margin-top: var(--dd-space-3);
+}
+.app-task-job > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-task-job > header > span:empty {
+  flex: 1;
+}
+.app-task-job > header > :is(h2, h3) {
+  margin: 0;
+  font-size: var(--dd-ui-size-md);
+}
+.app-task-job small {
+  color: var(--dd-muted);
+}
+.app-task-job > ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  list-style: none;
+}
+.app-task-job > ul > li {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+}
+.app-task-job > ul > li + li {
+  border-top: 1px solid var(--dd-border);
+}
+.app-task-job > ul > li > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

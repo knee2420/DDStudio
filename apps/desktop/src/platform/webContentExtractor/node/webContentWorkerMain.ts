@@ -1,9 +1,15 @@
 import { serveProcess } from 'process-host/worker';
-import { withShape } from '../../ipc/node/workerError';
-import { extractPage } from './extractPage';
-import { fetchPage } from './fetchPage';
+import { CrawlError, extractPage, type PageSource } from 'web-crawler';
+import type { ExtractAnswer } from './webContentService';
 
-serveProcess(withShape({
-  read: async ({ url }: { url: string }, { signal }) => extractPage(await fetchPage(url, signal)),
-  extract: async ({ url, html }: { url: string; html: string }) => extractPage({ url, type: 'text/html', charset: 'utf-8', bytes: new TextEncoder().encode(html) }),
-}));
+serveProcess({
+  // 실패의 종류가 건너가다 사라지지 않게 값으로 돌려준다
+  extract: async (source: PageSource): Promise<ExtractAnswer> => {
+    try {
+      return { extracted: extractPage(source) };
+    } catch (error) {
+      if (error instanceof CrawlError) return { failure: { code: error.code, message: error.message } };
+      throw error;
+    }
+  },
+});

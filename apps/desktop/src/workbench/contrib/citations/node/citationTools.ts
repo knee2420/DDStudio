@@ -1,10 +1,10 @@
-import { citationLink } from 'citation-manager';
 import { CitationId } from 'contracts';
 import { z } from 'zod';
 import { registerAgentTool } from '../../../../platform/agentTasks/common/agentTool';
 import { readSetting } from '../../../../platform/settings/node/settingsStorageService';
 import { IDatabase } from '../../../../platform/storage/common/storage';
 import { ICitationHostService } from './citationHost';
+import { citationLink } from '../common/citationLinks';
 import { CitationStyleSetting } from '../common/citations';
 
 /** 에이전트가 고르는 데 쓸 것만. 나머지 서지는 담을 때 우리가 채운다 */

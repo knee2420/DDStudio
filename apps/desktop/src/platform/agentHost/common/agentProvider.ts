@@ -17,6 +17,10 @@ export interface AgentTask {
   readonly history: readonly HistoryMessage[];
   /** 사람이 멈추면 켜진다. 켜진 뒤에 부르는 것은 모두 `cancelled`다 */
   readonly signal: AbortSignal;
+  /** 보조의 차례가 올 때까지 기다린다. 부른 뒤, 돌리기 전에 한 번 */
+  beginHelper(agentId: AgentId): Promise<void>;
+  /** 사람이 그 보조만 멈추면 켜진다 */
+  signalOf(agentId: AgentId): AbortSignal;
   /** 이 일에서 부를 수 있는 command */
   commands(): Promise<readonly CommandInfo[]>;
   /** 실패는 `AppError`로 던진다. code와 hint를 모델에게 그대로 보여도 된다. 비우면 맨 위 에이전트가 부른 것 */

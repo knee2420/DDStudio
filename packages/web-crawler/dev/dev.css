@@ -1,0 +1,100 @@
+.wc-section,
+.wc-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+.wc-section h3,
+.wc-question h3 {
+  margin: var(--dd-space-2) 0 0;
+  font-size: var(--dd-ui-size-lg);
+}
+.wc-section p,
+.wc-question p {
+  margin: 0;
+  color: var(--dd-text-secondary);
+}
+.wc-question {
+  padding: var(--dd-space-4);
+  border: 1px solid var(--dd-warning);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-warning-soft);
+}
+.wc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+}
+.wc-table td {
+  vertical-align: top;
+}
+.wc-table tr[data-head] td {
+  background: var(--dd-panel);
+  font-weight: 600;
+}
+.wc-table details summary {
+  cursor: pointer;
+}
+.wc-table a {
+  color: var(--dd-accent);
+}
+.wc-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wc-address {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  gap: var(--dd-space-2);
+  align-items: center;
+}
+.wc-act-bar {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  gap: var(--dd-space-2);
+  align-items: center;
+}
+.wc-viewer {
+  height: 460px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  overflow: hidden;
+}
+.wc-pre {
+  margin: 0;
+  padding: var(--dd-space-3);
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-panel);
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-ui-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wc-code-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-surface);
+  border: 1px solid var(--dd-border);
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-ui-size-md);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.wc-shot {
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+.wc-section .dd-progress {
+  max-width: 420px;
+}

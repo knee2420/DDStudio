@@ -2,10 +2,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach } from 'vitest';
-import { openStoreWithMigrations } from '../src/adapter/openStore';
-import { MIGRATIONS } from '../src/core/migrations';
-import type { StoreMigrations } from '../src/core/migrations/types';
-import type { LocalStore } from '../src/node';
+import { MIGRATIONS, RECORDS } from '../dev/schema';
+import { openStore } from '../src/adapter/openStore';
+import type { LocalStore, StoreMigrations } from '../src/node';
 
 /**
  * 테스트마다 새 폴더에 DB를 열고, 끝나면 닫은 뒤 지운다.
@@ -26,12 +25,8 @@ export function useTempStore() {
       dirs.push(dir);
       return dir;
     },
-    async open(dir: string, migrations: StoreMigrations = MIGRATIONS, now?: () => number): Promise<LocalStore> {
-      const store = await openStoreWithMigrations(
-        { dbPath: join(dir, 'store.db'), backupDir: join(dir, 'backups') },
-        migrations,
-        now,
-      );
+    async open(dir: string, migrations: StoreMigrations = MIGRATIONS, now?: () => number): Promise<LocalStore<typeof RECORDS>> {
+      const store = await openStore({ dbPath: join(dir, 'store.db'), backupDir: join(dir, 'backups'), migrations, records: RECORDS }, now);
       opened.push(store);
       return store;
     },

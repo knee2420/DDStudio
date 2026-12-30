@@ -39,7 +39,7 @@ export const loginSandboxApi = () =>
             clientId: 'ddstudio-desktop',
             allowHttp: true,
             openBrowser: (url) => void (room.url = url),
-            listen: () => listenOnLoopback({ message: '로그인했습니다. 이 창을 닫고 앱으로 돌아가세요.' }),
+            listen: () => listenOnLoopback({ title: 'DDStudio', message: '로그인했습니다. 이 창을 닫고 앱으로 돌아가세요.' }),
             toIdentity: (claims) => ({ userId: String(claims['sub']), name: String(claims['name']), email: String(claims['email']), team: null, role: null }),
           }),
         });

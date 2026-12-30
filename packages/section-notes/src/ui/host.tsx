@@ -1,11 +1,9 @@
-import type { CommentMaterial } from 'contracts';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import type { NotesHost } from '../contract/host';
-import type { SectionNote } from '../contract/note';
-import type { PickFrom } from '../contract/sources';
+import type { NoteMaterial, SectionNote } from '../contract/note';
 
 const HostContext = createContext<NotesHost | null>(null);
-export const NotesProvider = ({ host, children }: { host: NotesHost; children: ReactNode }) => <HostContext value={host}>{children}</HostContext>;
+export const NotesProvider = <A,>({ host, children }: { host: NotesHost<A>; children: ReactNode }) => <HostContext value={host}>{children}</HostContext>;
 export function useHost(): NotesHost {
   const host = use(HostContext);
   if (!host) throw new Error('NotesProvider 안에서 쓰세요');
@@ -20,15 +18,15 @@ export function useNoteActions({ noteId }: Pick<SectionNote, 'noteId'>) {
     resolve: () => run(host.resolve(noteId, true), '메모를 완료 처리했습니다. 완료 히스토리에서 다시 열 수 있어요.'),
   };
 }
-export function useFoundSources(note: SectionNote, from: PickFrom | null, query: string): readonly CommentMaterial[] {
+export function useFoundSources(note: SectionNote, placeId: string | null, query: string): readonly NoteMaterial[] {
   const host = useHost();
-  const [found, setFound] = useState<readonly CommentMaterial[]>([]);
+  const [found, setFound] = useState<readonly NoteMaterial[]>([]);
   // 다시 그릴 때마다 찾지 않도록, 묻는 말이 바뀔 때만 부른다
   useEffect(() => {
     let left = false;
-    if (from === null) setFound([]);
-    else host.find(note, from, query).then((next) => !left && setFound(next), () => undefined);
+    if (placeId === null) setFound([]);
+    else host.find(note, placeId, query).then((next) => !left && setFound(next), () => undefined);
     return () => { left = true; };
-  }, [note.noteId, from, query]);
+  }, [note.noteId, placeId, query]);
   return found;
 }

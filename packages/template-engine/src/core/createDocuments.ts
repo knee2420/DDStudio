@@ -1,7 +1,7 @@
 import type { CreatedFile, InputValues, Kit, Template } from '../contract/types';
 import { render } from './render';
 
-export const findTemplate = (kits: readonly Kit[], id: string): Template | undefined => kits.flatMap(({ templates }) => templates).find((template) => template.id === id);
+export const findTemplate = <T extends Template>(kits: readonly Kit<T>[], id: string): T | undefined => kits.flatMap(({ templates }) => templates).find((template) => template.id === id);
 /** 처음 채워 둘 값 */
 export const defaultValues = ({ inputs }: Template, { today }: { today: string }): Record<string, string> =>
   Object.fromEntries(inputs.map(({ id, type, default: value }) => [id, value || (type === 'date' ? today : '')]));

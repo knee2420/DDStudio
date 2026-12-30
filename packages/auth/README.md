@@ -12,7 +12,7 @@ const session = createAuthSession({
   provider: createOidcProvider({
     issuer, clientId, toIdentity,
     openBrowser: (url) => shell.openExternal(url),
-    listen: () => listenOnLoopback({ message: '앱으로 돌아가세요.' }),
+    listen: () => listenOnLoopback({ title: '앱 이름', message: '앱으로 돌아가세요.' }),
   }),
 });
 await session.restore();                   // 앱을 켤 때. 인터넷이 없어도 된다
@@ -24,6 +24,7 @@ await session.getAccessToken();            // 기한이 가까우면 새로 받�
 |---|---|
 | 지금 상태, 바뀔 때 알기 | `getState()`, `subscribe(listener)` |
 | 들어가기, 그만두기, 나가기 | `signIn()`, `cancelSignIn()`, `signOut()` |
+| 이름과 이메일 고치기 | `canUpdateProfile`, `updateProfile({ name, email })`. 로그인 방식이 받아 줄 때만 된다 |
 | 서버에 보낼 토큰 | `getAccessToken()` |
 | 서버 없이 개발하기 | `createLocalProvider` (`auth/providers/local`) |
 | 새 로그인 방식 | `src/providers`에 폴더 하나. `testkit`의 시험을 모두 통과해야 한다 |

@@ -1,8 +1,8 @@
 import { app, dialog, Menu } from 'electron';
 import { join } from 'node:path';
-import type { LocalStore } from 'local-store/node';
-import { setUnexpectedErrorHandler } from '../../base/common/event';
+import { onUnexpectedError, setUnexpectedErrorHandler } from '../../base/common/event';
 import { DisposableStore } from '../../base/common/lifecycle';
+import { IBackgroundTasksHostService } from '../../platform/backgroundTasks/common/backgroundTasks';
 import { IDocumentCaptureService } from '../../platform/capture/common/capture';
 import { DocumentCaptureMainService } from '../../platform/capture/electron-main/captureMainService';
 import { IEnvironmentService } from '../../platform/environment/common/environment';
@@ -16,9 +16,9 @@ import { getSingletonServices } from '../../platform/instantiation/common/extens
 import { InstantiationService } from '../../platform/instantiation/common/instantiation';
 import { IAgentRelay, IWindowChannel } from '../../platform/ipc/common/channels';
 import { IpcMainService } from '../../platform/ipc/electron-main/ipcMainService';
-import { IJobHostService } from '../../platform/jobs/common/jobs';
 import { LifecycleMainService } from '../../platform/lifecycle/electron-main/lifecycleMainService';
 import { ILogService } from '../../platform/log/common/log';
+import { fromErrorText, ReportWindowError } from '../../platform/log/common/windowErrors';
 import { FileLogService } from '../../platform/log/node/logService';
 import { INativeHost } from '../../platform/native/common/nativeHost';
 import { NativeHostMainService } from '../../platform/native/electron-main/nativeHostMainService';
@@ -26,21 +26,25 @@ import { appUrl, serveApp, serveWorkspaceFiles } from '../../platform/protocol/e
 import { ISecretStorage } from '../../platform/secrets/common/secrets';
 import { SecretStorageMainService } from '../../platform/secrets/electron-main/secretStorageMainService';
 import { IDatabase } from '../../platform/storage/common/storage';
+import type { AppStore } from '../../platform/storage/common/storage';
 import { openDatabase } from '../../platform/storage/node/databaseService';
 import { measureRecords } from '../../platform/storage/node/measuredRecords';
 import { APP_FLOW, AppendTelemetry, AppShown, CaptureCpuProfile, createIpcMeter, GetDiagnostics, ITelemetryService, NoTelemetry, SaveCapture } from '../../platform/telemetry/common/telemetry';
 import type { TelemetryHost } from '../../platform/telemetry/node/telemetryHostService';
 import { IUtilityProcess } from '../../platform/utilityProcess/node/utilityProcess';
 import { UtilityProcessMainService } from '../../platform/utilityProcess/electron-main/utilityProcessMainService';
+import { IWebEngine } from '../../platform/webCrawler/common/webCrawler';
+import { WebEngineMainService } from '../../platform/webCrawler/electron-main/webEngineMainService';
 import { WindowsMainService } from '../../platform/windows/electron-main/windowsMainService';
 import '../../sessions/sessions.host.main';
 
 /** 서비스를 만들고, 기능을 켜고, 창을 연다 */
 export class Application {
   private readonly store = new DisposableStore();
-  private database: LocalStore | undefined;
+  private database: AppStore | undefined;
   private windows: WindowsMainService | undefined;
   private telemetryHost: TelemetryHost | undefined;
+  private backgroundTasks: IBackgroundTasksHostService | undefined;
 
   async start(): Promise<void> {
     const environment = new EnvironmentService(app.getPath('userData'), process.argv, process.env, app.isPackaged);
@@ -53,6 +57,17 @@ export class Application {
     };
     setUnexpectedErrorHandler(unexpected);
     process.on('unhandledRejection', unexpected);
+    // 적기만 한다. 그 뒤에 어떻게 할지는 Electron이 하던 대로다
+    process.on('uncaughtExceptionMonitor', (error) => log.error('본체가 받지 못한 오류', error));
+    app.on('child-process-gone', (_, { type, name, reason, exitCode }) => {
+      if (reason === 'clean-exit') return;
+      const what = `${name ?? type} 프로세스가 끝났습니다: ${reason} (${exitCode})`;
+      // 우리가 멈춘 것도 killed로 온다
+      if (reason === 'killed') return log.info(what);
+      log.error(what);
+      telemetry.log.error('프로세스가 갑자기 끝났습니다', undefined, { type, reason, exit_code: exitCode });
+    });
+    log.info(`켰습니다: ${app.getVersion()} (${process.env.DDSTUDIO_COMMIT ?? 'unknown'}), ${process.platform} ${process.getSystemVersion()}, Electron ${process.versions.electron}`);
 
     // 앱 켜기는 프로그램이 뜬 때부터 쓸 수 있는 화면이 보일 때까지다. 끝은 화면이 알려 준다
     const processAt = process.getCreationTime() ?? startedAt;
@@ -76,6 +91,8 @@ export class Application {
 
     const ipc = this.store.add(new IpcMainService(createIpcMeter(telemetry)));
     ipc.on(AppendTelemetry, ({ records }) => this.telemetryHost?.receive(records));
+    // 재고 있으면 telemetry에는 화면이 스스로 남긴다
+    ipc.on(ReportWindowError, ({ error }) => log.error('화면에서 받는 곳이 없는 실패', fromErrorText(error)));
     ipc.on(AppShown, () => telemetry.flows.finish(APP_FLOW));
     ipc.handle(SaveCapture, async ({ reason }) => ({ capture: (await this.telemetryHost?.capture(reason)) ?? null }));
     ipc.handle(CaptureCpuProfile, async ({ durationMs }) => ({ capture: (await this.telemetryHost?.captureCpu(durationMs)) ?? null }));
@@ -93,12 +110,14 @@ export class Application {
         [ISecretStorage, new SecretStorageMainService(environment.secretsPath, log)],
         [IDocumentCaptureService, this.store.add(new DocumentCaptureMainService(pageUrl('capture/capture.html')))],
         [IDocumentPrinter, new DocumentPrinterMainService()],
+        [IWebEngine, new WebEngineMainService(environment.webOrigins)],
         [IUtilityProcess, new UtilityProcessMainService(__dirname)],
       ]),
     );
     this.store.add(hostContributions.start(services));
     // 기능이 모두 켜진 뒤에, 지난번에 하다 만 일을 이어 한다
-    services.get(IJobHostService).start();
+    this.backgroundTasks = services.get(IBackgroundTasksHostService);
+    void this.backgroundTasks.start().catch(onUnexpectedError);
 
     serveApp(join(__dirname, '../renderer'));
     serveWorkspaceFiles(services.get(IFileHostService));
@@ -145,6 +164,8 @@ export class Application {
   }
 
   async dispose(): Promise<void> {
+    // 하던 것을 멈추고 어디까지 했는지 적은 뒤에 DB를 닫는다
+    await this.backgroundTasks?.close().catch(onUnexpectedError);
     this.store.dispose();
     await this.database?.close();
     await this.telemetryHost?.dispose();

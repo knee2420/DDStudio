@@ -1,4 +1,4 @@
-import { ContextItem, Uri, type Scope, type TaskRequest } from 'contracts';
+import { ContextItem, OpenPage, Uri, type Scope, type TaskRequest } from 'contracts';
 import { z } from 'zod';
 import { createId } from '../../../../base/common/ids';
 import { isInside } from '../../../../base/common/path';
@@ -26,8 +26,8 @@ export interface ContextContribution {
   readonly items?: readonly ContextItem[];
   /** 켜면 내놓은 것 밖은 막는다 */
   readonly onlyPicked?: boolean;
-  /** 화면에서 함께 보고 있는 문서. 출처 하나만 내놓는다 */
-  readonly screen?: { readonly activeDocument: Uri | null; readonly openDocuments: readonly Uri[] };
+  /** 화면에서 함께 보고 있는 문서와 웹 탭. 출처 하나만 내놓는다 */
+  readonly screen?: { readonly activeDocument: Uri | null; readonly openDocuments: readonly Uri[]; readonly openPages?: readonly OpenPage[] };
   /** 출처 하나만 내놓는다 */
   readonly web?: Scope['web'];
 }
@@ -38,6 +38,7 @@ export const SentContext = z.object({
   onlyPicked: z.boolean(),
   activeDocument: Uri.nullable(),
   openDocuments: z.array(Uri),
+  openPages: z.array(OpenPage).default([]),
   web: z.enum(['off', 'ask', 'on']),
   /** 처음 값과 다른 출처. 보낸 메시지에 보인다 */
   notes: z.array(z.string()),
@@ -56,6 +57,7 @@ export function combineContributions(contributions: readonly ContextContribution
     onlyPicked: contributions.some(({ onlyPicked }) => onlyPicked),
     activeDocument: screen?.activeDocument ?? null,
     openDocuments: [...(screen?.openDocuments ?? [])],
+    openPages: [...(screen?.openPages ?? [])],
     // 웹을 맡은 출처가 없으면 보내지 않는다
     web: single('웹', contributions.map((each) => each.web)) ?? 'off',
     notes: [...notes],
@@ -63,7 +65,7 @@ export function combineContributions(contributions: readonly ContextContribution
 }
 
 /** 상단바와 조각을 맡길 일의 볼 것으로 합친다. 이번 메시지의 조각이 앞선다 */
-export function toRequestContext(sent: SentContext, chips: readonly ContextItem[]): Pick<TaskRequest, 'context' | 'activeDocument' | 'openDocuments' | 'scope'> {
+export function toRequestContext(sent: SentContext, chips: readonly ContextItem[]): Pick<TaskRequest, 'context' | 'activeDocument' | 'openDocuments' | 'openPages' | 'scope'> {
   // 조각에 「이것만 보기」가 있으면 상단바에 걸어 둔 것도 보지 않는다
   const only = chips.filter((item) => item.role === 'material' && item.use === 'only');
   const isOnlyChips = only.length > 0;
@@ -77,6 +79,8 @@ export function toRequestContext(sent: SentContext, chips: readonly ContextItem[
     context,
     activeDocument,
     openDocuments,
+    // 웹을 끄면 무엇을 보는지도 알리지 않는다
+    openPages: isOnlyChips || sent.web === 'off' ? [] : sent.openPages,
     scope: { uris: [...new Set(uris)], onlyListed: isOnlyChips || sent.onlyPicked, sourceIds: context.flatMap(({ target }) => target.sourceId ?? []), web: sent.web },
   };
 }

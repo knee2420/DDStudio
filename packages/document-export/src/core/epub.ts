@@ -9,8 +9,8 @@ const ENDINGS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg
 const page = (language: string, title: string, body: string) =>
   `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeHtml(language)}"><head><title>${escapeHtml(title)}</title><link rel="stylesheet" type="text/css" href="prose.css"/></head><body>\n${body}</body></html>\n`;
 
-/** 책 한 권. 같은 글이면 같은 번호를 받는다 */
-export async function toEpub(input: ExportInput, { id = `ddstudio-${hash(input.title + input.chapters.map(({ markdown }) => markdown).join('\0'))}`, modified = new Date() }: { id?: string; modified?: Date } = {}): Promise<Uint8Array> {
+/** 책 한 권. 같은 글이면 같은 번호를 받는다. idPrefix는 번호의 앞머리로, 앱의 이름을 준다 */
+export async function toEpub(input: ExportInput, { idPrefix = 'book', id = `${idPrefix}-${hash(input.title + input.chapters.map(({ markdown }) => markdown).join('\0'))}`, modified = new Date() }: { idPrefix?: string; id?: string; modified?: Date } = {}): Promise<Uint8Array> {
   const files: Zippable = {};
   const items: string[] = [];
   const spine: string[] = [];

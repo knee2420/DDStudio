@@ -1,13 +1,14 @@
 import { Button } from 'design-kit/core/inputs/button';
 import { ArrowUp, Check, ChevronUp, ClipboardCopy, MessageSquareShare, MoreHorizontal, Sparkles, Wand2, X } from 'lucide-react';
 import { useState } from 'react';
-import { DEFAULT_INLINE_QUICK_ACTIONS, type InlineQuickAction } from '../headless/composerTypes';
+import type { InlineQuickAction } from '../headless/composerTypes';
 import './agentUi.css';
 
 export interface InlineSelectionBarProps {
   readonly countLabel: string;
   readonly count: number;
   readonly plainText?: string;
+  /** 바로 시키는 단추. 이름과 부탁하는 말은 앱이 정한다 */
   readonly quickActions?: readonly InlineQuickAction[];
   readonly onAiDirect: (prompt: string) => void;
   readonly onAttachToComposer: () => void;
@@ -23,7 +24,7 @@ export function InlineSelectionBar({
   countLabel,
   count,
   plainText,
-  quickActions = DEFAULT_INLINE_QUICK_ACTIONS,
+  quickActions = [],
   onAiDirect,
   onAttachToComposer,
   onClear,

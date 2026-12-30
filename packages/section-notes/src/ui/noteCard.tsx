@@ -1,12 +1,11 @@
-import type { CommentMaterial } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { ArrowRight, Check, ChevronDown, ChevronRight, CircleCheck, Copy, FolderSearch, Library, Plus, Square, StickyNote, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { SectionNote } from '../contract/note';
-import { SOURCE_GROUPS, type PickFrom } from '../contract/sources';
+import type { NoteMaterial, SectionNote } from '../contract/note';
+import type { SourcePick, SourcePlace } from '../contract/sources';
 import { addSources, hasThumbnail, keyOf, kindOf, toggleAll, toggleOne } from '../core/noteSources';
 import { noteLines, plainNote, refIdsOf, withoutRef } from '../core/noteText';
 import { BulletEditor } from './bulletEditor';
@@ -34,36 +33,43 @@ export function CopyButton({ note }: { note: SectionNote }) {
   return <Button size="xs" variant="ghost" aria-label="메모 내용 복사" title="메모 내용 복사" onClick={() => void copy().catch((error: unknown) => host.fail(error))}>{isCopied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}</Button>;
 }
 
+type PickablePlace = SourcePlace & { pick: SourcePick };
+const isPickable = (place: SourcePlace): place is PickablePlace => place.pick !== undefined;
+const PickIcon = ({ icon }: Pick<SourcePick, 'icon'>) => (icon === 'library' ? <Library size={13} aria-hidden /> : <FolderSearch size={13} aria-hidden />);
+
 /** `+ 자료 추가`. 더한 것은 체크 목록에만 들어가고 지침은 건드리지 않는다 */
 export function AddSource({ note }: { note: SectionNote }) {
   const host = useHost();
   const { run } = useNoteActions(note);
-  const [from, setFrom] = useState<PickFrom | null>(null);
-  const add = (materials: readonly CommentMaterial[], where = '출처 목록') => {
+  const [from, setFrom] = useState<PickablePlace | null>(null);
+  const add = (materials: readonly NoteMaterial[], where = '출처 목록') => {
     if (materials.length === 0) return;
     host.edit(note.noteId, addSources(note, materials));
     host.notify(materials.length === 1 ? `「${materials[0]!.title}」을(를) ${where}에 추가했습니다` : `파일 ${materials.length}건을 ${where}에 추가했습니다`);
   };
   const upload = async () => add(await host.upload(null));
-  const openLibrary = async () => ((await host.find(note, 'library', '')).length === 0 ? host.notify('이 문서의 서재에 등록된 자료가 없습니다') : setFrom('library'));
+  const openPicker = async (place: PickablePlace) => {
+    const { empty } = place.pick;
+    if (empty !== undefined && (await host.find(note, place.id, '')).length === 0) host.notify(empty);
+    else setFrom(place);
+  };
   return (
     <div className="sn-add">
       <Menu.Root>
         <Menu.Trigger render={<Button size="xs" variant="ghost" />}><Plus size={12} aria-hidden /> 자료 추가</Menu.Trigger>
         <Menu.Portal><Menu.Positioner align="start"><Menu.Popup>
-          <Menu.Item onClick={() => run(openLibrary())}><Library size={13} aria-hidden /> 라이브러리에서 추가 <kbd>@</kbd></Menu.Item>
-          <Menu.Item onClick={() => setFrom('vault')}><FolderSearch size={13} aria-hidden /> 볼트 파일에서 추가 <kbd>/</kbd></Menu.Item>
+          {host.sourcePlaces.filter(isPickable).map((place) => <Menu.Item key={place.id} onClick={() => run(openPicker(place))}><PickIcon icon={place.pick.icon} /> {place.pick.menu} <kbd>{place.pick.key}</kbd></Menu.Item>)}
           <Menu.Item onClick={() => run(upload())}><Upload size={13} aria-hidden /> 외부 파일 추가 (로컬)</Menu.Item>
         </Menu.Popup></Menu.Positioner></Menu.Portal>
       </Menu.Root>
-      {from && <SourcePicker note={note} from={from} onPick={(material) => { add([material], from === 'vault' ? '볼트 소스 목록' : undefined); setFrom(null); }} onClose={() => setFrom(null)} />}
+      {from && <SourcePicker note={note} place={from} onPick={(material) => { add([material], `${from.title} 목록`); setFrom(null); }} onClose={() => setFrom(null)} />}
     </div>
   );
 }
-function SourcePicker({ note, from, onPick, onClose }: { note: SectionNote; from: PickFrom; onPick: (material: CommentMaterial) => void; onClose: () => void }) {
+function SourcePicker({ note, place, onPick, onClose }: { note: SectionNote; place: PickablePlace; onPick: (material: NoteMaterial) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
-  const found = useFoundSources(note, from, query);
-  const label = from === 'library' ? '라이브러리에서 고르기' : '볼트에서 파일 찾기';
+  const found = useFoundSources(note, place.id, query);
+  const label = place.pick.search;
   return (
     <div className="sn-picker" role="group" aria-label={label} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); } }}>
       <Input size="sm" autoFocus aria-label={label} placeholder={label} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && found[0]) onPick(found[0]); }} onBlur={({ relatedTarget, currentTarget }) => !currentTarget.closest('.sn-picker')?.contains(relatedTarget) && onClose()} />
@@ -87,8 +93,8 @@ function Sources({ note }: { note: SectionNote }) {
         {sources.length > 0 && <button type="button" onClick={() => host.edit(note.noteId, { excluded: toggleAll(sources) })}><span aria-label="고른 자료">{checked}/{sources.length}</span> · {checked === sources.length ? '모두 해제' : '모두 선택'}</button>}
       </div>
       {sources.length === 0 && <p className="sn-empty">자료를 추가하면 그 내용을 근거로 씁니다</p>}
-      {SOURCE_GROUPS.map(({ id, title, isOpen }) => {
-        const own = sources.filter(({ group }) => group === id);
+      {host.sourcePlaces.map(({ id, title, isOpen }) => {
+        const own = sources.filter(({ placeId }) => placeId === id);
         if (own.length === 0) return null;
         return (
           <details key={id} open={isOpen}>

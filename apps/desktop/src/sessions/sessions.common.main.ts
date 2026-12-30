@@ -1,6 +1,7 @@
 // 화면에서 도는 에이전트 기능을 모두 불러온다. 불러오면 스스로 등록한다
 import './services/tasks/browser/taskViewService';
 import './services/asks/browser/askService';
+import './services/jobOutcomes/browser/jobOutcomesService';
 import './services/agentBackends/browser/agentBackendsService';
 
 import './services/contextSources/browser/contextSourcesService';
@@ -12,6 +13,7 @@ import './contrib/comments/browser/comments.contribution';
 import './contrib/sectionNotes/browser/sectionNotes.contribution';
 import './contrib/sendTo/browser/sendTo.contribution';
 import './contrib/replyRating/browser/replyRating.contribution';
+import './contrib/jobOutcomes/browser/jobOutcomes.contribution';
 import './contrib/reader/browser/reader.contribution';
 import './contrib/proofing/browser/proofing.contribution';
 import './contrib/contextSources/browser/library.contribution';
@@ -24,6 +26,7 @@ import './contrib/agentTrace/browser/agentTrace.contribution';
 import './contrib/asks/browser/asks.contribution';
 import './contrib/plan/browser/plan.contribution';
 import './contrib/activity/browser/activity.contribution';
+import './contrib/backgroundTasks/browser/backgroundTasks.contribution';
 import './contrib/evaluation/browser/evaluation.contribution';
 import './contrib/templateWriting/browser/templateWriting.contribution';
 import './contrib/analysis/browser/analysis.contribution';

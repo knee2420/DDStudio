@@ -19,8 +19,10 @@ interface Setup {
   execute?: (command: string, input: Record<string, unknown>) => unknown;
   answer?: Partial<Answer>;
   additions?: Addition[];
+  beginHelper?: () => Promise<void>;
+  helperSignal?: AbortSignal;
 }
-function setup({ script, request = {}, execute = () => ({}), answer = {}, additions = [] }: Setup) {
+function setup({ script, request = {}, execute = () => ({}), answer = {}, additions = [], beginHelper = async () => undefined, helperSignal = new AbortController().signal }: Setup) {
   const said: AgentSaying[] = [];
   const uses: Omit<BackendUse, 'taskId' | 'agentId' | 'backendId'>[] = [];
   const calls: string[] = [];
@@ -43,6 +45,8 @@ function setup({ script, request = {}, execute = () => ({}), answer = {}, additi
     backend: { backendId: 'b', provider: 'fake', model: 'm', fields: {}, secret: 'sk-비밀', price: { input: 1, output: 2 }, workFolder: '.' },
     history: [{ role: 'user', text: '앞 질문' }, { role: 'assistant', text: '앞 답' }],
     signal: abort.signal,
+    beginHelper: () => (calls.push('beginHelper'), beginHelper()),
+    signalOf: () => helperSignal,
     commands: async () => COMMANDS,
     execute: async (name, input) => {
       calls.push(name);
@@ -157,6 +161,34 @@ describe('앱의 일을 agent-runtime으로 돌린다', () => {
       expect(requests[1]!.tools.map((tool) => tool.name)).toEqual(['document.read', 'evaluation.save']);
       expect(result).toMatchObject({ ok: true, output: { agent: { status: fails ? 'failed' : 'done' }, result: expect.stringContaining(fails ? '끊김' : '찾았다') } });
       expect(calls).toContain('agent.finish');
+    }
+  });
+
+  it('보조는 차례가 온 뒤에 돌고, 사람이 보조만 멈추면 맡긴 쪽은 이어 간다', async () => {
+    const brief = { goal: '찾기', look: [], doneWhen: '찾으면', returns: '한 줄', known: [], limits: { minutes: 1, rounds: 1, cost: null } };
+    const spawned = { agent: { agentId: 'h1', parentId: 'main', name: '보조 1', kind: '', status: 'working' } };
+    for (const when of ['차례를 기다릴 때', '도는 도중']) {
+      const helper = new AbortController();
+      let result: unknown;
+      const { run, requests, calls, text } = setup({
+        helperSignal: helper.signal,
+        beginHelper: async () => {
+          expect(requests).toHaveLength(1);
+          if (when !== '차례를 기다릴 때') return;
+          helper.abort();
+          throw new AppError('cancelled', '멈췄습니다');
+        },
+        execute: (name) => (name === 'agent.spawn' ? spawned : {}),
+        async *script({ signal }, call) {
+          if (requests.length === 1) { result = await call('agent.spawn', { brief }); yield say('혼자 마침'); return; }
+          setTimeout(() => helper.abort(), 10);
+          await new Promise((resolve) => signal.addEventListener('abort', resolve));
+        },
+      });
+      await run();
+      expect(calls.filter((name) => name !== 'workspace.readRules'), when).toEqual(['agent.spawn', 'beginHelper', 'agent.finish']);
+      expect(result, when).toMatchObject({ ok: true, output: { agent: { status: 'stopped' }, result: expect.stringContaining('사람이 이 보조를 멈췄습니다') } });
+      expect(text()).toBe('혼자 마침');
     }
   });
 

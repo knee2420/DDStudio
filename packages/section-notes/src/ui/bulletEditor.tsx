@@ -1,8 +1,7 @@
-import type { CommentMaterial } from 'contracts';
 import { Plus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
-import type { SectionNote } from '../contract/note';
-import type { PickFrom } from '../contract/sources';
+import type { NoteMaterial, SectionNote } from '../contract/note';
+import type { SourcePick } from '../contract/sources';
 import { createBullet, indentBullet, insertBullets, readBullets, removeBullets, shiftBullets, splitBullet, visibleBullets, writeBullets, type Bullet } from '../core/bullets';
 import { keyOf, kindOf } from '../core/noteSources';
 import { plainNote, refIdsOf, refToken, withoutRef } from '../core/noteText';
@@ -10,13 +9,14 @@ import { caretIn, drawLine, readLine, setCaret } from './bulletLine';
 import { useFoundSources, useHost, useNoteActions } from './host';
 import { SourceIcon } from './sources';
 
-const PLACEHOLDER = '@ 라이브러리 · / 볼트 파일 검색 · Enter 새 불릿';
-const ofUri = (uri: string): CommentMaterial => ({ title: uri.split('/').at(-1)!, quote: '', detail: '', uri, sourceId: null, url: null, anchor: null });
-const ofUrl = (url: string, title: string): CommentMaterial => ({ title, quote: '', detail: '', uri: null, sourceId: null, url, anchor: null });
+const ofUri = (uri: string): NoteMaterial => ({ title: uri.split('/').at(-1)!, quote: '', detail: '', uri, sourceId: null, url: null, anchor: null });
+const ofUrl = (url: string, title: string): NoteMaterial => ({ title, quote: '', detail: '', uri: null, sourceId: null, url, anchor: null });
 
 interface Asked {
   id: string;
-  from: PickFrom;
+  /** 어디서 찾는지. `SourcePlace`의 id */
+  from: string;
+  pick: SourcePick;
   query: string;
   /** 부르는 글자까지 바꿀 자리 */
   start: number;
@@ -27,6 +27,10 @@ interface Asked {
 export function BulletEditor({ note, autoFocus = false, isLarge = false }: { note: SectionNote; autoFocus?: boolean; isLarge?: boolean }) {
   const host = useHost();
   const { canEdit } = host;
+  const places = host.sourcePlaces.flatMap(({ id, pick }) => (pick ? [{ id, pick }] : []));
+  const keys = places.map(({ pick }) => pick.key.replace(/[\\\]^-]/g, '\\$&')).join('');
+  const calls = keys === '' ? null : new RegExp(`(^|\\s)([${keys}])([^\\s${keys}]*)$`);
+  const hint = [...places.map(({ pick }) => `${pick.key} ${pick.hint}`), 'Enter 새 불릿'].join(' · ');
   const { generate } = useNoteActions(note);
   const box = useRef<HTMLDivElement>(null);
   const [bullets, setBullets] = useState(() => readBullets(note.text));
@@ -73,7 +77,7 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
     host.edit(note.noteId, { text, refs: Object.fromEntries(Object.entries(refs).filter(([id]) => used.has(id))) });
   };
   /** 자료에 번호를 붙여 글에 끼울 표시로. 이미 있는 자료면 그 번호를 쓴다 */
-  const tokensOf = (materials: readonly CommentMaterial[]): { tokens: string[]; refs: SectionNote['refs'] } => {
+  const tokensOf = (materials: readonly NoteMaterial[]): { tokens: string[]; refs: SectionNote['refs'] } => {
     const refs = { ...now.current.refs };
     const tokens = materials.map((material) => {
       let id = Object.keys(refs).find((each) => keyOf(refs[each]!) === keyOf(material));
@@ -87,7 +91,7 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
     return { tokens, refs };
   };
   const replaceText = (id: string, text: string): Bullet[] => now.current.bullets.map((bullet) => (bullet.id === id ? { ...bullet, text } : bullet));
-  const choose = (material: CommentMaterial) => {
+  const choose = (material: NoteMaterial) => {
     const own = asked && now.current.bullets.find(({ id }) => id === asked.id);
     if (!own) return;
     const { tokens, refs } = tokensOf([material]);
@@ -100,8 +104,9 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
     if (text === '' && line.childNodes.length > 0) line.replaceChildren();
     change(replaceText(id, text));
     const caret = caretIn(line);
-    const call = caret && /(^|\s)([@/])([^\s@/]*)$/.exec(text.slice(0, caret.end));
-    setAsked(call ? { id, from: call[2] === '@' ? 'library' : 'vault', query: call[3]!, start: caret.end - call[3]!.length - 1, end: caret.end } : null);
+    const call = caret && calls?.exec(text.slice(0, caret.end));
+    const place = call && places.find(({ pick }) => pick.key === call[2]);
+    setAsked(place ? { id, from: place.id, pick: place.pick, query: call[3]!, start: caret.end - call[3]!.length - 1, end: caret.end } : null);
   };
 
   const visible = visibleBullets(bullets);
@@ -194,24 +199,24 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
     if (!canEdit) return;
     const files = [...data.files];
     const markdown = data.getData('text/markdown');
-    const fromVault = host.readDrag((type) => data.getData(type));
+    const dragged = host.readDrag((type) => data.getData(type));
     const url = URL.parse(data.getData('text/uri-list').split('\n')[0]!.trim());
     const plain = data.getData('text/plain');
     const insert = (added: Bullet[], refs = now.current.refs) => change(insertBullets(now.current.bullets, at, added), { id: added.at(-1)!.id, at: Infinity }, refs);
-    const insertMaterials = (materials: readonly CommentMaterial[]) => {
+    const insertMaterials = (materials: readonly NoteMaterial[]) => {
       if (materials.length === 0) return;
       const { tokens, refs } = tokensOf(materials);
       insert(tokens.map((token) => createBullet(`${token} `)), refs);
     };
     if (markdown) {
-      const known: CommentMaterial[] = [];
+      const known: NoteMaterial[] = [];
       const marked = markdown.replace(/!?\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_all, target?: string, alias?: string, name?: string, address?: string) => {
         known.push(address ? ofUrl(address, name!) : { ...ofUri(host.resolveLink(target!, note.uri)), title: alias ?? target! });
         return `\u0000${known.length - 1}\u0000`;
       });
       const { tokens, refs } = tokensOf(known);
       insert(readBullets(marked.replace(/\u0000(\d+)\u0000/g, (_all, at: string) => tokens[Number(at)]!).trimEnd()), refs);
-    } else if (fromVault.length > 0) insertMaterials(fromVault);
+    } else if (dragged.length > 0) insertMaterials(dragged);
     else if (files.length > 0) insertMaterials(await host.upload(files));
     else if (url && /^https?:$/.test(url.protocol)) insertMaterials([ofUrl(url.href, url.hostname)]);
     else if (plain.trim()) insert(readBullets(plain.trimEnd()));
@@ -245,7 +250,7 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
         >
           <button type="button" tabIndex={-1} aria-label={bullet.isFolded ? '하위 펴기' : '하위 접기'} disabled={!hasChildren} data-folded={(hasChildren && bullet.isFolded) || undefined} onClick={() => setBullets(bullets.map((each) => (each === bullet ? { ...each, isFolded: !each.isFolded } : each)))}><i /></button>
           <Line
-            canEdit={canEdit} text={bullet.text} label={`지침 ${at + 1}`} placeholder={bullets.length === 1 ? PLACEHOLDER : ''}
+            canEdit={canEdit} text={bullet.text} label={`지침 ${at + 1}`} placeholder={bullets.length === 1 ? hint : ''}
             onInput={(line) => input(bullet.id, line)}
             onKeyDown={(event) => keyOnLine(event, at)}
             onPaste={(event) => paste(event, at)}
@@ -256,13 +261,13 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
         </div>
       ))}
       {asked && (
-        <ul className="sn-choices" role="listbox" aria-label={asked.from === 'library' ? '라이브러리 자료' : '볼트 파일'}>
+        <ul className="sn-choices" role="listbox" aria-label={asked.pick.list}>
           {found.map((material, at) => (
             <li key={keyOf(material)} role="option" aria-selected={at === chosen} onMouseEnter={() => setChosen(at)} onMouseDown={(event) => { event.preventDefault(); choose(material); }}>
               <SourceIcon kind={kindOf(material)} size={13} /> <span>{material.title}</span><small>{material.detail}</small>
             </li>
           ))}
-          {found.length === 0 && <li className="sn-empty">{asked.from === 'library' ? '서재에 맞는 자료가 없습니다' : '맞는 파일이 없습니다'}</li>}
+          {found.length === 0 && <li className="sn-empty">{asked.pick.nothing}</li>}
         </ul>
       )}
       {isLarge && canEdit && <button type="button" className="sn-add-bullet" onClick={() => { const added = createBullet(); change([...bullets, added], { id: added.id, at: 0 }); }}><Plus size={12} aria-hidden /> 항목 추가</button>}

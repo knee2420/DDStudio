@@ -81,5 +81,11 @@
   "applyRedactionsTitle": "Permanently remove this content?",
   "applyRedactionsDetail": "Marked text and images are removed and can't be restored. Undo history is cleared.",
   "applyRedactionsConfirm": "Remove permanently",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "openOriginal": "Open original page",
+  "loadImages": "Load images",
+  "imagesNote": "Loading images tells the site that you are reading",
+  "smallerText": "Smaller text",
+  "largerText": "Larger text",
+  "savedPage": "Saved page"
 }

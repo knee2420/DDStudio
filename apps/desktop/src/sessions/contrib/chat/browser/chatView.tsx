@@ -1,10 +1,11 @@
-import { AgentThread, AgentUiProvider, ConversationListPanel, useQuote, type ReplyBlock } from 'agent-ui/react';
+import { AgentThread, AgentUiProvider, ConversationMenu, useQuote, type ReplyBlock } from 'agent-ui/react';
 import type { ChatMessage, ConversationList, ToolRecord } from 'agent-ui';
 import type { Permission } from 'contracts';
 import { KEEP_SELECTION } from 'editor-blocknote/light';
 import { Button } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
 import { Menu } from 'design-kit/core/overlays/menu';
-import { useCallback, useEffect, useState, type ComponentProps, type DragEvent } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore, type ComponentProps, type DragEvent } from 'react';
 import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -28,6 +29,10 @@ import { ContextBar } from './contextBar';
 import { ComposerChips, SentChips } from './contextChips';
 import { SendButton, SendMenu, type SendRequest } from '../../../browser/sendMenu';
 import { contextOfFile } from './contextItems';
+import { useSessionExtraActions } from './sessionMenu';
+import { SessionSide } from './sessionSide';
+import { SessionTabsBar } from './sessionTabsBar';
+import { ISessionTabs } from '../common/sessionTabs';
 
 /** 오른쪽 칸의 대화. 칸을 닫아도 일은 이어진다 */
 export function ChatView() {
@@ -38,18 +43,28 @@ export function ChatView() {
   return <Chat list={list} />;
 }
 
-function Chat({ list }: { list: ConversationList }) {
+function Chat({ list: given }: { list: ConversationList }) {
+  const tabs = useService(ISessionTabs);
   const chat = useService(IChatService);
   const commands = useService(ICommandService);
   const context = useService(IComposerContext);
   const sources = useService(ISourcesService);
   const notifications = useService(INotificationService);
   const services = useServices();
+  // 문서에 붙은 세션은 완료하기와 같다. 승인을 기다리는 곳이 있으면 먼저 묻는다
+  const list = useMemo<ConversationList>(() => ({ ...given, archive: (id) => void tabs.complete(id).catch((error: unknown) => notifications.error(error)) }), [given, tabs, notifications]);
   const mentions = useWorkspacePaths();
   const current = useObservable(chat.current);
-  const [showHistory, setShowHistory] = useState(false);
-  // 대화를 고르면 목록을 접는다
-  useEffect(() => setShowHistory(false), [current?.conversationId]);
+  const listState = useSyncExternalStore(list.subscribe, list.getState, list.getState);
+  const activeSummary = listState.items.find((item) => item.id === listState.currentId) ?? null;
+  const unreadCount = listState.items.filter((item) => !item.archived && item.unread).length;
+  const runningCount = listState.items.filter((item) => !item.archived && item.phase !== 'idle').length;
+
+  const [showSide, setShowSide] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [renamingHeader, setRenamingHeader] = useState(false);
+  const [headerDraft, setHeaderDraft] = useState('');
+  const extraActions = useSessionExtraActions();
 
   const addFiles = useCallback(
     (files: readonly File[]) =>
@@ -86,34 +101,108 @@ function Chat({ list }: { list: ConversationList }) {
     [],
   );
   const takeExtra = useCallback(() => chat.takeExtra(), [chat]);
+
+  const startHeaderRename = () => {
+    if (!activeSummary) return;
+    setHeaderDraft(activeSummary.title);
+    setRenamingHeader(true);
+  };
+  const commitHeaderRename = (commit: boolean) => {
+    setRenamingHeader(false);
+    if (commit && activeSummary && headerDraft.trim()) list.rename(activeSummary.id, headerDraft.trim());
+  };
+
   return (
     <div
       className="app-chat"
       data-drop={over.isOver || undefined}
+      data-side-open={showSide || undefined}
       {...{ [KEEP_SELECTION]: '' }}
       onDragOver={dragOver}
       onDragLeave={over.leave}
       onDrop={drop}
     >
       <AgentUiProvider conversation={list} renderTool={renderTool} renderExtra={renderExtra} takeExtra={takeExtra} renderReplyAction={renderReplyAction} renderBlockAction={renderBlockAction} renderReplyFooter={renderReplyFooter}>
-        <header>
-          <Button size="sm" variant="ghost" aria-pressed={showHistory} onClick={() => setShowHistory((shown) => !shown)}><Icon name="history" size={14} />대화 기록</Button>
-          <span className="app-spacer" />
-          <Button size="sm" variant="ghost" onClick={() => commands.run(NewChat)}><Icon name="chat-new" size={14} />새 대화</Button>
+        <header className="app-chat-header">
+          <Button
+            size="xs"
+            variant="ghost"
+            className="app-chat-side-toggle"
+            aria-label="대화 기록"
+            aria-pressed={showSide}
+            title="세션 대시보드 열기/닫기"
+            onClick={() => setShowSide((shown) => !shown)}
+          >
+            <Icon name="panel-left" size={14} />
+            {(runningCount > 0 || unreadCount > 0) && (
+              <span className="app-chat-side-badge" data-running={runningCount > 0 || undefined}>
+                {runningCount > 0 ? runningCount : unreadCount}
+              </span>
+            )}
+          </Button>
+          <Button
+            size="xs"
+            variant="ghost"
+            aria-label="대화 검색"
+            title="대화 검색"
+            onClick={() => {
+              setShowSide(true);
+              setSearchOpen(true);
+            }}
+          >
+            <Icon name="search" size={14} />
+          </Button>
+          {renamingHeader && activeSummary ? (
+            <Input
+              size="sm"
+              autoFocus
+              className="app-chat-title-input"
+              aria-label="대화 이름 바꾸기"
+              value={headerDraft}
+              onValueChange={setHeaderDraft}
+              onBlur={() => commitHeaderRename(true)}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === 'Enter') commitHeaderRename(true);
+                if (event.key === 'Escape') commitHeaderRename(false);
+              }}
+            />
+          ) : (
+            <span className="app-chat-title" title={activeSummary?.title || '새 대화'} onDoubleClick={startHeaderRename}>
+              {activeSummary?.title || '새 대화'}
+            </span>
+          )}
+          <Button size="xs" variant="ghost" aria-label="새 대화" title="새 대화" onClick={() => commands.run(NewChat)}>
+            <Icon name="chat-new" size={14} />
+          </Button>
+          {activeSummary && (
+            <ConversationMenu item={activeSummary} onRenameRequest={startHeaderRename} extraActions={extraActions(activeSummary)} />
+          )}
         </header>
-        {showHistory && <div className="app-chat-history"><ConversationListPanel /></div>}
-        <AgentThread
-          key={current?.conversationId}
-          empty={<p className="app-empty">문서와 볼트 자료를 바탕으로 질문해 보세요</p>}
-          placeholder="AI에게 질문, @로 파일·폴더 언급 또는 파일·블록 끌어다 놓기"
-          mentions={mentions}
-          onMention={({ id }) => context.add(contextOfFile(id.replace(/\/$/, ''), id.endsWith('/')))}
-          onFiles={addFiles}
-          top={<ComposerChips />}
-          tools={<Choices />}
-          showRunningStatus={false}
-          aboveComposer={<><Trays /><ContextBar /></>}
-        />
+        <div className="app-chat-body">
+          <SessionSide
+            open={showSide}
+            searchOpen={searchOpen}
+            onSearchOpenChange={setSearchOpen}
+            onClose={() => setShowSide(false)}
+            extraActions={extraActions}
+          />
+          <div className="app-chat-main">
+            <SessionTabsBar />
+            <AgentThread
+              key={current?.conversationId}
+              empty={<p className="app-empty">문서와 볼트 자료를 바탕으로 질문해 보세요</p>}
+              placeholder="AI에게 질문, @로 파일·폴더 언급 또는 파일·블록 끌어다 놓기"
+              mentions={mentions}
+              onMention={({ id }) => context.add(contextOfFile(id.replace(/\/$/, ''), id.endsWith('/')))}
+              onFiles={addFiles}
+              top={<ComposerChips />}
+              tools={<Choices />}
+              showRunningStatus={false}
+              aboveComposer={<><Trays /><ContextBar /></>}
+            />
+          </div>
+        </div>
         <ReplySendMenu request={sending} onClose={() => setSending(null)} />
       </AgentUiProvider>
     </div>

@@ -25,16 +25,23 @@ module.exports = {
     },
     {
       name: 'product-code-stands-alone',
-      comment: '패키지의 제품 코드(src)는 서로를 모른다. 함께 쓰는 것은 design-kit과 contracts뿐이고, 이어 붙이는 일은 앱이 한다. dev와 test는 자유롭다.',
+      comment: '패키지의 제품 코드(src)는 서로를 모른다. 함께 쓰는 것은 design-kit뿐이고, 이어 붙이는 일은 앱이 한다. dev와 test는 자유롭다.',
       severity: 'error',
       from: { path: '^packages/([^/]+)/src/', pathNot: '^packages/dev-book/' },
-      to: { path: '^packages/', pathNot: ['^packages/$1/', '^packages/(design-kit|contracts)/'] },
+      to: { path: '^packages/', pathNot: ['^packages/$1/', '^packages/(design-kit|contracts)/'] }, // contracts는 바로 아래 규칙이 맡는다
+    },
+    {
+      name: 'packages-know-no-app-data',
+      comment: '패키지의 코어(src)는 앱의 데이터 모양(contracts)을 모른다. 타입은 스스로 정하고 앱이 맞춘다. dev와 test에서는 써도 된다.',
+      severity: 'error',
+      from: { path: '^packages/[^/]+/src/', pathNot: '^packages/contracts/' },
+      to: { path: '^packages/contracts/' },
     },
     {
       name: 'engines-have-no-screen',
       comment: '화면이 없는 엔진 패키지는 design-kit도 쓰지 않는다.',
       severity: 'error',
-      from: { path: '^packages/(agent-runtime|auth|citation-manager|comment|contracts|document-export|document-parsers|entitlement|filesystem|inline-completion|local-store|note-graph|scaffold-sync|pipeline|process-host|release-kit|search-index|template-engine)/src/' },
+      from: { path: '^packages/(agent-runtime|auth|background-tasks|citation-manager|comment|contracts|document-export|document-parsers|entitlement|filesystem|inline-completion|local-store|note-graph|scaffold-sync|pipeline|process-host|release-kit|search-index|template-engine|web-crawler)/src/' },
       to: { path: '^packages/design-kit/' },
     },
     ...[

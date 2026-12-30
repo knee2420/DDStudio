@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AuthError } from '../contract/errors';
-import type { Identity } from '../contract/identity';
+import { Identity, type ProfileChange } from '../contract/identity';
 import { SignedIn, type AuthProvider } from '../contract/provider';
 import type { TokenStore } from '../contract/tokenStore';
 
@@ -129,6 +129,19 @@ export function createAuthSession({ provider, store, refreshAheadMs = 60_000, no
       signingIn.abort();
       signingIn = null;
       setState({ status: 'signed_out', reason: 'none' });
+    },
+
+    canUpdateProfile: provider.updateProfile !== undefined,
+    /** 이름과 이메일을 고친다. 로그인은 그대로 이어진다 */
+    async updateProfile(change: ProfileChange): Promise<void> {
+      if (!current) throw new AuthError('expired', '로그인이 필요합니다');
+      if (!provider.updateProfile) throw new AuthError('failed', '여기서는 고칠 수 없습니다');
+      const from = current;
+      const identity = Identity.parse(await provider.updateProfile(from, change));
+      // 토큰을 새로 받는 중이면 끝난 뒤에 넣는다. 먼저 넣으면 새 토큰이 버려진다
+      while (refreshing) await refreshing.catch(() => undefined);
+      if (current?.identity.userId !== from.identity.userId) throw new AuthError('cancelled', '그사이 로그아웃했습니다');
+      await enter({ identity: { ...identity, userId: from.identity.userId }, tokens: current.tokens });
     },
 
     /** 이 컴퓨터에서 먼저 지우고, 서버에는 그다음에 알린다. 닿지 않아도 로그아웃은 된다 */

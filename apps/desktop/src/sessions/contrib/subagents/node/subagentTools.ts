@@ -2,6 +2,7 @@ import { AgentId, AgentInfo, Brief, type TaskId } from 'contracts';
 import { z } from 'zod';
 import { agentOf, ITaskHostService } from '../../../../platform/agentTasks/common/agentTasks';
 import { registerAgentTool } from '../../../../platform/agentTasks/common/agentTool';
+import { IAgentRunHostService } from '../../../../platform/agentRuns/common/agentRuns';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { agentOfCall } from '../../../services/tasks/common/tasks';
 
@@ -29,6 +30,7 @@ registerAgentTool({
       if (helpers.some((each) => each.name === name && isWorking(each))) throw new AppError('conflict', `같은 이름의 보조가 있습니다: ${name}`);
       return { ...state, run: { ...state.run, agents: [...state.run.agents, agent] } };
     });
+    await accessor.get(IAgentRunHostService).addHelper(call.taskId, agent, brief.goal);
     return { agent };
   },
 });
@@ -49,5 +51,10 @@ registerAgentTool({
   output: { agent: AgentInfo },
   access: 'record',
   say: { doing: '보조의 결론 받는 중', done: ({ agent }, { status, summary }) => `${agent.name} · ${{ done: '다 함', stopped: '멈춤', failed: '못 함' }[status]}${summary ? ` · ${summary.slice(0, 80)}` : ''}` },
-  run: async (accessor, { agentId, status }, call) => ({ agent: await setStatus(accessor.get(ITaskHostService), call.taskId, agentId, status) }),
+  async run(accessor, { agentId, status, summary }, call) {
+    const runs = accessor.get(IAgentRunHostService);
+    const agent = await setStatus(accessor.get(ITaskHostService), call.taskId, agentId, status);
+    await runs.endHelper(call.taskId, agentId, status, summary);
+    return { agent };
+  },
 });

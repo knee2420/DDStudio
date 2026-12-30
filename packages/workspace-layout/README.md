@@ -3,7 +3,7 @@
 Dockview(`dockview-react`) + `design-kit` + `tinykeys` 기반의 DDStudio 작업 공간 레이아웃 패키지입니다.
 
 - `workspace-layout` (`src/index.ts`): DOM 없는 CORE 모델 (`createPanelRegistry`, `ClosedTabsHistory`, `safeParseWorkspaceSnapshot`, `serializeWorkspaceSnapshot`, `LAYOUT_PRESETS`, `WORKSPACE_COMMANDS`)
-- `workspace-layout/react` (`src/react.ts`): React UI 셸 (`WorkspaceShell`, `ActivityBar`, `SidebarPane`, `createCustomTab`, `createGroupHeaderActions`, `createWorkspaceWatermark`, `ddstudioTheme`)
+- `workspace-layout/react` (`src/react.ts`): React UI 셸 (`WorkspaceShell`, `ActivityBar`, `SidebarPane`, `createCustomTab`, `createGroupHeaderActions`, `createWorkspaceWatermark`, `workspaceTheme`)
 
 ## 명령
 

@@ -1,17 +1,19 @@
 import { AuthError } from '../../contract/errors';
-import type { Identity } from '../../contract/identity';
+import type { Identity, ProfileChange } from '../../contract/identity';
 import type { AuthProvider, SignedIn } from '../../contract/provider';
 
 export interface LocalOptions {
   /** 누구로 들어갈지 고른다 */
   pick: (signal: AbortSignal) => Identity | Promise<Identity>;
+  /** 고친 사람을 간직한다. 다음에 `pick`이 이것을 돌려주면 이어진다 */
+  save?: (identity: Identity) => void | Promise<void>;
   /** 토큰의 기한 */
   lifeMs?: number;
   now?: () => number;
 }
 
 /** 서버 없이 도는 가짜 로그인. 개발과 시험에만 쓴다 */
-export function createLocalProvider({ pick, lifeMs = 60 * 60_000, now = Date.now }: LocalOptions) {
+export function createLocalProvider({ pick, save, lifeMs = 60 * 60_000, now = Date.now }: LocalOptions) {
   let issued = 0;
   const valid = new Set<string>();
   const issue = (identity: Identity): SignedIn => {
@@ -42,6 +44,12 @@ export function createLocalProvider({ pick, lifeMs = 60 * 60_000, now = Date.now
       // 한 번 쓴 것은 다시 쓸 수 없다. 진짜 서버도 이렇게 돌려쓴다
       if (tokens.refresh === null || !valid.delete(tokens.refresh)) throw new AuthError('expired', '다시 로그인해야 합니다');
       return issue(identity);
+    },
+    async updateProfile({ identity }, change: ProfileChange) {
+      reach();
+      const next = { ...identity, ...change };
+      await save?.(next);
+      return next;
     },
     async signOut({ tokens }) {
       reach();

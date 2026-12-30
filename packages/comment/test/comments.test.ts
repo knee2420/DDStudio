@@ -1,18 +1,23 @@
-import { CommentThread, type CommentMaterial } from 'contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { adoptedOf, completeMention, createComments, findMentions, isWriting, matchMentions, mentionQuery, sortThreads } from '../src/index';
+import { completeMention, createComments, findMentions, isWriting, matchMentions, mentionQuery, sortThreads, type BaseComment, type BaseThread } from '../src/index';
+
+// 앱마다 다른 칸. 패키지는 뜻을 모르고 들고 다닌다
+interface Note extends BaseComment { files: string[]; score: number | null }
+interface Place extends BaseThread<Note> { page: number }
 
 let clock = 0;
 let ids = 0;
 beforeEach(() => void (clock = ids = 0));
-const comments = createComments({ createId: () => `id${(ids += 1)}`, now: () => (clock += 1), me: '나' });
-const open = (text = '근거가 있나요?') => comments.openThread({ uri: '글.md', anchor: { kind: 'quote', exact: '매출', prefix: '', suffix: '' }, quote: '매출', text });
-const paper: CommentMaterial = { title: '논문.pdf', quote: '늘었다', detail: '3쪽', uri: '논문.pdf', sourceId: null, url: null, anchor: null };
+const comments = createComments<Note, Place>({ createId: () => `id${(ids += 1)}`, now: () => (clock += 1), me: '나', extra: () => ({ files: [], score: null }) });
+const open = (text = '근거가 있나요?') => comments.openThread({ page: 3 }, { text });
 
 describe('묶음', () => {
-  it('저장할 모양에 맞는다', () => {
-    const thread = open();
-    expect(CommentThread.parse(thread)).toEqual(thread);
+  it('앱이 더한 칸을 처음 값으로 채우고 그대로 들고 다닌다', () => {
+    expect(open()).toMatchObject({ page: 3, comments: [{ files: [], score: null, state: 'done' }] });
+  });
+  it('앱의 칸이 꼭 있는 칸을 덮지 못한다', () => {
+    const given = { text: '글', files: ['a'], commentId: '가짜', state: 'failed' } as { text: string; files: string[] };
+    expect(comments.openThread({ page: 1 }, given).comments[0]).toMatchObject({ files: ['a'], state: 'done', commentId: expect.stringMatching(/^id/) });
   });
   it('빈 댓글은 받지 않는다', () => {
     expect(() => open('  ')).toThrow('빈 댓글');
@@ -20,7 +25,7 @@ describe('묶음', () => {
   it('답을 달면 마무리한 것도 다시 열린다', () => {
     const done = comments.setResolved(open(), true);
     expect(done.resolvedAt).not.toBeNull();
-    expect(comments.reply(done, { text: '하나 더', attached: [paper] })).toMatchObject({ resolvedAt: null, comments: [{}, { text: '하나 더', attached: [paper] }] });
+    expect(comments.reply(done, { text: '하나 더', files: ['논문.pdf'] })).toMatchObject({ resolvedAt: null, comments: [{}, { text: '하나 더', files: ['논문.pdf'] }] });
   });
   it('첫 댓글을 지우면 묶음이 사라지고, 답을 지우면 남는다', () => {
     const thread = comments.reply(open(), { text: '답' });
@@ -28,7 +33,7 @@ describe('묶음', () => {
     expect(comments.removeComment(thread, thread.comments[0]!.commentId)).toBeNull();
   });
   it('내 것만 고칠 수 있다', () => {
-    const { thread, id } = comments.startAnswer(open(), { name: '리서치 매니저', role: 'research', taskId: 't' });
+    const { thread, id } = comments.startAnswer(open(), { name: '리서치 매니저', role: 'research' });
     expect(comments.editComment(thread, thread.comments[0]!.commentId, '고침').comments[0]).toMatchObject({ text: '고침', editedAt: expect.any(Number) });
     expect(() => comments.editComment(thread, id, '고침')).toThrow('고칠 수 없습니다');
   });
@@ -43,30 +48,19 @@ describe('묶음', () => {
 });
 
 describe('에이전트의 답', () => {
-  const ask = () => comments.startAnswer(open(), { name: '리서치 매니저', role: 'research', taskId: 't' });
-  it('쓰는 중이다가 근거와 초안이 붙는다', () => {
+  const ask = () => comments.startAnswer(open(), { name: '리서치 매니저', role: 'research' });
+  it('쓰는 중이다가 글과 앱의 칸이 붙는다', () => {
     const { thread, id } = ask();
     expect(isWriting(thread)).toBe(true);
-    const done = comments.finishAnswer(thread, id, { text: '찾았습니다', draft: '매출은 늘었다.', evidence: [paper] });
-    expect(done.comments[1]).toMatchObject({ state: 'done', evidence: [paper], draft: { text: '매출은 늘었다.', state: 'waiting' } });
+    const done = comments.finishAnswer(thread, id, { text: ' 찾았습니다 ', files: ['논문.pdf'] });
+    expect(done.comments[1]).toMatchObject({ state: 'done', text: '찾았습니다', files: ['논문.pdf'], score: null });
+    expect(comments.changeExtra(done, id, () => ({ score: 5 })).comments[1]).toMatchObject({ score: 5, text: '찾았습니다' });
   });
-  it('앱이 꺼졌던 답은 끊긴 것이 된다', () => {
+  it('끝나지 않은 답만 끊는다', () => {
     const { thread } = ask();
-    expect(comments.cutAnswers(thread).comments[1]).toMatchObject({ state: 'failed', problem: '앱이 꺼져 끊겼습니다' });
+    expect(comments.cutAnswers(thread, '끊김').comments[1]).toMatchObject({ state: 'failed', problem: '끊김' });
     const quiet = open();
-    expect(comments.cutAnswers(quiet)).toBe(quiet);
-  });
-  it('본문에 들어간 초안은 하나뿐이다', () => {
-    let { thread, id: first } = ask();
-    thread = comments.finishAnswer(thread, first, { text: '', draft: '하나' });
-    const next = comments.startAnswer(thread, { name: '리서치 매니저', role: 'research', taskId: 't2' });
-    thread = comments.finishAnswer(next.thread, next.id, { text: '', draft: '둘' });
-    thread = comments.adoptDraft(thread, first, '옛 글');
-    thread = comments.adoptDraft(thread, next.id, '옛 글');
-    expect(adoptedOf(thread)?.draft).toEqual({ text: '둘', state: 'adopted', replaced: '옛 글' });
-    expect(thread.comments[1]!.draft?.state).toBe('waiting');
-    expect(adoptedOf(comments.withdrawDraft(thread, next.id))).toBeNull();
-    expect(() => comments.adoptDraft(thread, thread.comments[0]!.commentId, '')).toThrow('넣을 글이 없는');
+    expect(comments.cutAnswers(quiet, '끊김')).toBe(quiet);
   });
 });
 

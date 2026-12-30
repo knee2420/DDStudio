@@ -1,5 +1,7 @@
+import { Profiler } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
+import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { getViews } from '../../../common/views';
 import { ILayoutService } from '../../layout';
 import { ViewCount } from './viewCount';
@@ -7,6 +9,7 @@ import { ViewCount } from './viewCount';
 /** 오른쪽 칸. 화면이 여럿이면 위에서 고른다 */
 export function RightSidebar() {
   const layout = useService(ILayoutService);
+  const telemetry = useService(ITelemetryService);
   const { rightView } = useObservable(layout.panels);
   const views = getViews('right');
   const current = views.find((view) => view.id === rightView) ?? views[0];
@@ -23,7 +26,9 @@ export function RightSidebar() {
         ))}
       </div>
       <div className="app-right-body" role="tabpanel" aria-label={current.title}>
-        <View />
+        <Profiler id={`workbench.right.${current.id}`} onRender={telemetry.onReactRender}>
+          <View />
+        </Profiler>
       </div>
     </div>
   );

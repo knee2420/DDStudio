@@ -166,8 +166,8 @@ it('댓글과 참고문헌을 골라 덧붙이고, 같은 이름은 덮어쓰지
 
 it('틀: 채우면 만들 파일이 보이고, 만들면 열린다', async () => {
   await fromAppMenu(/^틀로 새 문서/);
-  const tab = app.page.locator('.app-templates');
-  await tab.getByRole('button', { name: /게임 기획서/ }).click();
+  const tab = app.page.locator('.app-templates-shell');
+  await tab.getByRole('article').filter({ hasText: '게임 기획서' }).getByRole('button', { name: '이 틀로 만들기' }).click();
   const form = tab.getByRole('form', { name: '게임 기획서 (GDD)' });
   expect(await form.getByRole('button', { name: '문서 만들기' }).isDisabled()).toBe(true);
   await form.getByLabel('게임 이름').fill('모래성');
@@ -184,7 +184,9 @@ it('틀: 채우면 만들 파일이 보이고, 만들면 열린다', async () =>
 });
 it('틀: 만들고 에이전트에게 채우게 하면 지침과 함께 부탁이 간다', async () => {
   await fromAppMenu(/^틀로 새 문서/);
-  await app.page.locator('.app-templates').getByRole('button', { name: /회의록/ }).click();
+  const tab = app.page.locator('.app-templates-shell');
+  await tab.getByRole('tab', { name: '허브' }).click();
+  await tab.getByRole('article').filter({ hasText: '회의록' }).getByRole('button', { name: '이 틀로 만들기' }).click();
   const form = app.page.getByRole('form', { name: '회의록' });
   await form.getByLabel('회의 이름').fill('주간 회의');
   await form.getByRole('button', { name: '만들고 에이전트에게 채우게 하기' }).click();

@@ -2,11 +2,12 @@ import { launchAcpProcess, serveTools } from 'agent-runtime/node';
 import { createAcpProvider, inspectAcpAgent, type AcpPermissionRequest } from 'agent-runtime/providers/acp';
 import type { BackendLaunch } from '../../../../../platform/agentBackends/common/agentBackends';
 import { registerAgentProvider } from '../../../../../platform/agentHost/common/agentProvider';
+import { product } from '../../../../../platform/product/common/product';
 import { isAppTool, TOOL_SERVER } from '../../runtime/common/appToolName';
 import { createRuntimeAgentProvider, type OpenContext } from '../../runtime/node/runtimeProvider';
 import { toBackendMeters } from '../common/quotaMeters';
 
-const connection = ({ fields, workFolder }: BackendLaunch) => ({ clientName: 'ddstudio', cwd: workFolder, connect: () => launchAcpProcess(fields['command']!, workFolder) });
+const connection = ({ fields, workFolder }: BackendLaunch) => ({ clientName: product.applicationName, cwd: workFolder, connect: () => launchAcpProcess(fields['command']!, workFolder) });
 
 /** 우리 도구는 앱의 문에서 허락을 받으므로 여기서 또 묻지 않는다. 그 에이전트가 가진 도구는 사람에게 묻는다 */
 async function decide({ title = '이름 없는 도구', input, options }: AcpPermissionRequest, toolNames: readonly string[], { task, whileHuman }: OpenContext): Promise<string | null> {

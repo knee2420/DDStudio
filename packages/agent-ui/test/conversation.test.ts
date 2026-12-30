@@ -250,6 +250,50 @@ describe('대화 목록', () => {
     expect(item('c2')!.archived).toBe(false);
     expect(item('c1')).toBeUndefined();
   });
+
+  it('다른 대화를 보는 동안 백그라운드 실행이 끝나면 자동으로 안 읽음(unread)이 켜지고, 열면 꺼진다', async () => {
+    const { list, all, item } = setupList();
+    void list.current().send('백그라운드 분석');
+    list.create();
+    expect(list.getState().currentId).toBe('c2');
+    await all.get('c1')!.runs[0]!.push(DONE);
+    expect(item('c1')).toMatchObject({ phase: 'idle', unread: true });
+    list.open('c1');
+    expect(item('c1')!.unread).toBe(false);
+    list.markUnread('c1', true);
+    expect(item('c1')!.unread).toBe(true);
+    list.pin('c1', true);
+    expect(list.getState().items[0]!.id).toBe('c1');
+    expect(item('c1')!.pinned).toBe(true);
+  });
+});
+
+describe('다른 데에 딸린 대화', () => {
+  const inline = { id: 'i1', title: '고쳐 줘', archived: false, kind: 'inline', targetUri: '글.md' };
+  const make = (saved: Parameters<typeof createConversationList>[0]['saved'] = []) => {
+    let n = 0;
+    return createConversationList({ createId: () => `c${(n += 1)}`, load: () => createConversation({ run() { throw new Error('안 씀'); } }), saved });
+  };
+  it('넣어도 보던 대화는 그대로이고, 저절로 열리지 않는다', () => {
+    const list = make([inline]);
+    expect(list.getState().currentId).toBe('c1');
+    list.add({ ...inline, id: 'i2' });
+    list.add({ ...inline, id: 'i2', title: '두 번은 안 됨' });
+    expect(list.getState().currentId).toBe('c1');
+    expect(list.getState().items.filter(({ id }) => id === 'i2').map(({ title }) => title)).toEqual(['고쳐 줘']);
+    list.update('i2', { targetUri: '옮김.md', metadata: { state: 'done' } });
+    expect(list.getState().items.find(({ id }) => id === 'i2')).toMatchObject({ targetUri: '옮김.md', metadata: { state: 'done' } });
+  });
+  it('딸린 대화를 보다가 새 대화를 누르면 쓰지 않은 빈 대화를 다시 쓴다', () => {
+    const list = make([inline]);
+    list.current();
+    list.open('i1');
+    list.create();
+    expect(list.getState().currentId).toBe('c1');
+    list.open('i1');
+    list.archive('i1');
+    expect(list.getState().currentId).toBe('c1');
+  });
 });
 
 describe('앱이 잇는 자리', () => {

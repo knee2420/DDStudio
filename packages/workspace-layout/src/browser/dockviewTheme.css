@@ -1,7 +1,7 @@
 @import 'dockview-react/dist/styles/dockview.css';
 
-/* DDStudio Design Kit 토큰(--dd-*)을 Dockview CSS 변수(--dv-*)에 1:1 매핑 */
-.dockview-theme-ddstudio {
+/* design-kit 토큰(--dd-*)을 Dockview CSS 변수(--dv-*)에 1:1 매핑 */
+.dockview-theme-workspace {
   --dv-background-color: var(--dd-bg);
   --dv-paneview-active-outline-color: var(--dd-ring);
   --dv-tabs-and-actions-container-background-color: var(--dd-panel);
@@ -51,6 +51,6 @@
 }
 
 /* 나눈 칸이 여럿이면 지금 쓰는 칸의 탭을 또렷하게 */
-.dockview-theme-ddstudio .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container {
+.dockview-theme-workspace .dv-groupview.dv-inactive-group > .dv-tabs-and-actions-container {
   opacity: 0.65;
 }

@@ -1,4 +1,4 @@
-import { FindHit, Hunk, ReviewFile, Uri, type BatchId, type HunkId, type Ref, type ReviewSummary, type TaskId } from 'contracts';
+import { FindHit, Hunk, ReviewFile, Uri, type BatchId, type HunkId, type Ref, type TaskId } from 'contracts';
 import { z } from 'zod';
 import type { Event } from '../../../../base/common/event';
 import type { IObservable } from '../../../../base/common/observable';
@@ -39,6 +39,19 @@ export interface DocumentReview {
   skipped: readonly FindHit[];
 }
 
+/** 한 일이 고친 곳을 사람이 어떻게 했는지 */
+export interface ReviewDecision {
+  taskId: TaskId;
+  uri: Uri;
+  status: 'kept' | 'reverted';
+  /** 되돌린 것이면 그 글들 */
+  texts: readonly string[];
+  /** 고친 곳의 수 */
+  count: number;
+  /** 정했던 것을 물렀다 */
+  isUndone: boolean;
+}
+
 export interface EditProposal {
   uri: Uri;
   /** 고친 뒤의 글 전체 */
@@ -74,6 +87,6 @@ export interface IReviewService {
   /** 문서의 지금 고른 곳 */
   readonly active: IObservable<{ uri: Uri; hunkId: HunkId } | null>;
   setActive(active: { uri: Uri; hunkId: HunkId } | null): void;
-  /** 지난번에 맡긴 뒤로 정한 것. 다음에 시킬 때 함께 넘긴다 */
-  takeSummaries(): ReviewSummary[];
+  /** 정하거나, 정한 것을 물렀다. 시킨 일마다 따로 알린다 */
+  readonly onDidDecide: Event<ReviewDecision>;
 }

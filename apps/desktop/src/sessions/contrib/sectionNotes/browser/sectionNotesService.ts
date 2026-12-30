@@ -1,6 +1,7 @@
 import type { Anchor, CommentMaterial, Uri } from 'contracts';
-import { addRevision, BULLETS_INSTRUCTION, bulletsPrompt, createNote, fitSources, isEmptyNote, nameNote, noteInstruction, noteLines, readBulletAnswer, readSources, type NoteEdit, type NoteSource, type NotesLook, type SectionNote } from 'section-notes';
+import { addRevision, createNote, fitSources, isEmptyNote, nameNote, noteLines, readSources, type NoteEdit, type NoteSource, type NotesLook } from 'section-notes';
 import { Debouncer } from '../../../../base/common/async';
+import { onUnexpectedError } from '../../../../base/common/event';
 import { createId } from '../../../../base/common/ids';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { combineObservables, ObservableValue, type IObservable } from '../../../../base/common/observable';
@@ -16,7 +17,7 @@ import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { INotificationService } from '../../../../platform/notification/common/notification';
-import { IQuickAskService } from '../../../../platform/quickAsk/common/quickAsk';
+import { askedIn, IQuickAskService } from '../../../../platform/quickAsk/common/quickAsk';
 import { ICitationsService } from '../../../../workbench/contrib/citations/common/citations';
 import { ILibraryService, materialOf, readLibrary, textForLibrary } from '../../../../workbench/contrib/library/common/library';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService';
@@ -25,10 +26,13 @@ import { IFileService } from '../../../../workbench/services/files/common/fileSe
 import { WorkspaceRecords } from '../../../../workbench/services/records/browser/workspaceRecords';
 import { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import { IWorkspaceService } from '../../../../workbench/services/workspace/common/workspace';
+import { IJobOutcomes } from '../../../services/jobOutcomes/common/jobOutcomes';
 import { IMaterialService } from '../../../services/materials/common/materials';
 import { IWritingSessions } from '../../inlineWriting/common/writingSessions';
 import { lineOf, noteAt, placeOf, sortNotes } from '../common/notePlaces';
-import { NoteRecords } from '../common/noteRecords';
+import { BULLETS_INSTRUCTION, bulletsPrompt, noteInstruction, readBulletAnswer } from '../common/notePrompt';
+import { NoteRecords, type SectionNote } from '../common/noteRecords';
+import { sourcePlaceOf } from '../common/noteSources';
 import { ISectionNotesService } from '../common/sectionNotes';
 
 const SAVE_MS = 400;
@@ -66,6 +70,7 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
     private readonly ask: IQuickAskService,
     private readonly entitlements: IEntitlementService,
     private readonly notifications: INotificationService,
+    private readonly outcomes: IJobOutcomes,
   ) {
     super();
     this.records = this.register(new WorkspaceRecords(channel, workspaces, NoteRecords, ({ noteId }) => noteId));
@@ -182,7 +187,7 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
       this.notifications.error(error, '메모를 저장하지 못했습니다');
     }
   }
-  edit(noteId: string, change: NoteEdit): void {
+  edit(noteId: string, change: NoteEdit<Anchor>): void {
     if (!this.entitlements.has('notes')) return this.entitlements.explain('notes');
     const next = { ...this.find(noteId), ...change, updatedAt: Date.now() };
     if (this.draft.get()?.noteId === noteId) this.draft.set(next);
@@ -224,8 +229,8 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
     const kept = this.entitlements.has('library') ? this.library.all.get().filter((source) => source.uri === uri) : [];
     return readLibrary(uri, textForLibrary(uri, this.textOf(uri)), kept, { citation: (id) => this.citations.find(id), file: (target) => this.index.resolveNow(target, uri) }).map(({ source }) => materialOf(source));
   }
-  sourcesOf(note: SectionNote): readonly NoteSource[] {
-    return readSources(note, this.libraryOf(note.uri));
+  sourcesOf(note: SectionNote): readonly NoteSource<Anchor>[] {
+    return readSources(note, this.libraryOf(note.uri), sourcePlaceOf);
   }
   private async read(sources: readonly CommentMaterial[]): Promise<{ title: string; text: string }[]> {
     const read = await Promise.all(sources.map((material) => this.materials.read(material, MAX_EACH).then(({ text }) => ({ title: material.title, text: text.slice(0, MAX_EACH) }), () => null)));
@@ -258,7 +263,7 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
     this.active.set(note.noteId);
     const checked = this.sourcesOf(note).filter(({ isChecked }) => isChecked).map(({ material }) => material);
     const given = await this.read(checked);
-    await session.suggest(noteInstruction(note, given.length > 0), given);
+    await session.suggest(noteInstruction(note, given.length > 0), given, `메모 「${note.title}」`);
     const state = session.completion.get();
     if (state.status !== 'shown') return;
     let last = state.text;
@@ -283,12 +288,12 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
     this.running?.abort();
     const controller = (this.running = new AbortController());
     this.working.set(noteId);
-    try {
+    const write = async (signal: AbortSignal, jobId: string) => {
       const given = await this.read(this.sourcesOf(note).filter(({ isChecked }) => isChecked).map(({ material }) => material));
       const blocks = new Map(readBlocks(uri, this.textOf(uri)).map((block) => [block.nodeId, block]));
       const path: string[] = [];
       for (let at = anchor?.kind === 'node' ? blocks.get(anchor.nodeId) : undefined; at; at = at.parentId === null ? undefined : blocks.get(at.parentId)) path.unshift(at.text);
-      const answer = readBulletAnswer(await this.ask.ask({ feature: 'ai.inline', instruction: BULLETS_INSTRUCTION, prompt: bulletsPrompt(withoutExtension(baseName(uri)), path, noteInstruction(note, given.length > 0), given) }, controller.signal));
+      const answer = readBulletAnswer(await this.ask.ask({ feature: 'ai.inline', instruction: BULLETS_INSTRUCTION, prompt: bulletsPrompt(withoutExtension(baseName(uri)), path, noteInstruction(note, given.length > 0), given) }, signal));
       if (answer === '') throw new AppError('invalid', '빈 답이 왔습니다', { retryable: true });
       const reference = await this.texts.acquire(uri);
       try {
@@ -298,7 +303,13 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
       }
       this.addRevision(noteId, answer, given);
       if (this.popupId.get() === noteId) this.closePopup();
-      this.notifications.info(`하위 불릿 ${answer.split('\n').length}개를 넣었습니다`);
+      const done = `하위 불릿 ${answer.split('\n').length}개를 넣었습니다`;
+      this.notifications.info(done);
+      void this.outcomes.setApplied(jobId, uri, true, answer).catch(onUnexpectedError);
+      return { summary: done, answer };
+    };
+    try {
+      await this.ask.work({ kind: 'ask.bullets', title: `메모 「${note.title}」`, session: `note/${noteId}`, places: [askedIn(uri, anchor)], ended: (done) => done }, write, controller.signal);
     } catch (error) {
       if (!controller.signal.aborted && !isAppError(error, 'cancelled')) throw error;
     } finally {
@@ -312,4 +323,4 @@ class SectionNotesService extends Disposable implements ISectionNotesService {
     this.running?.abort();
   }
 }
-registerSingleton(ISectionNotesService, SectionNotesService, [IWorkbenchChannel, IWorkspaceService, IFileService, ITextFileService, IEditorService, ILibraryService, ICitationsService, IDocumentIndex, IMaterialService, IWritingSessions, IQuickAskService, IEntitlementService, INotificationService]);
+registerSingleton(ISectionNotesService, SectionNotesService, [IWorkbenchChannel, IWorkspaceService, IFileService, ITextFileService, IEditorService, ILibraryService, ICitationsService, IDocumentIndex, IMaterialService, IWritingSessions, IQuickAskService, IEntitlementService, INotificationService, IJobOutcomes]);

@@ -1,5 +1,4 @@
-import type { Citation } from 'contracts';
-import type { CitationStyle, InTextOptions } from '../contract/types';
+import type { Citation, CitationStyle, InTextOptions } from '../contract/types';
 import { familyFirst, givenFirst, initials, isEastern, shortName } from './names';
 
 const korean = ({ authors, title }: Citation): boolean => (authors[0] ? isEastern(authors[0]) && /[가-힣]/.test(authors[0].family) : /[가-힣]/.test(title));
@@ -90,3 +89,10 @@ export const citationStyles: readonly CitationStyle[] = [apa, mla, chicago, ieee
 export const styleOf = (id: string): CitationStyle => citationStyles.find((style) => style.id === id) ?? apa;
 export const formatInText = (citation: Citation, styleId: string, options: InTextOptions = {}): string => styleOf(styleId).inText(citation, options);
 export const formatReference = (citation: Citation, styleId: string, number = 1): string => styleOf(styleId).reference(citation, number);
+
+/** 참고문헌에 놓을 줄들. 인용한 차례로 받아 양식의 차례로 세운다 */
+export function listReferences(cited: readonly Citation[], styleId: string): string[] {
+  const nameOf = (citation: Citation) => (citation.authors[0] ? shortName(citation.authors[0]) : citation.title);
+  const placed = styleOf(styleId).order === 'cited' ? cited : [...cited].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'ko') || (a.year ?? 0) - (b.year ?? 0));
+  return placed.map((citation, index) => formatReference(citation, styleId, index + 1));
+}

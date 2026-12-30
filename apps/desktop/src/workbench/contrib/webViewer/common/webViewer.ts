@@ -1,6 +1,4 @@
 export const WEB_PANEL = 'web';
-/** 본체의 `WEB_PARTITION`과 같아야 붙는다 */
-export const WEB_PARTITION = 'persist:web';
 
 /** 주소 칸에 친 것을 웹 주소로. 웹 주소가 아니면 null */
 export function toWebUrl(typed: string): string | null {

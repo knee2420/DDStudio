@@ -8,7 +8,7 @@ export interface AcpConnectionOptions {
   connect: () => AcpTarget | Promise<AcpTarget>;
   /** 작업 디렉토리 (session/new에 전달) */
   cwd?: string;
-  /** 클라이언트 이름 */
+  /** 클라이언트 이름. 앱의 이름을 준다. 안 주면 패키지 이름 */
   clientName?: string;
   /** 클라이언트 버전 */
   clientVersion?: string;
@@ -51,7 +51,7 @@ export async function open(app: ClientApp, options: AcpConnectionOptions, { sign
   try {
     const greeting = await connection.agent.request(methods.agent.initialize, {
       protocolVersion: PROTOCOL_VERSION,
-      clientInfo: { name: options.clientName ?? 'ddstudio', version: options.clientVersion ?? '0.1.0' },
+      clientInfo: { name: options.clientName ?? 'agent-runtime', version: options.clientVersion ?? '0.1.0' },
       clientCapabilities: capabilities,
     });
     return { agent: connection.agent, greeting, close };

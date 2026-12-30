@@ -1,5 +1,5 @@
 import { SideMenuExtension } from '@blocknote/core/extensions';
-import { Selection, TextSelection } from '@tiptap/pm/state';
+import { NodeSelection, Selection, TextSelection } from '@tiptap/pm/state';
 import { useEffect } from 'react';
 import { blocksToMarkdown } from '../common/blockActions';
 import type { DocumentEditor } from '../common/DocumentEditor';
@@ -12,7 +12,7 @@ import {
   syncSelectedBlockAttributes,
   topmostBlockIds,
 } from './blockMenuState';
-import { KEEP_SELECTION } from '../common/blockHandoff';
+import { findOwnInput, KEEP_SELECTION } from '../common/blockHandoff';
 
 const DRAG_THRESHOLD = 4;
 const EDITOR = '.bn-editor';
@@ -75,6 +75,8 @@ function bindSelectionBehavior(editor: DocumentEditor): (() => void) | undefined
     const target = event.target as HTMLElement | null;
     if (target?.closest(BLOCK_UI)) return;
     if (getSelectedBlockIds(editor).length > 0) clearSelectedBlockIds(editor);
+    const place = findOwnInput(target, dom);
+    if (place) handOver(editor, place);
     pauseSideMenu();
   };
 
@@ -155,6 +157,7 @@ function bindSelectionBehavior(editor: DocumentEditor): (() => void) | undefined
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    if (findOwnInput(event.target, dom)) return;
     const selectedIds = getSelectedBlockIds(editor);
     if (selectedIds.length === 0) return;
 
@@ -178,6 +181,7 @@ function bindSelectionBehavior(editor: DocumentEditor): (() => void) | undefined
 
   // 저장하는 표기 그대로 담는다. 열, 탭, 콜아웃처럼 우리 블록도 붙여 넣으면 그대로 돌아온다
   const onCopy = (event: ClipboardEvent) => {
+    if (findOwnInput(event.target, dom)) return;
     const topIds = topmostBlockIds(editor, getSelectedBlockIds(editor));
     if (topIds.length === 0 || !event.clipboardData) return;
     event.preventDefault();
@@ -222,6 +226,21 @@ function bindSelectionBehavior(editor: DocumentEditor): (() => void) | undefined
     window.removeEventListener('blur', resumeSideMenu);
     resumeSideMenu();
   };
+}
+
+/**
+ * 블록 안을 조작하기 시작하면 편집기의 것을 모두 내려놓는다. 통째로 고른 것이 남으면 Delete가 블록을 지우고,
+ * 초점이나 글자 커서가 본문에 남으면 치는 글자가 본문에 들어간다. 안의 화면이 누르기를 막아도 초점은 옮긴다
+ */
+function handOver({ state, view }: DocumentEditor, place: HTMLElement): void {
+  const { selection, tr } = state;
+  if (selection instanceof NodeSelection) {
+    const near = Selection.findFrom(selection.$to, 1, true) ?? Selection.findFrom(selection.$from, -1, true);
+    if (near) view.dispatch(tr.setSelection(near));
+  }
+  if (!place.contains(document.activeElement)) place.focus({ preventScroll: true });
+  const caret = window.getSelection();
+  if (caret && !place.contains(caret.anchorNode)) caret.removeAllRanges();
 }
 
 function intersectsMarquee(

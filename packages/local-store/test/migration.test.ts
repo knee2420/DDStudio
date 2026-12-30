@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LAB_V1, labV2 } from '../dev/fixtures/labMigrations';
 import { runMigrationLab } from '../dev/migrationLab';
-import { openLocalStore, STORE_TABLES } from '../src/node';
+import { SCHEMA } from '../dev/schema';
+import { openLocalStore } from '../src/node';
 import { useTempStore } from './tempStore';
 
 const temp = useTempStore();
@@ -13,8 +14,8 @@ describe('마이그레이션', () => {
   it('빈 DB를 최신 스키마로 만든다', async () => {
     const store = await temp.open(await temp.createDir());
     const overview = store.diagnostics.overview();
-    expect(overview.appliedMigrations).toEqual(['v001_initial', 'v002_workbench', 'v003_index', 'v004_split_index', 'v005_writing', 'v006_ratings']);
-    expect(Object.keys(overview.rowCounts)).toEqual([...STORE_TABLES]);
+    expect(overview.appliedMigrations).toEqual(['v001_initial', 'v002_records', 'v003_comments', 'v004_session_meta']);
+    expect(Object.keys(overview.rowCounts)).toEqual(['sessions', 'session_meta', 'messages', 'approvals', 'tasks', 'task_runs', 'workspace_snapshots', 'pieces', 'claims', 'comments', 'settings']);
     expect(overview.journalMode).toBe('wal');
     expect(overview.foreignKeys).toBe(true);
     expect(store.preMigrationBackup).toBeNull();
@@ -73,7 +74,7 @@ describe('마이그레이션', () => {
 
   it('파일 DB인데 backupDir이 없으면 열지 않는다', async () => {
     const dbPath = join(await temp.createDir(), 'store.db');
-    await expect(openLocalStore({ dbPath })).rejects.toMatchObject({ code: 'IO_ERROR' });
+    await expect(openLocalStore({ dbPath, ...SCHEMA })).rejects.toMatchObject({ code: 'IO_ERROR' });
     expect(existsSync(dbPath)).toBe(false);
   });
 });

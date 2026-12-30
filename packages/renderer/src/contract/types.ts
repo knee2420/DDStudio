@@ -8,6 +8,8 @@ export interface RenderSource {
   id: string;
   name: string;
   mime?: string;
+  /** 웹에서 가져온 것이면 원래 주소 */
+  url?: string;
   bytes: Uint8Array;
 }
 
@@ -28,6 +30,13 @@ export interface RenderMarker {
   continuesOn?: number;
 }
 
+/** 문장으로 자리를 찾는 표시. 웹처럼 쪽이 없고 너비에 따라 줄이 바뀌는 형식에서 쓴다 */
+export interface QuoteMarker extends Pick<RenderMarker, 'id' | 'kind' | 'label' | 'tone' | 'shape'> {
+  quote: string;
+}
+/** exact: 그대로 있음, close: 비슷한 자리만 있음(표시하지 않음), none: 없음 */
+export type QuoteFound = 'exact' | 'close' | 'none';
+
 /** 사용자가 고른 글. 문서에 #p3처럼 인용할 때 쓴다 */
 export interface PickedText {
   page: number;
@@ -43,19 +52,27 @@ export interface ProviderInfo {
 }
 
 export interface RendererTarget {
+  /** 쪽이 없는 형식이면 1 */
   page: number;
   region?: Region;
+  /** 이 문장이 있는 곳으로 */
+  quote?: string;
 }
 
 export interface ViewProps {
   source: RenderSource;
   markers: readonly RenderMarker[];
+  quotes?: readonly QuoteMarker[];
+  /** quotes를 원문에서 찾은 결과. id마다 하나 */
+  onQuotesFound?: (found: Readonly<Record<string, QuoteFound>>) => void;
   /** 이 쪽, 이 자리로 옮긴다. 같은 곳으로 다시 옮기려면 새 객체를 준다 */
   target?: RendererTarget | null;
   /** 강조할 표시의 id나 group */
   activeMarker?: string | null;
   onPageChange?: (page: number, pageCount: number) => void;
   onMarkerClick?: (marker: RenderMarker) => void;
+  /** 페이지 안의 링크나 원래 주소를 눌렀을 때. 보기 안에서는 옮겨 가지 않는다 */
+  onOpenLink?: (url: string) => void;
   onPickText?: (picked: PickedText) => void;
   /** 고른 글을 근거로 인용한다. 주면 고른 글 옆에 인용 단추가 나온다 */
   onCite?: (evidence: Evidence) => void;

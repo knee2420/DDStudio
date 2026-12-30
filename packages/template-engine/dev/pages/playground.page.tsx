@@ -1,9 +1,10 @@
 import type { BookPage } from 'dev-book';
 import { useState } from 'react';
 import { checkValues, createDocuments, defaultValues, readKits } from '../../src/index';
+import { guided } from '../guidedTemplates';
 
 const files = import.meta.glob<string>('../../../../templates/*/**/*.{json,md}', { query: '?raw', import: 'default', eager: true });
-const { kits, problems } = readKits(Object.fromEntries(Object.entries(files).map(([path, text]) => [path.replace('../../../../templates/', ''), text.replace(/\r\n/g, '\n')])));
+const { kits, problems } = readKits(Object.fromEntries(Object.entries(files).map(([path, text]) => [path.replace('../../../../templates/', ''), text.replace(/\r\n/g, '\n')])), { extra: guided });
 const templates = kits.flatMap((kit) => kit.templates);
 const today = new Date().toISOString().slice(0, 10);
 
@@ -23,6 +24,7 @@ function Playground() {
       {template.inputs.map((input) => (
         <p key={input.id}><label>{input.label}{input.required && ' *'} <input aria-label={input.label} placeholder={input.options.join(', ') || input.hint} value={values[input.id]} onChange={(event) => setTyped({ ...typed, [input.id]: event.target.value })} /></label></p>
       ))}
+      {template.criteria.length > 0 && <p>기준: {template.criteria.join(' / ')}</p>}
       <section aria-label="만들 파일">
         {missing.length > 0 ? <p>채울 것: {missing.map((each) => template.inputs.find((input) => input.id === each)!.label).join(', ')}</p> : createDocuments(template, values, { today }).map(({ path, text }) => <div key={path}><strong>{path}</strong><pre>{text}</pre></div>)}
       </section>

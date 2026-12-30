@@ -1,12 +1,12 @@
 import type { Anchor } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { useEffect, useMemo, useState } from 'react';
-import { plainNote, type SectionNote } from 'section-notes';
+import { plainNote } from 'section-notes';
 import { NotePopup } from 'section-notes/react';
 import { setHighlight } from '../../../../base/browser/highlights';
 import { useObservable } from '../../../../base/browser/useObservable';
 import type { DocumentLayerProps } from '../../../../editor/browser/documentLayers';
-import { useAnchorPlaces, type AnchorPlace } from '../../../../editor/browser/useAnchorRanges';
+import { lineEndOf, useAnchorPlaces, type AnchorPlace } from '../../../../editor/browser/useAnchorRanges';
 import { useModelText } from '../../../../editor/browser/useModelText';
 import { readBlocks } from '../../../../editor/common/documentText';
 import { isOutline } from '../../../../editor/common/editorRegistry';
@@ -18,6 +18,7 @@ import { Icon } from '../../../../workbench/browser/icons';
 import { AnchoredPopover } from '../../../browser/anchoredPopover';
 import { AddComment } from '../../comments/common/comments';
 import { placeOf, type NotePlace } from '../common/notePlaces';
+import type { SectionNote } from '../common/noteRecords';
 import { FillHere, ISectionNotesService, NoteHereKey, ShowNotes } from '../common/sectionNotes';
 import { AppNotesProvider } from './notesHost';
 
@@ -28,15 +29,8 @@ const NONE: readonly SectionNote[] = [];
 /** 줄 끝. 아래 빈 줄의 메모면 그 빈 줄의 앞 */
 function pointOf(view: DocumentLayerProps['view'], place: AnchorPlace, isBelow: boolean): { top: number; left: number } {
   if (isBelow) return { top: place.bottom + 6, left: place.left };
-  // 붙든 글이 줄 가운데여도 번호는 그 문단의 끝에 둔다. 글자를 덮지 않으려는 것이다
-  const end = place.range.endContainer;
-  const block = (end instanceof Element ? end : end.parentElement)?.closest('.bn-block-content, [data-row-text]');
-  const line = document.createRange();
-  line.selectNodeContents(block ?? end);
-  const last = [...line.getClientRects()].findLast(({ width }) => width > 0);
-  if (!last) return { top: place.top, left: place.right };
-  const own = view.element.getBoundingClientRect();
-  return { top: last.top - own.top + view.element.scrollTop + (last.height - 16) / 2, left: last.right - own.left + view.element.scrollLeft + 4 };
+  const end = lineEndOf(view, place);
+  return { top: end.top + Math.max(0, end.height - 16) / 2, left: end.left + 4 };
 }
 
 /** 메모가 있는 줄 끝의 번호와, 글 위에 뜨는 메모 창 */

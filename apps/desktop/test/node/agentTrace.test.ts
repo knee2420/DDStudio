@@ -31,6 +31,8 @@ async function record(replies: Reply[], { execute = () => ({}), additions = [] }
     backend: { backendId: 'b', provider: 'x', model: 'm', fields: {}, secret: SECRET, price: null, workFolder: '.' },
     history: [{ role: 'user', text: '앞 질문' }, { role: 'assistant', text: '앞 "답"' }],
     signal: new AbortController().signal,
+    beginHelper: async () => undefined,
+    signalOf: () => new AbortController().signal,
     commands: async () => COMMANDS,
     execute: async (name) => (name === 'agent.spawn' ? { agent: { agentId: 'helper-1', parentId: 'main', status: 'running' } } : execute(name)) as Record<string, unknown>,
     say: () => undefined,

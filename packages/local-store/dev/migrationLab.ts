@@ -2,8 +2,7 @@ import Database from 'better-sqlite3';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readAppliedMigrations } from '../src/adapter/migrationAdapter';
-import { openStoreWithMigrations } from '../src/adapter/openStore';
-import { LocalStoreError } from '../src/node';
+import { LocalStoreError, openLocalStore } from '../src/node';
 import { LAB_V1, labV2 } from './fixtures/labMigrations';
 import type { LabReport, LabScenario, LabState } from './sandboxContract';
 
@@ -25,9 +24,9 @@ function readState(dbPath: string): LabState {
 export async function runMigrationLab(labDir: string, scenario: LabScenario): Promise<LabReport> {
   await rm(labDir, { recursive: true, force: true });
   await mkdir(labDir, { recursive: true });
-  const options = { dbPath: join(labDir, 'lab.db'), backupDir: join(labDir, 'backups') };
+  const options = { dbPath: join(labDir, 'lab.db'), backupDir: join(labDir, 'backups'), records: {} };
 
-  const v1 = await openStoreWithMigrations(options, LAB_V1);
+  const v1 = await openLocalStore({ ...options, migrations: LAB_V1 });
   for (const n of [1, 2]) {
     await v1.conversations.createSession({ id: `s${n}`, title: `v1 대화 ${n}` });
     await v1.conversations.appendMessage({ id: `m${n}`, sessionId: `s${n}`, role: 'user', payload: { text: `안녕 ${n}` } });
@@ -38,7 +37,7 @@ export async function runMigrationLab(labDir: string, scenario: LabScenario): Pr
   let error: LabReport['error'] = null;
   let backupFile: string | null = null;
   try {
-    const v2 = await openStoreWithMigrations(options, labV2(scenario));
+    const v2 = await openLocalStore({ ...options, migrations: labV2(scenario) });
     backupFile = v2.preMigrationBackup;
     await v2.close();
   } catch (e) {

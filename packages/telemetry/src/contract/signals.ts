@@ -44,6 +44,7 @@ export const BASE_SIGNALS: readonly Signal[] = [
   { name: 'process.memory', kind: 'metric', shape: 'point', per: ['process_type', 'pid'], what: '프로세스의 메모리', budget: { category: 'memory', warn: 900, critical: 1600, consecutive: 3 } },
   { name: 'process.heap', kind: 'metric', shape: 'point', what: 'Node의 JS 메모리' },
   { name: 'process.loop_delay_max', kind: 'metric', shape: 'point', what: 'Node가 가장 오래 멈춘 시간', budget: { category: 'loop', warn: 80, critical: 250 } },
+  { name: 'process.asleep_ms', kind: 'metric', shape: 'point', what: '컴퓨터가 잠들었던 시간. 멈춘 것으로 세지 않는다' },
   { name: 'process.gc_ms', kind: 'metric', shape: 'point', what: '메모리를 치우느라 쓴 시간', budget: { category: 'memory', warn: 40, critical: 120 } },
 ];
 

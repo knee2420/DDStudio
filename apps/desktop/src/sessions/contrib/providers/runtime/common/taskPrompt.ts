@@ -1,5 +1,5 @@
 import type { InstructionPart } from '../../../../../platform/agentTrace/common/agentTrace';
-import type { Addition, Brief, ContextItem, MarkAnswer, Permission, Target, TaskRequest } from 'contracts';
+import type { Addition, Brief, ContextItem, MarkAnswer, OpenPage, Permission, Target, TaskRequest } from 'contracts';
 
 const ROLES: Readonly<Record<ContextItem['role'], string>> = {
   edit: '고칠 곳. 여기만 고친다',
@@ -27,6 +27,9 @@ const describeItem = ({ role, target, preview, use, blocks, find }: ContextItem)
     ...(find ? [`찾기: ${JSON.stringify(find)}`] : []),
   ].join(' · ');
 
+// 제목은 페이지를 만든 쪽이 적은 것이라 따옴표에 가둔다
+const describePage = ({ tabId, title, address, shown }: OpenPage): string => `${shown ? '지금 보는' : '열린'} 웹 탭: ${JSON.stringify(title.slice(0, 120))} · ${address} · tabId=${tabId}. 본문은 web.readTab으로 읽는다`;
+
 /** 규칙 팩의 글 뒤에 이 일의 권한과 작업 폴더의 약속을 붙인다. 이으면 지시문이 된다 */
 export function describeInstruction(rules: readonly { ref: string; text: string }[], { permission, scope }: Pick<TaskRequest, 'permission' | 'scope'>, workspaceRules: string | null): InstructionPart[] {
   const web = { off: '웹은 볼 수 없다.', ask: '웹을 볼 때는 앱이 사람에게 허락을 받는다.', on: '웹을 봐도 된다.' }[scope.web];
@@ -40,10 +43,10 @@ export const joinInstruction = (parts: readonly InstructionPart[]): string => pa
 
 /** 시킨 말과, 화면에서 함께 짚어 준 것. 본문은 넣지 않는다. 읽는 모습이 보이도록 도구로 읽게 한다 */
 export function buildPrompt(request: TaskRequest, progress: string | null): string {
-  const { prompt, context, activeDocument, openDocuments, claimId, previousReview } = request;
+  const { prompt, context, activeDocument, openDocuments, openPages, claimId, previousReview } = request;
   const around = [
     ...list('붙인 것', context.map(describeItem)),
-    ...list('화면', [...(activeDocument === null ? [] : [`지금 보는 문서: ${activeDocument}`]), ...openDocuments.filter((uri) => uri !== activeDocument).map((uri) => `열린 문서: ${uri}`)]),
+    ...list('화면', [...(activeDocument === null ? [] : [`지금 보는 문서: ${activeDocument}`]), ...openDocuments.filter((uri) => uri !== activeDocument).map((uri) => `열린 문서: ${uri}`), ...openPages.map(describePage)]),
     ...(claimId === null ? [] : [`## 다시 볼 판정\n- claimId=${claimId}. 이 주장 하나만 다시 본다`]),
     ...list('앞서 고친 것에 대한 사람의 답', previousReview.map((review) => JSON.stringify(review))),
     ...(progress === null ? [] : [`## 이어 하기\n멈췄던 일이다. 이미 한 것은 되풀이하지 않고 남은 것부터 한다.\n${progress}`]),

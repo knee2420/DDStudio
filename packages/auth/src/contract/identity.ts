@@ -11,3 +11,6 @@ export const Identity = z.object({
   role: z.string().nullable(),
 });
 export type Identity = z.infer<typeof Identity>;
+
+/** 사람이 스스로 고치는 것. 번호, 팀, 역할은 서버가 정한다 */
+export type ProfileChange = Partial<Pick<Identity, 'name' | 'email'>>;

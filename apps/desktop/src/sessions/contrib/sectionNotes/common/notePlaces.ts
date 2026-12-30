@@ -1,8 +1,8 @@
 import type { Anchor, Uri } from 'contracts';
-import type { SectionNote } from 'section-notes';
 import { locate, quoteAt } from '../../../../editor/common/anchors';
 import { readBlocks } from '../../../../editor/common/documentText';
 import { isOutline } from '../../../../editor/common/editorRegistry';
+import type { SectionNote } from './noteRecords';
 
 export interface NotePlace {
   anchor: Anchor | null;

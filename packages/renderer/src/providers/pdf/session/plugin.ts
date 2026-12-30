@@ -10,12 +10,12 @@ export interface ViewSession extends PdfSession {
   /** 사용자든 에이전트든 문서를 바꾸면 부른다 */
   onChanged(listener: () => void): () => void;
 }
-export const SessionToken = createCapabilityToken<ViewSession>('ddstudio.session');
+export const SessionToken = createCapabilityToken<ViewSession>('renderer.session');
 
 /** 명령이 바꾼 것을 사용자가 그린 것과 같은 실행 취소 기록에 쌓는다 */
 export const sessionPlugin = () =>
   definePlugin({
-    id: 'ddstudio.session',
+    id: 'renderer.session',
     scope: 'document',
     token: SessionToken,
     requires: [HistoryToken],
@@ -41,11 +41,11 @@ export const sessionPlugin = () =>
         });
       };
       const writer: PdfWriter = {
-        apply: async (label, ops) => ctx.changes.stage({ label: { key: `ddstudio.${label}` }, ops: await numbered(ops) }).result,
+        apply: async (label, ops) => ctx.changes.stage({ label: { key: `renderer.${label}` }, ops: await numbered(ops) }).result,
         async verb<T extends { meta: ChangeResult['meta'] }>(label: string, send: (doc: DocumentHandle, opId: string) => PromiseLike<T>) {
           let answer: T | undefined;
           await ctx.changes.stage({
-            label: { key: `ddstudio.${label}` },
+            label: { key: `renderer.${label}` },
             send: async (doc, { opId }): Promise<ChangeResult> => {
               const result: T = await send(doc, opId);
               answer = result;

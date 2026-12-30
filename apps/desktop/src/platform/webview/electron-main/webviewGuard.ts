@@ -1,7 +1,6 @@
 import type { WebContents } from 'electron';
+import { WEB_PARTITION } from '../../webCrawler/common/webCrawler';
 
-/** 앱 안의 웹 칸이 쓰는 저장소. 앱의 것과 섞이지 않는다 */
-export const WEB_PARTITION = 'persist:web';
 const isWeb = (url: string): boolean => /^https?:\/\//i.test(url);
 
 /** 웹 칸은 웹 주소만 열고, 앱의 문(preload)과 Node를 갖지 못한다 */

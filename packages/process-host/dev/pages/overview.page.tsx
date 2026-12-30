@@ -48,7 +48,7 @@ const Overview = () => (
           ['요청·답·진행률·취소 전달하기', <strong>process-host</strong>],
           ['claude, python 같은 외부 프로그램을 실행하고 딸린 것까지 정리하기', <strong>process-host</strong>],
           ['프로세스와 스레드 여러 개에 일 나누기', <strong>process-host</strong>],
-          ['작업의 순서, 재시도, 진행률 관리하기', 'background-tasks. 아직 만들지 않음'],
+          ['작업의 순서, 재시도, 진행률 관리하기', 'background-tasks'],
           ['할 일을 디스크에 적어 앱을 껐다 켜도 이어 가기', 'local-store의 작업 대기열'],
           ['에이전트가 실제로 생각하고 도구를 쓰기', 'agent-runtime'],
           ['어떤 일을 누구에게 맡기고, 실패하면 다시 할지 정하기', '앱(apps/desktop). 아직 연결하지 않음'],

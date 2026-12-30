@@ -1,28 +1,33 @@
-import type { Citation } from 'contracts';
-import type { NewCitation } from '../contract/types';
+import type { Citation, CitationExtra, NewCitation } from '../contract/types';
 
 export const readDoi = (text: string): string | null => /\b10\.\d{4,9}\/[^\s"<>]+/i.exec(text)?.[0].replace(/[.,;)]+$/, '').toLowerCase() ?? null;
 
-export interface CitationsOptions {
+export interface CitationsOptions<C extends Citation> {
   createId(): string;
   now(): number;
+  /** 앱이 더한 칸의 처음 값 */
+  extra(): CitationExtra<C>;
 }
-export function createCitations({ createId, now }: CitationsOptions) {
+export function createCitations<C extends Citation = Citation>({ createId, now, extra }: CitationsOptions<C>) {
   return {
-    create(given: NewCitation): Citation {
+    create(given: NewCitation<C>): C {
       const at = now();
       const text = (value: string | null | undefined) => value?.trim() || null;
       const title = given.title.replace(/\s+/g, ' ').trim();
       if (title === '') throw new Error('제목이 없는 서지는 만들 수 없습니다');
-      return {
-        citationId: createId(), kind: given.kind ?? 'document', title, authors: given.authors ?? [], year: given.year ?? null,
-        venue: text(given.venue), volume: text(given.volume), issue: text(given.issue), pages: text(given.pages)?.replace(/-+/g, '–') ?? null,
-        doi: given.doi ? readDoi(given.doi) : null, url: text(given.url), abstract: given.abstract?.trim() ?? '', citedBy: given.citedBy ?? null, openAccess: given.openAccess ?? null,
-        sourceId: given.sourceId ?? null, uri: given.uri ?? null, origin: given.origin ?? 'manual', createdAt: at, updatedAt: at,
+      const {
+        kind, title: _title, authors, year, venue, volume, issue, pages, doi, url, abstract, citedBy, openAccess, origin, ...more
+      } = given as NewCitation;
+      const own: Citation = {
+        citationId: createId(), kind: kind ?? 'document', title, authors: authors ?? [], year: year ?? null,
+        venue: text(venue), volume: text(volume), issue: text(issue), pages: text(pages)?.replace(/-+/g, '–') ?? null,
+        doi: doi ? readDoi(doi) : null, url: text(url), abstract: abstract?.trim() ?? '', citedBy: citedBy ?? null, openAccess: openAccess ?? null,
+        origin: origin ?? 'manual', createdAt: at, updatedAt: at,
       };
+      return { ...extra(), ...more, ...own } as C;
     },
     /** 번호와 만든 때는 그대로 두고 고친다 */
-    update: (citation: Citation, change: Partial<NewCitation>): Citation => ({ ...citation, ...change, title: change.title?.trim() || citation.title, updatedAt: now() }),
+    update: (citation: C, change: Partial<NewCitation<C>>): C => ({ ...citation, ...change, title: change.title?.trim() || citation.title, updatedAt: now() }),
   };
 }
 
@@ -33,16 +38,16 @@ export function isSameWork(a: Citation, b: Citation): boolean {
   return plain(a.title) === plain(b.title) && (a.year === null || b.year === null || a.year === b.year);
 }
 /** 앞의 것을 남기고 비어 있는 값만 뒤의 것으로 채운다 */
-export function mergeCitations(kept: Citation, other: Citation): Citation {
+export function mergeCitations<C extends Citation>(kept: C, other: C): C {
   const merged = Object.fromEntries(Object.entries(kept).map(([key, value]) => {
     const isEmpty = value === null || value === '' || (Array.isArray(value) && value.length === 0);
-    return [key, isEmpty ? other[key as keyof Citation] : value];
+    return [key, isEmpty ? other[key as keyof C] : value];
   }));
-  return merged as Citation;
+  return merged as C;
 }
 /** 앞에 나온 차례를 지킨다 */
-export function uniqueCitations(citations: readonly Citation[]): Citation[] {
-  const kept: Citation[] = [];
+export function uniqueCitations<C extends Citation>(citations: readonly C[]): C[] {
+  const kept: C[] = [];
   for (const citation of citations) {
     const at = kept.findIndex((each) => isSameWork(each, citation));
     if (at < 0) kept.push(citation);

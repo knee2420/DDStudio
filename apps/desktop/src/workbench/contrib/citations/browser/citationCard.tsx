@@ -1,4 +1,4 @@
-import { formatInText, readCitationLinks } from 'citation-manager';
+import { formatInText } from 'citation-manager';
 import type { Citation } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
@@ -10,6 +10,7 @@ import { useService } from '../../../../platform/instantiation/browser/serviceCo
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { ISettingsService } from '../../../../platform/settings/common/settings';
 import { Icon } from '../../../browser/icons';
+import { readCitationLinks } from '../common/citationLinks';
 import { CitationStyleSetting, ICitationsService } from '../common/citations';
 import { authorsText, CitationForm, kindTitle } from './citationForm';
 import { useOpenCitation } from './openCitation';

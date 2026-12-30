@@ -4,6 +4,7 @@ import { EditorView } from '../../../browser/EditorView';
 import { message } from '../../../browser/messages';
 import { DocumentName } from '../../../browser/DocumentName';
 import { useDocumentSection } from '../../../browser/useDocumentSection';
+import { OWN_INPUT } from '../../../common/blockHandoff';
 import { linkText } from '../../../common/documentLink';
 import { documentEmbedConfig } from '../common/DocumentEmbed';
 
@@ -47,7 +48,11 @@ function DocumentEmbedView({ block, editor }: BlockViewProps<typeof documentEmbe
       {markdown === undefined && <p>{message(services, 'embed.loading')}</p>}
       {markdown === null && <p>{message(services, 'embed.missing')}</p>}
       {/* 서로를 넣은 문서가 끝없이 열리지 않게, 깊어지면 이름만 보여 준다 */}
-      {markdown && nested && <EditorView key={markdown} markdown={markdown} extensions={nested} editable={false} />}
+      {markdown && nested && (
+        <div className="dd-document-embed-body" {...OWN_INPUT}>
+          <EditorView key={markdown} markdown={markdown} extensions={nested} editable={false} />
+        </div>
+      )}
     </div>
   );
 }

@@ -19,6 +19,11 @@ export interface ProcessSamplerOptions {
 
 const MB = 1024 * 1024;
 
+/** 이만큼 멈춘 동안 CPU를 거의 쓰지 않았으면 일한 것이 아니라 컴퓨터가 잠든 것이다 */
+const ASLEEP_MS = 30_000;
+const ASLEEP_CPU = 0.01;
+export const isAsleep = (delayMs: number, usedMs: number): boolean => delayMs >= ASLEEP_MS && usedMs < delayMs * ASLEEP_CPU;
+
 /** 이 프로세스의 CPU, 메모리, GC, 이벤트 루프 지연을 정한 간격으로 남긴다. 돌려준 함수로 그친다 */
 export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { everyMs = 10_000, attributes: own = {}, more }: ProcessSamplerOptions = {}): () => void {
   const delay = monitorEventLoopDelay({ resolution: 20 });
@@ -54,13 +59,15 @@ export function sampleProcess(telemetry: Pick<Telemetry, 'metric' | 'log'>, { ev
     const { rss, heapUsed, external, arrayBuffers } = process.memoryUsage();
     const p95Delay = Number((delay.percentile(95) / 1e6).toFixed(2));
     const maxDelay = Number((delay.max / 1e6).toFixed(2));
-    telemetry.metric('process.cpu', Number(((usedMs / elapsed) * 100).toFixed(2)), '%', own, place);
+    const wasAsleep = isAsleep(maxDelay, usedMs);
+    if (!wasAsleep) telemetry.metric('process.cpu', Number(((usedMs / elapsed) * 100).toFixed(2)), '%', own, place);
     telemetry.metric('process.memory', Number((rss / MB).toFixed(1)), 'MB', own);
     telemetry.metric('process.heap', Number((heapUsed / MB).toFixed(1)), 'MB', {
       external_mb: Number((external / MB).toFixed(1)),
       array_buffers_mb: Number((arrayBuffers / MB).toFixed(1)),
     });
-    telemetry.metric('process.loop_delay_max', maxDelay, 'ms', { p95_ms: p95Delay }, place);
+    if (wasAsleep) telemetry.metric('process.asleep_ms', maxDelay, 'ms', own, place);
+    else telemetry.metric('process.loop_delay_max', maxDelay, 'ms', { p95_ms: p95Delay }, place);
     if (gcCount > 0) {
       telemetry.metric('process.gc_ms', Number(gcMs.toFixed(2)), 'ms', { count: gcCount, major_count: majorGcCount }, place);
       gcMs = 0;

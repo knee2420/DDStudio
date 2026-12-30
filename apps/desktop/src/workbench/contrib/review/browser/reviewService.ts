@@ -1,4 +1,4 @@
-import type { EditOperation, FindHit, Hunk, HunkId, ReviewFile, ReviewSummary, Uri } from 'contracts';
+import type { EditOperation, FindHit, Hunk, HunkId, ReviewFile, Uri } from 'contracts';
 import { Debouncer, Sequencer } from '../../../../base/common/async';
 import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { hashText } from '../../../../base/common/ids';
@@ -11,12 +11,13 @@ import { registerSingleton } from '../../../../platform/instantiation/common/ext
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
+import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { mergePreferring } from '../../../../platform/textMerge/common/textMerge';
 import { IFileService } from '../../../services/files/common/fileService';
 import { ITextFileService, type ITextFileModel } from '../../../services/textfile/common/textfiles';
 import { IWorkspaceService } from '../../../services/workspace/common/workspace';
-import { compareHunks, type ComparedHunk, type HunkOrigin } from '../common/hunks';
-import { IReviewService, ListReviews, LoadReview, SaveReview, type DocumentReview, type EditProposal, type HunkChoice } from '../common/review';
+import { compareHunks, originOf, settleOrigins, type ComparedHunk, type HunkOrigin } from '../common/hunks';
+import { IReviewService, ListReviews, LoadReview, SaveReview, type DocumentReview, type EditProposal, type HunkChoice, type ReviewDecision } from '../common/review';
 
 /** 정하기 전의 모습. 되살릴 때 쓴다 */
 interface Moment {
@@ -25,6 +26,7 @@ interface Moment {
   suggestions: readonly Hunk[];
   /** 정한 바로 뒤의 글. 그 뒤에 사람이 고친 것을 지키려고 둔다 */
   settled: string;
+  decided: { status: ReviewDecision['status']; hunks: readonly Hunk[] } | null;
 }
 
 /** 열린 문서 하나의 승인 대기. 글은 문서가 갖고, 여기는 그 글을 견준 것만 갖는다 */
@@ -37,16 +39,20 @@ class ReviewState implements IDisposable {
   readonly origins = new Map<HunkId, HunkOrigin>();
   readonly history: Moment[] = [];
   /** 새로 나온 곳에 붙일 것 */
-  latest: HunkOrigin = { batchId: 'batch', taskId: 'task', reason: '', refs: [] };
+  latest: HunkOrigin = { batchId: 'batch', taskId: 'task', alsoBy: [], reason: '', refs: [] };
   readonly refreshing = new Debouncer(200);
 
-  constructor(readonly model: ITextFileModel) {}
+  constructor(
+    readonly model: ITextFileModel,
+    private readonly compare: typeof compareHunks,
+  ) {}
 
-  /** 글이 바뀌었으니 다시 견준다 */
-  refresh(): void {
+  /** 글이 바뀌었으니 다시 견준다. 에이전트가 고친 것이면 누가 고쳤는지 준다 */
+  refresh(by: HunkOrigin | null = null): void {
     const { baseline, text, uri } = this.model;
-    const { review, hunks } = baseline === null ? { review: null, hunks: [] } : compareHunks(uri, baseline, text, (id) => this.origins.get(id) ?? this.latest);
-    for (const { hunk } of hunks) this.origins.set(hunk.hunkId, { batchId: hunk.batchId, taskId: hunk.taskId, reason: hunk.reason, refs: hunk.refs });
+    const { review, hunks: found } = baseline === null ? { review: null, hunks: [] } : this.compare(uri, baseline, text);
+    const hunks = settleOrigins(found, this.compared, this.origins, by, this.latest);
+    for (const { hunk } of hunks) this.origins.set(hunk.hunkId, originOf(hunk));
     this.compared = hunks;
     this.compose = review && ((rejected) => String(review.compose(rejected)));
     const all = [...hunks.map(({ hunk }) => hunk), ...this.suggestions];
@@ -75,7 +81,8 @@ class ReviewService extends Disposable implements IReviewService {
   private readonly states = new Map<Uri, { state: ReviewState; ready: Promise<void> }>();
   /** 문서가 열리기 전에 화면이 물어도 같은 것을 보게 한다 */
   private readonly views = new Map<Uri, ObservableValue<DocumentReview | null>>();
-  private readonly summaries = new Map<Uri, ReviewSummary>();
+  private readonly decided = this.register(new Emitter<ReviewDecision>());
+  readonly onDidDecide = this.decided.event;
   private readonly sequence = new Sequencer();
 
   constructor(
@@ -83,6 +90,7 @@ class ReviewService extends Disposable implements IReviewService {
     private readonly texts: ITextFileService,
     files: IFileService,
     workspaces: IWorkspaceService,
+    private readonly telemetry?: ITelemetryService,
   ) {
     super();
     for (const model of texts.models) this.track(model);
@@ -101,6 +109,14 @@ class ReviewService extends Disposable implements IReviewService {
     this.register(files.onDidTrash((uris) => void Promise.all([...this.counts.get().keys()].filter((uri) => uris.some((gone) => isInside(uri, gone))).map((uri) => this.forget(uri))).catch(onUnexpectedError)));
   }
 
+  /** 글이 길수록 오래 걸리고, 그동안 화면이 멈춘다 */
+  private readonly compare: typeof compareHunks = (uri, before, after) => {
+    if (!this.telemetry?.enabled) return compareHunks(uri, before, after);
+    const startedAt = performance.now();
+    const found = compareHunks(uri, before, after);
+    this.telemetry.observe('features.review.compare', performance.now() - startedAt, { about: { chars: after.length, hunks: found.hunks.length } });
+    return found;
+  };
   private async loadCounts(): Promise<void> {
     const { reviews } = await this.channel.call(ListReviews, {});
     this.counts.set(new Map(reviews.map(({ uri, count }) => [uri, count])));
@@ -114,7 +130,7 @@ class ReviewService extends Disposable implements IReviewService {
   }
 
   private track(model: ITextFileModel): void {
-    const state = new ReviewState(model);
+    const state = new ReviewState(model, this.compare);
     const view = this.reviewOf(model.uri);
     state.view.onDidChange((value) => {
       view.set(value);
@@ -140,9 +156,9 @@ class ReviewService extends Disposable implements IReviewService {
     const { model } = state;
     const { review } = await this.channel.call(LoadReview, { uri: model.uri });
     if (!review || model.baseline !== null) return;
-    for (const { hunkId, batchId, taskId, reason, refs } of review.hunks) state.origins.set(hunkId, { batchId, taskId, reason, refs });
+    for (const hunk of review.hunks) state.origins.set(hunk.hunkId, originOf(hunk));
     const [first] = review.hunks;
-    if (first) state.latest = { batchId: first.batchId, taskId: first.taskId, reason: first.reason, refs: [] };
+    if (first) state.latest = { ...originOf(first), refs: [] };
     state.suggestions = review.hunks.filter((hunk) => hunk.as === 'suggestion');
     state.skipped = review.skipped;
     // 그사이 파일이 바뀌었으면 바뀐 글 위에 얹는다
@@ -197,7 +213,7 @@ class ReviewService extends Disposable implements IReviewService {
       const { model } = state;
       const before = { baseline: model.baseline, text: model.text, suggestions: state.suggestions, skipped: state.skipped, latest: state.latest };
       const known = new Set(state.compared.map(({ hunk }) => hunk.hunkId));
-      state.latest = { taskId, batchId, reason, refs: [...refs] };
+      state.latest = { taskId, alsoBy: [], batchId, reason, refs: [...refs] };
       const added = suggestions.map((suggestion, index): Hunk => ({
         hunkId: `hunk_${hashText(`${batchId}\n${index}\n${suggestion.before}\n${suggestion.after}`)}`,
         ...state.latest,
@@ -211,7 +227,7 @@ class ReviewService extends Disposable implements IReviewService {
 
       // 먼저 보관하고 나서 화면을 바꾼다. 보관하지 못하면 고치지 않는다
       const baseline = model.baseline ?? model.text;
-      const preview = compareHunks(uri, baseline, text, (id) => state.origins.get(id) ?? state.latest).hunks.map(({ hunk }) => hunk);
+      const preview = settleOrigins(this.compare(uri, baseline, text).hunks, state.compared, state.origins, state.latest, state.latest).map(({ hunk }) => hunk);
       try {
         const hunks = [...preview, ...state.suggestions];
         await this.channel.call(SaveReview, { uri, review: hunks.length > 0 ? { uri, version: model.version, before: baseline, after: text, hunks, skipped: [...state.skipped] } : null });
@@ -223,7 +239,7 @@ class ReviewService extends Disposable implements IReviewService {
         model.setBaseline(baseline);
         model.setText(text, { origin: 'agent', by: taskId });
       }
-      state.refresh();
+      state.refresh(state.latest);
       const fresh = [...state.compared.map(({ hunk }) => hunk).filter((hunk) => !known.has(hunk.hunkId)), ...added];
       if (keep && fresh.length > 0) await this.settle(state, new Set(fresh.map((hunk) => hunk.hunkId)), 'kept');
       return fresh.map((hunk) => ({ ...hunk, status: keep ? 'kept' : 'waiting' }));
@@ -249,7 +265,7 @@ class ReviewService extends Disposable implements IReviewService {
 
   private async settle(state: ReviewState, ids: ReadonlySet<HunkId>, status: 'kept' | 'reverted'): Promise<void> {
     const { model } = state;
-    const moment: Moment = { baseline: model.baseline, text: model.text, suggestions: state.suggestions, settled: '' };
+    const moment: Moment = { baseline: model.baseline, text: model.text, suggestions: state.suggestions, settled: '', decided: null };
     const chosen = state.compared.filter(({ hunk }) => ids.has(hunk.hunkId));
     const suggested = state.suggestions.filter((hunk) => ids.has(hunk.hunkId));
     const changeIds = (wanted: boolean) => new Set(state.compared.filter(({ hunk }) => ids.has(hunk.hunkId) === wanted).map(({ changeId }) => changeId));
@@ -284,8 +300,9 @@ class ReviewService extends Disposable implements IReviewService {
       this.goTo(state, moment);
       throw error;
     }
-    state.history.push({ ...moment, settled: model.text });
-    this.summarize(model.uri, status, [...chosen.map(({ hunk }) => hunk), ...suggested]);
+    const decided = { status, hunks: [...chosen.map(({ hunk }) => hunk), ...suggested] };
+    state.history.push({ ...moment, settled: model.text, decided });
+    this.tell(model.uri, decided, false);
   }
 
   canRestore(uri: Uri): boolean {
@@ -296,7 +313,7 @@ class ReviewService extends Disposable implements IReviewService {
       const moment = state.history.pop();
       if (!moment) return state.count;
       const { model } = state;
-      const now = { baseline: model.baseline, text: model.text, suggestions: state.suggestions, settled: '' };
+      const now = { baseline: model.baseline, text: model.text, suggestions: state.suggestions, settled: '', decided: null };
       // 정한 뒤에 사람이 고친 것은 두고, 정한 것만 무른다
       const undo = (whole: string) => mergePreferring(uri, moment.settled, model.text, whole, 'local');
       this.goTo(state, { ...moment, text: undo(moment.text), baseline: moment.baseline === null ? null : undo(moment.baseline) });
@@ -309,6 +326,7 @@ class ReviewService extends Disposable implements IReviewService {
         throw error;
       }
       this.changed.fire(uri);
+      if (moment.decided) this.tell(uri, moment.decided, true);
       return state.count;
     });
   }
@@ -322,18 +340,17 @@ class ReviewService extends Disposable implements IReviewService {
   setActive(active: { uri: Uri; hunkId: HunkId } | null): void {
     this.active.set(active);
   }
-  takeSummaries(): ReviewSummary[] {
-    const taken = [...this.summaries.values()];
-    this.summaries.clear();
-    return taken;
-  }
-  private summarize(uri: Uri, status: 'kept' | 'reverted', hunks: readonly Hunk[]): void {
-    const summary = this.summaries.get(uri) ?? { uri, kept: 0, reverted: 0, revertedTexts: [] };
-    this.summaries.set(uri, { ...summary, [status]: summary[status] + hunks.length, revertedTexts: status === 'reverted' ? [...summary.revertedTexts, ...hunks.map((hunk) => hunk.after)].slice(-50) : summary.revertedTexts });
+  /** 둘이 함께 고친 곳이면 두 일에 모두 알린다 */
+  private tell(uri: Uri, { status, hunks }: NonNullable<Moment['decided']>, isUndone: boolean): void {
+    const byTask = new Map<string, Hunk[]>();
+    for (const hunk of hunks) for (const taskId of [hunk.taskId, ...hunk.alsoBy]) byTask.set(taskId, [...(byTask.get(taskId) ?? []), hunk]);
+    for (const [taskId, own] of byTask) this.decided.fire({ taskId, uri, status, count: own.length, texts: status === 'reverted' ? own.map(({ after }) => after) : [], isUndone });
   }
 
   private async keepRecord(state: ReviewState): Promise<void> {
     await this.channel.call(SaveReview, { uri: state.model.uri, review: state.toFile() });
+    // 화면은 보관하기 전에 먼저 바뀐다. 보관한 것을 읽는 쪽이 그사이의 옛것을 들고 있지 않게 한 번 더 알린다
+    this.changed.fire(state.model.uri);
   }
   private count(uri: Uri, count: number): void {
     if ((this.counts.get().get(uri) ?? 0) === count) return;
@@ -360,4 +377,4 @@ class ReviewService extends Disposable implements IReviewService {
     }
   }
 }
-registerSingleton(IReviewService, ReviewService, [IWorkbenchChannel, ITextFileService, IFileService, IWorkspaceService]);
+registerSingleton(IReviewService, ReviewService, [IWorkbenchChannel, ITextFileService, IFileService, IWorkspaceService, ITelemetryService]);

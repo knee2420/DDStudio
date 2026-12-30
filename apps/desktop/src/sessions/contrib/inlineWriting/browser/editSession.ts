@@ -3,6 +3,7 @@ import type { IDocumentWriting, WritingRange } from '../../../../editor/common/d
 import { Disposable } from '../../../../base/common/lifecycle';
 import { ObservableValue } from '../../../../base/common/observable';
 import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
+import { createId } from '../../../../base/common/ids';
 import type { EditAnswer } from '../common/prompts';
 
 export type EditStep =
@@ -18,13 +19,15 @@ export interface EditGiven {
   withLibrary: boolean;
 }
 export interface EditState {
+  /** 창을 연 동안은 다시 시켜도 같은 세션이다 */
+  session: string;
   selected: string;
   range: WritingRange;
   instruction: string;
   given: EditGiven;
   step: EditStep;
 }
-export type AskEdit = (request: { selected: string; before: string; after: string; instruction: string; previous: string | null; given: EditGiven }, signal: AbortSignal) => Promise<EditAnswer>;
+export type AskEdit = (request: { selected: string; before: string; after: string; instruction: string; previous: string | null; given: EditGiven; session: string }, signal: AbortSignal) => Promise<EditAnswer>;
 
 /** 고른 글 하나를 고치는 동안. 받은 글은 바로 넣고, 마음에 들지 않으면 뺀다 */
 export class EditSession extends Disposable {
@@ -34,6 +37,8 @@ export class EditSession extends Disposable {
   constructor(
     private readonly writing: IDocumentWriting,
     private readonly ask: AskEdit,
+    /** 받은 글을 넣었거나 다시 뺐다 */
+    private readonly onApplied?: (answer: EditAnswer, isApplied: boolean) => void,
   ) {
     super();
   }
@@ -43,7 +48,7 @@ export class EditSession extends Disposable {
     const selected = range && this.writing.read(range).trim();
     if (!range || !selected) return false;
     this.running?.abort();
-    this.state.set({ range, selected, instruction: '', given: { materials: [], withLibrary: true }, step: { kind: 'asking' } });
+    this.state.set({ session: `edit/${createId('edit')}`, range, selected, instruction: '', given: { materials: [], withLibrary: true }, step: { kind: 'asking' } });
     return true;
   }
 
@@ -56,7 +61,7 @@ export class EditSession extends Disposable {
     const running = (this.running = new AbortController());
     this.change({ instruction, given, step: { kind: 'running' } });
     try {
-      const answer = await this.ask({ ...this.writing.around(this.state.get()!.range), selected: before.selected, instruction, previous, given }, running.signal);
+      const answer = await this.ask({ ...this.writing.around(this.state.get()!.range), selected: before.selected, instruction, previous, given, session: before.session }, running.signal);
       if (this.running !== running) return;
       this.change({ step: { kind: 'answered', answer, applied: false } });
       this.apply();
@@ -99,8 +104,10 @@ export class EditSession extends Disposable {
     const now = this.state.get()!;
     const isSame = plain(this.writing.read(now.range)) === plain(expected);
     const range = isSame ? this.writing.replace(now.range, text) : null;
-    if (range) this.change({ range, step });
-    else this.change({ step: { kind: 'failed', error: new AppError('conflict', '그사이 이 글이 바뀌어 넣지 않았습니다', { hint: '글을 다시 골라 주세요' }) } });
+    if (range) {
+      this.change({ range, step });
+      if (step.kind === 'answered') this.onApplied?.(step.answer, step.applied);
+    } else this.change({ step: { kind: 'failed', error: new AppError('conflict', '그사이 이 글이 바뀌어 넣지 않았습니다', { hint: '글을 다시 골라 주세요' }) } });
     return range !== null;
   }
   private change(next: Partial<EditState>): void {

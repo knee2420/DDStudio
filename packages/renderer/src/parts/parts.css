@@ -393,3 +393,37 @@ button.renderer-swatch {
 form.renderer-notice .dd-input {
   width: 220px;
 }
+
+.renderer-web {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--dd-subtle);
+}
+
+/* 표시는 이 상자를 기준으로 놓인다. iframe보다 커지면 짧은 페이지에서 자리가 밀린다 */
+.renderer-web-page {
+  position: relative;
+}
+
+/* 페이지는 늘 밝은 종이 위에 보인다. 표시의 자리가 어긋나지 않게 테두리를 두지 않는다 */
+.renderer-web-page iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.renderer-web-pick {
+  position: absolute;
+  z-index: 3;
+  margin-top: var(--dd-space-1);
+}
+
+.renderer-web-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dd-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

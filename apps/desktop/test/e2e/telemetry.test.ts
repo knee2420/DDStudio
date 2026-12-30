@@ -92,14 +92,16 @@ it('화면이 멈추면 한 번만 남고, 멈춘 때와 코드의 이름이 있
       resolve(from);
     });
   }));
-  const own = () => read('web').filter((record): record is MetricRecord => record.kind === 'metric' && record.name === 'web.long_task' && record.value >= 1400);
+  // 컴퓨터가 바쁘면 다른 까닭으로도 이만큼 멈춘다. 내가 멈춘 때와 겹치는 것만 본다
+  const isMine = (record: { at: number }) => record.at < at + 1500 && record.at > at - 150;
+  const own = () => read('web').filter((record): record is MetricRecord => record.kind === 'metric' && record.name === 'web.long_task' && record.value >= 1400 && isMine(record));
   await until(() => expect(own()).toHaveLength(1));
   await app.page.waitForTimeout(1500);
   expect(own()).toHaveLength(1);
   expect(Math.abs(own()[0]!.at - at)).toBeLessThan(150);
   expect(own()[0]!.attributes).toMatchObject({ from: 'frame', run: expect.any(String) });
   expect(JSON.stringify(own())).not.toMatch(/<메일>|<주소>/);
-  const incidents = read('incidents').filter((record) => record.kind === 'incident' && record.name === 'web.long_task' && record.value >= 1400);
+  const incidents = read('incidents').filter((record) => record.kind === 'incident' && record.name === 'web.long_task' && record.value >= 1400 && isMine(record));
   expect(incidents).toHaveLength(1);
   await until(() => expect(captures().some((name) => name.startsWith('bundle-'))).toBe(true));
 });
@@ -143,11 +145,21 @@ it('닫을 때까지 남긴 것에 실패가 없고, 문서의 글과 이름은 
   expect(app.errors).toEqual([]);
 });
 
-it('켜지 않으면 아무것도 남기지 않는다', async () => {
+it('켜지 않으면 재지 않는다. 화면의 실패는 이 컴퓨터의 로그에만 남고, 되풀이되면 세 번까지다', async () => {
   const plain = await launchApp({ '글.md': '글\n' });
   try {
     await plain.page.getByRole('treeitem', { name: /글/ }).waitFor();
-    expect(new URL(plain.page.url()).search).toBe('');
+    expect(new URL(plain.page.url()).searchParams.has('telemetry')).toBe(false);
+    await plain.page.evaluate(() => {
+      for (let i = 0; i < 5; i += 1) setTimeout(() => { throw new Error('시험으로 낸 오류'); });
+      window.dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' }));
+      void Promise.reject(new Error('받지 않은 약속'));
+    });
+    const log = () => readFileSync(join(dirname(plain.vault), 'data', 'logs', 'main.log'), 'utf8');
+    await until(() => expect(log()).toContain('받지 않은 약속'));
+    expect(log().match(/Error: 시험으로 낸 오류/g)).toHaveLength(3);
+    expect(log()).toContain('켰습니다');
+    expect(log()).not.toContain('ResizeObserver');
     expect(existsSync(join(dirname(plain.vault), 'data', 'telemetry'))).toBe(false);
   } finally {
     await plain.close();

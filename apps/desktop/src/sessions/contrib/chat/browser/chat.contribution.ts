@@ -20,9 +20,13 @@ import { IChatService, IComposerContext } from '../common/chatService';
 import { OpenConversation } from '../../../services/conversations/common/conversations';
 import { AddContext, AddMessageToAgent, CancelTask, CHAT_VIEW, NewChat, RecheckClaim, ResumeTask, SendToAgent, ShowChat } from '../common/chat';
 import './chatService';
+import './sessionTabsService';
 import './composerContext';
 import { ChatButton, ChatView } from './chatView';
 import { AttachedPlaces } from './attachedPlaces';
+import { SessionMarks } from './sessionMarks';
+import { SessionConfirm } from './sessionTabsBar';
+import { CompleteSessionsHere, ISessionTabs, PreviousTab } from '../common/sessionTabs';
 import { contextOfActive, contextOfBlocks, contextOfDrag, contextOfFiles } from './contextItems';
 
 const workspaceOpen = 'workspaceOpen';
@@ -31,6 +35,8 @@ const focusInput = () => requestAnimationFrame(() => document.querySelector<HTML
 
 registerView({ id: CHAT_VIEW, title: 'AI 채팅', icon: 'chat', location: 'right', order: 0, component: ChatView, count: (accessor) => mapObservable(accessor.get(IAskService).pending, (asks) => asks.length) });
 registerOverlay({ id: 'chatButton', component: ChatButton });
+registerOverlay({ id: 'sessionConfirm', component: SessionConfirm });
+registerDocumentLayer({ id: 'sessionMarks', place: 'over', order: 3, component: SessionMarks });
 registerDocumentLayer({ id: 'attachedPlaces', place: 'over', order: 2, component: AttachedPlaces });
 registerComposerDrop({ type: FILES_DRAG_TYPE, read: (_, data) => contextOfDrag(data) });
 registerComposerDrop({ type: BLOCKS_DRAG_TYPE, read: (accessor, data) => contextOfBlocks(data, accessor.get(IEditorService)) });
@@ -45,6 +51,11 @@ registerAction(NewChat, { title: '새 대화', feature: 'ai.composer', icon: 'ch
   accessor.get(IChatService).list.get()?.create();
   show(accessor);
   focusInput();
+});
+registerAction(PreviousTab, { title: '대화의 직전 탭', when: workspaceOpen, keybinding: 'Alt+[' }, (accessor) => accessor.get(ISessionTabs).back());
+registerAction(CompleteSessionsHere, { title: '이 문서의 AI 표시 모두 완료', when: 'tabOpen', menus: [{ id: MenuId.DocumentMore, group: '2_agent', order: 3 }] }, async (accessor, input) => {
+  const uri = input?.uri ?? accessor.get(IEditorService).active.get()?.uri;
+  if (uri) await accessor.get(ISessionTabs).completeHere(uri);
 });
 registerAction(OpenConversation, { title: '대화 열기', palette: false }, (accessor, { conversationId }) => {
   const list = accessor.get(IChatService).list.get();

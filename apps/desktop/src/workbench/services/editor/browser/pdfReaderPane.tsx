@@ -2,6 +2,7 @@ import './embeds.css';
 import type { Uri } from 'contracts';
 import { Spinner } from 'design-kit/core/display/spinner';
 import type { PdfRenderProps } from 'editor-blocknote';
+import { OWN_INPUT } from 'editor-blocknote/light';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { baseName } from '../../../../base/common/path';
 import type { IDocumentView } from '../../../../editor/common/documentView';
@@ -53,7 +54,7 @@ export function PdfReaderPane({ uri, page = 1, height = 400 }: PdfReaderPaneProp
   }, [view, source, page]);
   if (error) return <p className="app-embed-missing">{errorTitle(error)}</p>;
   return (
-    <div className="app-embed-pdf" style={{ height }}>
+    <div className="app-embed-pdf" style={{ height }} {...OWN_INPUT}>
       <Suspense fallback={<Spinner label="PDF 여는 중" />}>{source && <SourceView uri={uri} source={source} onView={setView} />}</Suspense>
     </div>
   );

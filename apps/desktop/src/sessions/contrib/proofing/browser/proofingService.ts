@@ -7,7 +7,7 @@ import { createServiceIdentifier } from '../../../../platform/instantiation/comm
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
-import { IQuickAskService } from '../../../../platform/quickAsk/common/quickAsk';
+import { askedIn, IQuickAskService } from '../../../../platform/quickAsk/common/quickAsk';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { ICitationsService } from '../../../../workbench/contrib/citations/common/citations';
 import { IFileService } from '../../../../workbench/services/files/common/fileService';
@@ -58,7 +58,7 @@ class ProofingService extends Disposable implements IProofingService {
     this.asking.set(key, asking);
     this.progress(key, { done: 0, total: 1 });
     const reference = await this.texts.acquire(uri);
-    const work = async () => {
+    const review = async (signal: AbortSignal) => {
       const { text } = reference.model;
       const blocks = proofBlocks(uri, text);
       if (blocks.length === 0) throw new AppError('invalid', '살필 글이 없습니다');
@@ -72,14 +72,16 @@ class ProofingService extends Disposable implements IProofingService {
       const found: Finding[] = [];
       for (const [done, chunk] of chunks.entries()) {
         this.progress(key, { done, total: chunks.length });
-        const answer = await this.ask.ask({ feature: 'ai.review', instruction: proofInstruction(check), prompt: proofPrompt(chunk, context) }, asking.signal);
+        const answer = await this.ask.ask({ feature: 'ai.review', instruction: proofInstruction(check), prompt: proofPrompt(chunk, context) }, signal);
         const findings = readFindings(answer, chunk, text, () => createId('finding'));
         if (!findings) throw new AppError('io_error', '검토한 답을 알아보지 못했습니다. 다시 해 보세요', { retryable: true });
         found.push(...findings.filter((finding) => !isIgnored(finding, kept)));
       }
       // 고쳐진 글의 것은 여기서 떨어진다
       await this.records.save({ runId: before?.runId ?? key, uri, check: check.id, findings: [...kept, ...found], seen: blocks.map(({ hash }) => hash), ranAt: Date.now() });
+      return found;
     };
+    const work = () => this.ask.work({ kind: 'ask.review', title: check.title, session: `review/${uri}`, places: [askedIn(uri, null)], ended: reportOf }, review, asking.signal);
     try {
       await (this.telemetry ? this.telemetry.measure('features.proofing.run', { attributes: { check: check.id } }, work) : work());
     } finally {
@@ -130,5 +132,11 @@ class ProofingService extends Disposable implements IProofingService {
     else next.delete(key);
     this.running.set(next);
   }
+}
+/** 세션에 남길 답 */
+function reportOf(found: readonly Finding[]): { summary: string; answer?: string } {
+  if (found.length === 0) return { summary: '고칠 것이 없습니다' };
+  const summary = `고칠 것 ${found.length}개를 찾았습니다`;
+  return { summary, answer: `${summary}\n\n${found.map(({ quote, problem, fix }) => `- 「${quote}」: ${problem}${fix === null ? '' : ` → ${fix}`}`).join('\n')}` };
 }
 registerSingleton(IProofingService, ProofingService, [IWorkbenchChannel, IWorkspaceService, IFileService, ITextFileService, IQuickAskService, IWritingGuides, ICitationsService, ITelemetryService]);

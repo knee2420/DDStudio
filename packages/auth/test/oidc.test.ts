@@ -14,7 +14,7 @@ async function oidc(browser: (url: string) => void | Promise<unknown>, options: 
   const issuer = await startFakeIssuer();
   issuers.push(issuer);
   const provider = createOidcProvider({
-    issuer: issuer.issuer, clientId: 'app', allowHttp: true, toIdentity, listen: () => listenOnLoopback({ message: '<끝>' }), openBrowser: (url) => void browser(url), ...options,
+    issuer: issuer.issuer, clientId: 'app', allowHttp: true, toIdentity, listen: () => listenOnLoopback({ title: '<앱>', message: '<끝>' }), openBrowser: (url) => void browser(url), ...options,
   });
   return { issuer, provider, signIn: () => provider.signIn(new AbortController().signal) };
 }

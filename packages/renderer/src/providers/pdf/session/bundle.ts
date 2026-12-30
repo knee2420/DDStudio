@@ -1,7 +1,7 @@
 import type { AnnotationBundle } from '@embedpdf/engine-core/runtime';
 import { PdfError } from './error';
 
-const FORMAT = 'ddstudio/pdf-marks';
+const FORMAT = 'renderer/pdf-marks';
 
 const toBase64 = (bytes: Uint8Array) => {
   let text = '';

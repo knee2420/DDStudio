@@ -137,3 +137,9 @@ export async function openTrace(page: Page, prompt = ''): Promise<Record<string,
     return found;
   });
 }
+
+/** 「작업」에 남은 것. 최근 것부터 */
+export const askedWorks = async (page: Page, label: string): Promise<{ title: string; status: string }[]> => {
+  const { jobs } = (await callHost(page, 'workbench.background.list', {})) as { jobs: { label: string; title: string; status: string }[] };
+  return jobs.filter((job) => job.label === label).map(({ title, status }) => ({ title, status }));
+};

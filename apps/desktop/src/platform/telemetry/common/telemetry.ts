@@ -38,6 +38,8 @@ export const TELEMETRY_PARTS = {
   ipc: { maxMB: 10, keep: 2 },
   /** 에이전트에게 맡긴 일, 모델 부르기, 도구. 시킨 말과 답은 남기지 않는다 */
   agent: { maxMB: 5, keep: 3 },
+  /** 뒤에서 도는 일: 기다린 시간, 다시 한 까닭, 쓰는 자리, 멈추지 않는 것 */
+  tasks: { maxMB: 5, keep: 3 },
   /** 화면이 멈칫한 때와 누른 뒤 반응 */
   web: { maxMB: 3, keep: 3 },
   /** 그리는 간격, React 화면 갱신, 자리 다시 재기 */

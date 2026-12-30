@@ -1,4 +1,4 @@
-import { citationLink, isSameWork, mergeCitations, readCitationLinks, restyle, writeReferences, type InTextOptions } from 'citation-manager';
+import { isSameWork, mergeCitations, type InTextOptions } from 'citation-manager';
 import type { Citation, CitationId, Uri } from 'contracts';
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable } from '../../../../base/common/lifecycle';
@@ -13,6 +13,7 @@ import { IEditorService } from '../../../services/editor/common/editorService';
 import { WorkspaceRecords } from '../../../services/records/browser/workspaceRecords';
 import { ITextFileService } from '../../../services/textfile/common/textfiles';
 import { IWorkspaceService } from '../../../services/workspace/common/workspace';
+import { citationLink, readCitationLinks, restyle, writeReferences } from '../common/citationLinks';
 import { CitationRecords, CitationsChanged, CitationStyleSetting, ICitationsService, SearchScholar } from '../common/citations';
 
 class CitationsService extends Disposable implements ICitationsService {

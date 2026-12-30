@@ -1,20 +1,13 @@
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
 import { Claim, Mark, Piece, TaskRequest, Verdict } from 'contracts';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ToolScope } from '../../src/platform/agentTasks/common/toolScope';
 import { openPdfFile } from '../../src/platform/documentReader/node/formats/pdf';
 import { openTextFile } from '../../src/platform/documentReader/node/formats/text';
-import { extractPage } from '../../src/platform/webContentExtractor/node/extractPage';
-import { fetchPage, type FetchGuard } from '../../src/platform/webContentExtractor/node/fetchPage';
-import { isPublicAddress, requireWebUrl } from '../../src/platform/webContentExtractor/node/publicAddress';
 import { checkVerdict, missingNumbers } from '../../src/workbench/contrib/evidence/node/checkVerdict';
 import { joinAnchors, placeMark } from '../../src/workbench/contrib/marks/common/placeMark';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
-const page = (text: string): Uint8Array => bytes(`<!doctype html><html><head><title>제목 | 사이트</title><meta name="author" content="아무개"><meta property="article:published_time" content="2026-01-02"></head><body>${text}</body></html>`);
-const paragraph = '이 글은 본문이라고 볼 만큼 길어야 하므로 문장을 이어 적는다. 지난해 매출은 1,240억 원이었고, 그 앞 해보다 12.5% 늘었다. '.repeat(4);
 
 describe('글 자료', () => {
   const text = '---\nsource: "x"\n---\n\n머리글이다. 둘째 문장이다.\n\n# 첫 제목\n\n- 하나는 3.5개다. 둘이다.\n\n| 해 | 값 |\n| --- | --- |\n| 2025 | 1,240 |\n';
@@ -44,57 +37,6 @@ it('PDF를 문장과 자리로 나누고 쪽을 그림으로 준다', async () =
   expect([...(await file.pageImage(1, 300)).subarray(1, 4)]).toEqual([80, 78, 71]);
   await file.close();
 }, 20_000);
-
-describe('웹', () => {
-  it('안쪽 주소는 열지 않는다', () => {
-    for (const address of ['127.0.0.1', '10.1.2.3', '192.168.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:127.0.0.1', '2002:7f00:1::', '0.0.0.0']) expect([address, isPublicAddress(address)]).toEqual([address, false]);
-    expect(isPublicAddress('1.1.1.1') && isPublicAddress('2606:4700::1111')).toBe(true);
-    for (const url of ['file:///c:/x', 'http://127.0.0.1/', 'http://[::1]/', 'http://2130706433/', 'http://a:b@example.com/', '아님']) expect(() => requireWebUrl(url)).toThrow();
-    expect(requireWebUrl('https://example.com/a').hostname).toBe('example.com');
-  });
-
-  it('본문만 꺼내 글로 바꾼다', () => {
-    const { title, author, published, content } = extractPage({ url: 'https://example.com/post', type: 'text/html', charset: 'utf-8', bytes: page(`<nav>메뉴 메뉴</nav><article><h1>큰 제목</h1><p>${paragraph}</p><p><a href="/next">다음</a> <a href="javascript:alert(1)">나쁜 것</a></p><table><tr><th>해</th><th>값</th></tr><tr><td>2025</td><td>a|b</td></tr></table><p>${paragraph}</p></article><script>alert(1)</script><footer>바닥글</footer>`) });
-    if (content.kind !== 'text') throw new Error('글이 아니다');
-    expect([author, published]).toEqual(['아무개', '2026-01-02']);
-    expect(title).toContain('제목');
-    expect(content.markdown).toContain('1,240억 원');
-    expect(content.markdown).toContain('[다음](https://example.com/next)');
-    expect(content.markdown).toContain('| 2025 | a\\|b |');
-    expect(content.markdown).not.toMatch(/javascript:|alert|메뉴 메뉴|바닥글/);
-  });
-  it('로그인 화면은 본문이 아니다', () => {
-    expect(() => extractPage({ url: 'https://example.com/', type: 'text/html', charset: null, bytes: page('<form><input type="password"></form>') })).toThrow('로그인');
-  });
-
-  describe('받기', () => {
-    let server: Server;
-    let base = '';
-    // 시험 서버만 안쪽 주소를 허락한다. 옮겨 간 곳은 정말로 검사한다
-    const guard: FetchGuard = { check: (url) => (url.startsWith(base) ? new URL(url) : requireWebUrl(url)), lookup: (_, options, callback) => (options.all ? callback(null, [{ address: '127.0.0.1', family: 4 }]) : callback(null, '127.0.0.1', 4)) };
-    beforeAll(async () => {
-      server = createServer((request, response) => {
-        if (request.url === '/move') response.writeHead(302, { location: '/ok' }).end();
-        else if (request.url === '/inside') response.writeHead(302, { location: 'http://169.254.169.254/latest' }).end();
-        else if (request.url === '/loop') response.writeHead(302, { location: '/loop' }).end();
-        else if (request.url === '/closed') response.writeHead(403).end();
-        else response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('안녕');
-      });
-      await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-      base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    });
-    afterAll(() => void server.close());
-    const get = (path: string) => fetchPage(base + path, new AbortController().signal, guard);
-
-    it('옮겨 간 곳을 따라가되, 안쪽으로 보내면 멈춘다', async () => {
-      const moved = await get('/move');
-      expect([moved.url, moved.type, new TextDecoder().decode(moved.bytes)]).toEqual([`${base}/ok`, 'text/html', '안녕']);
-      await expect(get('/inside')).rejects.toMatchObject({ code: 'denied' });
-      await expect(get('/loop')).rejects.toMatchObject({ code: 'io_error' });
-      await expect(get('/closed')).rejects.toMatchObject({ code: 'denied' });
-    });
-  });
-});
 
 const piece = (index: number, text: string, start = index * 100): Piece => ({ pieceId: `s.p1.${index}`, sourceId: 's', kind: 'sentence', text, anchor: { kind: 'text', start, end: start + text.length }, by: 'file', sure: 1 });
 const mark = (change: Partial<Mark> = {}): Mark => Mark.parse({ markId: 'm', markSetId: 'set', sourceId: 's', pieceIds: ['s.p1.2'], labelId: 'a', anchor: piece(2, '매출은 1,240억').anchor, quote: '매출은 1,240억', reason: '', fields: [], state: 'placed', ...change });

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { callHost, launchApp, until, type RunningApp } from './app';
+import { askedWorks, callHost, launchApp, until, type RunningApp } from './app';
 
 // 영역 메모와 서재가 AI에게 닿는지. 흉내 모델은 물음에 적힌 `!답 …`을 그대로 답하므로, 답이 나오면 그 글이 전해진 것이다
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -111,6 +111,7 @@ it('생성하면 메모가 남고, 끼운 자료로 회색 제안이 뜬다. 번
   await card().getByText('2줄').waitFor();
   await card().getByRole('list', { name: '볼트 소스' }).getByRole('checkbox', { name: '볼트.md 참고 포함' }).waitFor();
   await app.page.screenshot({ path: 'out/e2e/notes-card.png' });
+  await until(async () => expect((await askedWorks(app.page, '이어 쓰기'))[0]).toEqual({ title: expect.stringMatching(/^메모 「/), status: 'done' }));
 });
 
 it('서재에서 체크한 자료만 전해지고, 채팅의 볼 것에도 나온다', async () => {
@@ -257,6 +258,7 @@ it('아웃라인: 불릿의 단추로 메모를 열고, 생성하면 하위 불�
   await app.page.getByRole('button', { name: '이 불릿에 댓글' }).click();
   await app.page.getByRole('dialog', { name: '새 댓글' }).getByText('첫 생각').waitFor();
   await app.page.keyboard.press('Escape');
+  await until(async () => expect((await askedWorks(app.page, '영역 메모'))[0]?.status).toBe('done'));
 });
 
 it('아웃라인의 불릿을 지침에 끌어 놓으면 하위까지 들어오고, 링크는 자료 칩이 된다', async () => {

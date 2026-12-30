@@ -9,7 +9,14 @@ export type { AgentCommand, ComposerProps, MentionTarget } from './ui/Composer';
 export { ComposerHeader, type ComposerHeaderProps } from './ui/ComposerHeader';
 export { ComposerSettingsBar, type ComposerSettingsBarProps } from './ui/ComposerSettingsBar';
 export { ComposerDropOverlay, ContextChipsBar, type ContextChipsBarProps } from './ui/ContextChipsBar';
-export { ConversationListPanel } from './ui/ConversationListPanel';
+export {
+  ConversationListPanel,
+  ConversationMenu,
+  type ConversationAction,
+  type ConversationFilterKind,
+  type ConversationListPanelProps,
+  type ConversationSort,
+} from './ui/ConversationListPanel';
 export { FullComposerPanel, type FullComposerPanelProps } from './ui/FullComposerPanel';
 export { InlineSelectionBar, type InlineSelectionBarProps } from './ui/InlineSelectionBar';
 export type { Language } from './ui/messages';

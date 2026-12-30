@@ -1,5 +1,5 @@
 import './citations.css';
-import { citationStyles, readCitationLinks, writeReferences } from 'citation-manager';
+import { citationStyles } from 'citation-manager';
 import { registerDocumentLayer } from '../../../../editor/browser/documentLayers';
 import { MenuId, registerAction } from '../../../../platform/actions/common/actions';
 import { AppError } from '../../../../platform/ipc/common/appError';
@@ -8,6 +8,7 @@ import { registerOverlay } from '../../../browser/overlays';
 import { registerSettingRow } from '../../../common/settingPages';
 import { IEditorService } from '../../../services/editor/common/editorService';
 import { registerExportExtra } from '../../export/common/export';
+import { readCitationLinks, writeReferences } from '../common/citationLinks';
 import { CitationStyleSetting, FindCitation, ICitationsService, WriteReferenceList } from '../common/citations';
 import { CitationCardLayer } from './citationCard';
 import { CitationSearch, citationSearch } from './citationSearch';

@@ -1,8 +1,8 @@
-import type { createComments, NewReply, NewThread } from 'comment';
 import type { Anchor, CommentId, CommentMaterial, CommentThread, ThreadId, Uri } from 'contracts';
 import type { IObservable } from '../../../../base/common/observable';
 import type { IDocumentView } from '../../../../editor/common/documentView';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
+import type { CommentRules, NewReply, NewThread } from './commentRules';
 
 /** 아직 달지 않은 자리 */
 export interface CommentDraftPlace {
@@ -29,8 +29,8 @@ export interface ICommentsService {
 
   open(thread: NewThread): Promise<CommentThread>;
   reply(threadId: ThreadId, reply: NewReply): Promise<void>;
-  /** 규칙은 `comment` 패키지에 있다. 바뀐 것만 저장한다 */
-  change(threadId: ThreadId, change: (thread: CommentThread, rules: ReturnType<typeof createComments>) => CommentThread | null): Promise<void>;
+  /** 규칙은 `commentRules`에 있다. 바뀐 것만 저장한다 */
+  change(threadId: ThreadId, change: (thread: CommentThread, rules: CommentRules) => CommentThread | null): Promise<void>;
   /** 마무리하면 글 위의 창도 닫는다 */
   resolve(threadId: ThreadId, isResolved: boolean): Promise<void>;
   remove(threadId: ThreadId): Promise<void>;

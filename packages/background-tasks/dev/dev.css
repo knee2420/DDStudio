@@ -1,0 +1,76 @@
+.bt-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+.bt-section h3 {
+  margin: var(--dd-space-2) 0 0;
+  font-size: var(--dd-ui-size-lg);
+}
+.bt-section p,
+.bt-pane p {
+  margin: 0;
+  color: var(--dd-text-secondary);
+}
+.bt-table td {
+  vertical-align: top;
+}
+.bt-table tr[data-head] td {
+  background: var(--dd-panel);
+  font-weight: 600;
+}
+.bt-table th,
+.bt-table td:first-child {
+  min-width: 5em;
+}
+.bt-table details summary,
+.bt-job summary {
+  cursor: pointer;
+}
+.bt-table a {
+  color: var(--dd-accent);
+}
+.bt-output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--dd-space-3);
+}
+.bt-job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+/* 딸린 작업은 위의 작업 안쪽에 둔다 */
+.bt-job .bt-job {
+  margin-left: var(--dd-space-4);
+}
+.bt-job .dd-progress {
+  max-width: 320px;
+}
+.bt-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-warning);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-warning-soft);
+}
+.bt-question p {
+  margin: 0;
+}
+.bt-viewer {
+  height: 420px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+  overflow: hidden;
+}
+.bt-command {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--dd-space-2);
+}

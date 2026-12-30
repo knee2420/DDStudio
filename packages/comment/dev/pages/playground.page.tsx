@@ -2,10 +2,11 @@ import type { CommentThread } from 'contracts';
 import type { BookPage } from 'dev-book';
 import { Button } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
-import { adoptedOf, completeMention, createComments, findMentions, matchMentions, mentionQuery } from '../../src/index';
+import { completeMention, findMentions, matchMentions, mentionQuery } from '../../src/index';
+import { adoptedOf, createCommentRules } from '../documentComments';
 
 const MANAGERS = [{ id: 'research', name: '리서치 매니저' }, { id: 'reference', name: '레퍼런스 매니저' }, { id: 'resource', name: '리소스 매니저' }];
-const comments = createComments({ createId: () => crypto.randomUUID(), now: Date.now, me: '나' });
+const comments = createCommentRules({ createId: () => crypto.randomUUID(), now: Date.now, me: '나' });
 const ORIGINAL = '매출이 늘었다.';
 
 /** 문장 하나와 거기에 달린 묶음 하나. 매니저 대신 정해 둔 답을 준다 */
@@ -59,9 +60,9 @@ export default {
   exportPath: 'comment',
   description: '댓글을 달고 @로 매니저를 불러, 받은 초안을 본문에 넣고 뺍니다.',
   spec: [
-    { name: 'createComments', type: '({ createId, now, me }) => Comments', description: '묶음을 받아 바뀐 묶음을 돌려주는 함수들' },
+    { name: 'createComments', type: '({ createId, now, me, extra }) => Comments', description: '묶음을 받아 바뀐 묶음을 돌려주는 함수들. 자료와 초안 같은 칸은 앱이 extra로 더한다' },
     { name: 'findMentions', type: '(text, known) => Mention[]', description: '글에서 부른 이름을 찾는다' },
-    { name: 'sortThreads', type: '(threads, placeOf) => CommentThread[]', description: '본문의 차례로 세운다' },
+    { name: 'sortThreads', type: '(threads, placeOf) => Thread[]', description: '본문의 차례로 세운다' },
   ],
   render: (log) => <Playground log={log} />,
 } satisfies BookPage;

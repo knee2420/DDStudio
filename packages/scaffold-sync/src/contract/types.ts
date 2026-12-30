@@ -31,9 +31,3 @@ export interface ScaffoldNode {
   note: string;
   children: ScaffoldNode[];
 }
-/** 같은 글을 함께 쓰는 자리 하나의 지금 글 */
-export interface MirrorPlace {
-  id: string;
-  text: string;
-}
-export type MirrorResult = { kind: 'same' } | { kind: 'spread'; text: string; to: string[] } | { kind: 'conflict'; texts: { text: string; ids: string[] }[] };

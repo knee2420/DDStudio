@@ -71,7 +71,7 @@ class SourcesService extends Disposable implements ISourcesService {
     for (const file of files) added.push(...(await this.channel.call(AddSource, { pick: false, name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })).sources);
     return added;
   }
-  async addPage(page: { url: string; html: string }): Promise<SourceInfo> {
+  async addPage(page: { url: string; html: string; text: string }): Promise<SourceInfo> {
     return (await this.channel.call(AddWebPage, page)).source;
   }
   async remove(sourceId: SourceId): Promise<void> {

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { checkValues, createDocuments, defaultValues, extractTemplateDraft, findTemplate, isOutdated, mergeKits, readKits, templateOf, validateTemplate } from '../src/index';
+import { guided } from '../dev/guidedTemplates';
 
 const FILES = {
   'my/kit.json': '{"title":"내 틀"}',
@@ -9,7 +10,7 @@ const FILES = {
   'my/note/guide/a.md': '짧게 쓴다.',
 };
 const today = '2026-12-29';
-const { kits } = readKits(FILES);
+const { kits } = readKits(FILES, { extra: guided });
 const note = findTemplate(kits, 'my/note')!;
 
 it('입력값으로 파일을 만든다. 값이 있을 때만 나오는 구역과 파일이 있다', () => {
@@ -35,15 +36,20 @@ it('어느 틀로 만들었는지, 틀이 그 뒤에 바뀌었는지 안다', ()
   expect(templateOf('본문\ntemplate: a/b@1\n')).toBeNull();
 });
 it('잘못된 틀은 빼고 까닭을 알린다', () => {
-  const broken = (change: object) => readKits({ ...FILES, 'my/bad/template.json': JSON.stringify({ title: 'x', version: 1, files: [{ from: 'files/a.md', to: 'a.md' }], ...change }), 'my/bad/files/a.md': '{{nope}}' });
+  const broken = (change: object) => readKits({ ...FILES, 'my/bad/template.json': JSON.stringify({ title: 'x', version: 1, files: [{ from: 'files/a.md', to: 'a.md' }], ...change }), 'my/bad/files/a.md': '{{nope}}' }, { extra: guided });
   expect(broken({}).problems[0]!.message).toContain('없는 입력 항목입니다: nope');
   expect(broken({ files: [{ from: 'files/a.md', to: '../a.md' }] }).problems[0]!.message).toContain('폴더 밖');
   expect(broken({ files: [{ from: 'files/c.md', to: 'a.md' }] }).problems[0]!.message).toContain('원본이 없습니다');
   expect(broken({ version: 0 }).kits[0]!.templates.map(({ id }) => id)).toEqual(['my/note']);
 });
+it('앱이 더하지 않은 칸은 모르는 칸이고, 앱의 칸이 틀의 칸을 덮지 못한다', () => {
+  expect(readKits(FILES).problems[0]!.message).toContain('guide');
+  const { kits: read } = readKits(FILES, { extra: { ...guided, read: () => ({ id: '가짜', color: '파랑' }) } });
+  expect(findTemplate(read, 'my/note')).toMatchObject({ id: 'my/note', color: '파랑' });
+});
 it('우리가 넣어 둔 틀이 모두 바르다', () => {
   const files = import.meta.glob<string>('../../../templates/*/**/*.{json,md}', { query: '?raw', import: 'default', eager: true });
-  const { kits: ours, problems } = readKits(Object.fromEntries(Object.entries(files).map(([path, text]) => [path.replace('../../../templates/', ''), text.replace(/\r\n/g, '\n')])));
+  const { kits: ours, problems } = readKits(Object.fromEntries(Object.entries(files).map(([path, text]) => [path.replace('../../../templates/', ''), text.replace(/\r\n/g, '\n')])), { extra: guided });
   expect(problems).toEqual([]);
   const all = ours.flatMap(({ templates }) => templates);
   expect(all.map(({ id }) => id).sort()).toEqual(['architect-kit/arc42', 'architect-kit/sdd', 'basic-kit/meeting', 'basic-kit/report', 'game-kit/gdd']);
@@ -54,7 +60,7 @@ it('우리가 넣어 둔 틀이 모두 바르다', () => {
   }
 });
 
-it('내장 키트와 작업 폴더 커스텀 키트를 병합하고, boolean 입력과 역방향 추출·검증을 지원한다', () => {
+it('바탕 묶음에 다른 묶음을 덮어 합치고, boolean 입력과 역방향 추출·검증을 지원한다', () => {
   const custom = readKits(
     {
       'my/kit.json': '{"title":"내 커스텀 틀","order":1}',
@@ -75,12 +81,11 @@ it('내장 키트와 작업 폴더 커스텀 키트를 병합하고, boolean 입
       'my/note/files/a.md': '# {{title}}\n{{#withExtra}}\n별첨 있음\n{{/withExtra}}\n',
       'my/note/files/extra.md': '별첨 내용\n',
     },
-    { source: 'workspace' },
+    { extra: guided },
   );
   expect(custom.problems).toEqual([]);
   const merged = mergeKits(kits, custom.kits);
   const overridden = findTemplate(merged, 'my/note')!;
-  expect(overridden.source).toBe('workspace');
   expect(overridden.title).toBe('덮어쓴 메모');
   expect(overridden.tags).toEqual(['회의', '커스텀']);
   expect(overridden.sectionNotes).toEqual([{ heading: '요약', note: '핵심 결정 3줄' }]);

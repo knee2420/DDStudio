@@ -11,7 +11,14 @@ export interface ProfilePerformanceSummary {
   topFailureTags: readonly { tag: string; count: number }[];
 }
 
-export function createSkillUpManager(registry: ProfileRegistry) {
+/** 무엇을 어떻게 고칠지 하나. 번호는 프로파일마다 붙는다 */
+export type SkillUpAdvice = Omit<ProfilePatch, 'profileId'>;
+export interface SkillUpOptions {
+  /** 집계를 보고 고칠 것을 정한다. 지침의 글과 모델은 앱이 안다 */
+  advise(summary: ProfilePerformanceSummary): readonly SkillUpAdvice[];
+}
+
+export function createSkillUpManager(registry: ProfileRegistry, { advise }: SkillUpOptions) {
   const records: SkillUpRunRecord[] = [];
   let seq = 0;
 
@@ -49,43 +56,8 @@ export function createSkillUpManager(registry: ProfileRegistry) {
     /** 실패 패턴을 분석해 프로파일 최적화(Skill-up) 패치를 제안한다 */
     suggestPatches(profileId: string): ProfilePatch[] {
       const summary = this.summarize(profileId);
-      const profile = registry.get(profileId);
-      if (!profile || summary.runs === 0) return [];
-      const patches: ProfilePatch[] = [];
-
-      for (const { tag } of summary.topFailureTags) {
-        if (tag === 'missing_citation') {
-          patches.push({
-            id: `patch-${profileId}-citation`,
-            profileId,
-            reason: '출처 누락 실패가 반복됨 → 근거 검증 지침 강화',
-            systemPromptAppend: '모든 핵심 주장에는 반드시 파일 경로와 줄 번호 또는 근거 ID를 함께 명시한다.',
-          });
-        } else if (tag === 'slow_or_bloated') {
-          patches.push({
-            id: `patch-${profileId}-fast-model`,
-            profileId,
-            reason: '토큰/지연 과다 → 경량 고속 모델(gemini-4-hydrogen)로 최적화',
-            preferredModel: 'gemini-4-hydrogen',
-          });
-        } else if (tag === 'hallucinated_tool') {
-          patches.push({
-            id: `patch-${profileId}-read-only`,
-            profileId,
-            reason: '허용되지 않은 도구 호출 시도 → 읽기 전용 도구 정책 고정',
-            toolPolicy: { allowWrite: false },
-          });
-        }
-      }
-      if (summary.avgScore < 0.8 && patches.length === 0) {
-        patches.push({
-          id: `patch-${profileId}-checklist`,
-          profileId,
-          reason: `평균 점수(${summary.avgScore})가 0.8 미만 → 출력 전 자체 검증 단계 추가`,
-          systemPromptAppend: '최종 응답 전 요구사항 충족 여부와 근거 정확도를 1회 자체 점검한다.',
-        });
-      }
-      return patches;
+      if (!registry.get(profileId) || summary.runs === 0) return [];
+      return advise(summary).map((advice) => ({ ...advice, id: `patch-${profileId}-${advice.id}`, profileId }));
     },
     /** 패치를 적용해 프로파일의 새 버전을 생성한다 (언제든 rollback 가능) */
     applyPatch(patch: ProfilePatch): AgentProfile {

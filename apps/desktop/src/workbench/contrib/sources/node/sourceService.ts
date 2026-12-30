@@ -57,7 +57,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
     super();
     this.records = new RecordStore(database.records.sources, SourceRecord, workspaces, ({ info, hash }) => ({ id: info.sourceId, keys: { uri: info.uri, content_hash: hash } }));
     this.viewings = new RecordStore(database.records.viewings, Viewing, workspaces, (viewing) => ({ id: viewing.viewingId, keys: { task_id: viewing.taskId, source_id: viewing.sourceId } }));
-    this.inspecting = { kind: 'source.inspect', payload: InspectPayload, run: (payload, context) => this.runInspect(payload, context) };
+    this.inspecting = { kind: 'source.inspect', label: '자료 뜯어보기', payload: InspectPayload, run: (payload, context) => this.runInspect(payload, context) };
     jobs.registerKind(this.inspecting);
   }
 
@@ -199,10 +199,12 @@ class SourceHostService extends Disposable implements ISourceHostService {
       throw error;
     }
   }
-  inspect(sourceIds: readonly SourceId[], { pages, methods, owner }: { pages: readonly number[] | null; methods: Readonly<Record<number, ReadMethod>>; owner: JobOwner | null }): Promise<JobInfo> {
-    return this.jobs.enqueue(this.inspecting, { sourceIds: [...sourceIds], pages: pages && [...pages], methods }, owner);
+  async inspect(sourceIds: readonly SourceId[], { pages, methods, owner }: { pages: readonly number[] | null; methods: Readonly<Record<number, ReadMethod>>; owner: JobOwner | null }): Promise<JobInfo> {
+    const first = (await this.records.get(sourceIds[0] ?? ''))?.info.title ?? '자료';
+    const title = sourceIds.length > 1 ? `${first} 외 ${sourceIds.length - 1}개` : first;
+    return this.jobs.enqueue(this.inspecting, title, { sourceIds: [...sourceIds], pages: pages && [...pages], methods }, owner);
   }
-  private async runInspect({ sourceIds, pages, methods }: InspectPayload, context: JobContext): Promise<void> {
+  private async runInspect({ sourceIds, pages, methods }: InspectPayload, context: JobContext): Promise<string> {
     const work: { record: SourceRecord; pages: number[] }[] = [];
     for (const sourceId of sourceIds) {
       const record = await this.get(sourceId).then((found) => this.describe(found, context.signal)).catch((error: unknown) => {
@@ -241,6 +243,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
       }
     }
     if ((await Promise.all(sourceIds.map((id) => this.records.get(id)))).some((record) => record && record.card === null && record.info.status !== 'failed')) context.needs('identity');
+    return `자료 ${sourceIds.length}개 · ${total}쪽 봄`;
   }
   /** 센 것으로 상태를 정한다 */
   private settle(sourceId: SourceId): Promise<SourceRecord> {

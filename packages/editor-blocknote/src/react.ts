@@ -7,7 +7,7 @@ import './browser/shared.css';
 export { EditorView } from './browser/EditorView';
 export type { EditorViewProps } from './browser/EditorView';
 export { dropMarkdownAt, showDropAt } from './browser/blockDrag/markdownDrop';
-export { BLOCKS_DRAG_TYPE, KEEP_SELECTION } from './common/blockHandoff';
+export { BLOCKS_DRAG_TYPE, KEEP_SELECTION, OWN_INPUT } from './common/blockHandoff';
 export { clearPickedBlocks, readBlockRuns, readPickedBlocks, watchPickedBlocks, type BlockRun } from './browser/pickedBlocks';
 export { hideDropLine } from './browser/blockDrag/dropLine';
 export { contribViewExtensions } from './editor.all.browser';

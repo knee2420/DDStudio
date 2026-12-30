@@ -1,12 +1,12 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { useCallback, useEffect, useState } from 'react';
-import { STORE_TABLES, type StoreOverview, type StoreTable } from '../../src/index';
+import type { StoreOverview } from '../../src/index';
 import type { StorePageMeta } from '../page';
 import { sandbox } from '../sandboxClient';
 
 function Inspector({ log }: { log: (msg: string) => void }) {
-  const [table, setTable] = useState<StoreTable>('sessions');
+  const [table, setTable] = useState('sessions');
   const [overview, setOverview] = useState<StoreOverview | null>(null);
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +65,7 @@ function Inspector({ log }: { log: (msg: string) => void }) {
         </Button>
       </div>
       <div className="ls-row" role="group" aria-label="테이블 선택">
-        {STORE_TABLES.map((name) => (
+        {Object.keys(overview?.rowCounts ?? {}).map((name) => (
           <Button
             key={name}
             size="sm"
@@ -130,7 +130,7 @@ const page: StorePageMeta = {
   title: 'DB Inspector',
   badge: 'live',
   exportPath: "import { openLocalStore } from 'local-store/node';",
-  description: '실제 SQLite 파일(.sandbox/store.db)을 openLocalStore로 열어 조회합니다. 세션을 지우면 메시지도 함께 지워집니다.',
+  description: '실제 SQLite 파일(.sandbox/sandbox.db)을 openLocalStore로 열어 조회합니다. 세션을 지우면 메시지도 함께 지워집니다.',
   spec: [
     { name: 'openLocalStore', type: '({ dbPath, backupDir }) => Promise<LocalStore>', description: 'DB를 열고 밀린 마이그레이션을 마친다' },
     { name: 'conversations', type: 'ConversationRepo', description: '대화 세션과 메시지 저장·조회' },

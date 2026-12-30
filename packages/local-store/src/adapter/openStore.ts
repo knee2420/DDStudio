@@ -4,13 +4,12 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { LocalStore, OpenLocalStoreOptions, RecordRepos, StoreDiagnostics } from '../core/contracts';
 import { LocalStoreError } from '../core/errors';
-import type { StoreMigrations } from '../core/migrations/types';
 import { createConversationRepo } from '../core/repositories/conversationRepo';
 import { createPieceRepo } from '../core/repositories/pieceRepo';
 import { createRecordRepo } from '../core/repositories/recordRepo';
 import { createTaskRepo } from '../core/repositories/taskRepo';
 import { createWorkspaceRepo } from '../core/repositories/workspaceRepo';
-import { RECORD_TABLES, STORE_TABLES, type LocalStoreDatabase, type RecordTable, type StoreTable } from '../core/schemaTypes';
+import { BASE_TABLES, type LocalStoreDatabase, type RecordTables } from '../core/schemaTypes';
 import { checkIntegrity, createBackup } from './backupAdapter';
 import { assertKnownSchema, migrateToLatest, readAppliedMigrations } from './migrationAdapter';
 import { toStoreError, TransactionalSqliteDialect } from './sqliteDialect';
@@ -33,9 +32,9 @@ function withStoreErrors<T extends object>(repo: T): T {
   ) as T;
 }
 
-function createDiagnostics(raw: Database.Database, dbPath: string): StoreDiagnostics {
-  const assertTable = (table: StoreTable): StoreTable => {
-    if (!STORE_TABLES.includes(table)) throw new LocalStoreError('IO_ERROR', `모르는 테이블입니다: ${String(table)}`);
+function createDiagnostics(raw: Database.Database, dbPath: string, known: readonly string[]): StoreDiagnostics {
+  const assertTable = (table: string): string => {
+    if (!known.includes(table)) throw new LocalStoreError('IO_ERROR', `모르는 테이블입니다: ${table}`);
     return table;
   };
   return {
@@ -52,8 +51,8 @@ function createDiagnostics(raw: Database.Database, dbPath: string): StoreDiagnos
         appliedMigrations: readAppliedMigrations(raw),
         rowCounts: Object.fromEntries(
           // 다른 버전이 만든 DB에는 아직 없는 표가 있을 수 있다
-          STORE_TABLES.map((t) => [t, tables.has(t) ? (raw.prepare(`select count(*) from ${t}`).pluck().get() as number) : 0]),
-        ) as Record<StoreTable, number>,
+          known.map((t) => [t, tables.has(t) ? (raw.prepare(`select count(*) from ${t}`).pluck().get() as number) : 0]),
+        ),
       };
     },
     readTable(table, limit = 50) {
@@ -65,13 +64,9 @@ function createDiagnostics(raw: Database.Database, dbPath: string): StoreDiagnos
   };
 }
 
-/** 마이그레이션 목록을 받는 내부 함수. 앱은 node.ts의 openLocalStore를 쓰고, 테스트와 시뮬레이터가 목록을 바꿔 부른다. */
-export async function openStoreWithMigrations(
-  options: OpenLocalStoreOptions,
-  migrations: StoreMigrations,
-  now: () => number = Date.now,
-): Promise<LocalStore> {
-  const { dbPath, backupDir, pragmaWal = true } = options;
+/** 앱은 node.ts의 openLocalStore를 쓰고, 시험만 시계를 바꿔 부른다 */
+export async function openStore<R extends RecordTables>(options: OpenLocalStoreOptions<R>, now: () => number = Date.now): Promise<LocalStore<R>> {
+  const { dbPath, backupDir, migrations, records, pragmaWal = true } = options;
   const inMemory = dbPath === ':memory:';
   if (!inMemory && !backupDir) {
     throw new LocalStoreError('IO_ERROR', '파일 DB를 열려면 backupDir이 필요합니다.');
@@ -98,15 +93,18 @@ export async function openStoreWithMigrations(
       await migrateToLatest(db, conn, migrations);
     }
 
+    const existingTables = new Set(
+      conn.prepare("select name from sqlite_master where type = 'table'").pluck().all() as string[],
+    );
     return {
-      conversations: withStoreErrors(createConversationRepo(db, now)),
+      conversations: withStoreErrors(createConversationRepo(db, now, { hasMeta: existingTables.has('session_meta') })),
       tasks: withStoreErrors(createTaskRepo(db, now)),
       workspaces: withStoreErrors(createWorkspaceRepo(db, now)),
       records: Object.fromEntries(
-        (Object.keys(RECORD_TABLES) as RecordTable[]).map((table) => [table, withStoreErrors(createRecordRepo(db, table, now))]),
-      ) as unknown as RecordRepos,
+        Object.keys(records).map((table) => [table, withStoreErrors(createRecordRepo(db, table, now))]),
+      ) as unknown as RecordRepos<R>,
       pieces: withStoreErrors(createPieceRepo(db)),
-      diagnostics: createDiagnostics(conn, dbPath),
+      diagnostics: createDiagnostics(conn, dbPath, [...BASE_TABLES, ...Object.keys(records)]),
       preMigrationBackup,
       async backup() {
         if (!backupDir) throw new LocalStoreError('BACKUP_FAILED', 'backupDir이 없어 백업할 수 없습니다.');

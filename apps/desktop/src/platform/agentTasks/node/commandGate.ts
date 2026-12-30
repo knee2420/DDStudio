@@ -5,6 +5,7 @@ import { createId } from '../../../base/common/ids';
 import { IEntitlementHostService } from '../../entitlement/common/entitlement';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier, IInstantiationService } from '../../instantiation/common/instantiation';
+import { IAgentRunHostService } from '../../agentRuns/common/agentRuns';
 import { AppError } from '../../ipc/common/appError';
 import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { agentOf, GRANT, IActivityHostService, IApprovalHostService, ITaskHostService, type TaskState } from '../common/agentTasks';
@@ -34,6 +35,7 @@ class CommandGate implements ICommandGate {
     private readonly approvals: IApprovalHostService,
     private readonly telemetry: ITelemetryService,
     private readonly entitlements: IEntitlementHostService,
+    private readonly runs: IAgentRunHostService,
   ) {}
 
   list(taskId: TaskId): CommandInfo[] {
@@ -82,7 +84,9 @@ class CommandGate implements ICommandGate {
     };
     const publish = (change: Partial<typeof row>) => {
       row = { ...row, ...change };
-      return tool.quiet ? Promise.resolve() : this.activities.publish(row);
+      if (tool.quiet) return Promise.resolve();
+      if (row.text) this.runs.report(taskId, agentId, row.text);
+      return this.activities.publish(row);
     };
     let finish: Parameters<ToolCall['finishAs']> | null = null;
     const call: ToolCall = {
@@ -95,16 +99,18 @@ class CommandGate implements ICommandGate {
       },
       scope: new ToolScope(state.run.request, state.excluded, agent.parentId !== null),
       report: (progress: ToolProgress) => void publish(progress).catch(onUnexpectedError),
+      rest: (doing, work) => this.runs.rest(taskId, agentId, { doing }, work),
       finishAs: (...given) => void (finish = given),
       ask: async (given, subject) => {
         const ask: Ask = { ...given, askId: createId('ask'), taskId };
         const answered = this.approvals.waitFor(ask, subject ?? null, stop);
         await publish({ status: 'asking', ask });
-        const answer = await answered;
+        // 사람을 기다리는 동안에는 다른 에이전트가 일한다
+        const answer = await this.runs.rest(taskId, agentId, { question: ask.text }, () => answered);
         await publish({ status: 'running', ask: null });
         return answer;
       },
-      requireGrant: async (subject, { text, why }) => {
+      requireGrant: async (subject, { text, why, canAlways = true }) => {
         if (state.run.request.allowed.includes(subject) || (await this.approvals.isGranted(taskId, subject))) return;
         const { choiceIds, skipped } = await call.ask(
           {
@@ -115,7 +121,7 @@ class CommandGate implements ICommandGate {
             choices: [
               { id: GRANT.once, label: '이번만', detail: '', recommended: true },
               { id: GRANT.task, label: '이 일이 끝날 때까지', detail: '', recommended: false },
-              { id: GRANT.always, label: '늘 허락', detail: '다음부터 묻지 않습니다', recommended: false },
+              ...(canAlways ? [{ id: GRANT.always, label: '늘 허락', detail: '다음부터 묻지 않습니다', recommended: false }] : []),
               { id: GRANT.deny, label: '안 됨', detail: '', recommended: false },
             ],
           },
@@ -142,4 +148,4 @@ class CommandGate implements ICommandGate {
     }
   }
 }
-registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IEntitlementHostService]);
+registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IEntitlementHostService, IAgentRunHostService]);

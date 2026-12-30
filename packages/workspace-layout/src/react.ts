@@ -4,7 +4,7 @@ export { createGroupHeaderActions, type GroupActionCallbacks } from './browser/G
 export { renderPanelIcon } from './browser/icons';
 export { SidebarPane, type SidebarPaneProps } from './browser/SidebarPane';
 export {
-  ddstudioTheme,
+  workspaceTheme,
   WorkspaceShell,
   type OpenPanelOptions,
   type WorkspaceShellHandle,

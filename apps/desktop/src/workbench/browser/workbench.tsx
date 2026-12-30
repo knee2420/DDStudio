@@ -106,9 +106,7 @@ function Shell() {
       }}
       rightSidebarTitle="작업"
       rightSidebarContent={
-        <Profiler id="workbench.rightSidebar" onRender={telemetry.onReactRender}>
-          <RightSidebar />
-        </Profiler>
+        <RightSidebar />
       }
       onReady={(handle) => layout.attach(handle)}
       emptyContent={<EmptyTabs />}

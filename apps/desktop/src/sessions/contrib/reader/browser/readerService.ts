@@ -37,14 +37,16 @@ class ReaderService extends Disposable implements IReaderService {
     const asking = new AbortController();
     this.asking.set(sourceId, asking);
     this.running.set(new Set(this.asking.keys()));
-    const work = async () => {
+    const write = async (signal: AbortSignal) => {
       const pieces = (await this.sources.pieces(sourceId, null)).filter(({ text }) => text.trim() !== '');
       if (pieces.length === 0) throw new AppError('invalid', '글자를 읽을 수 없는 자료입니다. 영역을 골라 물어보세요');
       const { prompt, coverage } = summaryPrompt(title, pieces);
-      const sections = readSummary(await this.ask.ask({ feature: 'reader', instruction: SUMMARY_INSTRUCTION, prompt }, asking.signal), pieces);
+      const sections = readSummary(await this.ask.ask({ feature: 'reader', instruction: SUMMARY_INSTRUCTION, prompt }, signal), pieces);
       if (sections.length === 0) throw new AppError('invalid', '근거를 댄 요약이 오지 않았습니다. 다시 해 보세요', { retryable: true });
       await this.records.save({ sourceId, sections, coverage, createdAt: Date.now() });
+      return sections;
     };
+    const work = () => this.ask.work({ kind: 'ask.summary', title: `${title} 요약`, session: `summary/${sourceId}`, places: [{ uri: null, sourceId, snapshotId: null, anchor: null, label: title }], ended: (sections) => ({ summary: '요약했습니다', answer: sections.map(({ title: heading, lines }) => `**${heading}**\n\n${lines.map(({ text }) => `- ${text}`).join('\n')}`).join('\n\n') }) }, write, asking.signal);
     try {
       await (this.telemetry ? this.telemetry.measure('features.reader.summarize', work) : work());
     } finally {

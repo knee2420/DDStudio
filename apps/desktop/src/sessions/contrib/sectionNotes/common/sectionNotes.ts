@@ -1,10 +1,11 @@
 import type { Anchor, CommentMaterial, Uri } from 'contracts';
-import type { NoteEdit, NoteSource, NotesLook, SectionNote } from 'section-notes';
+import type { NoteEdit, NoteSource, NotesLook } from 'section-notes';
 import type { IObservable } from '../../../../base/common/observable';
 import type { IDocumentView } from '../../../../editor/common/documentView';
 import { defineCommand } from '../../../../platform/commands/common/commands';
 import { ContextKey } from '../../../../platform/contextkey/common/contextkey';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
+import type { SectionNote } from './noteRecords';
 
 export const NOTES_SIDE = 'notes';
 /** 고른 글에 이미 메모가 있다 */
@@ -42,7 +43,7 @@ export interface ISectionNotesService {
   /** 새 창의 메모면 저장한다 */
   keep(noteId: string): Promise<SectionNote>;
   /** 치는 동안에도 바로 보이고, 멈추면 저장된다 */
-  edit(noteId: string, change: NoteEdit): void;
+  edit(noteId: string, change: NoteEdit<Anchor>): void;
   resolve(noteId: string, isResolved: boolean): Promise<void>;
   remove(noteId: string): Promise<void>;
 
@@ -53,7 +54,7 @@ export interface ISectionNotesService {
 
   /** 이 문서의 서재에 있는 것 */
   libraryOf(uri: Uri): readonly CommentMaterial[];
-  sourcesOf(note: SectionNote): readonly NoteSource[];
+  sourcesOf(note: SectionNote): readonly NoteSource<Anchor>[];
   /** 체크한 자료와 지침으로 짓는다. Markdown은 회색 제안으로, 아웃라인은 그 불릿의 아래 불릿으로 */
   generate(noteId: string): Promise<void>;
   /** 아웃라인에 쓸 글을 짓는 중인 메모 */

@@ -37,6 +37,33 @@ describe('로그인 상태', () => {
     expect(again.getState()).toEqual({ status: 'signed_out', reason: 'none' });
     expect(box.saved).toBeNull();
   });
+  it('이름과 이메일을 고치면 바로 보이고, 다시 켜도 남고, 번호와 토큰은 그대로다', async () => {
+    const { session, open, clock } = start();
+    await expect(session.updateProfile({ name: '가' })).rejects.toMatchObject({ code: 'expired' });
+    await session.signIn();
+    const token = await session.getAccessToken();
+    await session.updateProfile({ name: '새 이름', email: null });
+    const changed = { ...PEOPLE.개인, name: '새 이름', email: null };
+    expect(session.getState()).toMatchObject({ status: 'signed_in', identity: changed });
+    expect(await session.getAccessToken()).toBe(token);
+    const again = open();
+    await again.restore();
+    expect(again.getState()).toMatchObject({ identity: changed });
+
+    // 토큰을 새로 받는 도중에 고쳐도 둘 다 남는다
+    clock.now += 60 * MINUTE;
+    const [fresh] = await Promise.all([session.getAccessToken(), session.updateProfile({ name: '또 새 이름' })]);
+    expect(fresh).not.toBe(token);
+    expect(await session.getAccessToken()).toBe(fresh);
+    expect(session.getState()).toMatchObject({ identity: { name: '또 새 이름', email: null } });
+  });
+  it('고치는 길이 없는 방식이면 그렇다고 한다', async () => {
+    const { local, store } = start();
+    const session = createAuthSession({ provider: { id: 'local', signIn: local.signIn, refresh: local.refresh }, store });
+    await session.signIn();
+    expect(session.canUpdateProfile).toBe(false);
+    await expect(session.updateProfile({ name: '가' })).rejects.toMatchObject({ code: 'failed' });
+  });
   it('상태에는 토큰이 없다', async () => {
     const { session } = start();
     await session.signIn();

@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { createId } from '../../../../base/common/ids';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
+import { newCitationExtra } from '../common/citations';
 
-export const newCitations = createCitations({ createId: () => createId('cite'), now: Date.now });
+export const newCitations = createCitations<Citation>({ createId: () => createId('cite'), now: Date.now, extra: newCitationExtra });
 const KINDS: Readonly<Record<Citation['kind'], string>> = { article: '논문', book: '단행본', report: '보고서', web: '웹', document: '문서' };
 export const kindTitle = (kind: Citation['kind']): string => KINDS[kind];
 export const authorsText = ({ authors }: Pick<Citation, 'authors'>): string => authors.map(({ family, given }) => (/[가-힣]/.test(family) ? family + given : given ? `${family}, ${given}` : family)).join('; ');

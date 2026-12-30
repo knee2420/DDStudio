@@ -139,6 +139,8 @@
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
+  /* Dockview 내부 z-index(.dv-sash: 99 등)가 앱 모달/팝오버 위로 새어 나오지 않게 격리한다 */
+  isolation: isolate;
 }
 
 .dd-ws-bottom {

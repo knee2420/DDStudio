@@ -9,6 +9,9 @@ export interface BrowserOptions {
   pointedAttribute?: string;
 }
 
+/** 크기를 다시 재느라 한 번 미뤘다는 브라우저의 알림이다. 잘못된 것이 없는데 진짜 오류를 덮는다 */
+const HARMLESS = /^ResizeObserver loop/;
+
 /**
  * 화면의 반응을 지켜본다. 화면을 붙잡은 일, 누른 뒤 반응까지의 시간, 받는 곳이 없는 오류를 남긴다.
  * 돌려준 함수로 그친다
@@ -27,7 +30,7 @@ export function observeBrowser(telemetry: Pick<Telemetry, 'metric' | 'log' | 'fl
   onINP(vital, { reportAllChanges: true });
   const stopStalls = observeStalls(telemetry, longTaskMs, pointedAttribute);
 
-  window.addEventListener('error', (event) => telemetry.log.error('받는 곳이 없는 오류', event.error ?? event.message), { signal });
+  window.addEventListener('error', (event) => HARMLESS.test(event.message) || telemetry.log.error('받는 곳이 없는 오류', event.error ?? event.message), { signal });
   window.addEventListener('unhandledrejection', (event) => telemetry.log.error('받는 곳이 없는 실패', event.reason), { signal });
   // 창이 숨으면 곧 닫힐 수 있다
   document.addEventListener('visibilitychange', () => document.hidden && void telemetry.flush(), { signal });

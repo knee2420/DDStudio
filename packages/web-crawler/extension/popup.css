@@ -1,0 +1,12 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; width: 290px; background: #fff; color: #18181b; }
+main { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+h1 { margin: 0; font-size: 15px; }
+.badge { margin: 0; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #f4f4f5; color: #3f3f46; }
+.badge[data-on="true"] { background: #dcfce7; color: #166534; }
+form { display: flex; flex-direction: column; gap: 8px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #52525b; }
+input { padding: 7px 9px; border: 1px solid #d4d4d8; border-radius: 6px; font-size: 13px; }
+button { padding: 8px 10px; border: 0; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
+button.danger { background: #dc2626; }
+.hint { margin: 0; font-size: 12px; color: #71717a; min-height: 16px; }

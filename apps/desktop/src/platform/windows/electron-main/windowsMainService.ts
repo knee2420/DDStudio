@@ -1,6 +1,6 @@
 import { app, BrowserWindow, shell } from 'electron';
 import { Disposable } from '../../../base/common/lifecycle';
-import type { IEnvironmentService } from '../../environment/common/environment';
+import { DEVELOPMENT_PARAM, type IEnvironmentService } from '../../environment/common/environment';
 import type { IpcMainService } from '../../ipc/electron-main/ipcMainService';
 import type { LifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService';
 import type { ILogService } from '../../log/common/log';
@@ -65,9 +65,15 @@ export class WindowsMainService extends Disposable {
     webContents.on('will-navigate', (event) => event.preventDefault());
     guardWebviews(webContents, this.canShowWeb);
     webContents.on('render-process-gone', (_, details) => {
-      this.log.error(`화면이 멈췄습니다: ${details.reason}`);
+      this.log.error(`화면이 멈췄습니다: ${details.reason} (${details.exitCode})`);
+      this.telemetry.log.error('화면이 갑자기 끝났습니다', undefined, { reason: details.reason, exit_code: details.exitCode });
       if (details.reason !== 'clean-exit') window.reload();
     });
+    webContents.on('unresponsive', () => {
+      this.log.warn('화면이 답하지 않습니다');
+      this.telemetry.log.error('화면이 답하지 않습니다');
+    });
+    webContents.on('responsive', () => this.log.info('화면이 다시 답합니다'));
     if (!app.isPackaged) webContents.on('before-input-event', (_, { type, key }) => type === 'keyDown' && key === 'F12' && webContents.toggleDevTools());
 
     const connection = this.ipc.addWindow(webContents);
@@ -80,11 +86,11 @@ export class WindowsMainService extends Disposable {
     window.loadURL(this.pageUrl()).catch((error: unknown) => this.log.error('화면을 열지 못했습니다', error));
   }
 
-  /** 화면은 켜지기 전부터 재야 하므로, 잴지와 앱 켜기의 이음표를 주소로 넘긴다 */
+  /** 화면이 켜지기 전부터 알아야 하는 것을 주소로 넘긴다. 개발 중인지, 잴지와 앱 켜기의 이음표 */
   private pageUrl(): string {
-    if (!this.telemetry.enabled) return this.options.url;
     const url = new URL(this.options.url);
-    url.searchParams.set(TELEMETRY_PARAM, this.telemetry.flows.get(APP_FLOW)?.carrier()['traceparent'] ?? '');
+    if (this.environment.isDevelopment) url.searchParams.set(DEVELOPMENT_PARAM, '1');
+    if (this.telemetry.enabled) url.searchParams.set(TELEMETRY_PARAM, this.telemetry.flows.get(APP_FLOW)?.carrier()['traceparent'] ?? '');
     return url.href;
   }
 }

@@ -26,12 +26,14 @@ export interface ToolCall {
   readonly scope: ToolScope;
   /** 하는 중의 모습을 고친다. 끝난 뒤의 모습은 `say.done`이 정한다 */
   report(progress: ToolProgress): void;
+  /** 뒤에서 도는 일을 오래 기다릴 때. 그동안 다른 에이전트가 일한다 */
+  rest<T>(doing: string, work: () => Promise<T>): Promise<T>;
   /** 끝났을 때의 상태. 일부만 됐으면 `partial`. 정하지 않으면 `done` */
   finishAs(status: Extract<ActivityStatus, 'partial' | 'skipped' | 'blocked'>, reason?: string): void;
   /** 사람에게 묻고 기다린다 */
   ask(ask: Omit<Ask, 'askId' | 'taskId'>, subject?: string): Promise<Answer>;
   /** 허락받지 않은 것이면 묻는다. 안 된다고 하면 `denied` */
-  requireGrant(subject: string, question: { text: string; why: string }): Promise<void>;
+  requireGrant(subject: string, question: { text: string; why: string; /** 「늘 허락」을 둘지. 볼 때마다 내용이 다르면 두지 않는다. 기본은 둔다 */ canAlways?: boolean }): Promise<void>;
 }
 
 type Say<Args extends unknown[]> = string | ((...args: Args) => string);

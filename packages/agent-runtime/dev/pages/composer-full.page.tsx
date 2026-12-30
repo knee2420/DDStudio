@@ -44,6 +44,7 @@ import {
   streamAcpPrompt,
   type AcpPermissionView,
 } from '../acpClient';
+import { QUICK_ACTIONS } from '../prompts';
 
 const PROVIDERS: readonly ComposerEngineProvider[] = [
   {
@@ -649,6 +650,7 @@ function FullComposerPlayground({ log }: { log: (message: string) => void }) {
           <div className="ar-head">
             <strong>{editorMode === 'markdown' ? 'docs/runtime-spec.md' : 'docs/roadmap.outline'}</strong>
             <InlineSelectionBar
+              quickActions={QUICK_ACTIONS}
               count={editorMode === 'markdown' ? 1 : selectedOutlineIds.length}
               countLabel={editorMode === 'markdown' ? '섹션 1개' : `불릿 ${selectedOutlineIds.length}개`}
               plainText={

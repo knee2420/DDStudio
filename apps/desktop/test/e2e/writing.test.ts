@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { callHost, launchApp, until, type RunningApp } from './app';
+import { askedWorks, callHost, launchApp, until, type RunningApp } from './app';
 
 // 이어 쓰기 제안과 고른 글 고치기. 흉내 모델은 문서에 적힌 `!답 …`을 그대로 답한다
 let app: RunningApp;
@@ -97,8 +97,12 @@ it('저절로 제안은 설정에서 켠 뒤에만, 쓰다 멈추면 나온다',
   await app.page.getByRole('switch', { name: '멈추면 이어 쓸 글 제안' }).click();
   await open('글');
   await endOf('시장은');
+  // 저절로 짓는 것은 시킨 일이 아니므로 「작업」에 오르지 않는다
+  const before = await askedWorks(app.page, '이어 쓰기');
+  expect(before.length).toBeGreaterThan(0);
   await app.page.keyboard.type(' 더');
   await until(async () => expect(await ghost().innerText()).toContain('그래서 비용을'));
+  expect(await askedWorks(app.page, '이어 쓰기')).toEqual(before);
   await app.page.keyboard.press('Escape');
 });
 

@@ -8,8 +8,12 @@ import { registerSingleton } from '../../../../platform/instantiation/common/ext
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
+import { IDatabase } from '../../../../platform/storage/common/storage';
+import { RecordStore } from '../../../../platform/storage/node/recordStore';
+import { serveRecords } from '../../../../platform/storage/node/serveRecords';
+import { IWorkspaceHostService } from '../../../../platform/workspaces/common/workspaces';
 import { requireSource } from '../../sources/common/sourceAccess';
-import { RecordMarkAnswer, ShowMarks } from '../common/screenMarks';
+import { RecordMarkAnswer, ScreenMarkJob, ScreenMarkRecords, ShowMarks } from '../common/screenMarks';
 
 const IScreenMarkHost = createServiceIdentifier<ScreenMarkHost>('screenMarkHost');
 /** 일마다 지금 보이는 표시와, 아직 에이전트가 못 받은 답 */
@@ -54,10 +58,19 @@ class ScreenMarkHost extends Disposable {
 }
 registerSingleton(IScreenMarkHost, ScreenMarkHost, [IWindowChannel, ITaskHostService]);
 
-class ScreenMarksStart {
-  constructor(..._services: unknown[]) {}
+class ScreenMarksStart extends Disposable {
+  constructor(
+    _marks: ScreenMarkHost,
+    channel: IWindowChannel,
+    database: IDatabase,
+    workspaces: IWorkspaceHostService,
+  ) {
+    super();
+    const store = new RecordStore(database.records.screen_marks, ScreenMarkJob, workspaces, ({ jobId }) => ({ id: jobId, keys: {} }));
+    this.register(serveRecords(channel, ScreenMarkRecords, store, { idOf: ({ jobId }) => jobId, require: () => undefined, written: (record) => record }));
+  }
 }
-hostContributions.register('screenMarks', ScreenMarksStart, [IScreenMarkHost]);
+hostContributions.register('screenMarks', ScreenMarksStart, [IScreenMarkHost, IWindowChannel, IDatabase, IWorkspaceHostService]);
 
 registerAgentTool({
   id: 'document.mark',

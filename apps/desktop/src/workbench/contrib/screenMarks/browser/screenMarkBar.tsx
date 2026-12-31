@@ -5,20 +5,23 @@ import { useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
-import { AnswerScreenMark, GoToMark, IScreenMarksService } from '../common/screenMarks';
+import { AnswerScreenMark, GoToMark, IScreenMarksService, SetScreenMarkJobStatus } from '../common/screenMarks';
 
 const groupOf = (mark: ScreenMark) => mark.group ?? mark.label;
 
-/** 에이전트가 이 문서에 짚은 것. 묶음마다의 수와, 고른 표시의 자세한 것 */
+/** 에이전트가 이 문서에 짚은 것. 묶음마다의 수, 고른 표시의 자세한 것, 작업별 끄기·이력으로 보내기 */
 export function ScreenMarkBar({ uri, sourceId }: { uri: Uri | null; sourceId: SourceId | null }) {
   const service = useService(IScreenMarksService);
   const commands = useService(ICommandService);
   const marks = useObservable(service.of(uri, sourceId));
+  const jobs = useObservable(service.jobs);
   const excluded = useObservable(service.excluded);
   const active = useObservable(service.active);
   if (marks.length === 0) return null;
   const groups = Map.groupBy(marks, groupOf);
   const picked = marks.find((mark) => mark.markId === active);
+  const jobIds = [...new Set(marks.map((mark) => mark.taskId))];
+  const ownJobs = jobIds.map((id) => jobs.find((job) => job.jobId === id)).filter((job) => job !== undefined);
   return (
     <div className="app-screen-marks" role="toolbar" aria-label="에이전트가 짚은 곳">
       {[...groups].map(([name, own]) => {
@@ -33,6 +36,15 @@ export function ScreenMarkBar({ uri, sourceId }: { uri: Uri | null; sourceId: So
           </span>
         );
       })}
+      <span className="app-screen-job-actions">
+        {ownJobs.map((job) => (
+          <span key={job.jobId} className="app-screen-job-pair">
+            {ownJobs.length > 1 && <small>{job.label}</small>}
+            <Button size="xs" variant="ghost" title="표시 끄기 (나중에 다시 켤 수 있습니다)" onClick={() => commands.run(SetScreenMarkJobStatus, { jobId: job.jobId, status: 'off' })}>끄기</Button>
+            <Button size="xs" variant="ghost" title="이 표시 작업을 이력으로 보냅니다" onClick={() => commands.run(SetScreenMarkJobStatus, { jobId: job.jobId, status: 'done' })}>이력으로</Button>
+          </span>
+        ))}
+      </span>
       {picked && <PickedMark key={picked.markId} mark={picked} excluded={excluded.has(picked.markId)} />}
     </div>
   );

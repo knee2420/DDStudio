@@ -68,4 +68,6 @@ export const MIGRATIONS: StoreMigrations = {
   v009_session_meta: sessionMetaTables,
   /** 시킨 일마다 사람이 승인하고 되돌린 것 */
   v010_job_outcomes: recordTables({ job_outcomes: [] }),
+  /** 작업마다 화면 위에 짚은 표시와 on/off/done 상태 */
+  v011_screen_marks: recordTables({ screen_marks: [] }),
 };

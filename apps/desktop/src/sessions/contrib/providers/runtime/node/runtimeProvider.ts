@@ -34,11 +34,11 @@ for (const pack of packs.packs()) {
   }
 }
 
-function resolveTriggeredSkills(prompt: string, commands: readonly CommandInfo[]): readonly { ref: string; text: string }[] {
+function resolveActiveSkills(commands: readonly CommandInfo[]): readonly { ref: string; text: string }[] {
   const available = new Set(commands.map(({ id }) => id));
   return skillRegistry
-    .resolve([], prompt)
-    .filter((skill) => !skill.recommendedTools || skill.recommendedTools.every((tool) => available.has(tool)))
+    .list()
+    .filter((skill) => skill.recommendedTools && skill.recommendedTools.every((tool) => available.has(tool)))
     .map((skill) => ({ ref: skillRefs.get(skill.id) ?? skill.id, text: formatSkillAsPrompt(skill) }));
 }
 
@@ -144,7 +144,7 @@ class RuntimeTask {
     this.guard.start();
     try {
       const commands = await task.commands();
-      const parts = describeInstruction(packs.sections('main', 'desktop'), task.request, await this.readRules(commands), resolveTriggeredSkills(task.request.prompt, commands));
+      const parts = describeInstruction(packs.sections('main', 'desktop'), task.request, await this.readRules(commands), resolveActiveSkills(commands));
       const tools = this.bind(commands, undefined, signal);
       let prompt = buildPrompt(task.request, task.request.resume ? await this.readProgress() : null);
       let history = await this.recall();

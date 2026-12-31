@@ -117,8 +117,11 @@ class ConversationStore extends Disposable {
         await this.require(conversationId);
         const jobIds = [...new Set((await this.messagesOf(conversationId)).flatMap(({ taskId }) => taskId ?? []))];
         await conversations.deleteSession(conversationId);
-        // 시킨 일의 결과는 세션과 함께 지운다
-        if (jobIds.length > 0) await database.records.job_outcomes.remove({ ids: jobIds });
+        // 시킨 일의 결과와 화면 표시는 세션과 함께 지운다
+        if (jobIds.length > 0) {
+          await database.records.job_outcomes.remove({ ids: jobIds });
+          await database.records.screen_marks.remove({ ids: jobIds });
+        }
       }),
     );
   }

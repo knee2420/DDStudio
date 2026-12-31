@@ -14,6 +14,7 @@ import './contrib/sectionNotes/browser/sectionNotes.contribution';
 import './contrib/sendTo/browser/sendTo.contribution';
 import './contrib/replyRating/browser/replyRating.contribution';
 import './contrib/jobOutcomes/browser/jobOutcomes.contribution';
+import './contrib/screenMarks/browser/screenMarkFooter';
 import './contrib/reader/browser/reader.contribution';
 import './contrib/proofing/browser/proofing.contribution';
 import './contrib/contextSources/browser/library.contribution';

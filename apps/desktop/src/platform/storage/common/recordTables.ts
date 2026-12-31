@@ -28,4 +28,5 @@ export const RECORD_TABLES = {
   background_results: ['job_id'],
   web_grants: ['site'],
   job_outcomes: [],
+  screen_marks: [],
 } as const;

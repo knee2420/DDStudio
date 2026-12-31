@@ -10,10 +10,23 @@
   font-size: var(--dd-ui-size-sm);
 }
 .app-screen-group,
-.app-screen-picked {
+.app-screen-picked,
+.app-screen-job-actions,
+.app-screen-job-pair {
   display: inline-flex;
   align-items: center;
   gap: var(--dd-space-1);
+}
+.app-screen-job-actions {
+  margin-inline-start: auto;
+  gap: var(--dd-space-2);
+}
+.app-screen-job-pair > small,
+.app-screen-status {
+  color: var(--dd-muted);
+}
+.app-screen-status[data-status='on'] {
+  color: var(--dd-info);
 }
 .app-screen-picked {
   flex-basis: 100%;

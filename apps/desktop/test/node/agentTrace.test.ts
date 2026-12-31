@@ -115,11 +115,11 @@ describe('에이전트가 맞게 도는지 원문으로 점검한다', () => {
     expect(verdicts(damage(await record(GOOD(), { execute: (name) => ({ from: name }), additions: steer() })))[id]).toBe('bad');
   });
 
-  it('질문 트리거가 맞고 필요한 도구가 있으면 pinpoint-reading 스킬이 프롬프트에 합쳐진다', async () => {
+  it('필요한 도구가 있으면 키워드 트리거 없이도 pinpoint-reading 스킬이 프롬프트에 항상 들어간다', async () => {
     const entries = await record(
-      [{ calls: [['document_find', { uri: '글.md' }]] }, { calls: [['document_mark', { marks: [] }]] }, { text: '여기에 있습니다.' }],
+      [{ calls: [['document_find', { uri: '글.md' }]] }, { calls: [['document_mark', { marks: [] }]] }, { text: '핵심은 5가지입니다.' }],
       {
-        prompt: '인증 규칙이 어디 있는지 찾아서 표시해 줘',
+        prompt: '이 회의에서 핵심 내용은 몇 개나 나오나',
         extraCommands: [command('files.find', 'read'), command('document.mark', 'read')],
       },
     );
@@ -128,13 +128,10 @@ describe('에이전트가 맞게 도는지 원문으로 점검한다', () => {
     expect(main!.start.parts.some(({ source, name, text }) => source === 'pack' && name === 'blocknote-markdown:skills/pinpoint_reading/SKILL.md' && text.includes('# SKILL: pinpoint-reading'))).toBe(true);
   });
 
-  it('질문이 편집 지시일 때는 pinpoint-reading 스킬을 붙이지 않는다', async () => {
+  it('document.mark 도구가 없으면 pinpoint-reading 스킬을 붙이지 않는다', async () => {
     const entries = await record(
       [{ calls: [['document_read', { uri: '글.md' }]] }, { text: '확인했습니다.' }],
-      {
-        prompt: '문단을 더 간결하게 다듬어 줘',
-        extraCommands: [command('files.find', 'read'), command('document.mark', 'read')],
-      },
+      { prompt: '이 회의에서 핵심 내용은 몇 개나 나오나' },
     );
     const [main] = readTurns(entries);
     expect(main!.start.parts.some(({ name }) => name.includes('pinpoint_reading'))).toBe(false);

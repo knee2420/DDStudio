@@ -1,0 +1,21 @@
+.app-reply-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-reply-marks[data-status='on'] .app-reply-marks-jump {
+  color: var(--dd-info);
+}
+.app-reply-marks-jump {
+  padding: 0 var(--dd-space-1);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.app-reply-marks-jump:hover {
+  text-decoration: underline;
+}

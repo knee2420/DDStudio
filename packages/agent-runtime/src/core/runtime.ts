@@ -30,6 +30,8 @@ export interface RunRequest {
   history?: readonly HistoryTurn[];
   /** 실행 단위 모델 오버라이드 (Hot-switch) */
   model?: string;
+  /** 추론 강도 오버라이드 */
+  reasoningEffort?: string;
   /** 프로파일·컨텍스트가 조립한 시스템 지시문 */
   instruction?: string;
   /** 실행 단위 동적 도구 목록 (주지 않으면 런타임 기본 tools 사용) */
@@ -194,6 +196,7 @@ export function createAgentRuntime({
             tools: bound,
             signal,
             model: request.model,
+            reasoningEffort: request.reasoningEffort,
             instruction: request.instruction,
             maxModelCalls: request.maxModelCalls,
             contextPack: request.contextPack,

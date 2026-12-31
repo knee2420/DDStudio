@@ -22,7 +22,11 @@ const openChat = async () => {
   const tab = app.page.getByRole('tab', { name: /AI 채팅/ });
   await ((await tab.count()) > 0 ? tab.click() : app.page.getByRole('button', { name: 'AI 채팅' }).click());
 };
-const openSettings = async () => (await openChat(), chat().getByRole('button', { name: /에이전트 연결/ }).click());
+const openSettings = async () => {
+  await openChat();
+  await chat().getByRole('button', { name: /에이전트 연결/ }).click();
+  await app.page.getByRole('menuitem', { name: /에이전트 설정/ }).click();
+};
 const send = async (text: string) => {
   await openChat();
   await chat().locator('textarea.agent-input').fill(text);
@@ -151,16 +155,30 @@ it('다시 켜도 고른 것과 키가 남아 있다', async () => {
   await replies().last().getByText('다시 켜도 됩니다').waitFor();
 });
 
-it('ACP: 깔아 둔 프로그램에 맡기면 앱의 도구로 읽고, 가진 도구는 사람에게 묻는다', async () => {
+it('ACP: 후보 리스트를 고르고, 연동한 프로그램에 맡기면 앱의 도구로 읽고 가진 도구는 사람에게 묻는다', async () => {
   await openSettings();
   const mine = card('내 구독 (ACP)');
+  await mine.getByRole('button', { name: /Claude Code \(ACP\)/ }).click();
+  await until(async () => expect(await mine.getByLabel('실행할 명령').inputValue()).toBe('claude-agent-acp'));
   await mine.getByLabel('실행할 명령').fill(`node "${resolve(import.meta.dirname, 'fakeAcpAgent.mjs')}"`);
   await mine.getByLabel('실행할 명령').press('Enter');
-  await mine.getByRole('button', { name: '이어지는지 확인하기' }).click();
+  await mine.getByRole('button', { name: '연동하기' }).click();
   await mine.getByText(/가짜 구독 1\.2/).waitFor();
   await mine.getByText('60% 남음').waitFor();
   await mine.getByRole('button', { name: '이것으로 쓰기' }).click();
   await mine.getByRole('button', { name: '쓰는 중' }).waitFor();
+  // 채팅 입력창 아래 모델·추론 강도·사용량·권한 팝오버를 확인한다 (연동한 에이전트 이름으로 표시)
+  await chat().getByRole('button', { name: /에이전트 연결:.*Medium/ }).click();
+  await app.page.getByRole('menuitem', { name: /가짜 구독 1\.2/ }).hover();
+  await app.page.getByRole('menuitem', { name: 'High' }).click();
+  await chat().getByRole('button', { name: /에이전트 연결:.*High/ }).waitFor();
+  await chat().getByRole('button', { name: /에이전트 연결:.*High/ }).click();
+  await app.page.getByRole('menuitem', { name: /사용량 보기/ }).hover();
+  await app.page.getByText('60% 남음').waitFor();
+  await app.page.keyboard.press('Escape');
+  await chat().getByRole('button', { name: /고칠 권한/ }).click();
+  await app.page.getByRole('menuitem', { name: /승인받고 고치기.*기본 설정/ }).waitFor();
+  await app.page.keyboard.press('Escape');
   await send('문서를 읽어 줘');
   const question = chat().getByRole('alertdialog');
   await question.getByText(/터미널/).waitFor();
@@ -191,7 +209,7 @@ it('ACP: 남은 양을 따로 둔 명령으로만 주는 프로그램은 그 명
   await mine.getByLabel('실행할 명령').fill(`"${join(folder, 'agy.cmd')}" acp --no-quota`);
   await mine.getByLabel('실행할 명령').press('Enter');
   await mine.getByText('확인 전').waitFor();
-  await mine.getByRole('button', { name: '이어지는지 확인하기' }).click();
+  await mine.getByRole('button', { name: '연동하기' }).click();
   await mine.getByText('Gemini Models · 주간').waitFor();
   await mine.getByText('75% 남음').waitFor();
   await mine.getByText('96% 남음').waitFor();

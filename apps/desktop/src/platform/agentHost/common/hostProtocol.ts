@@ -43,3 +43,5 @@ export type ConnectSteps = z.infer<typeof ConnectSteps>;
 export const ReportConnect = defineNotice('host.reportConnect', { taskId: TaskId, steps: ConnectSteps });
 /** workbench 본체가 agent 본체에게. 이어지는지만 본다 */
 export const InspectBackend = defineRequest('agentHost.inspectBackend', { launch: BackendLaunch }, { report: BackendReport });
+export const SignInAgentBackend = defineRequest('agentHost.signInBackend', { launch: BackendLaunch, methodId: z.string() }, { report: BackendReport });
+export const SignOutAgentBackend = defineRequest('agentHost.signOutBackend', { launch: BackendLaunch }, { report: BackendReport });

@@ -91,11 +91,10 @@ describe('범위', () => {
     expect([scope.canRead('보고/a.md'), scope.canRead('밖/a.md'), scope.canRead('밖/b.md'), scope.canRead('보고서.md')]).toEqual([true, true, false, false]);
     expect(() => scope.requireRead('보고/../밖/b.md')).toThrow('밖');
   });
-  it('쓰임이 고칠 수 있는지를 정한다', () => {
+  it('읽기 전용이나 보조가 아니면 범위 안의 문서는 붙인 쓰임과 무관하게 고칠 수 있다', () => {
     const scope = new ToolScope(request({ context: [item('보고/확인.md', 'verify'), item('보고/본보기.md', 'reference')] }), [], false);
-    expect(() => scope.requireEdit('보고/확인.md', { onlyAdds: false })).toThrow('본문은');
-    scope.requireEdit('보고/확인.md', { onlyAdds: true });
-    expect(() => scope.requireEdit('보고/본보기.md', { onlyAdds: false })).toThrow('참고');
+    scope.requireEdit('보고/확인.md', { onlyAdds: false });
+    scope.requireEdit('보고/본보기.md', { onlyAdds: false });
     scope.requireEdit('보고/새것.md', { onlyAdds: false });
     expect(() => new ToolScope(request({}), [], true).requireEdit('보고/a.md', { onlyAdds: true })).toThrow('보조');
     expect(() => new ToolScope(request({ permission: 'read_only' }), [], false).requireEdit('보고/a.md', { onlyAdds: true })).toThrow('읽기만');

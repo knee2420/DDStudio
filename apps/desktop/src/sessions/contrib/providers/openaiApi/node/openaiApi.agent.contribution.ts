@@ -7,6 +7,12 @@ import { createRuntimeAgentProvider } from '../../runtime/node/runtimeProvider';
 import { readRateMeters } from '../common/rateMeters';
 
 const Models = z.object({ data: z.array(z.object({ id: z.string() })) });
+const OPENAI_EFFORTS = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' },
+  { id: 'xhigh', label: 'XHigh' },
+];
 
 /** 키가 그대로 새지 않게, 이 컴퓨터 밖으로는 잠긴 길(https)로만 보낸다 */
 function checkAddress(address: string, hasSecret: boolean): string {
@@ -33,7 +39,7 @@ registerAgentProvider(
       let headers: Record<string, string> = {};
       const { data } = await readJson(`${checkAddress(fields['baseUrl']!, secret !== null)}/models`, Models, { signal, headers: secret === null ? {} : { authorization: `Bearer ${secret}` }, onHeaders: (given) => (headers = Object.fromEntries(given)) });
       const meters = readRateMeters(headers);
-      return { name: `모델 ${data.length}개`, models: data.map(({ id }) => ({ id, label: id })), meters: meters.length > 0 ? meters : null };
+      return { name: `모델 ${data.length}개`, models: data.map(({ id }) => ({ id, label: id, efforts: OPENAI_EFFORTS })), meters: meters.length > 0 ? meters : null };
     },
   }),
 );

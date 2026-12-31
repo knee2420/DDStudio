@@ -10,6 +10,10 @@ onlyBuiltDependencies:
 ignoredBuiltDependencies:
   - better-sqlite3
 
+# Claude 실행 파일(약 315MB)은 프로젝트마다 받지 않고 전역에 깐 하나를 함께 쓴다. 자리는 환경 변수 CLAUDE_CODE_EXECUTABLE로 알린다.
+ignoredOptionalDependencies:
+  - "@anthropic-ai/claude-agent-sdk-win32-x64"
+
 # 여러 벌이 깔리면 시험 도구의 타입이 서로 맞지 않는다. 딸려 오는 것까지 한 버전으로 맞춘다
 overrides:
   "@opentelemetry/api": 1.10.0

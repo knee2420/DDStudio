@@ -62,10 +62,12 @@ export interface RuntimeAgentProviderOptions {
   id: string;
   open(context: OpenContext): RuntimeProvider;
   inspect(launch: BackendLaunch, signal: AbortSignal): Promise<BackendReport>;
+  signIn?(launch: BackendLaunch, methodId: string, signal: AbortSignal): Promise<BackendReport>;
+  signOut?(launch: BackendLaunch, signal: AbortSignal): Promise<BackendReport>;
 }
 
 /** agent-runtime의 provider를 앱의 에이전트로 잇는다. 모델마다 다른 것은 `open`과 `inspect`뿐이다 */
-export function createRuntimeAgentProvider({ id, open, inspect }: RuntimeAgentProviderOptions): AgentProvider {
+export function createRuntimeAgentProvider({ id, open, inspect, signIn, signOut }: RuntimeAgentProviderOptions): AgentProvider {
   return {
     id,
     run: (task) => new RuntimeTask(task, open).run(),
@@ -100,6 +102,26 @@ export function createRuntimeAgentProvider({ id, open, inspect }: RuntimeAgentPr
         throw new AppError(code, hideSecret(message, launch.secret), { hint });
       }
     },
+    ...(signIn && {
+      async signIn(launch, methodId, signal) {
+        try {
+          return await signIn(launch, methodId, signal);
+        } catch (error) {
+          const { code, message, hint } = AppError.from(error);
+          throw new AppError(code, hideSecret(message, launch.secret), { hint });
+        }
+      },
+    }),
+    ...(signOut && {
+      async signOut(launch, signal) {
+        try {
+          return await signOut(launch, signal);
+        } catch (error) {
+          const { code, message, hint } = AppError.from(error);
+          throw new AppError(code, hideSecret(message, launch.secret), { hint });
+        }
+      },
+    }),
   };
 }
 
@@ -176,14 +198,14 @@ class RuntimeTask {
   /** 모델에게 한 번 맡겨 답을 받는다. 도구는 그 안에서 몇 번이든 부른다 */
   private async turn({ agentId, recipe, parts, prompt, history, tools, signal }: AgentTurn): Promise<string> {
     const { task } = this;
-    const { backend: { model, price, secret } } = task;
+    const { backend: { model, effort, price, secret } } = task;
     const isMain = agentId === undefined;
     const place = { agentId: agentId ?? MAIN_AGENT, turn: ++this.sessions };
     this.turns.set(place.agentId, place.turn);
     const { trace } = task;
     trace?.({ kind: 'turn', ...place, recipe, parts: [...parts], history: history.map(({ role, text }) => ({ role, text })), prompt, tools: tools.map(({ name, description, effect }) => ({ name, description, effect: effect ?? 'write' })) });
     const run = this.runtime.run({
-      providerId: this.providerId, sessionId: `${task.request.taskId}/${place.turn}`, prompt, history, instruction: joinInstruction(parts), tools, model: model ?? undefined, maxModelCalls: MAX_MODEL_CALLS,
+      providerId: this.providerId, sessionId: `${task.request.taskId}/${place.turn}`, prompt, history, instruction: joinInstruction(parts), tools, model: model ?? undefined, reasoningEffort: effort ?? undefined, maxModelCalls: MAX_MODEL_CALLS,
       ...(trace && { onExchange: (exchange) => trace({ kind: 'exchange', ...place, ...exchange }) }),
     });
     const cancel = () => run.cancel();

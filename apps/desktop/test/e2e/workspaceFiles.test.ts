@@ -174,6 +174,7 @@ it('보조는 파일을 바꾸지 못한다', async () => {
 it('에이전트 설정 화면에서 전역 권한 정책과 허용된 웹사이트 주소를 관리한다', async () => {
   await app.page.getByRole('tab', { name: /AI 채팅/ }).click();
   await chat().getByRole('button', { name: /에이전트 연결/ }).click();
+  await app.page.getByRole('menuitem', { name: /에이전트 설정/ }).click();
   const perms = app.page.getByRole('region', { name: '권한 및 웹 허용' });
   await perms.waitFor();
   await perms.getByText('저장된 도구 항상 허용이 없습니다.').waitFor();

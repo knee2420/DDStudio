@@ -13,7 +13,7 @@ import { IWindowChannel } from '../../ipc/common/channels';
 import { ISecretStorage } from '../../secrets/common/secrets';
 import { IDatabase } from '../../storage/common/storage';
 import {
-  BackendCheck, BackendModel, MODEL_LABEL as MODEL, BackendsChanged, ConfigureBackend, DayUsage, GetBackends, IAgentBackendHostService, RefreshQuota, SelectBackend, SetBackendSecret, BackendInfo,
+  BackendAccountState, BackendCheck, BackendEffort, BackendModel, MODEL_LABEL as MODEL, BackendsChanged, ConfigureBackend, DayUsage, GetBackends, IAgentBackendHostService, RefreshQuota, SelectBackend, SetBackendSecret, BackendInfo,
   type BackendId, type BackendLaunch, type BackendReport, type BackendsState, type BackendUse,
 } from '../common/agentBackends';
 import { getAgentBackend, getAgentBackends, type BackendDefinition } from '../common/backendRegistry';
@@ -29,8 +29,12 @@ const secretName = (id: BackendId) => `agentBackend.${id}`;
 const SavedBackend = z.object({
   fields: z.record(z.string(), z.string()).default({}),
   model: z.string().nullable().default(null),
+  effort: z.string().nullable().default(null),
   /** 서버가 알려 준 모델 */
   models: z.array(BackendModel).default([]),
+  /** 서버가 알려 준 추론 강도 */
+  efforts: z.array(BackendEffort).default([]),
+  account: BackendAccountState.nullable().default(null),
   check: BackendCheck.nullable().default(null),
   quota: BackendInfo.shape.quota.default(null),
   context: BackendInfo.shape.context.default(null),
@@ -71,11 +75,11 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
       }),
     );
     this.register(
-      channel.handle(ConfigureBackend, async ({ id, fields, model }) => {
+      channel.handle(ConfigureBackend, async ({ id, fields, model, effort }) => {
         const known = this.define(id).fields.map((field) => field.id);
         if (Object.keys(fields).some((field) => !known.includes(field))) throw new AppError('invalid', '이 연결에 없는 칸입니다');
         // 바꾸기 전에 확인한 것은 이제 맞지 않다
-        return { state: await this.changeOne(id, (saved) => ({ ...saved, fields: { ...saved.fields, ...fields }, model: model === undefined ? saved.model : model, ...(Object.keys(fields).length > 0 && { check: null, quota: null, models: [] }) })) };
+        return { state: await this.changeOne(id, (saved) => ({ ...saved, fields: { ...saved.fields, ...fields }, model: model === undefined ? saved.model : model, effort: effort === undefined ? saved.effort : effort, ...(Object.keys(fields).length > 0 && { check: null, quota: null, models: [], efforts: [], account: null }) })) };
       }),
     );
     this.register(
@@ -128,10 +132,12 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
     const missing = purpose === 'check' ? all.filter((label) => label !== MODEL) : all;
     if (missing.length > 0) throw new AppError('needs_login', `${definition.title}에 아직 넣지 않은 것이 있습니다: ${missing.join(', ')}`, { hint: '에이전트 설정에서 넣어 주세요' });
     const model = modelOf(definition, saved);
+    const { effort } = effortState(definition, saved, model);
     return {
       backendId: id,
       provider: definition.provider,
       model,
+      effort,
       fields: fieldsOf(definition, saved),
       secret: definition.secret ? await this.secrets.get(secretName(id)) : null,
       price: definition.models.find((each) => each.id === model)?.price ?? null,
@@ -162,12 +168,15 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
     const at = Date.now();
     // 따로 읽는 길이 있으면, 이번에 오지 않았다고 알려 주지 않는 것으로 적지 않는다
     const canRead = this.define(id).readQuota !== undefined;
+    const needsLogin = result.ok && result.report.account?.state === 'needs_login';
     const state = await this.changeOne(id, (saved) =>
       result.ok
-        ? { ...saved, check: { ok: true, message: result.report.name ?? '이어졌습니다', at }, models: result.report.models, quota: result.report.meters === null && canRead ? saved.quota : { meters: result.report.meters ?? [], at } }
+        ? needsLogin
+          ? { ...saved, check: { ok: false, message: '계정 로그인이 필요합니다', at }, account: result.report.account ?? null, models: [], efforts: [], quota: null }
+          : { ...saved, check: { ok: true, message: result.report.name ?? '이어졌습니다', at }, account: result.report.account ?? saved.account ?? null, models: result.report.models, efforts: result.report.efforts ?? [], effort: saved.effort ?? result.report.effort ?? null, quota: result.report.meters === null && canRead ? saved.quota : { meters: result.report.meters ?? [], at } }
         : { ...saved, check: { ok: false, message: result.message, at } },
     );
-    if (result.ok) this.readQuota(id);
+    if (result.ok && !needsLogin) this.readQuota(id);
     return state;
   }
 
@@ -253,9 +262,12 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
       ...(secret?.required && !secret.isSet ? [secret.label] : []),
       ...(definition.needsModel && model === null ? [MODEL] : []),
     ];
-    const listed = saved.models.length > 0 ? saved.models : definition.models.map((each) => ({ id: each.id, label: each.label }));
+    const listed = listedModelsOf(definition, saved);
+    const { efforts, effort } = effortState(definition, saved, model);
     return {
-      id, title, kind, detail, secret, model, missing,
+      id, title, kind, detail, secret, model, efforts, effort, missing,
+      presets: [...(definition.presets?.() ?? [])],
+      account: saved.account,
       fields: definition.fields.map((field) => ({ id: field.id, label: field.label, placeholder: field.placeholder, required: field.required, value: values[field.id] ?? '' })),
       // 고른 것이 목록에서 사라져도 무엇을 골랐는지는 보인다
       models: model === null || listed.some((each) => each.id === model) ? listed : [{ id: model, label: model }, ...listed],
@@ -266,5 +278,14 @@ class AgentBackendHostService extends Disposable implements IAgentBackendHostSer
 
 const fieldsOf = (definition: BackendDefinition, saved: SavedBackend): Record<string, string> => Object.fromEntries(definition.fields.map((field) => [field.id, (saved.fields[field.id] ?? field.initial ?? '').trim()]));
 const modelOf = (definition: BackendDefinition, saved: SavedBackend): string | null => saved.model ?? (definition.needsModel ? (definition.models[0]?.id ?? null) : null);
+const listedModelsOf = (definition: BackendDefinition, saved: SavedBackend): BackendModel[] =>
+  saved.models.length > 0 ? saved.models : definition.models.map(({ id, label, efforts }) => ({ id, label, ...(efforts && { efforts }) }));
+function effortState(definition: BackendDefinition, saved: SavedBackend, model: string | null): { efforts: BackendEffort[]; effort: string | null } {
+  const listed = listedModelsOf(definition, saved);
+  const modelEfforts = model !== null ? listed.find((each) => each.id === model)?.efforts : undefined;
+  const efforts = modelEfforts && modelEfforts.length > 0 ? modelEfforts : saved.efforts;
+  const effort = saved.effort !== null && (efforts.length === 0 || efforts.some((each) => each.id === saved.effort)) ? saved.effort : null;
+  return { efforts, effort };
+}
 
 registerSingleton(IAgentBackendHostService, AgentBackendHostService, [IWindowChannel, IDatabase, ISecretStorage, IEnvironmentService, ITaskHostService, IEntitlementHostService]);

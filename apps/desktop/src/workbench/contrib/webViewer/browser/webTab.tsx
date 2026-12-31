@@ -27,6 +27,24 @@ export function WebTab({ tabId, params }: { tabId: string; params: Readonly<Reco
 
 const describeProblem = (problem: string) => `페이지를 열지 못했습니다. ${problem}`;
 
+function safeUrl(view: WebviewTag, ready: boolean, fallback: string): string {
+  if (!ready) return fallback;
+  try {
+    return view.getURL() || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeTitle(view: WebviewTag, ready: boolean, url: string): string {
+  if (!ready) return hostOf(url);
+  try {
+    return view.getTitle() || hostOf(url);
+  } catch {
+    return hostOf(url);
+  }
+}
+
 function Web({ tabId, first }: { tabId: string; first: string }) {
   const layout = useService(ILayoutService);
   const channel = useService(IWorkbenchChannel);
@@ -35,25 +53,33 @@ function Web({ tabId, first }: { tabId: string; first: string }) {
   const web = useRef<WebviewTag>(null);
   // src를 다시 주면 처음부터 읽으므로, 다른 곳으로는 loadURL로 간다
   const [start, setStart] = useState(first);
-  const [state, setState] = useState({ url: first, canBack: false, canForward: false, loading: first !== '', problem: '' });
+  const [state, setState] = useState({ url: first, title: first ? hostOf(first) : '', canBack: false, canForward: false, loading: first !== '', problem: '' });
   const [typed, setTyped] = useState(first);
 
   useEffect(() => {
     const view = web.current;
     if (!view) return;
     // 열지 못했으면 페이지는 비어 있고 사람은 이 안내를 본다. 읽는 쪽도 같은 것을 받는다
+    let ready = false;
+    let shownUrl = first;
     let shownProblem = '';
     const change = (next: Partial<typeof state>) => {
+      if (next.url !== undefined) shownUrl = next.url;
       shownProblem = next.problem ?? shownProblem;
       setState((now) => ({ ...now, ...next }));
     };
     const moved = () => {
-      const url = view.getURL();
-      change({ url, canBack: view.canGoBack(), canForward: view.canGoForward(), problem: '' });
+      const url = safeUrl(view, ready, shownUrl);
+      const title = safeTitle(view, ready, url);
+      change({ url, title, canBack: ready && view.canGoBack(), canForward: ready && view.canGoForward(), problem: '' });
       setTyped(url);
-      layout.updateTab(tabId, { title: view.getTitle() || hostOf(url), params: { url } });
+      layout.updateTab(tabId, { title, params: { url } });
     };
     const events: [string, (event: Event) => void][] = [
+      ['dom-ready', () => {
+        ready = true;
+        moved();
+      }],
       ['did-start-loading', () => change({ loading: true })],
       ['did-stop-loading', () => change({ loading: false })],
       ['did-navigate', moved],
@@ -63,12 +89,19 @@ function Web({ tabId, first }: { tabId: string; first: string }) {
       ['did-fail-load', (event) => { const { errorCode, errorDescription, isMainFrame } = event as unknown as { errorCode: number; errorDescription: string; isMainFrame: boolean }; if (isMainFrame && errorCode !== -3) change({ loading: false, problem: errorDescription }); }],
     ];
     events.forEach(([name, run]) => view.addEventListener(name, run));
-    const reading = webTabs.attach(tabId, { isShown: () => view.checkVisibility(), look: () => ({ url: view.getURL(), title: view.getTitle() || hostOf(view.getURL()) }), read: async () => (shownProblem === '' ? readPage(view) : { html: '<title></title>', text: describeProblem(shownProblem) }) });
+    const reading = webTabs.attach(tabId, {
+      isShown: () => view.checkVisibility(),
+      look: () => {
+        const currentUrl = safeUrl(view, ready, shownUrl);
+        return { url: currentUrl, title: safeTitle(view, ready, currentUrl) };
+      },
+      read: async () => (shownProblem === '' ? readPage(view) : { html: '<title></title>', text: describeProblem(shownProblem) }),
+    });
     return () => {
       reading.dispose();
       events.forEach(([name, run]) => view.removeEventListener(name, run));
     };
-  }, [layout, webTabs, tabId, start !== '']);
+  }, [layout, webTabs, tabId, first, start !== '']);
 
   const go = () => {
     const url = toWebUrl(typed);
@@ -76,7 +109,7 @@ function Web({ tabId, first }: { tabId: string; first: string }) {
     if (web.current) void web.current.loadURL(url).catch(() => undefined);
     else setStart(url);
   };
-  const { url, canBack, canForward, loading, problem } = state;
+  const { url, title, canBack, canForward, loading, problem } = state;
   return (
     <div className="app-web">
       <header>
@@ -86,7 +119,7 @@ function Web({ tabId, first }: { tabId: string; first: string }) {
         <form onSubmit={(event) => { event.preventDefault(); go(); }}>
           <Input aria-label="주소" placeholder="https://..." spellCheck={false} value={typed} onChange={(event) => setTyped(event.target.value)} />
         </form>
-        {url !== '' && getWebActions().map(({ id, component: Action }) => <Action key={id} page={{ url, title: web.current?.getTitle() || hostOf(url), read: () => readPage(web.current!), pick: () => pickRegion(web.current!), cancelPick: () => web.current && cancelPick(web.current) }} />)}
+        {url !== '' && getWebActions().map(({ id, component: Action }) => <Action key={id} page={{ url, title: title || hostOf(url), read: () => readPage(web.current!), pick: () => pickRegion(web.current!), cancelPick: () => web.current && cancelPick(web.current) }} />)}
         <Button size="icon" variant="ghost" aria-label="브라우저에서 열기" title="브라우저에서 열기" disabled={url === ''} onClick={() => channel.call(OpenLinkExternally, { url }).catch((error: unknown) => notifications.error(error))}><Icon name="external" size={14} /></Button>
       </header>
       {problem !== '' && <p className="app-notice" role="alert">{describeProblem(problem)}</p>}

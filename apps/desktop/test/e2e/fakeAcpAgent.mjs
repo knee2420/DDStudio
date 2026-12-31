@@ -29,9 +29,24 @@ async function callTool(method, params) {
   return (await response.json()).result;
 }
 
+let effort = 'medium';
 const answers = {
   initialize: () => ({ protocolVersion: 1, agentInfo: { name: '가짜 구독', version: '1.2' }, agentCapabilities: { ...(givesQuota && { quota: {} }), mcpCapabilities: { http: true } } }),
-  'session/new': ({ mcpServers }) => ((toolServer = mcpServers[0] ?? null), { sessionId: 's' }),
+  'session/new': ({ mcpServers }) => ((toolServer = mcpServers[0] ?? null), {
+    sessionId: 's',
+    configOptions: [{
+      id: 'thought_level',
+      name: '추론 강도',
+      category: 'thought_level',
+      type: 'select',
+      currentValue: effort,
+      options: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }],
+    }],
+  }),
+  'session/set_config_option': ({ configId, value }) => {
+    if (configId === 'thought_level' && typeof value === 'string') effort = value;
+    return { configOptions: [] };
+  },
   'quota/status': () => ({ pools: [{ poolId: 'plan', label: '구독', meters: [{ meterId: '5h', label: '5시간', usedPercent: 40 }] }] }),
   async 'session/prompt'() {
     const { tools } = await callTool('tools/list', {});

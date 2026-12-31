@@ -142,8 +142,15 @@ describe('에이전트의 파일 도구', () => {
     expect(parseOutline((await provider.readFile('리서치/개요.outline')).content).success).toBe(true);
     expect(asked.map(({ text }) => text)).toEqual(['리서치', '리서치/기획.md\n제목 「기획」', '리서치/개요.outline\n제목 「개요」']);
     expect(() => scope.requireEdit('리서치/기획.md', { onlyAdds: false })).not.toThrow();
-    expect(() => scope.requireEdit('제삼.md', { onlyAdds: false })).toThrow('고칠 곳으로 고른 문서가 아닙니다');
+    expect(() => scope.requireEdit('제삼.md', { onlyAdds: false })).not.toThrow();
     await expect(run('createDocument', { uri: '리서치/기획.md' })).rejects.toMatchObject({ code: 'conflict' });
+  });
+
+  it('폴더를 붙인 상태에서 그 하위에 새 문서를 만들고 바로 편집할 수 있다', async () => {
+    const { run, scope } = await start({ 'contribs/기존.outline': '' }, { permission: 'ask', execution: 'auto', approval: 'review', attached: { contribs: 'material' } });
+    await run('createDocument', { uri: 'contribs/highlight.outline', title: '하이라이트' });
+    expect(() => scope.requireEdit('contribs/highlight.outline', { onlyAdds: false })).not.toThrow();
+    expect(() => scope.requireEdit('contribs/기존.outline', { onlyAdds: false })).not.toThrow();
   });
 
   it.each(['../밖', 'C:/밖', '.git/hooks', '.GIT/x', 'git~1/hooks', '글/.숨은'])('작업 폴더 밖과 숨은 폴더는 어느 도구로도 건드리지 못한다: %s', async (path) => {
@@ -174,14 +181,10 @@ describe('에이전트의 파일 도구', () => {
     expect(await provider.exists('새폴더/a.md')).toBe(true);
   });
 
-  it('참고로 붙였거나, 고르지 않았거나, 링크만 고칠 문서라도 맡기지 않은 것이면 매번 묻는다. 뺀 문서는 안 된다', async () => {
-    const reference = await start({ '참고.md': '' }, { attached: { '참고.md': 'reference' } });
-    await reference.run('move', { moves: [{ from: '참고.md', to: '참고2.md' }] });
-    expect(reference.asked).toMatchObject([{ text: '참고.md → 참고2.md', everyTime: true }]);
-
-    const unchosen = await start({ '고칠.md': '', '제삼.md': '' }, { attached: { '고칠.md': 'edit' }, linked: ['제삼.md'] });
-    await unchosen.run('move', { moves: [{ from: '고칠.md', to: '고칠2.md' }] });
-    expect(unchosen.asked).toMatchObject([{ text: '고칠.md → 고칠2.md\n링크도 고치는 문서 1개: 제삼.md', everyTime: true }]);
+  it('링크만 고칠 문서가 범위 밖이면 매번 묻는다. 뺀 문서는 안 된다', async () => {
+    const outsideLinked = await start({ '글/고칠.md': '', '밖.md': '' }, { within: ['글'], linked: ['밖.md'] });
+    await outsideLinked.run('move', { moves: [{ from: '글/고칠.md', to: '글/고칠2.md' }] });
+    expect(outsideLinked.asked).toMatchObject([{ text: '글/고칠.md → 글/고칠2.md\n링크도 고치는 문서 1개: 밖.md', everyTime: true }]);
 
     const excluded = await start({ '글/뺀.md': '' }, { excluded: ['글/뺀.md'] });
     await expect(excluded.run('move', { moves: [{ from: '글', to: '글2' }] })).rejects.toThrow('사람이 뺀 문서');
@@ -344,18 +347,9 @@ describe('승인 대기', () => {
     expect(await reject(app)).toEqual({ left: 0, failed: [] });
   });
 
-  it('맡기지 않은 파일은 휴지통 확인을 꺼도 묻는다. 둘 다 끄면 묻지 않는다', async () => {
-    const attached = { '참고.md': 'reference' } as const;
+  it('휴지통 확인을 끄면 바로 처리되고, 켜져 있으면 승인 대기 또는 확인을 거친다', async () => {
     const settings = { 'agent.confirmTrash': false };
-    for (const execution of ['auto', 'ask'] as const) {
-      const app = await start({ '참고.md': '' }, { ...waiting, execution, attached, settings });
-      await app.run('trash', { uris: ['참고.md'] });
-      expect(app.asked).toMatchObject([{ text: '참고.md', everyTime: true }]);
-    }
-    const direct = await start({ '참고.md': '' }, { attached, settings });
-    await direct.run('trash', { uris: ['참고.md'] });
-    expect(direct.asked).toHaveLength(1);
-    const quiet = await start({ '참고.md': '' }, { attached, settings: { ...settings, 'agent.confirmOutsideScope': false } });
+    const quiet = await start({ '참고.md': '' }, { settings });
     await quiet.run('trash', { uris: ['참고.md'] });
     expect(quiet.asked).toEqual([]);
   });

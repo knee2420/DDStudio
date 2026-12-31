@@ -41,8 +41,38 @@ export type DayUsage = z.infer<typeof DayUsage>;
 
 /** `missing`에 모델이 없다고 적을 때의 이름 */
 export const MODEL_LABEL = '모델';
-export const BackendModel = z.object({ id: z.string(), label: z.string() });
+export const BackendEffort = z.object({ id: z.string(), label: z.string() });
+export type BackendEffort = z.infer<typeof BackendEffort>;
+export const BackendModel = z.object({
+  id: z.string(),
+  label: z.string(),
+  efforts: z.array(BackendEffort).optional(),
+});
 export type BackendModel = z.infer<typeof BackendModel>;
+export const BackendPreset = z.object({
+  id: z.string(),
+  title: z.string(),
+  command: z.string(),
+  description: z.string(),
+  installed: z.boolean(),
+  installHint: z.string().optional(),
+});
+export type BackendPreset = z.infer<typeof BackendPreset>;
+export const BackendAuthMethod = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  kind: z.enum(['agent', 'terminal']),
+});
+export type BackendAuthMethod = z.infer<typeof BackendAuthMethod>;
+export const BackendAccountState = z.object({
+  state: z.enum(['ready', 'needs_login', 'unknown']),
+  accountLabel: z.string().nullable(),
+  accountEmail: z.string().nullable(),
+  methods: z.array(BackendAuthMethod).default([]),
+  canSignOut: z.boolean().default(false),
+});
+export type BackendAccountState = z.infer<typeof BackendAccountState>;
 
 /** 「확인하기」의 결과 */
 export const BackendCheck = z.object({
@@ -64,6 +94,10 @@ export const BackendInfo = z.object({
   secret: z.object({ label: z.string(), required: z.boolean(), isSet: z.boolean() }).nullable(),
   models: z.array(BackendModel),
   model: z.string().nullable(),
+  efforts: z.array(BackendEffort).default([]),
+  effort: z.string().nullable().default(null),
+  presets: z.array(BackendPreset).default([]),
+  account: BackendAccountState.nullable().default(null),
   /** 비어 있는 것의 이름. 모두 채웠으면 빈 배열이고, 그래야 고를 수 있다 */
   missing: z.array(z.string()),
   check: BackendCheck.nullable(),
@@ -91,11 +125,13 @@ const State = { state: BackendsState };
 export const GetBackends = defineRequest('workbench.agentBackends.get', {}, State);
 /** 도는 일은 시작할 때의 것으로 끝낸다. 다음 일부터 바뀐다 */
 export const SelectBackend = defineRequest('workbench.agentBackends.select', { id: BackendId.nullable() }, State);
-export const ConfigureBackend = defineRequest('workbench.agentBackends.configure', { id: BackendId, fields: z.record(z.string(), z.string()).default({}), model: z.string().nullable().optional() }, State);
+export const ConfigureBackend = defineRequest('workbench.agentBackends.configure', { id: BackendId, fields: z.record(z.string(), z.string()).default({}), model: z.string().nullable().optional(), effort: z.string().nullable().optional() }, State);
 /** 키는 화면에서 본체로만 간다. null이면 지운다 */
 export const SetBackendSecret = defineRequest('workbench.agentBackends.setSecret', { id: BackendId, value: z.string().trim().min(1).nullable() }, State);
 /** 정말 이어지는지 본다. 일은 시키지 않는다 */
 export const CheckBackend = defineRequest('workbench.agentBackends.check', { id: BackendId }, State);
+export const SignInBackend = defineRequest('workbench.agentBackends.signIn', { id: BackendId, methodId: z.string() }, State);
+export const SignOutBackend = defineRequest('workbench.agentBackends.signOut', { id: BackendId }, State);
 /** 남은 양을 새로 읽게 한다. 기다리지 않는다. 읽는 것과 읽은 것은 `BackendsChanged`로 온다 */
 export const RefreshQuota = defineRequest('workbench.agentBackends.refreshQuota', { id: BackendId }, {});
 export const BackendsChanged = defineNotice('workbench.agentBackends.changed', State);
@@ -106,6 +142,7 @@ export const BackendLaunch = z.object({
   /** agent 본체에 등록한 이름 */
   provider: z.string(),
   model: z.string().nullable(),
+  effort: z.string().nullable().optional(),
   fields: z.record(z.string(), z.string()),
   secret: z.string().nullable(),
   /** 백만 토큰의 값(달러). 모르면 null */
@@ -119,6 +156,9 @@ export type BackendLaunch = z.infer<typeof BackendLaunch>;
 export const BackendReport = z.object({
   name: z.string().nullable().default(null),
   models: z.array(BackendModel).default([]),
+  efforts: z.array(BackendEffort).optional(),
+  effort: z.string().nullable().optional(),
+  account: BackendAccountState.nullable().optional(),
   /** null이면 이 서버는 알려 주지 않는다 */
   meters: z.array(BackendMeter).nullable().default(null),
 });

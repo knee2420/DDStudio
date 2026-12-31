@@ -6,14 +6,6 @@ import { isInside } from '../../../../base/common/path';
 // 에이전트가 볼 것. 대화 내내 걸어 두는 것은 출처(탭, 리소스, 웹)가 내놓고, 이번 메시지만의 것은 입력칸의 조각이다.
 // 무엇을 해도 되는지(권한, 한도)는 볼 것이 아니므로 여기에 두지 않는다
 
-export const ROLES: Readonly<Record<ContextItem['role'], { label: string; detail: string }>> = {
-  edit: { label: '고칠 곳', detail: '여기만 고칩니다' },
-  verify: { label: '확인할 글', detail: '본문은 두고 각주와 제안만 답니다' },
-  reference: { label: '본보기', detail: '모양과 짜임을 따라 합니다' },
-  material: { label: '재료', detail: '읽기만 합니다' },
-  rule: { label: '지킬 규칙', detail: '일하는 내내 지킵니다' },
-};
-
 export type NewContextItem = Pick<ContextItem, 'kind' | 'target'> & Partial<Pick<ContextItem, 'role' | 'preview' | 'use' | 'blocks' | 'find'>>;
 export function createContextItem({ kind, target, role = kind === 'folder' || kind === 'source' ? 'material' : 'edit', preview = target.label, use = role === 'material' ? 'first' : null, blocks = null, find = null }: NewContextItem): ContextItem {
   return { id: createId('context'), kind, role, target, preview: preview.replaceAll(/\s+/g, ' ').trim().slice(0, 80), use, stats: null, blocks, find };
@@ -83,6 +75,33 @@ export function toRequestContext(sent: SentContext, chips: readonly ContextItem[
     openPages: isOnlyChips || sent.web === 'off' ? [] : sent.openPages,
     scope: { uris: [...new Set(uris)], onlyListed: isOnlyChips || sent.onlyPicked, sourceIds: context.flatMap(({ target }) => target.sourceId ?? []), web: sent.web },
   };
+}
+
+/**
+ * 보내 둔 웹 탭을 지금 열린 탭에 다시 잇는다. 탭을 새로 열면 번호가 바뀌어, 옛 번호로는 읽을 수 없다.
+ * 같은 탭이 없으면 같은 주소의 탭으로 잇고, 그것도 없으면 닫힌 것으로 뺀다
+ */
+export function relinkPages(pages: readonly OpenPage[], open: readonly OpenPage[]): { pages: OpenPage[]; closed: OpenPage[] } {
+  const left = new Map(open.map((page) => [page.tabId, page]));
+  const take = (page: OpenPage | undefined): OpenPage | null => {
+    if (page) left.delete(page.tabId);
+    return page ?? null;
+  };
+  // 번호가 그대로인 것부터 짝지어야, 주소가 같은 다른 탭에 빼앗기지 않는다
+  const same = pages.map(({ tabId }) => take(left.get(tabId)));
+  const linked = pages.map((page, index) => {
+    if (same[index]) return same[index];
+    const alike = [...left.values()].filter(({ address }) => address === page.address);
+    return take(alike.find(({ title }) => title === page.title) ?? alike.find(({ shown }) => shown) ?? alike[0]);
+  });
+  return { pages: linked.filter((page) => page !== null), closed: pages.filter((_, index) => linked[index] === null) };
+}
+
+/** 고른 범위가 같은지. 탭의 번호와 제목, 지금 보는 문서는 고른 것이 아니라 따지지 않는다 */
+export function isSameScope(a: SentContext, b: SentContext): boolean {
+  const scopeOf = ({ items, onlyPicked, openDocuments, openPages, web }: SentContext) =>
+    JSON.stringify([items.map(({ role, use, target: { uri, sourceId, anchor } }) => JSON.stringify([role, use, uri, sourceId, anchor])).sort(), onlyPicked, [...openDocuments].sort(), openPages.map(({ address }) => address).sort(), web]);
+  return scopeOf(a) === scopeOf(b);
 }
 
 /** 출처마다 고른 값. 모양은 출처가 안다 */

@@ -1,5 +1,5 @@
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
-import type { BackendInfo, BackendMeter, BackendModel } from './agentBackends';
+import type { BackendInfo, BackendMeter, BackendModel, BackendPreset } from './agentBackends';
 
 export interface BackendField {
   id: string;
@@ -23,6 +23,8 @@ export interface BackendDefinition {
   readonly secret: { readonly label: string; readonly required: boolean } | null;
   /** 확인하기 전에 보일 모델 */
   readonly models: readonly (BackendModel & { readonly price?: { readonly input: number; readonly output: number } })[];
+  /** 선택 가능한 실행 후보 목록 (예: ACP 어댑터들) */
+  readonly presets?: () => readonly BackendPreset[];
   /** 모델을 골라야 돌 수 있는지. 아니면 저쪽이 고른다 */
   readonly needsModel: boolean;
   /** 일을 시키지 않고 남은 양만 읽는다. 알려 주지 않으면 null, 읽지 못하면 던진다. 일하는 도중에 알려 주는 연결에는 없어도 된다 */

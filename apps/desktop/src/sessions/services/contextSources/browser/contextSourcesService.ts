@@ -1,4 +1,4 @@
-import type { ContextItem, Uri } from 'contracts';
+import type { ContextItem, OpenPage, Uri } from 'contracts';
 import { z } from 'zod';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { ObservableValue } from '../../../../base/common/observable';
@@ -8,7 +8,7 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILayoutService } from '../../../../workbench/browser/layout';
 import { IFileService } from '../../../../workbench/services/files/common/fileService';
 import { getContextSources, IContextSourcesService, type ContextSource } from '../../../browser/contextSources';
-import { combineContributions, type ContextValues, type SentContext } from '../common/contextSources';
+import { combineContributions, relinkPages, type ContextValues, type SentContext } from '../common/contextSources';
 
 const VIEW_STATE = 'contextSources';
 const KEEP_CONVERSATIONS = 100;
@@ -56,11 +56,18 @@ class ContextSourcesService extends Disposable implements IContextSourcesService
   take(): SentContext {
     const values = this.values.get();
     if (this.conversationId !== null && !this.saved().conversations[this.conversationId]) this.save(this.keep(values));
+    return this.peek();
+  }
+  peek(): SentContext {
     const sources = getContextSources();
     return combineContributions(
       sources.map((source) => source.resolve(this.services, this.valueOf(source))),
       sources.filter((source) => !this.isInitial(source)).map((source) => source.summarize(this.services, this.valueOf(source))),
     );
+  }
+
+  relinkPages(pages: readonly OpenPage[]): { pages: OpenPage[]; closed: OpenPage[] } {
+    return relinkPages(pages, getContextSources().flatMap((source) => source.openPages?.(this.services) ?? []));
   }
 
   private read<T>(source: ContextSource<T>, values: ContextValues): T {

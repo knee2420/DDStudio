@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { launchApp, openTrace, type RunningApp } from './app';
 
 // Google의 도구를 앱에 묶어도 도는지 본다. 서버는 가짜고 통신은 진짜다
-interface Sent { contents: { role: string; parts: { text?: string; functionResponse?: unknown }[] }[]; tools: { functionDeclarations: { name: string }[] }[]; generationConfig?: { thinkingConfig?: { includeThoughts?: boolean } } }
+interface Sent { contents: { role: string; parts: { text?: string; functionResponse?: unknown }[] }[]; tools: { functionDeclarations: { name: string }[] }[]; generationConfig?: { thinkingConfig?: { includeThoughts?: boolean; thinkingLevel?: string } } }
 const sent: Sent[] = [];
 const server = createServer((request, response) => {
   void (async () => {
@@ -30,6 +30,7 @@ it('Gemini: 키를 넣고 고르면 문서를 읽고 답한다', async () => {
   await page.getByRole('button', { name: 'AI 채팅' }).click();
   const chat = page.locator('.app-chat');
   await chat.getByRole('button', { name: /에이전트 연결/ }).click();
+  await page.getByRole('menuitem', { name: /에이전트 설정/ }).click();
   const card = page.getByRole('region', { name: 'Google Gemini' });
   await card.getByLabel('API 키').fill('test-key');
   await card.getByRole('button', { name: '키 저장' }).click();
@@ -39,6 +40,8 @@ it('Gemini: 키를 넣고 고르면 문서를 읽고 답한다', async () => {
   await card.getByText('제공 안 함').waitFor();
   await card.getByRole('combobox', { name: '모델' }).click();
   await page.getByRole('option', { name: '시험 모델' }).click();
+  await card.getByRole('combobox', { name: '추론 강도' }).click();
+  await page.getByRole('option', { name: 'Low' }).click();
   await card.getByRole('button', { name: '이것으로 쓰기' }).click();
   await card.getByRole('button', { name: '쓰는 중' }).waitFor();
   await chat.locator('textarea.agent-input').fill('무엇이 늘었지?');
@@ -48,6 +51,7 @@ it('Gemini: 키를 넣고 고르면 문서를 읽고 답한다', async () => {
   await reply.getByText(/보고\.md 읽음/).waitFor();
   expect(sent).toHaveLength(2);
   expect(sent[0]!.generationConfig?.thinkingConfig?.includeThoughts).toBe(true);
+  expect(sent[0]!.generationConfig?.thinkingConfig?.thinkingLevel).toBe('LOW');
   expect(sent[0]!.tools[0]!.functionDeclarations.map((tool) => tool.name)).toContain('document.read');
   expect(JSON.stringify(sent[1]!.contents.at(-1))).toContain('고객은 늘었다');
   await card.getByText(/오늘: 모델 2번 · 보낸 200 · 받은 20 토큰/).waitFor();

@@ -45,6 +45,7 @@ it('한 번 웹 페이지를 조사한 뒤 다음 턴에서 폴더·문서(.md/.
   const box = page.locator('.app-chat');
   await page.getByRole('button', { name: 'AI 채팅' }).click();
   await box.getByRole('button', { name: /에이전트 연결/ }).click();
+  await page.getByRole('menuitem', { name: /에이전트 설정/ }).click();
   const server = page.getByRole('region', { name: '다른 모델 서버', exact: true });
   await server.getByLabel('주소').fill(model.url);
   await server.getByLabel('주소').press('Enter');

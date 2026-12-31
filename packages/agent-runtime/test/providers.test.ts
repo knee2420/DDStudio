@@ -10,7 +10,7 @@ import { createScriptedApi, type ScriptedApiRequest } from '../dev/scriptedApi';
 import { ScriptedLlm } from '../dev/scriptedLlm';
 import { createAgentRuntime, defineTool, withImages, type AgentEvent } from '../src/index';
 import { createAcpProvider, inspectAcpAgent } from '../src/providers/acp/index';
-import { launchAcpProcess, readUsageByCommand, serveTools, splitCommand } from '../src/node';
+import { discoverAcpCandidates, launchAcpProcess, readUsageByCommand, serveTools, splitCommand } from '../src/node';
 import { createDirectApiProvider } from '../src/providers/direct-api/index';
 import { createGoogleAdkProvider } from '../src/providers/google-adk/index';
 import { createScriptedProvider } from '../src/providers/scripted/index';
@@ -183,7 +183,7 @@ describe('acp', () => {
   const agent = () =>
     createAcpAgentApp()
       .onRequest('initialize', () => ({ protocolVersion: PROTOCOL_VERSION, agentInfo: { name: 'fake', version: '1' }, agentCapabilities: { quota: {} } as never }))
-      .onRequest('session/new', () => ({ sessionId: 's', configOptions: [{ id: 'model', name: '모델', category: 'model', type: 'select', currentValue: 'a', options: [{ value: 'a', name: 'A' }, { value: 'b', name: 'B' }] }] }) as never)
+      .onRequest('session/new', () => ({ sessionId: 's', configOptions: [{ id: 'model', name: '모델', category: 'model', type: 'select', currentValue: 'a', options: [{ value: 'a', name: 'A' }, { value: 'b', name: 'B' }] }, { id: 'thought_level', name: '추론 강도', category: 'thought_level', type: 'select', currentValue: 'medium', options: [{ value: 'low', name: 'Low' }, { value: 'medium', name: 'Medium' }, { value: 'high', name: 'High' }] }] }) as never)
       .onRequest('quota/status', z.any(), () => quota)
       .onRequest('session/prompt', async ({ params, client }) => {
         prompts.push(params.prompt.map((part) => (part.type === 'text' ? part.text : '')).join(''));
@@ -194,8 +194,27 @@ describe('acp', () => {
 
   it('이름과 모델과 남은 양을 본다', async () => {
     let closed = 0;
-    expect(await inspectAcpAgent({ connect: () => ({ stream: agent(), close: () => void closed++ }) })).toEqual({ name: 'fake', version: '1', models: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], quota: quota.pools });
+    expect(await inspectAcpAgent({ connect: () => ({ stream: agent(), close: () => void closed++ }) })).toEqual({
+      name: 'fake',
+      version: '1',
+      models: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }],
+      efforts: [{ id: 'low', label: 'Low' }, { id: 'medium', label: 'Medium' }, { id: 'high', label: 'High' }],
+      effort: 'medium',
+      quota: quota.pools,
+    });
     expect(closed).toBe(1);
+    expect(discoverAcpCandidates().map(({ id }) => id)).toEqual(expect.arrayContaining(['claude-agent-acp', 'antigravity', 'codex-acp', 'gemini-cli']));
+    const legacy = createAcpAgentApp()
+      .onRequest('initialize', () => ({ protocolVersion: PROTOCOL_VERSION, agentInfo: { name: 'claude-acp', version: '2.0' }, agentCapabilities: {} }))
+      .onRequest('session/new', () => ({ sessionId: 's', models: { currentModelId: 'sonnet', availableModels: [{ modelId: 'sonnet', name: 'Claude Sonnet' }, { modelId: 'opus', name: 'Claude Opus' }] } }) as never);
+    expect(await inspectAcpAgent({ connect: () => legacy })).toEqual({
+      name: 'claude-acp',
+      version: '2.0',
+      models: [{ id: 'sonnet', label: 'Claude Sonnet' }, { id: 'opus', label: 'Claude Opus' }],
+      efforts: [],
+      effort: null,
+      quota: null,
+    });
   });
   it('프로그램과 오간 메시지를 모두 보여 주고, 도구 서버의 암호는 가린다', async () => {
     const toAgent = new TransformStream<AnyMessage, AnyMessage>();

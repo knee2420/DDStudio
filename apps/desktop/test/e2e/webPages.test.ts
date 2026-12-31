@@ -128,6 +128,7 @@ it('본 화면이 작업 줄에 보이고, 모델에게 그림으로 간다', as
     const box = page.locator('.app-chat');
     await page.getByRole('button', { name: 'AI 채팅' }).click();
     await box.getByRole('button', { name: /에이전트 연결/ }).click();
+    await page.getByRole('menuitem', { name: /에이전트 설정/ }).click();
     const server = page.getByRole('region', { name: '다른 모델 서버', exact: true });
     await server.getByLabel('주소').fill(model.url);
     await server.getByLabel('주소').press('Enter');

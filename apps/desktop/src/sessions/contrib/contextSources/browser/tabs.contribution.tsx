@@ -1,4 +1,4 @@
-import type { Uri } from 'contracts';
+import type { OpenPage, Uri } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { combineObservables, type IObservable } from '../../../../base/common/observable';
@@ -8,7 +8,7 @@ import { useService } from '../../../../platform/instantiation/browser/serviceCo
 import type { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import { registerContextSource } from '../../../browser/contextSources';
-import { IWebTabsService, toAddress } from '../../../../workbench/contrib/webViewer/common/webTabs';
+import { IWebTabsService, toAddress, type WebTabInfo } from '../../../../workbench/contrib/webViewer/common/webTabs';
 import { resolvePages, resolveTabScreen, TabsValue, toggleTabSelection } from '../common/tabSelection';
 
 const PRESETS: readonly { mode: Exclude<TabsValue['mode'], 'picked'>; label: string; detail: string }[] = [
@@ -19,6 +19,8 @@ const PRESETS: readonly { mode: Exclude<TabsValue['mode'], 'picked'>; label: str
 
 const openUris = (editors: IEditorService): Uri[] => [...new Set(editors.tabs.get().flatMap(({ uri }) => uri ?? []))];
 const screenOf = (editors: IEditorService, value: TabsValue) => resolveTabScreen(openUris(editors), editors.active.get()?.uri ?? null, value);
+
+const toOpenPage = (webTabs: IWebTabsService, { tabId, title, url }: WebTabInfo): OpenPage => ({ tabId, title, address: toAddress(url), shown: webTabs.isShown(tabId) });
 
 /** 알리는 문서와 웹 탭의 수 */
 const countOf = (accessor: ServicesAccessor, value: TabsValue) => screenOf(accessor.get(IEditorService), value).openDocuments.length + resolvePages(accessor.get(IWebTabsService).tabs.get(), value).length;
@@ -91,7 +93,11 @@ registerContextSource<TabsValue>({
   Panel: TabsPanel,
   resolve(accessor, value) {
     const pages = accessor.get(IWebTabsService);
-    return { screen: { ...screenOf(accessor.get(IEditorService), value), openPages: resolvePages(pages.tabs.get(), value).map(({ tabId, title, url }) => ({ tabId, title, address: toAddress(url), shown: pages.isShown(tabId) })) } };
+    return { screen: { ...screenOf(accessor.get(IEditorService), value), openPages: resolvePages(pages.tabs.get(), value).map((tab) => toOpenPage(pages, tab)) } };
+  },
+  openPages(accessor) {
+    const webTabs = accessor.get(IWebTabsService);
+    return webTabs.tabs.get().map((tab) => toOpenPage(webTabs, tab));
   },
   followFiles: (value, moved) => ({ ...value, uris: value.uris.flatMap((uri) => moved(uri) ?? []) }),
 });

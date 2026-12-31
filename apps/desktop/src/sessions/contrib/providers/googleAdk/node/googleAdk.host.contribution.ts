@@ -1,5 +1,6 @@
 import { DEFAULT_MODEL_CATALOG } from 'agent-runtime';
 import { registerAgentBackend } from '../../../../../platform/agentBackends/common/backendRegistry';
+import { canThink, GOOGLE_THINKING_EFFORTS } from '../common/efforts';
 
 registerAgentBackend({
   id: 'googleAdk',
@@ -11,5 +12,5 @@ registerAgentBackend({
   fields: [],
   secret: { label: 'API 키', required: true },
   needsModel: true,
-  models: DEFAULT_MODEL_CATALOG.filter((model) => model.providerId === 'google-adk').map(({ id, label, inputPricePerMillion, outputPricePerMillion }) => ({ id, label, price: { input: inputPricePerMillion, output: outputPricePerMillion } })),
+  models: DEFAULT_MODEL_CATALOG.filter((model) => model.providerId === 'google-adk').map(({ id, label, inputPricePerMillion, outputPricePerMillion }) => ({ id, label, ...(canThink(id) && { efforts: [...GOOGLE_THINKING_EFFORTS] }), price: { input: inputPricePerMillion, output: outputPricePerMillion } })),
 });

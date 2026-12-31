@@ -75,6 +75,8 @@ export interface ProviderRequest {
   signal: AbortSignal;
   /** 실행 단위 모델 오버라이드 (Hot-switch) */
   model?: string;
+  /** 추론 강도 오버라이드 (예: minimal, low, medium, high, xhigh) */
+  reasoningEffort?: string;
   /** 프로파일·컨텍스트가 조립한 시스템 지시문 */
   instruction?: string;
   /** 단일 실행 모델 호출 횟수 상한 */

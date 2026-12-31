@@ -237,6 +237,42 @@ describe('앱의 일을 agent-runtime으로 돌린다', () => {
     }
   });
 
+  it('고른 추론 강도를 agent-runtime으로 넘긴다', async () => {
+    const abort = new AbortController();
+    const requests: ProviderRequest[] = [];
+    const runtime: RuntimeProvider = {
+      id: 'fake',
+      run: (given) => {
+        requests.push(given);
+        return (async function* () { yield say('네'); })();
+      },
+    };
+    const task: AgentTask = {
+      request: TaskRequest.parse({
+        taskId: 't-effort', conversationId: 'c', prompt: '안녕', context: [], activeDocument: null, openDocuments: [], snapshotIds: [], claimId: null, allowed: [],
+        scope: { uris: [], sourceIds: [], web: 'off' }, permission: 'ask', limits: { minutes: 60, rounds: 5, cost: null }, previousReview: [], resume: false,
+      }),
+      backend: { backendId: 'b', provider: 'fake', model: 'm', effort: 'high', fields: {}, secret: null, price: null, workFolder: '.' },
+      history: [],
+      signal: abort.signal,
+      beginHelper: async () => undefined,
+      signalOf: () => abort.signal,
+      commands: async () => [],
+      execute: async () => ({}),
+      image: async () => '',
+      say: () => undefined,
+      connected: () => undefined,
+      use: () => undefined,
+      trace: null,
+      requestApproval: async () => ({ askId: 'a', choiceIds: [], text: null, skipped: false }),
+      takeAdditions: () => [],
+      takeMarkAnswers: () => [],
+      nextWake: async () => ({ job: null }),
+    };
+    await createRuntimeAgentProvider({ id: 'fake', open: () => runtime, inspect: async () => ({ name: null, models: [], meters: null }) }).run(task);
+    expect(requests[0]!.reasoningEffort).toBe('high');
+  });
+
   it('이어 하기는 남긴 진행을 함께 전한다', async () => {
     const { run, requests } = setup({ request: { resume: true }, execute: () => ({ run: { todos: [{ text: '남은 일' }], decisions: [], jobIds: [] }, changed: [] }), async *script() { yield say('네'); } });
     await run();

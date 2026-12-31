@@ -14,7 +14,7 @@ import { isAuthRequired, open, timerOf, type AcpConnectionOptions } from './conn
 import { readQuota, type AcpQuotaPool } from './quota';
 
 export { inspectAcpAccount, signInAcpAccount, signOutAcpAccount, type AcpAccount, type AcpAccountOptions, type AcpAccountReport, type AcpSignInMethod } from './account';
-export type { AcpConnectionOptions, AcpStep, AcpTarget } from './connection';
+export { isAuthRequired, type AcpConnectionOptions, type AcpStep, type AcpTarget } from './connection';
 export type { AcpQuotaMeter, AcpQuotaPool } from './quota';
 
 export interface AcpPermissionRequest {
@@ -39,6 +39,8 @@ export interface AcpAgentReport {
   name: string | null;
   version: string | null;
   models: { id: string; label: string }[];
+  efforts: { id: string; label: string }[];
+  effort: string | null;
   /** null이면 이 에이전트는 남은 양을 알려 주지 않는다 */
   quota: AcpQuotaPool[] | null;
 }
@@ -51,6 +53,7 @@ interface ConfigOption {
 }
 
 const isModelOption = (option: ConfigOption) => option.category === 'model' || option.id === 'model';
+const isThoughtOption = (option: ConfigOption) => option.category === 'thought_level' || ['thought_level', 'reasoning_effort', 'thinking'].includes(option.id);
 /** 묶음으로 나뉜 것도 한 줄로 편다 */
 function choicesOf({ options }: ConfigOption): { id: string; label: string }[] {
   if (!Array.isArray(options)) return [];
@@ -59,13 +62,38 @@ function choicesOf({ options }: ConfigOption): { id: string; label: string }[] {
   );
 }
 
+interface LegacyModelList {
+  availableModels?: { modelId?: string; id?: string; name?: string; label?: string }[];
+  currentModelId?: string | null;
+}
+function legacyModelsOf(session: object): { models: { id: string; label: string }[]; currentModelId: string | null } {
+  const raw = (session as { models?: LegacyModelList | null }).models;
+  const list = Array.isArray(raw?.availableModels)
+    ? raw.availableModels.flatMap((each) => {
+        const id = each.modelId ?? each.id;
+        return typeof id === 'string' ? [{ id, label: each.name ?? each.label ?? id }] : [];
+      })
+    : [];
+  return { models: list, currentModelId: typeof raw?.currentModelId === 'string' ? raw.currentModelId : null };
+}
+
 /** 일을 맡기지 않고 이어지는지, 무슨 모델이 있는지, 얼마나 남았는지만 본다 */
 export async function inspectAcpAgent(options: AcpConnectionOptions, signal?: AbortSignal): Promise<AcpAgentReport> {
   const { agent, greeting, close } = await open(createAcpClientApp(), options, { signal });
   try {
     const session = await agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: [] });
-    const model = ((session.configOptions ?? []) as ConfigOption[]).find(isModelOption);
-    return { name: greeting.agentInfo?.name ?? null, version: greeting.agentInfo?.version ?? null, models: model ? choicesOf(model) : [], quota: await readQuota(agent, greeting.agentCapabilities) };
+    const configs = (session.configOptions ?? []) as ConfigOption[];
+    const model = configs.find(isModelOption);
+    const thought = configs.find(isThoughtOption);
+    const models = model ? choicesOf(model) : legacyModelsOf(session).models;
+    return {
+      name: greeting.agentInfo?.name ?? null,
+      version: greeting.agentInfo?.version ?? null,
+      models,
+      efforts: thought ? choicesOf(thought) : [],
+      effort: typeof thought?.currentValue === 'string' ? thought.currentValue : null,
+      quota: await readQuota(agent, greeting.agentCapabilities),
+    };
   } finally {
     close();
   }
@@ -88,7 +116,7 @@ function composePrompt(prompt: string, instruction: string | undefined, history:
 export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
   return {
     id: options.id ?? 'acp',
-    async *run({ prompt, instruction, history = [], tools, signal, model, requestInteraction, shouldStop, takeAdditions, onExchange }) {
+    async *run({ prompt, instruction, history = [], tools, signal, model, reasoningEffort, requestInteraction, shouldStop, takeAdditions, onExchange }) {
       const queue: ProviderEvent[] = [];
       let wake: (() => void) | null = null;
       let finished = false;
@@ -162,9 +190,21 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
           const { agent, greeting, close } = await open(app, options, { signal, onExchange });
           try {
             if (served && served.servers.some((server) => 'type' in server && server.type === 'http') && !greeting.agentCapabilities?.mcpCapabilities?.http) throw new Error('이 에이전트는 앱의 도구를 쓰는 방식(HTTP MCP)을 지원하지 않습니다');
-            const { sessionId, configOptions } = await timerOf(options)('session', () => agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: served?.servers ?? [] }));
-            const modelOption = ((configOptions ?? []) as ConfigOption[]).find(isModelOption);
-            if (model && modelOption && modelOption.currentValue !== model) await agent.request(methods.agent.session.setConfigOption, { sessionId, configId: modelOption.id, value: model });
+            const session = await timerOf(options)('session', () => agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: served?.servers ?? [] }));
+            const { sessionId, configOptions } = session;
+            let activeConfigs = (configOptions ?? []) as ConfigOption[];
+            const modelOption = activeConfigs.find(isModelOption);
+            const legacy = legacyModelsOf(session);
+            if (model && modelOption && modelOption.currentValue !== model) {
+              const updated = await agent.request(methods.agent.session.setConfigOption, { sessionId, configId: modelOption.id, value: model });
+              if (Array.isArray(updated?.configOptions)) activeConfigs = updated.configOptions as ConfigOption[];
+            } else if (model && !modelOption && legacy.models.some((each) => each.id === model) && legacy.currentModelId !== model) {
+              await agent.request('session/set_model', { sessionId, modelId: model }).catch(() => undefined);
+            }
+            const thoughtOption = activeConfigs.find(isThoughtOption);
+            if (reasoningEffort && thoughtOption && thoughtOption.currentValue !== reasoningEffort) {
+              await agent.request(methods.agent.session.setConfigOption, { sessionId, configId: thoughtOption.id, value: reasoningEffort });
+            }
 
             // 도는 중에는 말을 더할 수 없는 규약이다. 하던 답을 마치면 이어서 전한다
             for (let text: string | null = composePrompt(prompt, instruction, history); text !== null; ) {

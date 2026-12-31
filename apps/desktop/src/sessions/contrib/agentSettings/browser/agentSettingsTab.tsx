@@ -1,4 +1,5 @@
 import { BackendCard, QuotaMeters } from 'agent-ui/react';
+import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Field } from 'design-kit/core/inputs/field';
 import { Input } from 'design-kit/core/inputs/input';
@@ -46,25 +47,123 @@ function Backend({ backend, selected }: { backend: BackendInfo; selected: boolea
   const feature = backend.kind === 'acp' ? 'backend.acp' : 'backend.api';
   const isLocked = !useObservable(entitlements.state).features.includes(feature);
   const attempt = useAttempt();
-  const { id, title, detail, fields, secret, missing, check } = backend;
+  const { id, title, detail, fields, secret, missing, check, presets, account } = backend;
   const { condition, text } = conditionOf(backend);
   useEffect(() => void service.refreshQuota(id).catch(onUnexpectedError), [service, id]);
   const canUse = missing.length === 0;
+  const currentCommand = fields.find((field) => field.id === 'command')?.value ?? '';
+  const connectPreset = async (command: string) => {
+    if (currentCommand.trim() !== command) {
+      const saved = await attempt(service.configure(id, { fields: { command } }), '후보를 고르지 못했습니다');
+      if (!saved) return;
+    }
+    await attempt(service.check(id), '연동하지 못했습니다');
+  };
   return (
     <BackendCard
       title={title} detail={detail} selected={selected}
       status={isChecking ? 'checking' : condition} statusText={isChecking ? '확인하는 중' : text}
       onSelect={selected ? () => void attempt(service.select(null), '연결을 풀지 못했습니다') : isLocked ? () => entitlements.explain(feature) : canUse ? () => void attempt(service.select(id), '연결을 고르지 못했습니다') : undefined}
     >
+      {presets.length > 0 && (
+        <PresetCandidates
+          presets={presets}
+          currentCommand={currentCommand}
+          disabled={isChecking}
+          onSelect={(command) => void attempt(service.configure(id, { fields: { command } }), '후보를 고르지 못했습니다')}
+          onConnect={(command) => void connectPreset(command)}
+        />
+      )}
       {fields.map((field) => <TextField key={field.id} {...field} onSave={(value) => attempt(service.configure(id, { fields: { [field.id]: value } }), '바꾸지 못했습니다')} />)}
       {secret && <SecretField {...secret} onSave={(value) => attempt(service.setSecret(id, value), '키를 보관하지 못했습니다')} />}
       <ModelField backend={backend} onSave={(model) => void attempt(service.configure(id, { model }), '모델을 바꾸지 못했습니다')} />
+      <EffortField backend={backend} onSave={(effort) => void attempt(service.configure(id, { effort }), '추론 강도를 바꾸지 못했습니다')} />
       <div className="app-agent-check">
-        <Button size="sm" variant="outline" disabled={isChecking || missing.some((each) => each !== MODEL_LABEL)} onClick={() => void attempt(service.check(id), '확인하지 못했습니다')}>이어지는지 확인하기</Button>
+        <Button size="sm" variant="outline" disabled={isChecking || missing.some((each) => each !== MODEL_LABEL)} onClick={() => void attempt(service.check(id), '확인하지 못했습니다')}>
+          {backend.kind === 'acp' ? (check?.ok ? '연동 다시 확인' : '연동하기') : '이어지는지 확인하기'}
+        </Button>
         {check && <span role={check.ok ? 'status' : 'alert'}>{check.message} · {time.format(check.at)}</span>}
       </div>
+      {account && (
+        <AccountSection
+          account={account}
+          disabled={isChecking}
+          onSignIn={(methodId) => void attempt(service.signIn(id, methodId), '로그인하지 못했습니다')}
+          onSignOut={() => void attempt(service.signOut(id), '계정을 끊지 못했습니다')}
+        />
+      )}
       <Amounts backend={backend} />
     </BackendCard>
+  );
+}
+
+function PresetCandidates({ presets, currentCommand, disabled, onSelect, onConnect }: {
+  presets: BackendInfo['presets'];
+  currentCommand: string;
+  disabled: boolean;
+  onSelect: (command: string) => void;
+  onConnect: (command: string) => void;
+}) {
+  const active = presets.find((each) => each.command === currentCommand.trim()) ?? null;
+  return (
+    <div className="app-agent-presets" role="group" aria-label="ACP 에이전트 후보">
+      <div className="app-agent-presets-head">
+        <span>에이전트 후보</span>
+        {active && !active.installed && <small>설치 안내: <code>{active.installHint}</code></small>}
+      </div>
+      <div className="app-agent-preset-grid">
+        {presets.map((preset) => {
+          const isCurrent = preset.command === currentCommand.trim();
+          return (
+            <div key={preset.id} className="app-agent-preset" data-active={isCurrent || undefined}>
+              <button
+                type="button"
+                className="app-agent-preset-pick"
+                aria-pressed={isCurrent}
+                disabled={disabled}
+                onClick={() => onSelect(preset.command)}
+              >
+                <span className="app-agent-preset-title">
+                  <strong>{preset.title}</strong>
+                  <Badge variant={preset.installed ? 'success' : 'neutral'}>{preset.installed ? '설치됨' : '미설치'}</Badge>
+                </span>
+                <small>{preset.description}</small>
+                <code>{preset.command}</code>
+              </button>
+              {isCurrent && (
+                <Button size="sm" variant="outline" disabled={disabled} onClick={() => onConnect(preset.command)}>연동하기</Button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AccountSection({ account, disabled, onSignIn, onSignOut }: {
+  account: NonNullable<BackendInfo['account']>;
+  disabled: boolean;
+  onSignIn: (methodId: string) => void;
+  onSignOut: () => void;
+}) {
+  const identity = [account.accountLabel, account.accountEmail].filter(Boolean).join(' · ');
+  return (
+    <div className="app-agent-account">
+      {identity && <span className="app-agent-account-id">계정: {identity}</span>}
+      {account.state === 'needs_login' && (
+        account.methods.length > 0
+          ? account.methods.map((method) => (
+            <Button key={method.id} size="sm" variant="primary" disabled={disabled} onClick={() => onSignIn(method.id)}>
+              {method.name}
+            </Button>
+          ))
+          : <span className="app-agent-hint">이 프로그램에서 직접 로그인한 뒤 다시 연동을 확인해 주세요</span>
+      )}
+      {account.state === 'ready' && account.canSignOut && (
+        <Button size="sm" variant="ghost" disabled={disabled} onClick={onSignOut}>계정 끊기</Button>
+      )}
+    </div>
   );
 }
 
@@ -111,6 +210,25 @@ function ModelField({ backend: { models, model, check }, onSave }: { backend: Ba
         <Select.Portal>
           <Select.Positioner>
             <Select.Popup><Select.List>{models.map(({ id, label }) => <Select.Item key={id} value={id}>{label}</Select.Item>)}</Select.List></Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select>
+    </Field>
+  );
+}
+
+const AUTO_EFFORT = '__auto__';
+function EffortField({ backend: { efforts, effort }, onSave }: { backend: BackendInfo; onSave: (effort: string | null) => void }) {
+  if (efforts.length === 0) return null;
+  const items = [{ value: AUTO_EFFORT, label: '기본값' }, ...efforts.map(({ id, label }) => ({ value: id, label }))];
+  return (
+    <Field>
+      <Field.Label>추론 강도</Field.Label>
+      <Select value={effort ?? AUTO_EFFORT} items={items} onValueChange={(value) => onSave(value === AUTO_EFFORT || value === null ? null : String(value))}>
+        <Select.Trigger aria-label="추론 강도"><Select.Value placeholder="기본값" /></Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup><Select.List>{items.map(({ value, label }) => <Select.Item key={value} value={value}>{label}</Select.Item>)}</Select.List></Select.Popup>
           </Select.Positioner>
         </Select.Portal>
       </Select>

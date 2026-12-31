@@ -1,19 +1,15 @@
 import { AgentThread, AgentUiProvider, ConversationMenu, useQuote, type ReplyBlock } from 'agent-ui/react';
 import type { ChatMessage, ConversationList, ToolRecord } from 'agent-ui';
-import type { Permission } from 'contracts';
 import { KEEP_SELECTION } from 'editor-blocknote/light';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
-import { Menu } from 'design-kit/core/overlays/menu';
 import { useCallback, useMemo, useState, useSyncExternalStore, type ComponentProps, type DragEvent } from 'react';
 import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
-import { ApprovalPolicySetting, ExecutionPolicySetting } from '../../../../platform/agentTasks/common/agentPermissions';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService, useServices } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
-import { ISettingsService } from '../../../../platform/settings/common/settings';
 import { Icon } from '../../../../workbench/browser/icons';
 import { PlanNotice } from '../../../../workbench/browser/planNotice';
 import { ILayoutService } from '../../../../workbench/browser/layout';
@@ -23,8 +19,7 @@ import { findComposerDrop } from '../../../browser/composerDrops';
 import { getChatTrays, getReplyFooters, getToolView } from '../../../browser/chatExtensions';
 import { IChatService, IComposerContext, SentExtra } from '../common/chatService';
 import { ITaskViewService } from '../../../services/tasks/common/tasks';
-import { IAgentBackendsService } from '../../../services/agentBackends/common/agentBackends';
-import { conditionOf, OpenAgentSettings } from '../../agentSettings/common/agentSettings';
+import { ModelPicker, PermissionsPicker } from './chatPickers';
 import { CHAT_VIEW, NewChat, ResumeTask, ShowChat } from '../common/chat';
 import { useWorkspacePaths } from '../../../browser/workspacePaths';
 import { ContextBar } from './contextBar';
@@ -199,7 +194,8 @@ function Chat({ list: given }: { list: ConversationList }) {
               onMention={({ id }) => context.add(contextOfFile(id.replace(/\/$/, ''), id.endsWith('/')))}
               onFiles={addFiles}
               top={<ComposerChips />}
-              tools={<Choices />}
+              tools={<ModelPicker />}
+              rightTools={<PermissionsPicker />}
               showRunningStatus={false}
               aboveComposer={<><Trays /><ContextBar /></>}
             />
@@ -239,59 +235,6 @@ function ResumeButton({ messageId }: { messageId: string }) {
   const run = useObservable(useService(ITaskViewService).viewOf(taskId ?? '')).run;
   if (!taskId || !run || current?.running || current?.taskId !== taskId || !chat.isLastReply(messageId)) return null;
   return <div><RowButton onClick={() => commands.run(ResumeTask, { taskId })}>이어 하기</RowButton></div>;
-}
-
-function Choices() {
-  const chat = useService(IChatService);
-  const settings = useService(ISettingsService);
-  const { permission } = useObservable(chat.options);
-  const execution = useObservable(settings.observe(ExecutionPolicySetting));
-  const approval = useObservable(settings.observe(ApprovalPolicySetting));
-  const permissions: Readonly<Record<Permission, { label: string; detail: string }>> = {
-    read_only: { label: '읽기만', detail: '문서를 고치지 않습니다' },
-    ask: {
-      label: approval === 'immediate' ? '바로 고치기(설정)' : '승인받고 고치기',
-      detail: execution === 'auto'
-        ? (approval === 'review' ? '묻지 않고 일합니다. 고친 글, 그림, 삭제는 승인하면 반영합니다' : '설정대로 도구를 자율 실행하고 바로 저장합니다')
-        : '중요 도구와 고친 곳 모두 승인 후 파일에 반영합니다',
-    },
-    allow_edits: { label: '바로 고치기', detail: '도구 자율 실행 · 승인을 기다리지 않고 바로 저장합니다' },
-  };
-  return (
-    <>
-      <Choice label="고칠 권한" options={permissions} value={permission} onChange={(value) => chat.setOptions({ permission: value })} />
-      <BackendButton />
-    </>
-  );
-}
-/** 무엇으로 도는지. 누르면 고르는 탭이 열린다 */
-function BackendButton() {
-  const backends = useService(IAgentBackendsService);
-  const commands = useService(ICommandService);
-  const state = useObservable(backends.state);
-  const selected = useObservable(backends.selected);
-  if (!state) return null;
-  const model = selected?.models.find(({ id }) => id === selected.model)?.label;
-  const title = state.forced !== null ? `켤 때 정한 것: ${state.forced}` : selected ? [selected.title, model, conditionOf(selected).text].filter(Boolean).join(' · ') : '에이전트를 무엇으로 돌릴지 고릅니다';
-  return <Button className="app-chat-backend" size="xs" variant="ghost" title={title} aria-label={`에이전트 연결: ${title}`} onClick={() => commands.run(OpenAgentSettings)}><Icon name="bot" size={12} /><span>{state.forced ?? selected?.title ?? '연결 고르기'}</span></Button>;
-}
-function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: Readonly<Record<T, { label: string; detail: string }>>; value: T; onChange: (value: T) => void }) {
-  return (
-    <Menu.Root>
-      <Menu.Trigger render={<Button size="xs" variant="ghost" aria-label={`${label}: ${options[value].label}`} title={options[value].detail} />}>{options[value].label}</Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner align="start" side="top">
-          <Menu.Popup>
-            {(Object.keys(options) as T[]).map((each) => (
-              <Menu.Item key={each} className="app-choice" onClick={() => onChange(each)}>
-                <span>{each === value && '✓ '}{options[each].label}<small>{options[each].detail}</small></span>
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
 }
 
 /** 대화가 보이지 않을 때 오른쪽 아래의 단추 */

@@ -1,7 +1,7 @@
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { mapObservable, ObservableValue } from '../../../../base/common/observable';
-import { BackendsChanged, CheckBackend, ConfigureBackend, GetBackends, RefreshQuota, SelectBackend, SetBackendSecret, type BackendId, type BackendsState } from '../../../../platform/agentBackends/common/agentBackends';
+import { BackendsChanged, CheckBackend, ConfigureBackend, GetBackends, RefreshQuota, SelectBackend, SetBackendSecret, SignInBackend, SignOutBackend, type BackendId, type BackendsState } from '../../../../platform/agentBackends/common/agentBackends';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
@@ -22,7 +22,7 @@ class AgentBackendsService extends Disposable implements IAgentBackendsService {
   async select(id: BackendId | null): Promise<void> {
     await this.channel.call(SelectBackend, { id });
   }
-  async configure(id: BackendId, change: { fields?: Record<string, string>; model?: string | null }): Promise<void> {
+  async configure(id: BackendId, change: { fields?: Record<string, string>; model?: string | null; effort?: string | null }): Promise<void> {
     await this.channel.call(ConfigureBackend, { id, ...change });
   }
   async setSecret(id: BackendId, value: string | null): Promise<void> {
@@ -36,6 +36,24 @@ class AgentBackendsService extends Disposable implements IAgentBackendsService {
     this.checking.update((ids) => new Set(ids).add(id));
     try {
       await this.channel.call(CheckBackend, { id });
+    } finally {
+      this.checking.update((ids) => new Set([...ids].filter((each) => each !== id)));
+    }
+  }
+  async signIn(id: BackendId, methodId: string): Promise<void> {
+    if (this.checking.get().has(id)) return;
+    this.checking.update((ids) => new Set(ids).add(id));
+    try {
+      await this.channel.call(SignInBackend, { id, methodId });
+    } finally {
+      this.checking.update((ids) => new Set([...ids].filter((each) => each !== id)));
+    }
+  }
+  async signOut(id: BackendId): Promise<void> {
+    if (this.checking.get().has(id)) return;
+    this.checking.update((ids) => new Set(ids).add(id));
+    try {
+      await this.channel.call(SignOutBackend, { id });
     } finally {
       this.checking.update((ids) => new Set([...ids].filter((each) => each !== id)));
     }

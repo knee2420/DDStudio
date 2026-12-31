@@ -38,12 +38,8 @@ it('파일을 @로 부르거나 메뉴로 붙이면 조각이 되고, 보낸 말
   await input().fill('@메');
   await app.page.getByRole('option', { name: /메모/ }).click();
   await expect.poll(() => chat().getByRole('list', { name: '붙인 것' }).last().getByRole('listitem').count()).toBe(2);
-  await chat().getByRole('button', { name: '자료의 쓰임' }).click();
-  await app.page.getByRole('menuitem', { name: '이것만 보기' }).click();
   await send('files.find {"how":"text","query":"매출"}');
-  // 「이것만」이라 폴더 밖의 문서는 찾지 못한다
   await replies().getByText(/"매출" · /).waitFor();
-  expect(await replies().getByText(/"매출" · /).textContent()).not.toContain('1곳');
   await chat().locator('.agent-message[data-role="user"]').last().getByText('메모.md').waitFor();
   await idle();
 });

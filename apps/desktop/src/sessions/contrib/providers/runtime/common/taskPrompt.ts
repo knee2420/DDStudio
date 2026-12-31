@@ -2,13 +2,6 @@ import { approvalOf, executionOf } from '../../../../../platform/agentTasks/comm
 import type { InstructionPart } from '../../../../../platform/agentTrace/common/agentTrace';
 import type { Addition, Brief, ContextItem, MarkAnswer, OpenPage, Target, TaskRequest } from 'contracts';
 
-const ROLES: Readonly<Record<ContextItem['role'], string>> = {
-  edit: '고칠 곳. 여기만 고친다',
-  verify: '확인할 글. 본문은 두고 각주와 제안만 단다',
-  reference: '본보기. 모양과 짜임을 따라 한다',
-  material: '재료. 읽기만 한다',
-  rule: '지킬 규칙. 일하는 내내 지킨다',
-};
 const READ_ONLY_PERMISSION = '읽기만 허락받았다. 문서를 고치지 않고, 고칠 것이 있으면 말로 알린다.';
 
 function permissionText(request: Pick<TaskRequest, 'permission' | 'execution' | 'approval'>): string {
@@ -25,9 +18,9 @@ const list = (title: string, lines: readonly string[]): string[] => (lines.lengt
 /** 자리는 도구에 그대로 넣을 수 있게 적는다 */
 const place = ({ label, uri, sourceId, snapshotId, anchor }: Target): string =>
   [label, ...Object.entries({ uri, sourceId, snapshotId }).flatMap(([key, value]) => (value === null ? [] : [`${key}=${value}`])), ...(anchor === null ? [] : [`anchor=${JSON.stringify(anchor)}`])].join(' · ');
-const describeItem = ({ role, target, preview, use, blocks, find }: ContextItem): string =>
+const describeItem = ({ target, preview, use, blocks, find }: ContextItem): string =>
   [
-    `[${ROLES[role]}] ${place(target)}`,
+    place(target),
     ...(use === 'only' ? ['이것만 본다'] : use === 'first' ? ['이것부터 본다'] : []),
     ...(blocks !== null ? [`이어진 블록 ${blocks}개`] : []),
     ...(preview && preview !== target.label ? [`글: ${JSON.stringify(preview)}`] : []),

@@ -15,6 +15,7 @@ import { AppError } from '../../../../platform/ipc/common/appError';
 import { IAgentChannel, IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { ILifecycleService } from '../../../../platform/lifecycle/common/lifecycle';
+import { INotificationService } from '../../../../platform/notification/common/notification';
 import { ISettingsService } from '../../../../platform/settings/common/settings';
 import { IQuickAskService, isWorkId, type StartedWork } from '../../../../platform/quickAsk/common/quickAsk';
 import { ILayoutService } from '../../../../workbench/browser/layout';
@@ -94,9 +95,10 @@ class ChatService extends Disposable implements IChatService {
     lifecycle: ILifecycleService,
     asks: IQuickAskService,
     settings: ISettingsService,
+    notifications: INotificationService,
   ) {
     super();
-    this.services = { workbench, agent, tasks, texts, editors, outcomes, settings };
+    this.services = { workbench, agent, tasks, texts, editors, outcomes, settings, sources, notifications };
     this.register(asks.followWorks((work) => this.followWork(work)));
     this.lastAccountKey = accountKeyOf(auth.info.get());
     this.register(workspaces.onDidOpen(() => void this.open().catch(onUnexpectedError)));
@@ -349,10 +351,22 @@ class ChatService extends Disposable implements IChatService {
     const given = SentExtra.safeParse(context.extra).data ?? { ...this.takeOptions(), context: this.placeOf(id) };
     const extra = { ...given, sent: given.sent ?? this.sources.take() };
     const quoted = context.quote ? `> ${context.quote.text.replaceAll('\n', '\n> ')}\n\n${prompt}` : prompt;
-    const run = new AgentRun(this.services, { conversationId: id, prompt: quoted, extra, history: historyOf(context.history, (callId) => this.isByModel(callId), (callId) => this.imagesOf(callId)), jobIds: this.jobsOf(id) });
+    const run = new AgentRun(this.services, { conversationId: id, prompt: quoted, extra, history: historyOf(context.history, (callId) => this.isByModel(callId), (callId) => this.imagesOf(callId)), jobIds: this.jobsOf(id), earlierIds: this.earlierOf(id, context) });
     this.runs.set(id, run);
     this.assign(id, run.taskId, context);
     return { events: run.events, cancel: () => run.cancel() };
+  }
+  /** 다시 만들거나 고쳐 보낸 것이면, 같은 자리에서 앞서 시킨 일들. 최근 것부터 */
+  private earlierOf(id: ConversationId, { history }: Pick<RunContext, 'history'>): TaskId[] {
+    const tree = this.list.get()?.get(id).getState().tree ?? [];
+    const parentId = history.at(-1)?.id ?? null;
+    const questions = new Set(tree.filter((message) => message.role === 'user' && message.parentId === parentId).map((message) => message.id));
+    const tasks = this.tasksOf.get(id);
+    return tree
+      .filter((message) => message.role === 'assistant' && message.parentId !== null && questions.has(message.parentId))
+      .flatMap((message) => tasks?.get(message.id) ?? [])
+      .filter((taskId) => !isWorkId(taskId))
+      .reverse();
   }
   private assign(id: ConversationId, taskId: TaskId, { questionId, replyId }: Pick<RunContext, 'questionId' | 'replyId'>): void {
     const tasks = this.tasksOf.get(id) ?? new Map<string, TaskId>();
@@ -588,4 +602,5 @@ registerSingleton(IChatService, ChatService, [
   ILifecycleService,
   IQuickAskService,
   ISettingsService,
+  INotificationService,
 ]);

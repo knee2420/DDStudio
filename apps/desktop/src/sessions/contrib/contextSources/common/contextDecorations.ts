@@ -2,7 +2,7 @@ import type { ContextItem, Uri } from 'contracts';
 import { isInside, parentOf } from '../../../../base/common/path';
 import type { FileDecoration, FileDecorations } from '../../../../workbench/services/decorations/common/decorations';
 import type { TabDecoration, TabDecorations } from '../../../../workbench/services/tabDecorations/common/tabDecorations';
-import { ROLES, type SentContext } from '../../../services/contextSources/common/contextSources';
+import type { SentContext } from '../../../services/contextSources/common/contextSources';
 
 const appendReason = (existing: string | undefined, reason: string): string => {
   if (!existing) return reason;
@@ -40,13 +40,13 @@ export function buildExplorerContextDecorations(
     const uri = item.target.uri;
     if (uri === null) continue;
     selectedUris.push(uri);
-    markSelected(uri, item.kind === 'folder', `에이전트가 볼 리소스 · ${ROLES[item.role].label}`);
+    markSelected(uri, item.kind === 'folder', '에이전트가 볼 리소스');
   }
   for (const chip of chips) {
     const uri = chip.target.uri;
     if (uri === null) continue;
     selectedUris.push(uri);
-    markSelected(uri, chip.kind === 'folder', `이번 메시지에 붙인 항목 · ${ROLES[chip.role].label}`);
+    markSelected(uri, chip.kind === 'folder', '이번 메시지에 붙인 항목');
   }
 
   // 조상 폴더가 직접 선택되지 않았고, 더 위 조상에 상속 선택(folder)도 없으면 부분 선택(partial) 표시

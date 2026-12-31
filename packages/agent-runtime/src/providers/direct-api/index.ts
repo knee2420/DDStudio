@@ -95,7 +95,7 @@ export function createDirectApiProvider(options: DirectApiProviderOptions): Agen
 
   return {
     id: options.id ?? 'direct-api',
-    async *run({ prompt, model, instruction, history = [], tools, signal, maxModelCalls, shouldStop, takeAdditions, onExchange }) {
+    async *run({ prompt, model, reasoningEffort, instruction, history = [], tools, signal, maxModelCalls, shouldStop, takeAdditions, onExchange }) {
       const usedModel = model ?? options.defaultModel;
       const byName = new Map(tools.map((tool) => [toWireName(tool.name), tool]));
       if (byName.size !== tools.length) throw failure('점을 빼면 이름이 같아지는 도구가 있습니다');
@@ -110,7 +110,7 @@ export function createDirectApiProvider(options: DirectApiProviderOptions): Agen
       const limit = maxModelCalls ?? options.maxModelCalls ?? 50;
       for (let round = 1; ; round += 1) {
         if (round > limit) throw failure(`모델을 ${limit}번 불러도 끝나지 않아 멈췄습니다`);
-        const send = () => ask({ model: usedModel, messages: [...messages], stream: true, stream_options: { include_usage: true }, ...(declared.length > 0 && { tools: declared }) }, signal, onExchange);
+        const send = () => ask({ model: usedModel, ...(reasoningEffort && { reasoning_effort: reasoningEffort }), messages: [...messages], stream: true, stream_options: { include_usage: true }, ...(declared.length > 0 && { tools: declared }) }, signal, onExchange);
         const response = await send().catch((error: Error & { refused?: true }) => {
           // 그림을 못 보는 모델은 부탁을 통째로 거절한다. 그림을 빼고 한 번 더 묻는다
           if (!error.refused || !messages.some(hasImages)) throw error;

@@ -8,13 +8,19 @@ export function splitCommand(line: string): string[] {
   return [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(([, quoted, plain]) => quoted ?? plain!);
 }
 
-/** 윈도우에서 npm으로 깐 것은 .cmd라서 그대로는 뜨지 않는다. 진짜 파일을 찾아 갈래를 정한다 */
+/** 윈도우/유닉스 모두 PATH와 절대 경로에서 실행 파일을 찾는다 */
 function findProgram(program: string): string | null {
-  if (process.platform !== 'win32') return program;
-  const names = extname(program) ? [program] : ['.exe', '.cmd', '.bat'].map((extension) => program + extension);
-  const folders = isAbsolute(program) ? [''] : (process.env['PATH'] ?? '').split(delimiter);
+  if (!program) return null;
+  const names = process.platform === 'win32' && !extname(program) ? ['.exe', '.cmd', '.bat'].map((extension) => program + extension) : [program];
+  const folders = isAbsolute(program) ? [''] : (process.env['PATH'] ?? '').split(delimiter).filter(Boolean);
   for (const folder of folders) for (const name of names) if (statSync(join(folder, name), { throwIfNoEntry: false })?.isFile()) return join(folder, name);
   return null;
+}
+
+/** 실행할 명령의 첫 프로그램이 이 컴퓨터에 설치되어 있는지 확인한다 */
+export function isProgramInstalled(line: string): boolean {
+  const [program] = splitCommand(line);
+  return program ? findProgram(program) !== null : false;
 }
 
 export interface Program {

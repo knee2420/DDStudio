@@ -4,10 +4,9 @@ import { registerAgentProvider } from '../../../../../platform/agentHost/common/
 import { product } from '../../../../../platform/product/common/product';
 import { readJson } from '../../runtime/node/readJson';
 import { createRuntimeAgentProvider } from '../../runtime/node/runtimeProvider';
+import { canThink, GOOGLE_THINKING_EFFORTS } from '../common/efforts';
 
 const Models = z.object({ models: z.array(z.object({ name: z.string(), displayName: z.string().optional(), supportedGenerationMethods: z.array(z.string()).default([]) })).default([]) });
-/** 추론을 부탁할 수 있는 것. 그렇지 않은 모델에 부탁하면 실패한다 */
-const canThink = (model: string) => /^gemini-(?!1|2\.0)/.test(model);
 
 registerAgentProvider(
   createRuntimeAgentProvider({
@@ -16,7 +15,10 @@ registerAgentProvider(
     async inspect({ secret }, signal) {
       const server = process.env['GOOGLE_GEMINI_BASE_URL'] ?? 'https://generativelanguage.googleapis.com';
       const { models } = await readJson(`${server.replace(/\/$/, '')}/v1beta/models?pageSize=1000`, Models, { signal, headers: { 'x-goog-api-key': secret! } });
-      const usable = models.filter((model) => model.supportedGenerationMethods.includes('generateContent')).map(({ name, displayName }) => ({ id: name.replace(/^models\//, ''), label: displayName ?? name }));
+      const usable = models.filter((model) => model.supportedGenerationMethods.includes('generateContent')).map(({ name, displayName }) => {
+        const id = name.replace(/^models\//, '');
+        return { id, label: displayName ?? name, ...(canThink(id) && { efforts: [...GOOGLE_THINKING_EFFORTS] }) };
+      });
       return { name: `Google Gemini · 모델 ${usable.length}개`, models: usable, meters: null };
     },
   }),

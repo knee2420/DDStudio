@@ -2,7 +2,7 @@ import type { TaskId } from 'contracts';
 import { createProcessHost, type ProcessHost } from 'process-host';
 import { Emitter, onUnexpectedError } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
-import { CheckBackend, IAgentBackendHostService } from '../../agentBackends/common/agentBackends';
+import { CheckBackend, IAgentBackendHostService, SignInBackend, SignOutBackend } from '../../agentBackends/common/agentBackends';
 import { IAgentTraceHostService } from '../../agentTrace/common/agentTrace';
 import { IAgentRunHostService } from '../../agentRuns/common/agentRuns';
 import { ICommandGate } from '../../agentTasks/node/commandGate';
@@ -20,7 +20,7 @@ import { ITaskPipeline } from '../../pipeline/common/taskPipeline';
 import { AnswerQuestion, AskModel } from '../../quickAsk/common/quickAsk';
 import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { IUtilityProcess } from '../../utilityProcess/node/utilityProcess';
-import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReadImage, ReportConnect, ReportUse, StopAgent, TakeSeat } from '../common/hostProtocol';
+import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReadImage, ReportConnect, ReportUse, SignInAgentBackend, SignOutAgentBackend, StopAgent, TakeSeat } from '../common/hostProtocol';
 import { AGENT_ERROR, AGENT_MESSAGE, type AgentEnvelope } from './agentHostWorker';
 
 /** 로그인 창을 띄우는 에이전트도 있어 넉넉히 기다린다 */
@@ -144,6 +144,20 @@ class AgentHostStarter extends Disposable {
           const { message, hint } = AppError.from(error);
           return { state: await backends.checked(id, { ok: false, message: hint ? `${message}. ${hint}` : message }) };
         }
+      }),
+    );
+    this.register(
+      window.handle(SignInBackend, async ({ id, methodId }, { signal }) => {
+        const launch = await backends.prepare(id, 'check');
+        const { report } = await peer.call(SignInAgentBackend, { launch, methodId }, { signal, timeoutMs: CHECK_TIMEOUT * 2 });
+        return { state: await backends.checked(id, { ok: true, report }) };
+      }),
+    );
+    this.register(
+      window.handle(SignOutBackend, async ({ id }, { signal }) => {
+        const launch = await backends.prepare(id, 'check');
+        const { report } = await peer.call(SignOutAgentBackend, { launch }, { signal, timeoutMs: CHECK_TIMEOUT });
+        return { state: await backends.checked(id, { ok: true, report }) };
       }),
     );
     this.register(

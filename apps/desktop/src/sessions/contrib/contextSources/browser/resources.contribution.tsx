@@ -1,7 +1,6 @@
 import { ContextItem, type Uri } from 'contracts';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
-import { Menu } from 'design-kit/core/overlays/menu';
 import { rankItems } from 'navigator';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
@@ -13,7 +12,7 @@ import { ISourcesService } from '../../../../workbench/contrib/sources/common/so
 import { registerContextSource } from '../../../browser/contextSources';
 import { useWorkspacePathIndex } from '../../../browser/workspacePaths';
 import { countCoveredFiles, type WorkspacePathIndex } from '../../../common/workspacePathOrder';
-import { createContextItem, isSameTarget, ROLES } from '../../../services/contextSources/common/contextSources';
+import { createContextItem, isSameTarget } from '../../../services/contextSources/common/contextSources';
 import {
   buildSelectionLookup,
   getDirectorySelection,
@@ -37,28 +36,6 @@ const SEARCH_LIMIT = 50;
 /** 같은 것을 또 고르면 새것으로 바꾼다 */
 const withItem = (items: readonly ContextItem[], item: ContextItem): ContextItem[] => [...items.filter(({ target }) => !isSameTarget(target, item.target)), item];
 
-function RoleMenu({ item, onSelect }: { item: ContextItem; onSelect: (role: ContextItem['role']) => void }) {
-  return (
-    <Menu.Root>
-      <Menu.Trigger render={<button type="button" className="app-chip-role" aria-label={`${item.preview}의 쓰임`} title={ROLES[item.role].detail} />}>
-        {ROLES[item.role].label}
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner align="end" side="bottom">
-          <Menu.Popup>
-            {(Object.keys(ROLES) as ContextItem['role'][]).map((each) => (
-              <Menu.Item key={each} title={ROLES[each].detail} onClick={() => onSelect(each)}>
-                {each === item.role && '✓ '}
-                {ROLES[each].label}
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-}
-
 interface DirectoryNodeProps {
   readonly uri: Uri;
   readonly label: string;
@@ -69,7 +46,6 @@ interface DirectoryNodeProps {
   readonly onToggleExpand: (dirUri: Uri) => void;
   readonly onToggleDirectory: (dirUri: Uri, on: boolean) => void;
   readonly onToggleFile: (fileUri: Uri, on: boolean) => void;
-  readonly onUpdateRole: (id: string, role: ContextItem['role']) => void;
 }
 
 function DirectoryNode({
@@ -82,9 +58,8 @@ function DirectoryNode({
   onToggleExpand,
   onToggleDirectory,
   onToggleFile,
-  onUpdateRole,
 }: DirectoryNodeProps) {
-  const { checked, indeterminate, selectedCount, totalCount, folderItem, childFolders, directFiles } = getDirectorySelection(lookup, pathIndex, uri);
+  const { checked, indeterminate, selectedCount, totalCount, childFolders, directFiles } = getDirectorySelection(lookup, pathIndex, uri);
   const hasChildren = childFolders.length > 0 || directFiles.length > 0;
   const isExpanded = hasChildren && expanded.has(uri);
   const countText = indeterminate && totalCount > 0 ? `${selectedCount}/${totalCount}` : `${totalCount}개`;
@@ -120,7 +95,6 @@ function DirectoryNode({
           </span>
         </button>
         <span className="app-context-count">{countText}</span>
-        {folderItem && <RoleMenu item={folderItem} onSelect={(role) => onUpdateRole(folderItem.id, role)} />}
       </div>
       {isExpanded && (
         <ul className="app-context-sublist" aria-label={`${label} 하위 항목`}>
@@ -137,13 +111,11 @@ function DirectoryNode({
                 onToggleExpand={onToggleExpand}
                 onToggleDirectory={onToggleDirectory}
                 onToggleFile={onToggleFile}
-                onUpdateRole={onUpdateRole}
               />
             );
           })}
           {directFiles.map((file) => {
             const fileChecked = isFileSelected(lookup, file.id);
-            const fileItem = lookup.docItemByUri.get(file.id);
             return (
               <li key={file.id} className="app-context-file-row">
                 <span className="app-context-toggle-spacer" aria-hidden />
@@ -152,7 +124,6 @@ function DirectoryNode({
                   <Icon name="file" size={12} />
                   <span className="app-context-item-name">{file.label}</span>
                 </label>
-                {fileItem && <RoleMenu item={fileItem} onSelect={(role) => onUpdateRole(fileItem.id, role)} />}
               </li>
             );
           })}
@@ -233,9 +204,6 @@ function ResourcesPanel({ value, onChange }: { value: Resources; onChange: (valu
   const handleToggleFile = (fileUri: Uri, on: boolean) =>
     onChange({ ...value, items: toggleFileSelection(value.items, pathIndex, fileUri, on) });
 
-  const updateRole = (id: string, role: ContextItem['role']) =>
-    onChange({ ...value, items: value.items.map((item) => (item.id === id ? { ...item, role, use: role === 'material' ? 'first' : null } : item)) });
-
   const toggleSource = (sourceId: string, title: string, on: boolean) => {
     const rest = value.items.filter((item) => !(item.kind === 'source' && item.target.sourceId === sourceId));
     onChange({
@@ -288,7 +256,6 @@ function ResourcesPanel({ value, onChange }: { value: Resources; onChange: (valu
                     onToggleExpand={toggleExpand}
                     onToggleDirectory={handleToggleDirectory}
                     onToggleFile={handleToggleFile}
-                    onUpdateRole={updateRole}
                   />
                 ))}
               </ul>
@@ -309,7 +276,6 @@ function ResourcesPanel({ value, onChange }: { value: Resources; onChange: (valu
                           <Icon name="library" size={12} />
                           <span>{title}</span>
                         </label>
-                        {item && <RoleMenu item={item} onSelect={(role) => updateRole(item.id, role)} />}
                       </li>
                     );
                   })}
@@ -335,7 +301,6 @@ function ResourcesPanel({ value, onChange }: { value: Resources; onChange: (valu
                         <Icon name={item.kind === 'folder' ? 'folder-closed' : item.kind === 'selection' ? 'quote' : 'file'} size={12} />
                         <span>{item.preview}</span>
                       </label>
-                      <RoleMenu item={item} onSelect={(role) => updateRole(item.id, role)} />
                     </li>
                   ))}
                 </ul>

@@ -1,4 +1,4 @@
-import type { ContextItem, Uri } from 'contracts';
+import type { ContextItem, OpenPage, Uri } from 'contracts';
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
 import type { IObservable } from '../../base/common/observable';
@@ -24,6 +24,8 @@ export interface ContextSource<T = any> {
   readonly Panel: ComponentType<{ value: T; onChange: (value: T) => void }>;
   /** 보낼 때 부른다 */
   resolve(accessor: ServicesAccessor, value: T): ContextContribution;
+  /** 지금 열린 웹 탭 모두. 고르지 않은 것도 든다. 웹 탭을 맡은 출처만 둔다 */
+  openPages?(accessor: ServicesAccessor): readonly OpenPage[];
   /** 입력칸의 조각을 대화 내내 두기. 받는 출처만 둔다 */
   pin?(value: T, item: ContextItem): T;
   /** 파일을 옮기거나 지웠을 때. 지웠으면 null이 온다 */
@@ -61,4 +63,8 @@ export interface IContextSourcesService {
   pin(item: ContextItem): boolean;
   /** 보낼 것. 부르면 그 대화의 값이 정해져, 다른 대화에서 바꿔도 따라 바뀌지 않는다 */
   take(): SentContext;
+  /** 지금 보내면 갈 것. 값을 정하지 않고 보기만 한다 */
+  peek(): SentContext;
+  /** 전에 보낸 웹 탭을 지금 열린 탭에 다시 잇는다. 이을 탭이 없는 것은 closed로 온다 */
+  relinkPages(pages: readonly OpenPage[]): { pages: OpenPage[]; closed: OpenPage[] };
 }

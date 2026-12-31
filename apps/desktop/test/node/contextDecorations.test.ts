@@ -42,7 +42,7 @@ describe('contextDecorations', () => {
     expect(explorerAll.get('0.인박스')).toEqual({
       agent: 'context',
       agentInherit: true,
-      agentLabel: '에이전트가 볼 리소스 · 재료',
+      agentLabel: '에이전트가 볼 리소스',
     });
     expect(explorerAll.get('0.인박스')?.tone).toBeUndefined();
 

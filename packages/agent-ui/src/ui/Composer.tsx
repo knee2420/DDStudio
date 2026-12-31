@@ -139,8 +139,10 @@ export interface ComposerProps {
   onMention?: (target: MentionTarget) => void;
   /** 글 위에 놓는 것. 붙인 조각 */
   top?: ReactNode;
-  /** 글 아래, 보내기 왼쪽에 놓는 것. 권한 고르기 */
+  /** 글 아래 왼쪽, 첨부 단추 옆에 놓는 것. 모델 고르기 */
   tools?: ReactNode;
+  /** 글 아래 오른쪽, 보내기 왼쪽에 놓는 것. 권한 고르기 */
+  rightTools?: ReactNode;
   /** 주면 고르거나 놓거나 붙여넣은 파일을 메시지에 담지 않고 앱에 넘긴다 */
   onFiles?: (files: readonly File[]) => void;
 }
@@ -188,7 +190,7 @@ function Box({ onFiles, children }: Pick<ComposerProps, 'onFiles'> & { children:
   );
 }
 
-export function Composer({ placeholder, commands = NOTHING, mentions = NOTHING, onMention, top, tools, onFiles }: ComposerProps) {
+export function Composer({ placeholder, commands = NOTHING, mentions = NOTHING, onMention, top, tools, rightTools, onFiles }: ComposerProps) {
   const m = useMessages();
   const running = useConversationState().phase !== 'idle';
   return (
@@ -213,6 +215,7 @@ export function Composer({ placeholder, commands = NOTHING, mentions = NOTHING, 
               <ComposerPrimitive.StopDictation asChild><IconButton label={m.stopDictating} icon={MicOff} variant="danger" /></ComposerPrimitive.StopDictation>
             </AuiIf>
             <span className="agent-spacer" />
+            {rightTools}
             {running && <ComposerPrimitive.Cancel asChild><IconButton label={m.stop} icon={Square} variant="outline" /></ComposerPrimitive.Cancel>}
             <ComposerPrimitive.Send asChild>
               <IconButton label={running ? m.addToQueue : m.send} icon={running ? ListPlus : ArrowUp} variant={running ? 'outline' : 'primary'} />

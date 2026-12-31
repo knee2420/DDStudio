@@ -53,6 +53,10 @@ export interface AgentProvider {
   run(task: AgentTask): Promise<void>;
   /** 일은 시키지 않고 이어지는지만 본다. 안 되면 던진다 */
   inspect?(launch: BackendLaunch, signal: AbortSignal): Promise<BackendReport>;
+  /** 계정 로그인을 진행하고 갱신된 상태를 돌려준다 */
+  signIn?(launch: BackendLaunch, methodId: string, signal: AbortSignal): Promise<BackendReport>;
+  /** 계정 연동을 해제하고 상태를 돌려준다 */
+  signOut?(launch: BackendLaunch, signal: AbortSignal): Promise<BackendReport>;
   /** 도구 없이 한 번 묻고 답을 글로 받는다. 못 하는 쪽은 비운다 */
   answer?(launch: BackendLaunch, question: { instruction: string; prompt: string }, signal: AbortSignal): Promise<QuickAnswer>;
 }

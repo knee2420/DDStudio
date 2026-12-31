@@ -23,6 +23,13 @@ export interface GoogleAdkOptions {
 
 const USER_ID = 'local';
 const AGENT_NAME = 'assistant';
+const THINKING_LEVELS: Readonly<Record<string, string>> = {
+  minimal: 'MINIMAL',
+  low: 'LOW',
+  medium: 'MEDIUM',
+  high: 'HIGH',
+  xhigh: 'HIGH',
+};
 
 const toContent = ({ role, text }: HistoryTurn) => ({ role: role === 'user' ? 'user' : 'model', parts: [{ text }] });
 
@@ -31,7 +38,7 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
 
   return {
     id: options.id ?? 'google-adk',
-    async *run({ sessionId, prompt, history, tools, signal, model: modelOverride, instruction: instructionOverride, maxModelCalls, takeAdditions, onExchange }) {
+    async *run({ sessionId, prompt, history, tools, signal, model: modelOverride, reasoningEffort, instruction: instructionOverride, maxModelCalls, takeAdditions, onExchange }) {
       // 불러오는 데 몇 초가 걸려 처음 실행할 때만 가져온다
       const adk = await import('@google/adk');
       sessions ??= new adk.InMemorySessionService();
@@ -90,7 +97,14 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
           model: effectiveModel,
           instruction: instructionOverride ?? options.instruction ?? '',
           tools: tools.map(toAdkTool),
-          ...(options.emitThoughts && { generateContentConfig: { thinkingConfig: { includeThoughts: true } } }),
+          ...(options.emitThoughts && {
+            generateContentConfig: {
+              thinkingConfig: {
+                includeThoughts: true,
+                ...(reasoningEffort && THINKING_LEVELS[reasoningEffort.toLowerCase()] && { thinkingLevel: THINKING_LEVELS[reasoningEffort.toLowerCase()] as never }),
+              },
+            },
+          }),
           // 도구를 마치고 모델을 다시 부르기 직전. 세션에도 적어야 그다음 호출에서도 기억한다
           beforeModelCallback: async ({ context, request }) => {
             const added = [

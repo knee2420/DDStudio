@@ -1,12 +1,10 @@
 import type { ContextItem } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
-import { Menu } from 'design-kit/core/overlays/menu';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { Icon } from '../../../../workbench/browser/icons';
 import { TargetText } from '../../../browser/activityRow';
 import { IContextSourcesService } from '../../../browser/contextSources';
-import { ROLES } from '../../../services/contextSources/common/contextSources';
 import { IComposerContext } from '../common/chatService';
 
 const ICONS: Readonly<Record<string, string>> = { folder: 'folder', source: 'library', selection: 'quote' };
@@ -19,7 +17,7 @@ export function SentChips({ items, notes }: { items: readonly ContextItem[]; not
     {notes.length > 0 && <small className="app-sent-notes" aria-label="그때 볼 것">{notes.join(' · ')}</small>}
     {items.length > 0 && <ul className="app-chips" aria-label="붙인 것">
       {items.map((item) => (
-        <li key={item.id}><Icon name={ICONS[item.kind] ?? 'file'} size={12} /><small>{ROLES[item.role].label}</small><TargetText target={item.target}>{item.preview}</TargetText>{placeOf(item) && <small>{placeOf(item)}</small>}</li>
+        <li key={item.id}><Icon name={ICONS[item.kind] ?? 'file'} size={12} /><TargetText target={item.target}>{item.preview}</TargetText>{placeOf(item) && <small>{placeOf(item)}</small>}</li>
       ))}
     </ul>}
     </>
@@ -43,33 +41,13 @@ export function ComposerChips() {
   );
 }
 
-/** 쓰임을 고르고 뺀다 */
+/** 붙인 대상을 고정하거나 뺀다 */
 function ComposerChip({ item, isPicked = false }: { item: ContextItem; isPicked?: boolean }) {
   const context = useService(IComposerContext);
   const sources = useService(IContextSourcesService);
-  const setRole = (role: ContextItem['role']) => (isPicked ? context.keepPicked({ id: item.id, role }) : context.update(item.id, { role }));
   return (
     <li data-picked={isPicked || undefined} title={isPicked ? '문서에서 고른 것입니다. 보내면 함께 갑니다' : undefined}>
       <Icon name={ICONS[item.kind] ?? 'file'} size={12} />
-      <Menu.Root>
-        <Menu.Trigger render={<button type="button" className="app-chip-role" aria-label={`${item.preview}의 쓰임`} />}>{ROLES[item.role].label}{item.use === 'only' && ' · 이것만'}</Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Positioner align="start" side="top">
-            <Menu.Popup>
-              {(Object.keys(ROLES) as ContextItem['role'][]).map((role) => (
-                <Menu.Item key={role} title={ROLES[role].detail} onClick={() => setRole(role)}>{item.role === role && '✓ '}{ROLES[role].label}</Menu.Item>
-              ))}
-              {!isPicked && item.role === 'material' && (
-                <>
-                  <Menu.Separator />
-                  <Menu.Item onClick={() => context.update(item.id, { use: 'first' })}>{item.use === 'first' && '✓ '}이것부터 보기</Menu.Item>
-                  <Menu.Item onClick={() => context.update(item.id, { use: 'only' })}>{item.use === 'only' && '✓ '}이것만 보기</Menu.Item>
-                </>
-              )}
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
       <TargetText target={item.target}>{item.preview}</TargetText>
       {placeOf(item) && <small>{placeOf(item)}</small>}
       {item.stats && <small>{statsOf(item)}</small>}

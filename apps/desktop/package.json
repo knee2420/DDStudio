@@ -21,6 +21,7 @@
     "mermaid": "13.0.0"
   },
   "devDependencies": {
+    "@agentclientprotocol/claude-agent-acp": "0.120.1",
     "@types/katex": "0.16.8",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",

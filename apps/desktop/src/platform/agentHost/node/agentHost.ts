@@ -10,7 +10,7 @@ import type { IContractChannel } from '../../ipc/common/ipc';
 import { AnswerQuestion } from '../../quickAsk/common/quickAsk';
 import { AddMessage, AgentProgressed, AnswerMark, CancelAgent, InvokeAgent, RequestApproval, type HistoryMessage } from '../common/agentHost';
 import type { AgentProvider, AgentSaying, AgentTask } from '../common/agentProvider';
-import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReadImage, ReportConnect, ReportUse, StopAgent, TakeSeat, type ConnectSteps } from '../common/hostProtocol';
+import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReadImage, ReportConnect, ReportUse, SignInAgentBackend, SignOutAgentBackend, StopAgent, TakeSeat, type ConnectSteps } from '../common/hostProtocol';
 
 export const MAIN_AGENT: AgentId = 'main';
 const RESULT_LENGTH = 200;
@@ -200,6 +200,20 @@ export class AgentHost extends Disposable {
         const provider = this.providerOf(launch.provider);
         if (!provider?.inspect) throw new AppError('not_found', '확인할 수 없는 연결입니다');
         return { report: await provider.inspect(launch, signal) };
+      }),
+    );
+    this.register(
+      host.handle(SignInAgentBackend, async ({ launch, methodId }, { signal }) => {
+        const provider = this.providerOf(launch.provider);
+        if (!provider?.signIn) throw new AppError('not_found', '로그인을 지원하지 않는 연결입니다');
+        return { report: await provider.signIn(launch, methodId, signal) };
+      }),
+    );
+    this.register(
+      host.handle(SignOutAgentBackend, async ({ launch }, { signal }) => {
+        const provider = this.providerOf(launch.provider);
+        if (!provider?.signOut) throw new AppError('not_found', '로그아웃을 지원하지 않는 연결입니다');
+        return { report: await provider.signOut(launch, signal) };
       }),
     );
     this.register(

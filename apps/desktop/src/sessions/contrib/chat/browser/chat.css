@@ -195,15 +195,6 @@
 .app-choice small {
   color: var(--dd-muted);
 }
-.app-chip-role {
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--dd-accent);
-  font: inherit;
-  cursor: pointer;
-}
 .app-choice small {
   display: block;
 }
@@ -529,4 +520,197 @@
   height: 6px;
   border-radius: 50%;
   background: var(--dd-danger);
+}
+
+/* Composer 하단 모델 · 추론 강도 · 로컬 권한 선택기 */
+.app-chat-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+.app-chat-permission {
+  flex-shrink: 0;
+}
+.app-picker-lead,
+.app-picker-caret {
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+.app-picker-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-picker-effort-pill {
+  flex-shrink: 0;
+  padding: 0 5px;
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  color: var(--dd-text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.app-picker-popup {
+  min-width: 248px;
+  max-width: 340px;
+}
+.app-effort-popup {
+  min-width: 152px;
+}
+.app-usage-popup {
+  min-width: 268px;
+  padding: var(--dd-space-2);
+}
+.app-permissions-popup {
+  min-width: 288px;
+  max-width: 360px;
+}
+.app-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 6px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  font-weight: 600;
+}
+.app-picker-refresh[data-spinning] {
+  animation: dd-spin 1s linear infinite;
+}
+@keyframes dd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.app-picker-group-label {
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--dd-muted);
+}
+.app-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app-picker-item-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.app-picker-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-picker-effort-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--dd-muted);
+}
+.app-picker-check {
+  flex-shrink: 0;
+  color: var(--dd-accent);
+}
+.app-picker-empty,
+.app-picker-note {
+  padding: 8px 10px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+  line-height: 1.45;
+}
+.app-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 0;
+}
+.app-picker-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 4px;
+  color: var(--dd-muted);
+  font-size: 11px;
+}
+.app-picker-settings-item {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--dd-ui-size-xs);
+}
+.app-picker-perm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.app-picker-perm-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--dd-text-secondary);
+}
+.app-picker-perm-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.app-picker-perm-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.app-picker-setting-badge {
+  padding: 0 6px;
+  border: 1px solid var(--dd-border);
+  border-radius: 999px;
+  background: var(--dd-bg);
+  color: var(--dd-text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.app-usage-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--dd-ui-size-xs);
+}
+.app-usage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app-usage-head small,
+.app-usage-time,
+.app-usage-muted {
+  color: var(--dd-muted);
+}
+.app-usage-muted {
+  margin: 0;
+}
+.app-usage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.app-usage-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--dd-border);
 }

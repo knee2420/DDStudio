@@ -157,3 +157,72 @@
   margin: 0;
   color: var(--dd-muted);
 }
+.app-agent-presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+.app-agent-presets-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+  font-weight: 600;
+}
+.app-agent-presets-head small {
+  color: var(--dd-muted);
+  font-weight: normal;
+}
+.app-agent-preset-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-1);
+}
+.app-agent-preset {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+}
+.app-agent-preset[data-active] {
+  border-color: var(--dd-accent);
+  background: color-mix(in srgb, var(--dd-accent) 7%, var(--dd-bg));
+}
+.app-agent-preset-pick {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-agent-preset-pick small,
+.app-agent-preset-pick code {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-agent-preset-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-agent-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-agent-account-id {
+  color: var(--dd-text-secondary);
+}

@@ -3,7 +3,7 @@ import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react';
 import { createVersionControl } from '../../src/index';
 import { ReviewView } from '../../src/react';
-import { renderMarkdown, useBookTheme } from '../bookKit';
+import { useBookTheme, views } from '../bookKit';
 import { readBlocks } from '../documentBlocks';
 import { csvAfter, csvBefore, workspaceAfter, workspaceBefore } from '../samples';
 
@@ -60,7 +60,7 @@ function PlaygroundDemo() {
         {box(1)}
       </div>
       <div className="vc-demo">
-        <ReviewView session={session} renderMarkdown={renderMarkdown} theme={theme} />
+        <ReviewView session={session} views={views} theme={theme} />
       </div>
       <div className="db-pane">
         <strong>거절한 것을 되돌린 최종 내용</strong>

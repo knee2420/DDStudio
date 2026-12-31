@@ -1,7 +1,7 @@
 // 에이전트가 하는 일을 화면에 보이기
 import { z } from 'zod';
 import { ErrorShape } from './errors';
-import { AgentId, AskId, CallId, ClaimId, EvaluationId, MarkId, SourceId, TaskId } from './ids';
+import { AgentId, AskId, CallId, ClaimId, EvaluationId, ImageId, MarkId, SourceId, TaskId } from './ids';
 import { Target, Uri } from './places';
 import { TodoItem } from './task';
 
@@ -19,6 +19,8 @@ export const ActivityItem = z.object({
   status: ActivityStatus,
   /** 덧붙일 말 */
   note: z.string().nullable().default(null),
+  /** 에이전트가 본 화면 */
+  imageId: ImageId.optional(),
 });
 export type ActivityItem = z.infer<typeof ActivityItem>;
 

@@ -66,6 +66,14 @@ export type Limits = z.infer<typeof Limits>;
 export const Permission = z.enum(['read_only', 'ask', 'allow_edits']);
 export type Permission = z.infer<typeof Permission>;
 
+/** 도구 실행 자율권: auto는 일하는 도중 멈추지 않고 실행하고, ask는 민감·파일 변경 도구마다 묻는다 */
+export const ExecutionPolicy = z.enum(['auto', 'ask']);
+export type ExecutionPolicy = z.infer<typeof ExecutionPolicy>;
+
+/** 결과물 반영 방식: review는 검토·승인 후 디스크에 확정하고, immediate는 바로 확정한다 */
+export const ApprovalPolicy = z.enum(['review', 'immediate']);
+export type ApprovalPolicy = z.infer<typeof ApprovalPolicy>;
+
 /** 볼 수 있는 범위 */
 export const Scope = z.object({
   /** 볼 수 있는 폴더와 문서. 비면 작업 폴더 전체 */
@@ -109,12 +117,16 @@ export const TaskRequest = z.object({
   snapshotIds: z.array(SnapshotId),
   /** 판정 하나만 다시 볼 때 */
   claimId: ClaimId.nullable().default(null),
-  /** 사람이 「늘 허락」한 것. 다시 묻지 않는다 */
+  /** 사람이 「항상 허용」한 것. 다시 묻지 않는다 */
   allowed: z.array(z.string()),
   /** 볼 수 있는 범위 */
   scope: Scope,
   /** 고쳐도 되는지 */
   permission: Permission,
+  /** 도구 실행 자율권. 비우면 permission을 따른다 */
+  execution: ExecutionPolicy.optional(),
+  /** 결과물 반영 방식. 비우면 permission을 따른다 */
+  approval: ApprovalPolicy.optional(),
   /** 한도 */
   limits: Limits,
   /** 앞에서 승인하고 거절한 것 */

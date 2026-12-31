@@ -3,6 +3,7 @@ import Defuddle from 'defuddle';
 import { parseHTML } from 'linkedom';
 import TurndownService from 'turndown';
 import { cleanUrl } from '../core/address';
+import { CHALLENGE } from '../core/challenge';
 import { CrawlError } from '../core/errors';
 import type { Extracted, FrameSnapshot, Notice, PageSource } from '../core/types';
 import { buildPageSnapshot } from './snapshot';
@@ -11,7 +12,6 @@ import { extractStructured, structuredToMarkdown } from './structured';
 const FILES: Readonly<Record<string, string>> = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 /** 본문이 이보다 짧으면 못 찾은 것으로 본다 */
 const ENOUGH = 80;
-const CHALLENGE = /cf-challenge|challenge-platform|g-recaptcha|h-captcha|px-captcha|captcha-delivery/i;
 const DROP = 'script, style, noscript, template, iframe, object, embed, form, input, button, select, textarea, link, meta, base, svg';
 
 interface ArticleExtract {

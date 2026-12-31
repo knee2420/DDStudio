@@ -11,12 +11,14 @@ import { registerView } from '../../../common/views';
 import { IEditorService } from '../../../services/editor/common/editorService';
 import { IDocumentIndex } from '../../../services/files/common/documentIndex';
 import { IFileService } from '../../../services/files/common/fileService';
-import { ATTACHMENT_FOLDERS, AttachmentSetting } from '../../../services/files/common/attachments';
+import { AttachmentFolderSetting, AttachmentSetting, resolveAttachmentFolder } from '../../../services/files/common/attachments';
+import { AttachmentFolderControl } from './attachmentFolderControl';
 import { ITextFileService } from '../../../services/textfile/common/textfiles';
 import { ILayoutService } from '../../../browser/layout';
 import { registerTabDrop } from '../../../common/tabDrops';
 import { registerOverlay } from '../../../browser/overlays';
 import { registerSettingRow } from '../../../common/settingPages';
+import './agentFiles';
 import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, ImportAsMarkdown, MoveFiles, NewDocument, NewFolder, NewOutline, RevealInExplorer, TrashFiles } from '../common/explorer';
 import { ConvertFile } from '../common/fileConversion';
 import { MoveDialog, moving } from './moveDialog';
@@ -130,7 +132,8 @@ registerAction(ImportAsMarkdown, { title: '문서로 변환해 가져오기', ic
   const notifications = accessor.get(INotificationService);
   const texts = accessor.get(ITextFileService);
   const channel = accessor.get(IWorkbenchChannel);
-  const folder = ATTACHMENT_FOLDERS[accessor.get(ISettingsService).observe(AttachmentSetting).get()];
+  const settings = accessor.get(ISettingsService);
+  const folder = resolveAttachmentFolder(settings.observe(AttachmentSetting).get(), settings.observe(AttachmentFolderSetting).get());
   // 쓰던 글까지 담기게 먼저 저장한다
   if (texts.get(uri)) await texts.save(uri);
   const { uri: made, images } = await channel.call(ConvertFile, { uri, folder });
@@ -140,11 +143,19 @@ registerAction(ImportAsMarkdown, { title: '문서로 변환해 가져오기', ic
   return { uri: made };
 });
 registerSettingRow(AttachmentSetting, {
-  page: 'documents', order: 5, detail: '글에 붙여 넣거나 끌어 놓은 파일을 이곳에 복사합니다',
+  page: 'documents',
+  order: 5,
+  detail: '새로 추가한 첨부 파일들이 이 기준 위치에 저장됩니다',
   choices: [
     { value: 'beside', label: '문서와 같은 폴더' },
-    { value: 'under', label: '문서 아래 attachments' },
-    { value: 'folder', label: 'attachments 폴더' },
+    { value: 'under', label: '현재 폴더의 하위 폴더' },
+    { value: 'folder', label: '지정된 폴더' },
     { value: 'root', label: '맨 위' },
   ],
+});
+registerSettingRow(AttachmentFolderSetting, {
+  page: 'documents',
+  order: 6,
+  detail: '예: 현재 문서가 "보관함/folder"에 있고 폴더 이름을 "이미지"로 적으면 "보관함/folder/이미지"(지정된 폴더면 "이미지")에 저장됩니다',
+  control: AttachmentFolderControl,
 });

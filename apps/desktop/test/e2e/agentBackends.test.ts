@@ -60,7 +60,7 @@ it('맞는 키를 넣고 확인하면 모델이 나오고, 고르면 다음 일�
 
 it('모델이 문서를 읽고 고치면 화면에 보인다', async () => {
   server.replies.push(
-    { call: { name: 'document_read', input: () => ({ uri: '보고.md' }) } },
+    { call: { name: 'document_inspectBlocks', input: () => ({ uri: '보고.md' }) } },
     { call: { name: 'document_applyBlocks', input: ({ messages }) => {
       const { snapshotId, blocks } = lastTool(messages).content;
       return { uri: '보고.md', snapshotId, batchId: 'b1', reason: '말을 맞춤', operations: [{ op: 'replaceText', nodeId: blocks.find((block) => block.text.includes('고객'))!.nodeId, find: '고객', replace: '사용자' }] };
@@ -220,7 +220,7 @@ it('키는 화면에도 파일에도 그대로 남지 않고, 기록에는 글�
   expect(early?.attributes).toMatchObject({ how: 'stopped' });
   expect(runs.some(({ name, traceId }) => name === 'agent.prepare' && traceId === early!.traceId)).toBe(true);
   expect(runs.findLast(({ name }) => name === 'agent.model')?.attributes).toMatchObject({ backend: 'acp', input_tokens: 100, output_tokens: 5, reasoning_tokens: 2, cached_tokens: 30 });
-  for (const name of ['agent.run', 'agent.prepare', 'agent.model', 'agent.tool.document.read']) expect(text).toContain(`"${name}"`);
+  for (const name of ['agent.run', 'agent.prepare', 'agent.connect', 'agent.model', 'agent.tool.document.read']) expect(text).toContain(`"${name}"`);
   for (const said of ['보고', '사용자', '맞춰', KEY]) expect(text).not.toContain(said);
   expect(app.errors).toEqual([]);
 });

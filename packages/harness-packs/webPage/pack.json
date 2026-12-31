@@ -1,0 +1,19 @@
+{
+  "name": "webPage",
+  "version": "1.0.0",
+  "description": "앱 내 웹 탭(webViewer) · 웹 페이지 읽기 · 시각 캡처 · HTML/DOM 분석 · PDF 보관 · 리소스 저장 · UX 인터랙션 도구 정본 · 규칙 · 스킬",
+  "tools": [
+    {
+      "file": "tools.json",
+      "source": "webPage"
+    }
+  ],
+  "rules": [
+    "rules/webPage.md"
+  ],
+  "skills": [
+    "skills/web_page_analysis/SKILL.md",
+    "skills/web_ux_inspector/SKILL.md",
+    "skills/web_page_capture/SKILL.md"
+  ]
+}

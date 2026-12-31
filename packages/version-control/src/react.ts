@@ -5,9 +5,6 @@ export { MergeView, type MergeViewProps } from './ui/MergeView';
 export { ReviewView, type ReviewViewProps } from './ui/ReviewView';
 export { changeMarks, type ChangeMark } from './ui/changeMarks';
 export type { Language } from './ui/messages';
-// 앱이 형식을 더할 때 화면을 만드는 부품
-export { ChangeCard, DecisionButtons } from './ui/ChangeCard';
+// 앱이 형식마다 제 편집기를 끼울 때 쓴다
 export type { FormatView } from './ui/formatView';
-export { InlineText } from './ui/InlineText';
-export { useReview } from './ui/reviewContext';
-export { SourceBody } from './ui/SourceBody';
+export { useReview, type ReviewContextValue } from './ui/reviewContext';

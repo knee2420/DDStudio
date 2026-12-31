@@ -44,6 +44,8 @@ await tasks.stop(job.id);        // 딸린 작업까지. 실제로 멈춘 뒤에
 - **`continue`인 일은 두 번 돌 수 있다.** 하던 도중 앱이 꺼지면 그 항목을 처음부터 다시 한다. 두 번 하면 안 되는 일은 `mark`로 적는다.
 - **믿을 수 없는 코드는 격리된 곳에서만 돈다.** `sandbox`를 적은 종류는 `isolated: true`인 `place`가 없으면 거절한다. `dev`의 흉내는 네트워크를 막지 못하므로 앱에서 쓰지 않는다.
 
+`orchestration`, `version-control`, `filesystem`, `agent-runtime`까지 이은 본보기는 `dev/workshop`입니다. 여러 에이전트와 사람이 진짜 폴더를 함께 고치고, 시험(`test/workshop.test.ts`)은 그 프로세스를 아무 때나 강제로 끕니다. `FROM`과 `SEEDS`로 더 많이 돌립니다.
+
 ## 앱에 이을 때
 
 - 작업 표는 앱의 DB에 있다(`background_jobs`, `background_results`). 종류는 `IBackgroundTasksHostService.registerKind`로 기능이 켜질 때 등록한다.

@@ -1,0 +1,95 @@
+/* 비교 화면. 문서의 모양은 편집기 그대로 두고 색과 빈 자리만 더한다 */
+.dd-diff {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 100%;
+}
+.dd-diff[data-panes='2'] {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.dd-diff-pane {
+  min-width: 0;
+}
+.dd-diff-gutter {
+  position: relative;
+}
+.dd-diff[data-panes='2'] > .dd-diff-gutter {
+  border-inline: 1px solid var(--dd-border);
+}
+.dd-diff-action {
+  position: absolute;
+  inset-inline-start: 2px;
+  width: max-content;
+}
+
+.dd-diff [data-diff='modified'] {
+  --dd-diff-tone: var(--dd-diff-modified);
+}
+.dd-diff [data-diff='added'] {
+  --dd-diff-tone: var(--dd-diff-added);
+}
+.dd-diff [data-diff='removed'] {
+  --dd-diff-tone: var(--dd-diff-removed);
+}
+.dd-diff [data-diff='moved'] {
+  --dd-diff-tone: var(--dd-diff-moved);
+}
+.dd-diff [data-diff] {
+  background: color-mix(in srgb, var(--dd-diff-tone) 11%, transparent);
+  box-shadow: inset 3px 0 0 var(--dd-diff-tone);
+}
+/* 안의 블록은 그대로이고 상자 자신만 바뀌었다 */
+.dd-diff [data-diff-frame] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--dd-diff-tone), inset 3px 0 0 var(--dd-diff-tone);
+}
+.dd-diff [data-current] {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: 1px;
+}
+.dd-diff .dd-diff-word {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dd-diff-added) 26%, transparent);
+  text-decoration: none;
+}
+.dd-diff del.dd-diff-word {
+  background: color-mix(in srgb, var(--dd-diff-removed) 24%, transparent);
+  text-decoration: line-through;
+  white-space: pre-wrap;
+}
+/* 표는 바뀐 칸만 칠한다 */
+.dd-diff [data-diff-cell] {
+  box-shadow: inset 0 0 0 2px var(--dd-diff-tone);
+}
+
+.dd-diff-gap[data-empty] {
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--dd-diff-spacer) 6px 8px);
+}
+.dd-diff-gap {
+  /* 앞뒤 블록의 간격이 한 번 더 벌어지지 않게 한다 */
+  margin-block-end: calc(var(--dd-block-gap) * -1);
+}
+
+/* 닫힌 탭과 토글 안에서 바뀐 것도 보인다 */
+.dd-diff .dd-tab:not(.dd-tab-open):is(:has([data-change]), [data-change] *) {
+  display: block;
+}
+.dd-diff .dd-tab:not(.dd-tab-open)::before {
+  content: attr(aria-label);
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-small);
+}
+.dd-diff .bn-toggle-frame:has(> .bn-toggle-button[aria-expanded='false']) > .bn-toggle-slot > .bn-block-group:is(:has([data-change]), [data-change] *) {
+  display: block;
+}
+
+/* 나란히 놓으면 좁다. 블록 손잡이가 뜨지 않으므로 그 자리를 줄인다 */
+.dd-diff[data-panes='2'] :is(.bn-editor, .dd-properties) {
+  padding-inline: 14px;
+}
+/* 고칠 수 없을 뿐 흐린 값은 아니다 */
+.dd-diff .dd-properties .dd-property-key:disabled {
+  color: var(--dd-muted);
+  opacity: 1;
+}

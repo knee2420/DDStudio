@@ -9,6 +9,7 @@ const ENTRY: Record<Feature, string | null> = {
   'ai.inline': '이어 쓰기 제안',
   'ai.review': '문서 검토',
   'ai.parallel': null, // 에이전트의 도구. agentTools가 본다
+  'ai.files': null, // 에이전트의 도구. workspaceFiles가 본다
   'backend.acp': null, // 설정의 단추. agentBackends가 본다
   'backend.api': null, // 설정의 단추. plans가 본다
   comments: '댓글',
@@ -19,6 +20,7 @@ const ENTRY: Record<Feature, string | null> = {
   reader: '자료 요약',
   webViewer: '웹 보기',
   webCrawl: null, // 에이전트의 도구. webCrawl이 본다
+  webAnalysis: null, // 에이전트의 도구. webPages가 본다
   office: null, // 파일을 열 때. formats가 본다
   convert: null, // 파일 목록의 메뉴. fileConversion이 본다
   scaffold: '목차를 아웃라인으로 보내기',

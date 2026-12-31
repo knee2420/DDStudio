@@ -27,7 +27,7 @@ export function looksLikeSignIn(address: string): boolean {
 
 const NOT_PAGES = /\.(png|jpe?g|gif|webp|avif|svg|ico|css|m?js|json|woff2?|ttf|mp[34]|webm|mov|avi|wav|zip|gz|7z|rar|exe|msi|dmg|apk|iso)$/i;
 /** 누르기만 해도 무언가 바뀌는 주소. 내 계정으로 읽을 때 특히 위험하다 */
-const CHANGES_SOMETHING = /[/=&?]((log|sign)[-_]?(out|off)|delete|remove|unsubscribe|withdraw|(add[-_]to[-_])?cart|checkout|purchase|buy|like|vote)(?=$|[/=&?.])/i;
+export const CHANGES_SOMETHING = /[/=&?]((log|sign)[-_]?(out|off)|delete|remove|unsubscribe|withdraw|(add[-_]to[-_])?cart|checkout|purchase|buy|like|vote)(?=$|[/=&?.])/i;
 
 /** 페이지에서 찾은 주소를 따라가도 되는지. 사용자가 직접 준 주소에는 쓰지 않는다 */
 export function shouldFollow(address: string, seeds: readonly string[], scope: CrawlScope): boolean {

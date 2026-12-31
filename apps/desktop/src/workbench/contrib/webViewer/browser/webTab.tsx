@@ -15,6 +15,7 @@ import { PlanNotice } from '../../../browser/planNotice';
 import { getWebActions } from '../../../common/webActions';
 import { IWebTabsService } from '../common/webTabs';
 import { hostOf, toWebUrl } from '../common/webViewer';
+import { cancelPick, pickRegion } from './pickRegion';
 import { readPage } from './readPage';
 
 export function WebTab({ tabId, params }: { tabId: string; params: Readonly<Record<string, unknown>> }) {
@@ -85,7 +86,7 @@ function Web({ tabId, first }: { tabId: string; first: string }) {
         <form onSubmit={(event) => { event.preventDefault(); go(); }}>
           <Input aria-label="주소" placeholder="https://..." spellCheck={false} value={typed} onChange={(event) => setTyped(event.target.value)} />
         </form>
-        {url !== '' && getWebActions().map(({ id, component: Action }) => <Action key={id} page={{ url, title: web.current?.getTitle() || hostOf(url), read: () => readPage(web.current!) }} />)}
+        {url !== '' && getWebActions().map(({ id, component: Action }) => <Action key={id} page={{ url, title: web.current?.getTitle() || hostOf(url), read: () => readPage(web.current!), pick: () => pickRegion(web.current!), cancelPick: () => web.current && cancelPick(web.current) }} />)}
         <Button size="icon" variant="ghost" aria-label="브라우저에서 열기" title="브라우저에서 열기" disabled={url === ''} onClick={() => channel.call(OpenLinkExternally, { url }).catch((error: unknown) => notifications.error(error))}><Icon name="external" size={14} /></Button>
       </header>
       {problem !== '' && <p className="app-notice" role="alert">{describeProblem(problem)}</p>}

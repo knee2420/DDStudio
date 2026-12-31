@@ -1,5 +1,5 @@
 import type { ConversationList } from 'agent-ui';
-import { ClaimId, ContextItem, Limits, Permission, Scope, TaskId, type ConversationId } from 'contracts';
+import { ApprovalPolicy, ClaimId, ContextItem, ExecutionPolicy, Limits, Permission, Scope, TaskId, type ConversationId } from 'contracts';
 import { z } from 'zod';
 import type { IObservable } from '../../../../base/common/observable';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
@@ -12,6 +12,8 @@ export const SentExtra = z.object({
   /** 그때 입력창 위에 걸어 둔 것. 옛 메시지에는 없다 */
   sent: SentContext.nullable().default(null),
   permission: Permission,
+  execution: ExecutionPolicy.optional(),
+  approval: ApprovalPolicy.optional(),
   /** 걸어 둔 것과 다르게 할 때만 */
   web: Scope.shape.web.nullable().default(null),
   /** 판정 하나만 다시 볼 때 */

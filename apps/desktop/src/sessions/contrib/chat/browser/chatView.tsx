@@ -8,10 +8,12 @@ import { Menu } from 'design-kit/core/overlays/menu';
 import { useCallback, useMemo, useState, useSyncExternalStore, type ComponentProps, type DragEvent } from 'react';
 import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
+import { ApprovalPolicySetting, ExecutionPolicySetting } from '../../../../platform/agentTasks/common/agentPermissions';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { IEntitlementService } from '../../../../platform/entitlement/common/entitlement';
 import { useService, useServices } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
+import { ISettingsService } from '../../../../platform/settings/common/settings';
 import { Icon } from '../../../../workbench/browser/icons';
 import { PlanNotice } from '../../../../workbench/browser/planNotice';
 import { ILayoutService } from '../../../../workbench/browser/layout';
@@ -214,8 +216,7 @@ const ReplySendMenu = (props: Omit<ComponentProps<typeof SendMenu>, 'onQuote'>) 
 
 /** 본체가 보낸 줄로 그린다. 에이전트의 말로 그리지 않는다 */
 function ToolLine({ tool: { callId } }: { tool: ToolRecord }) {
-  const tasks = useService(ITaskViewService);
-  const activity = useObservable(tasks.viewOf(tasks.taskOf(callId) ?? '')).activities.find((each) => each.callId === callId);
+  const { activity } = useObservable(useService(ITaskViewService).rowOf(callId));
   if (!activity) return null;
   const View = getToolView(activity.command) ?? ActivityRow;
   return <View activity={activity} />;
@@ -240,17 +241,25 @@ function ResumeButton({ messageId }: { messageId: string }) {
   return <div><RowButton onClick={() => commands.run(ResumeTask, { taskId })}>이어 하기</RowButton></div>;
 }
 
-const PERMISSIONS: Readonly<Record<Permission, { label: string; detail: string }>> = {
-  read_only: { label: '읽기만', detail: '문서를 고치지 않습니다' },
-  ask: { label: '승인받고 고치기', detail: '고친 곳을 보고 승인하면 파일에 저장합니다' },
-  allow_edits: { label: '바로 고치기', detail: '승인을 기다리지 않고 저장합니다' },
-};
 function Choices() {
   const chat = useService(IChatService);
+  const settings = useService(ISettingsService);
   const { permission } = useObservable(chat.options);
+  const execution = useObservable(settings.observe(ExecutionPolicySetting));
+  const approval = useObservable(settings.observe(ApprovalPolicySetting));
+  const permissions: Readonly<Record<Permission, { label: string; detail: string }>> = {
+    read_only: { label: '읽기만', detail: '문서를 고치지 않습니다' },
+    ask: {
+      label: approval === 'immediate' ? '바로 고치기(설정)' : '승인받고 고치기',
+      detail: execution === 'auto'
+        ? (approval === 'review' ? '묻지 않고 일합니다. 고친 글, 그림, 삭제는 승인하면 반영합니다' : '설정대로 도구를 자율 실행하고 바로 저장합니다')
+        : '중요 도구와 고친 곳 모두 승인 후 파일에 반영합니다',
+    },
+    allow_edits: { label: '바로 고치기', detail: '도구 자율 실행 · 승인을 기다리지 않고 바로 저장합니다' },
+  };
   return (
     <>
-      <Choice label="고칠 권한" options={PERMISSIONS} value={permission} onChange={(value) => chat.setOptions({ permission: value })} />
+      <Choice label="고칠 권한" options={permissions} value={permission} onChange={(value) => chat.setOptions({ permission: value })} />
       <BackendButton />
     </>
   );

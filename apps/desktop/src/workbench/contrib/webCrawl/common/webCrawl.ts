@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { CrawlQuestion, CrawlRequest } from 'web-crawler/crawl';
-import { defineRequest } from '../../../../platform/ipc/common/ipc';
+import { defineNotice, defineRequest } from '../../../../platform/ipc/common/ipc';
+import { WEB_CAPS } from '../../../../platform/webCrawler/common/webCrawler';
 
 /** 여러 쪽을 모으는 일과, 그 안에서 한 쪽을 읽는 일 */
 export const WEB_CRAWL = 'web.crawl';
@@ -45,8 +46,12 @@ export const SCOPE_LABELS = { page: '맡긴 주소만', section: '맡긴 주소�
 /** 로그인 창을 띄우고, 사용자가 닫을 때까지 기다린다. 주소는 물음에 적힌 것만 쓴다 */
 export const SignInForTask = defineRequest('workbench.web.signIn', { jobId: z.string(), itemId: z.string() }, {});
 export const SignOutOfWeb = defineRequest('workbench.web.signOut', {}, {});
-/** 앞으로도 읽어도 된다고 한 사이트 */
-export const WebGrant = z.object({ site: z.string(), signedIn: z.boolean(), grantedAt: z.number() });
+/** 사이트(주소)별로 허락한 권한 종류 */
+export const WebGrantKind = z.enum(['read', ...WEB_CAPS]);
+export type WebGrantKind = z.infer<typeof WebGrantKind>;
+export const WebGrant = z.object({ kind: WebGrantKind, site: z.string(), signedIn: z.boolean() });
 export type WebGrant = z.infer<typeof WebGrant>;
 export const ListWebGrants = defineRequest('workbench.web.grants', {}, { grants: z.array(WebGrant) });
-export const RevokeWebGrant = defineRequest('workbench.web.revoke', { site: z.string() }, {});
+export const AllowWebGrant = defineRequest('workbench.web.allow', { kind: WebGrantKind, site: z.string().min(1) }, {});
+export const RevokeWebGrant = defineRequest('workbench.web.revoke', { kind: WebGrantKind, site: z.string() }, {});
+export const WebGrantsChanged = defineNotice('workbench.web.grants.changed', {});

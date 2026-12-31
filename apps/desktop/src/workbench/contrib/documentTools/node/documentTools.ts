@@ -9,6 +9,7 @@ import { applyOperations } from '../../../../editor/common/editOperations';
 import { editorRegistry, formatRegistry, isOutline } from '../../../../editor/common/editorRegistry';
 import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { findInDocument, SKIPPED_TYPES } from '../../../../editor/common/findInDocument';
+import { approvalOf } from '../../../../platform/agentTasks/common/agentPermissions';
 import { ITaskHostService } from '../../../../platform/agentTasks/common/agentTasks';
 import { registerAgentTool, type ToolCall } from '../../../../platform/agentTasks/common/agentTool';
 import { IDocumentCaptureService } from '../../../../platform/capture/common/capture';
@@ -198,7 +199,7 @@ async function edit(accessor: ServicesAccessor, input: EditInput, call: ToolCall
       request: { taskId: call.taskId, agentId: call.agentId, batchId: input.batchId, uri, snapshotId, mode, as, reason: input.reason, operations },
       base,
       after,
-      keep: state.run.request.permission === 'allow_edits',
+      keep: approvalOf(state.run.request) === 'immediate',
       skipped: accessor.get(IFoundHits).skipped(call.taskId, snapshotId, operations),
     },
     call.signal,

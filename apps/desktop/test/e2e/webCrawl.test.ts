@@ -90,8 +90,8 @@ it('다른 사이트로 옮겨 가면 목록에서 묻고, 허락하면 이어 �
   expect(target()).toBe(1);
   await list().getByText('웹 허락과 로그인').click();
   await list().getByText(web.guide.site, { exact: true }).waitFor();
-  await list().getByRole('button', { name: `${web.guide.site} 허락 거두기` }).click();
-  await list().getByText('늘 허락한 사이트가 없습니다').waitFor();
+  await list().getByRole('button', { name: `${web.guide.site} 읽기 허락 거두기` }).click();
+  await list().getByText('항상 허용한 사이트가 없습니다').waitFor();
 });
 
 it('로그인은 사람이 창에서 하고, 창을 닫아야 이어 읽을 수 있다', async () => {

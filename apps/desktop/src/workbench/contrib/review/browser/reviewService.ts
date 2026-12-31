@@ -2,7 +2,7 @@ import type { EditOperation, FindHit, Hunk, HunkId, ReviewFile, Uri } from 'cont
 import { Debouncer, Sequencer } from '../../../../base/common/async';
 import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { hashText } from '../../../../base/common/ids';
-import { Disposable, type IDisposable } from '../../../../base/common/lifecycle';
+import { Disposable, toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
 import { ObservableValue } from '../../../../base/common/observable';
 import { isInside, movedPath } from '../../../../base/common/path';
 import { locate } from '../../../../editor/common/anchors';
@@ -88,6 +88,7 @@ class ReviewService extends Disposable implements IReviewService {
   private readonly decided = this.register(new Emitter<ReviewDecision>());
   readonly onDidDecide = this.decided.event;
   private readonly sequence = new Sequencer();
+  private readonly keeping = new Set<(uri: Uri, text: string) => Promise<void>>();
 
   constructor(
     private readonly channel: IContractChannel,
@@ -254,6 +255,10 @@ class ReviewService extends Disposable implements IReviewService {
     });
   }
 
+  onWillKeep(participant: (uri: Uri, text: string) => Promise<void>): IDisposable {
+    this.keeping.add(participant);
+    return toDisposable(() => this.keeping.delete(participant));
+  }
   keep(choice: HunkChoice): Promise<number> {
     return this.decide(choice, 'kept');
   }
@@ -305,6 +310,7 @@ class ReviewService extends Disposable implements IReviewService {
     model.setText(text, { origin: 'review' });
     state.refresh();
     try {
+      if (status === 'kept') for (const participant of this.keeping) await participant(model.uri, model.baseline ?? model.text);
       // 파일에 다 쓴 뒤에만 보관한 글을 버린다
       await this.texts.save(model.uri);
       await this.keepRecord(state);

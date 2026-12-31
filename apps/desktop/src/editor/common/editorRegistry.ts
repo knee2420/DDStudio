@@ -25,6 +25,7 @@ export const formatRegistry = {
 
 export const isMarkdown = (uri: string): boolean => ['md', 'markdown'].includes(extensionOf(uri));
 export const isOutline = (uri: string): boolean => extensionOf(uri) === 'outline';
+export const isImage = (uri: string): boolean => (IMAGE_EXTENSIONS as readonly string[]).includes(extensionOf(uri));
 
 editorRegistry.register({
   id: 'document',

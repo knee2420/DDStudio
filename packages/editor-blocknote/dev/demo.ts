@@ -1,4 +1,4 @@
-import type { Contribution, DocumentEditor } from '../src/index';
+import type { Contribution, DiffPane, DocumentEditor } from '../src/index';
 import type { GroupId } from './groups';
 import type { Spec } from './spec';
 
@@ -29,4 +29,6 @@ export interface Demo {
   markdown: string;
   /** 라이브 데모가 열리면 할 일. 명령으로만 켜지는 기능에 쓴다 */
   onReady?: (editor: DocumentEditor) => void;
+  /** 있으면 라이브 데모 자리에 두 모습을 견준 화면이 나온다 */
+  compare?: { split: readonly DiffPane[]; unified: readonly DiffPane[] };
 }

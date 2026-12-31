@@ -1,12 +1,12 @@
 import { watch as chokidarWatch, type FSWatcher } from 'chokidar';
 import ignoreFactory from 'ignore';
+import { randomBytes } from 'node:crypto';
 import { realpath, type Stats } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { glob as tinyglob } from 'tinyglobby';
 import trash from 'trash';
-import writeFileAtomic from 'write-file-atomic';
 import { checkWritePreconditions, type WriteFileOptions } from '../core/conflictGuard';
 import { FileSystemError } from '../core/errors';
 import { baseName, matchGlob, normalizeWorkspacePath } from '../core/pathGuard';
@@ -127,6 +127,37 @@ const statIfExists = (abs: string): Promise<Stats | null> =>
     throw err;
   });
 
+/** 저장하는 동안만 있는 파일의 이름. 도중에 꺼지면 남으므로, 우리가 만든 것임을 이름으로 알 수 있어야 한다 */
+const TEMP_NAME = /^\.~.+\.tmp-[0-9a-f]{12}$/;
+/** 이보다 오래된 임시 파일은 쓰다가 꺼진 것이다 */
+const TEMP_MAX_AGE_MS = 60_000;
+
+/** 옆에 다 쓴 뒤 이름을 바꾼다. 도중에 꺼져도 앞의 내용이 그대로 남는다 */
+async function writeFileAtomic(abs: string, data: Uint8Array): Promise<void> {
+  // 링크면 가리키는 파일을 고친다
+  const target = await fs.realpath(abs).catch(() => abs);
+  const temp = path.join(path.dirname(target), `.~${path.basename(target).slice(0, 80)}.tmp-${randomBytes(6).toString('hex')}`);
+  const mode = (await statIfExists(target))?.mode;
+  try {
+    const file = await fs.open(temp, 'wx', mode);
+    try {
+      await file.writeFile(data);
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    await retryOnWindowsLock(() => fs.rename(temp, target));
+  } catch (err) {
+    await fs.rm(temp, { force: true }).catch(() => undefined);
+    throw err;
+  }
+}
+
+async function removeOldTemp(abs: string): Promise<void> {
+  const st = await statIfExists(abs);
+  if (st && Date.now() - st.mtimeMs > TEMP_MAX_AGE_MS) await fs.rm(abs, { force: true });
+}
+
 export async function createLocalLightProvider(options: LocalLightProviderOptions): Promise<FileSystemProvider> {
   await fs.mkdir(options.rootDir, { recursive: true });
   const rootReal = await fs.realpath(options.rootDir);
@@ -145,14 +176,6 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     // .gitignore 없으면 기본 규칙만 유지
   }
 
-  /** 원자적 저장이 잠깐 만드는 임시 파일. 목록과 변경 알림에서 뺀다. 알림은 저장이 끝난 뒤에도 올 수 있어 조금 더 기억한다 */
-  const tempFiles = new Set<string>();
-  const rememberTempFile = (abs: string) => {
-    const rel = toPosixRel(rootReal, abs);
-    tempFiles.add(rel);
-    setTimeout(() => tempFiles.delete(rel), 10_000).unref();
-  };
-
   let watcher: FSWatcher | null = null;
   let listenerCount = 0;
 
@@ -169,7 +192,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     });
     const emit = (kind: 'create' | 'change' | 'delete', absPath: string) => {
       const rel = toPosixRel(rootReal, absPath);
-      if (!rel || rel.startsWith('..') || tempFiles.has(rel)) return;
+      if (!rel || rel.startsWith('..') || TEMP_NAME.test(baseName(rel))) return;
       batcher.pushRaw({ kind, path: rel });
     };
     watcher.on('add', (p) => emit('create', p));
@@ -200,7 +223,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
         checkWritePreconditions(current.exists, current.version, rel, opts);
         await fs.mkdir(path.dirname(abs), { recursive: true });
         batcher.markSelfWrite(rel);
-        await retryOnWindowsLock(() => writeFileAtomic(abs, Buffer.from(data), { tmpfileCreated: rememberTempFile }));
+        await writeFileAtomic(abs, data);
         const st = await fs.stat(abs);
         const version = sha256Hex(data);
         return {
@@ -217,7 +240,8 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     });
   };
 
-  const isLeftOut = (rel: string, kind: NamedEntry['kind']) => tempFiles.has(rel) || ig.ignores(kind === 'directory' ? `${rel}/` : rel);
+  const isHidden = (rel: string) => rel.split('/').some((part) => part.startsWith('.'));
+  const isLeftOut = (rel: string, kind: NamedEntry['kind']) => TEMP_NAME.test(baseName(rel)) || ig.ignores(kind === 'directory' ? `${rel}/` : rel);
 
   /** 뺄 것은 이름만 보고 먼저 거르고, 폴더는 여러 개를 함께 읽는다. 차례로 하나씩 물으면 큰 폴더에서 몇 초가 걸린다 */
   const listEntries = async (dirPath: string, opts: ListDirOptions): Promise<NamedEntry[]> => {
@@ -231,6 +255,10 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
       });
       const nested = await Promise.all(
         read.map(async (item): Promise<NamedEntry[]> => {
+          if (TEMP_NAME.test(item.name)) {
+            void limited(() => removeOldTemp(path.join(curAbs, item.name))).catch(() => undefined);
+            return [];
+          }
           if (!opts.includeHidden && item.name.startsWith('.')) return [];
           const itemRel = curRel ? `${curRel}/${item.name}` : item.name;
           const kind = item.isDirectory() ? 'directory' : 'file';
@@ -296,7 +324,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     async find(rawPath): Promise<NamedEntry | null> {
       const { rel, abs } = await resolveSafePath(rootReal, rawPath);
       const name = baseName(rel);
-      if (name.startsWith('.')) return null;
+      if (isHidden(rel)) return null;
       try {
         const st = await fs.lstat(abs);
         const kind = st.isDirectory() ? 'directory' : 'file';
@@ -357,17 +385,19 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
 
     async mkdir(dirPath) {
       const { rel, abs } = await resolveSafePath(rootReal, dirPath);
-      try {
-        await fs.mkdir(abs, { recursive: true });
-      } catch (err) {
-        throw mapNodeError(err, rel);
-      }
+      await queue.enqueue(rel, async () => {
+        try {
+          await fs.mkdir(abs, { recursive: true });
+        } catch (err) {
+          throw mapNodeError(err, rel);
+        }
+      });
     },
 
     async rename(oldRaw, newRaw) {
       const from = await resolveSafePath(rootReal, oldRaw);
       const to = await resolveSafePath(rootReal, newRaw);
-      await queue.enqueue(to.rel, async () => {
+      await queue.enqueue([from.rel, to.rel], async () => {
         try {
           if (to.rel.startsWith(`${from.rel}/`)) {
             throw new FileSystemError('IO_ERROR', `폴더를 자기 안으로 옮길 수 없습니다: ${from.rel}`, { path: to.rel });
@@ -391,7 +421,7 @@ export async function createLocalLightProvider(options: LocalLightProviderOption
     async copy(fromRaw, toRaw) {
       const from = await resolveSafePath(rootReal, fromRaw);
       const to = await resolveSafePath(rootReal, toRaw);
-      await queue.enqueue(to.rel, async () => {
+      await queue.enqueue([from.rel, to.rel], async () => {
         try {
           await fs.mkdir(path.dirname(to.abs), { recursive: true });
           batcher.markSelfWrite(to.rel);

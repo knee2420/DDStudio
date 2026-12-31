@@ -1,4 +1,4 @@
-import { createMemoryProvider, decodeUtf8, encodeUtf8, sha256Hex, type FileSystemProvider } from 'filesystem';
+import { createMemoryProvider, FileSystemError, decodeUtf8, encodeUtf8, sha256Hex, type FileSystemProvider } from 'filesystem';
 import type { FileContent, WorkspaceHost } from '../src/index';
 import type { Files } from './samples';
 
@@ -23,6 +23,14 @@ export function hostOf(files: FileSystemProvider): WorkspaceHost {
     async move(from, to) {
       await files.rename(from, to);
     },
+    moveFolder: (from, to) =>
+      files.rename(from, to).then(
+        () => true,
+        (error: unknown) => {
+          if (error instanceof FileSystemError && ['NOT_FOUND', 'ALREADY_EXISTS'].includes(error.code)) return false;
+          throw error;
+        },
+      ),
   };
 }
 

@@ -1,5 +1,5 @@
 import type { Evaluation, Gap, Round } from 'contracts';
-import { useEffect, useState } from 'react';
+import { useImage } from '../../../../base/browser/useImage';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { ISourcesService } from '../../../../workbench/contrib/sources/common/sources';
 import { TargetText } from '../../../browser/activityRow';
@@ -7,13 +7,7 @@ import { TargetText } from '../../../browser/activityRow';
 const LEVELS: Readonly<Record<Gap['level'], string>> = { must: '꼭', nice: '되면 좋음', cannot: '고칠 수 없음' };
 
 function Picture({ round: { imageId, number } }: { round: Round }) {
-  const sources = useService(ISourcesService);
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    let left = false;
-    if (imageId) void sources.image(imageId, 800).then((next) => !left && setUrl(next), () => undefined);
-    return () => void (left = true);
-  }, [sources, imageId]);
+  const url = useImage(useService(ISourcesService), imageId, 800);
   return url && <img src={url} alt={`${number}번째 모습`} />;
 }
 function Gaps({ gaps, evaluation }: { gaps: readonly Gap[]; evaluation: Evaluation }) {

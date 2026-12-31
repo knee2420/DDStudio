@@ -31,6 +31,7 @@ const Overview = () => (
         [link('file-format', '파일 지키기'), '.outline 읽고 쓰기, 모르는 칸 지키기'],
         [link('agent', '에이전트가 고치기'), 'id로 짚어 한꺼번에 고치기'],
         [link('large', '큰 파일'), '보이는 줄만 그리기'],
+        [link('diff', '아웃라인 비교'), '달라진 줄을 원래 모양 위에 표시하기'],
       ]}
     />
     <Table

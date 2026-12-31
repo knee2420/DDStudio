@@ -75,5 +75,7 @@
   "cardMove": "카드 안으로 들어가기. 끌면 카드 이동",
   "cardDelete": "카드 삭제",
   "noCards": "카드가 없습니다",
-  "addChild": "하위 불릿 추가"
+  "addChild": "하위 불릿 추가",
+  "movedFrom": "「{target}」에서 옮김",
+  "movedFromTop": "맨 위에서 옮김"
 }

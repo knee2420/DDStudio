@@ -67,6 +67,18 @@ it('새 폴더 안의 파일만 알려 와도 폴더가 나타난다', async () 
   await vi.waitFor(() => expect(store.getState().items.has('새 폴더')).toBe(true));
 });
 
+it('여러 개를 옮기면, 한 번에 옮길 수 있는 쪽에는 한 번만 맡긴다', async () => {
+  const { port } = fakeFiles({ 'a.md': '', 'b.md': '', 'x/c.md': '' });
+  const renameAll = vi.fn(async (moves: readonly { from: string; to: string }[]) => {
+    for (const { from, to } of moves) await port.rename(from, to);
+  });
+  const store = createTreeStore(createFileTreeProvider({ ...port, renameAll }));
+  store.connect();
+  await vi.waitFor(() => expect(store.getState().items.has('b.md')).toBe(true));
+  expect(await store.move(['a.md', 'b.md'], 'x')).toBe(true);
+  expect(renameAll.mock.calls).toEqual([[[{ from: 'a.md', to: 'x/a.md' }, { from: 'b.md', to: 'x/b.md' }]]]);
+});
+
 it('쓸 수 없는 이름과 겹치는 이름을 막는다', async () => {
   const provider = createFileTreeProvider(fakeFiles({ 'a.md': '', 'B.md': '' }).port);
   await provider.getChildren(null, signal);

@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { createVersionControl, readWorkspace, type ReviewSession } from '../../src/index';
 import { ReviewView } from '../../src/react';
 import { useApply } from '../ApplyFlow';
-import { renderMarkdown, useBookTheme } from '../bookKit';
+import { useBookTheme, views } from '../bookKit';
 import { readBlocks } from '../documentBlocks';
 import { reasons, workspaceAfter, workspaceBefore } from '../samples';
 import { hostOf, memoryWorkspace } from '../workspace';
@@ -42,7 +42,7 @@ function ReviewDemo({ log }: { log: (message: string) => void }) {
       </div>
       {conflictView ?? (
         <div className="vc-demo">
-          <ReviewView key={round} session={session} renderMarkdown={renderMarkdown} theme={theme} onApply={(operations) => void run(operations)} />
+          <ReviewView key={round} session={session} views={views} theme={theme} onApply={(operations) => void run(operations)} />
         </div>
       )}
       <div className="db-compare">
@@ -71,7 +71,7 @@ export default {
     '에이전트가 문서, 아웃라인, 설정, 코드, 그림을 한꺼번에 고친 상황입니다. 변경마다 수락하거나 거절하고, 거절한 것만 아래 작업 폴더에서 되돌립니다. 적용하기 전에 밖에서 고치기를 누르면 저절로 합쳐지는 경우와 충돌하는 경우를 볼 수 있습니다.',
   spec: [
     { name: 'session', type: 'ReviewSession', description: 'vc.review()가 만든다. 결정과 되돌리기를 기억한다' },
-    { name: 'renderMarkdown', type: '(markdown) => ReactNode', description: '문서를 그리는 자리. 앱이 읽기 전용 편집기를 넣는다' },
+    { name: 'views', type: 'FormatView[]', description: '형식마다의 화면. 앱이 그 파일을 여는 편집기를 끼운다. 없는 형식은 원문으로 보인다' },
     { name: 'onApply', type: '(operations) => void', description: '거절한 것을 파일에 반영할 일. prepare → apply로 넘긴다' },
   ],
   render: (log) => <ReviewDemo log={log} />,

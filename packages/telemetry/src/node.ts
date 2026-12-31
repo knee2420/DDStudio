@@ -2,5 +2,6 @@
 export { createCaptureStore, type Capture, type CaptureStore, type CaptureStoreOptions } from './node/captureStore';
 export { createFileSink, readRecords, type FileSinkOptions } from './node/fileSink';
 export { createIncidentCapture, type IncidentCaptureOptions } from './node/incidentCapture';
+export { createOutsideWatcher, listProcesses, type OutsideProcess, type OutsideWatcherOptions, type ProcessRow } from './node/outsideProcesses';
 export { sampleProcess, type ProcessSamplerOptions, type Reading } from './node/processSampler';
 export { asyncContext, installGlobalTracing } from './node/tracing';

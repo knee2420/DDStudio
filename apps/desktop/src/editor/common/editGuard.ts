@@ -46,6 +46,39 @@ function touchesOf(blocks: readonly { nodeId: string; text: string }[], operatio
   }
 }
 
+function outlineQuoteTouches(blocks: readonly { nodeId: string; text: string }[], exact: string, prefix: string, suffix: string): Touch[] {
+  let cursor = 0;
+  const spans = blocks.map(({ nodeId, text }, index) => {
+    const start = cursor;
+    const end = start + text.length;
+    cursor = end + (index + 1 < blocks.length ? 1 : 0);
+    return { nodeId, start, end };
+  });
+  const linear = blocks.map((block) => block.text).join('\n');
+  let best = linear.indexOf(exact);
+  if (best < 0) return [];
+  if (prefix || suffix) {
+    let at = best;
+    while (at >= 0) {
+      const hasPrefix = !prefix || linear.slice(Math.max(0, at - prefix.length), at) === prefix;
+      const hasSuffix = !suffix || linear.slice(at + exact.length, at + exact.length + suffix.length) === suffix;
+      if (hasPrefix && hasSuffix) {
+        best = at;
+        break;
+      }
+      at = linear.indexOf(exact, at + 1);
+    }
+  }
+  const hitEnd = best + exact.length;
+  return spans.flatMap(({ nodeId, start, end }) => {
+    const overlapStart = Math.max(best, start);
+    const overlapEnd = Math.min(hitEnd, end);
+    if (overlapStart > overlapEnd || (overlapStart === overlapEnd && !(start === end && best <= start && end <= hitEnd))) return [];
+    const isWhole = best <= start && end <= hitEnd;
+    return [{ nodeId, range: isWhole ? null : { start: overlapStart - start, end: overlapEnd - start } }];
+  });
+}
+
 /** 자리를 이 글의 블록과 범위로. 글이 바뀌어 못 찾으면 비어 있다 */
 export function touchesAt(uri: Uri, text: string, { anchor }: Pick<Target, 'anchor'>): Touch[] {
   if (!anchor) return readBlocks(uri, text).map(({ nodeId }) => ({ nodeId, range: null }));
@@ -54,7 +87,11 @@ export function touchesAt(uri: Uri, text: string, { anchor }: Pick<Target, 'anch
     if (anchor.kind === 'node') return blocks.some((block) => block.nodeId === anchor.nodeId) ? [{ nodeId: anchor.nodeId, range: anchor.range }] : [];
     if (anchor.kind !== 'quote') return [];
     const block = blocks.find((each) => each.text.includes(anchor.exact));
-    return block ? [{ nodeId: block.nodeId, range: { start: block.text.indexOf(anchor.exact), end: block.text.indexOf(anchor.exact) + anchor.exact.length } }] : [];
+    if (block) {
+      const start = block.text.indexOf(anchor.exact);
+      return [{ nodeId: block.nodeId, range: { start, end: start + anchor.exact.length } }];
+    }
+    return outlineQuoteTouches(blocks, anchor.exact, anchor.prefix, anchor.suffix);
   }
   const span = locate(uri, text, anchor);
   return span ? readTextTree(uri, text).flatMap((block) => (block.start < span.end && span.start < block.end ? [{ nodeId: block.nodeId, range: span.start <= block.start && block.end <= span.end ? null : { start: Math.max(0, span.start - block.start), end: Math.min(block.end, span.end) - block.start } }] : [])) : [];

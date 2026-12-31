@@ -1,14 +1,16 @@
-import type { Activity, ActivityStatus, Target } from 'contracts';
+import type { Activity, ActivityItem, ActivityStatus, ImageId, Target } from 'contracts';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
-import type { ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import './activityRow.css';
+import { useImage } from '../../base/browser/useImage';
 import { useObservable } from '../../base/browser/useObservable';
 import { ICommandService } from '../../platform/commands/common/commands';
 import { useService } from '../../platform/instantiation/browser/serviceContext';
 import { Icon } from '../../workbench/browser/icons';
 import { OpenDocument } from '../../workbench/services/editor/common/editorService';
-import { agentOfCall, ITaskViewService } from '../services/tasks/common/tasks';
+import { ISourcesService } from '../../workbench/contrib/sources/common/sources';
+import { ITaskViewService } from '../services/tasks/common/tasks';
 
 const LOOKS: Readonly<Record<ActivityStatus, { label: string; tone: string; icon: string | null }>> = {
   queued: { label: '기다림', tone: 'muted', icon: 'pending' },
@@ -34,12 +36,27 @@ export function TargetText({ target, children }: { target: Target | null; childr
   return <button type="button" className="app-link" title={target.label} onClick={() => commands.run(OpenDocument, { target })}>{children}</button>;
 }
 
+/** 줄에서는 높이 96px로 보인다. 선명한 화면에서도 이만하면 된다 */
+const SMALL = 320;
+const LARGE = 1_024;
+/** 에이전트가 본 화면. 누르면 크게 본다 */
+function Shot({ imageId, label }: { imageId: ImageId; label: string }) {
+  const sources = useService(ISourcesService);
+  const [large, setLarge] = useState(false);
+  const small = useImage(sources, imageId, SMALL);
+  const full = useImage(sources, large ? imageId : null, LARGE);
+  const url = full ?? small;
+  return url && <button type="button" className="app-activity-shot" aria-expanded={large} title={label} onClick={() => setLarge(!large)}><img src={url} alt={label} /></button>;
+}
+function Shots({ items }: { items: readonly ActivityItem[] }) {
+  const shown = items.flatMap(({ imageId, label }) => (imageId ? [{ imageId, label }] : []));
+  return shown.length > 0 && <div className="app-activity-shots">{shown.map((shot) => <Shot key={shot.imageId} {...shot} />)}</div>;
+}
+
 /** 에이전트가 한 일 한 줄. 펼치면 하나하나와, 그 아래에서 한 일이 보인다 */
-export function ActivityRow({ activity, action }: { activity: Activity; action?: ReactNode }) {
-  const { callId, taskId, status, text, stage, done, total, items, reason, target } = activity;
-  const { activities } = useObservable(useService(ITaskViewService).viewOf(taskId));
-  const helper = agentOfCall(callId);
-  const children = activities.filter((each) => each.parentCallId === callId || (each.agentId === helper && each.parentCallId === null));
+export const ActivityRow = memo(function ActivityRow({ activity, action }: { activity: Activity; action?: ReactNode }) {
+  const { callId, status, text, stage, done, total, items, reason, target } = activity;
+  const { children } = useObservable(useService(ITaskViewService).rowOf(callId));
   const line = (
     <>
       <StatusIcon status={status} />
@@ -54,19 +71,23 @@ export function ActivityRow({ activity, action }: { activity: Activity; action?:
   );
   const why = reason && <p className="app-activity-reason">{reason}</p>;
   if (items.length === 0 && children.length === 0) return <div className="app-activity" data-command={activity.command}><div className="app-activity-line">{line}</div>{why}</div>;
+  // 본 화면은 펼치지 않아도 보인다
   return (
-    <details className="app-activity" data-command={activity.command}>
-      <summary className="app-activity-line">{line}<Icon name="chevron-right" size={14} /></summary>
-      {items.length > 0 && (
-        <ul>
-          {items.map((item, index) => <li key={index}><StatusIcon status={item.status} /><TargetText target={item.target}>{item.label}</TargetText>{item.note && <small>{item.note}</small>}</li>)}
-        </ul>
-      )}
-      {children.length > 0 && <div className="app-activity-children">{children.map((child) => <ActivityRow key={child.callId} activity={child} />)}</div>}
-      {why}
-    </details>
+    <>
+      <details className="app-activity" data-command={activity.command}>
+        <summary className="app-activity-line">{line}<Icon name="chevron-right" size={14} /></summary>
+        {items.length > 0 && (
+          <ul>
+            {items.map((item, index) => <li key={index}><StatusIcon status={item.status} /><TargetText target={item.target}>{item.label}</TargetText>{item.note && <small>{item.note}</small>}</li>)}
+          </ul>
+        )}
+        {children.length > 0 && <div className="app-activity-children">{children.map((child) => <ActivityRow key={child.callId} activity={child} />)}</div>}
+        {why}
+      </details>
+      <Shots items={items} />
+    </>
   );
-}
+});
 
 /** 줄 끝의 작은 단추. 줄을 펼치지 않는다 */
 export function RowButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {

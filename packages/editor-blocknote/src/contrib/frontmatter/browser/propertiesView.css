@@ -305,3 +305,8 @@
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-small);
 }
+
+/* 견준 모습에서 상대편에만 있는 속성의 자리 */
+.dd-property-empty {
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--dd-diff-spacer) 6px 8px);
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { EditorServices, Measure } from 'editor-blocknote';
-import type { Uri } from 'contracts';
+import type { Anchor, Uri } from 'contracts';
 import type { ServicesAccessor } from '../../platform/instantiation/common/instantiation';
 import type { IDocumentWriting } from '../common/documentWriting';
 import type { ITextModel } from '../common/textModel';
@@ -48,10 +48,12 @@ export interface PickedRun {
   ids: readonly string[];
   markdown: string;
   text: string;
-  first: Element;
-  last: Element;
+  first?: Element;
+  last?: Element;
   /** 똑같이 적힌 블록 가운데 몇 번째인지 */
   nth: number;
+  /** DOM이나 마크다운 원문 대신 편집기가 직접 만든 기준 자리 */
+  anchor?: Anchor;
 }
 /** 블록을 골라 둘 수 있는 편집기만 */
 export interface BlockPicker {

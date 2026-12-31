@@ -39,7 +39,7 @@ class Index implements SearchIndex {
   private disposed = false;
 
   constructor(private readonly options: SearchIndexOptions) {
-    this.graph = new LinkGraph(options.createResolver);
+    this.graph = new LinkGraph(options.createResolver, options.linkKeys);
     // 여는 데 실패해도 기다리는 쪽이 없으면 조용히 둔다. 실패는 open()이 알린다
     this.listed.promise.catch(() => undefined);
   }

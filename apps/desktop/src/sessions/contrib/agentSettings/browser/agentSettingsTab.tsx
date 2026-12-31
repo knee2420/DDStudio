@@ -13,6 +13,7 @@ import { useService } from '../../../../platform/instantiation/browser/serviceCo
 import { INotificationService } from '../../../../platform/notification/common/notification';
 import { IAgentBackendsService } from '../../../services/agentBackends/common/agentBackends';
 import { conditionOf } from '../common/agentSettings';
+import { AgentPermissionsSection } from './agentPermissionsSection';
 
 const number = new Intl.NumberFormat('ko', { maximumFractionDigits: 0 });
 const time = new Intl.DateTimeFormat('ko', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -33,6 +34,7 @@ export function AgentSettingsTab() {
       <p>고른 연결은 다음에 맡기는 일부터 씁니다. 하고 있는 일은 시작할 때의 연결로 끝냅니다.</p>
       {state.forced !== null && <p role="status">지금은 켤 때 정해 준 「{state.forced}」로만 돕니다. 여기서 고른 것은 쓰이지 않습니다.</p>}
       {state.backends.map((backend) => <Backend key={backend.id} backend={backend} selected={backend.id === state.selectedId} />)}
+      <AgentPermissionsSection />
     </div>
   );
 }

@@ -53,6 +53,10 @@ export interface OutlineHost {
   exportText?: (fileName: string, text: string) => void | Promise<void>;
   /** 불릿 메뉴에 더할 항목. 메뉴를 열 때마다 묻는다. */
   menuItems?: (nodeIds: NodeId[]) => OutlineMenuItem[];
+  /** 고른 불릿을 밖으로 끌어 갈 때 앱 고유의 전송 형식을 더한다. */
+  writeDrag?: (ids: NodeId[], data: DataTransfer) => void;
+  /** 다른 화면으로 초점이 옮겨 갈 때 불릿 선택을 그대로 둘지 */
+  shouldKeepSelection?: (target: EventTarget | null) => boolean;
   files?: OutlineFileHost;
   drops?: OutlineDropHost;
   /** 위의 일이 실패했을 때. 주지 않으면 콘솔에 적는다. */

@@ -57,14 +57,14 @@ it('고른 글을 붙이면 그 자리만 간다', async () => {
   await composerChips().waitFor({ state: 'detached' });
 });
 
-it('시킨 말로 문서를 고치면 맡기기 전의 버전이 먼저 남고, 승인하면 파일에 들어간다', async () => {
+it('시킨 말로 문서를 고치고 승인하면 파일에 들어가고, 이력에는 아무것도 남지 않는다', async () => {
   await send('document.find {"uri":"보고.md","find":{"text":"고객","replacement":"사용자","matchCase":false,"wholeWord":false,"regex":false}}', 'document.applyBlocks {"uri":"보고.md","snapshotId":"${1.snapshotId}","batchId":"b1","reason":"말을 맞춤","operations":[{"op":"replaceText","nodeId":"${1.hits.0.target.anchor.nodeId}","find":"${1.hits.0.text}","replace":"${1.hits.0.replacement}"}]}');
   await replies().getByText('1곳 바꿈 · 승인 대기').waitFor();
   expect(disk('보고.md')).toContain('고객은');
   await app.page.getByRole('toolbar', { name: '에이전트가 고친 곳' }).getByRole('button', { name: '모두 승인' }).click();
   await until(() => expect(disk('보고.md')).toContain('사용자는 늘었다'));
   await app.page.getByRole('tab', { name: '이력' }).click();
-  await app.page.getByText(/맡기기 전/).first().waitFor();
+  await app.page.getByText('아직 남긴 버전이 없습니다').waitFor();
   await app.page.getByRole('tab', { name: /AI 채팅/ }).click();
 });
 

@@ -29,4 +29,6 @@ export const RECORD_TABLES = {
   web_grants: ['site'],
   job_outcomes: [],
   screen_marks: [],
+  staged_images: ['uri'],
+  pending_changes: ['uri'],
 } as const;

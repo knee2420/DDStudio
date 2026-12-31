@@ -1,4 +1,4 @@
-import { compactHistory, createAgentRuntime, createPackLoader, createSkillRegistry, defineTool, formatSkillAsPrompt, type AgentProvider as RuntimeProvider, type HistoryTurn, type ToolDefinition } from 'agent-runtime';
+import { compactHistory, createAgentRuntime, createPackLoader, createSkillRegistry, defineTool, formatSkillAsPrompt, withImages, type AgentProvider as RuntimeProvider, type HistoryTurn, type ToolDefinition } from 'agent-runtime';
 import type { AgentId, AgentInfo, Brief, CommandInfo, Limits } from 'contracts';
 import { BUILTIN_HARNESS_PACKS } from 'harness-packs';
 import { randomUUID } from 'node:crypto';
@@ -22,7 +22,13 @@ const HISTORY_TOKENS = 40_000;
 const KEEP_RECENT = 6;
 const MAX_MODEL_CALLS = 200;
 /** 사람이 답해야 끝나는 도구 */
-const ASKS_HUMAN = new Set(['agent.askUser']);
+const ASKS_HUMAN = new Set(['agent.askUser', 'web.handOver']);
+/** 돌려준 그림을 모델이 눈으로 볼 도구 */
+const SHOWS_IMAGES = new Set(['document.capture', 'source.capture', 'workspace.viewImage', 'web.openPage', 'web.capturePage', 'web.actOnPage', 'web.handOver']);
+function imageIdsIn(output: unknown): string[] {
+  if (typeof output !== 'object' || output === null) return [];
+  return Object.entries(output).flatMap(([key, value]) => (key === 'imageId' && typeof value === 'string' ? [value] : imageIdsIn(value)));
+}
 const packs = createPackLoader(BUILTIN_HARNESS_PACKS);
 const skillRegistry = createSkillRegistry();
 const skillRefs = new Map<string, string>();
@@ -244,7 +250,7 @@ class RuntimeTask {
         input: z.looseObject({}),
         inputSchema: withoutDialect(inputSchema),
         effect: access === 'read' ? 'read' : 'write',
-        run: (input) => this.call({ name: id, access, input, agentId, signal }, async () => {
+        run: async (input) => this.withSight(id, await this.call({ name: id, access, input, agentId, signal }, async () => {
           if (id === 'evaluation.save' && input['round']) {
             this.guard.rounds += 1;
             if (!(await this.guard.check())) throw new AppError('cancelled', '정한 한도에서 멈췄습니다');
@@ -252,7 +258,7 @@ class RuntimeTask {
           const execute = () => this.task.execute(id, input, { agentId, signal });
           const output = await (ASKS_HUMAN.has(id) ? this.guard.whileHuman(execute) : execute());
           return id === 'agent.spawn' ? this.runHelper(output['agent'] as AgentInfo, input['brief'] as Brief, commands, signal) : output;
-        }),
+        })),
       }),
     );
     const wait = defineTool({
@@ -263,6 +269,13 @@ class RuntimeTask {
       run: (input) => this.call({ name: 'agent.wait', access: 'read', input, agentId, signal }, () => this.task.nextWake({ agentId, signal })),
     });
     return commands.some((command) => command.long) ? [...tools, wait] : tools;
+  }
+
+  /** 그림을 돌려주는 도구면 그림도 함께 보인다. 그림을 못 읽어도 글은 간다 */
+  private async withSight(id: string, output: unknown): Promise<unknown> {
+    if (!SHOWS_IMAGES.has(id)) return output;
+    const images = await Promise.all(imageIdsIn(output).map((imageId) => this.task.image(imageId).catch(() => null)));
+    return withImages(output, images.flatMap((data) => (data === null ? [] : [{ mimeType: 'image/png', data }])));
   }
 
   /** 도구 하나. 부르기 전에 한도를 보고, 마치면 그사이 사람이 더한 말을 전한다 */

@@ -22,8 +22,8 @@ export const CopyFile = defineRequest('workbench.files.copy', { from: Uri, to: U
 /** 컴퓨터에서 끌어 온 파일. 같은 이름이 있으면 번호를 붙인다 */
 export const ImportFile = defineRequest('workbench.files.import', { folder: Uri, name: z.string().min(1), bytes: Bytes }, { uri: Uri });
 export const CreateFolder = defineRequest('workbench.files.createFolder', { uri: Uri });
-/** 이름 바꾸기와 옮기기 */
-export const MoveFile = defineRequest('workbench.files.move', { from: Uri, to: Uri });
+/** 이름 바꾸기와 옮기기. 하나라도 옮기지 못하면 모두 제자리에 둔다 */
+export const MoveFiles = defineRequest('workbench.files.move', { moves: z.array(z.object({ from: Uri, to: Uri })).min(1) });
 /** 휴지통으로 보낸다. 영영 지우지 않는다 */
 export const TrashFile = defineRequest('workbench.files.trash', { uris: z.array(Uri).min(1) });
 const TEXT = new Set(['md', 'markdown', 'txt', 'json', 'jsonl', 'outline', 'csv', 'tsv', 'yaml', 'yml', 'toml', 'html', 'css', 'xml', 'svg', 'js', 'ts', 'tsx', 'jsx', 'py']);

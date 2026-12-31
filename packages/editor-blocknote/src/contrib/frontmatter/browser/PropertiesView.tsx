@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { message } from '../../../browser/messages';
 import { ViewFrame } from '../../../browser/ViewFrame';
 import type { DocumentEditor } from '../../../common/DocumentEditor';
+import type { EditorServices } from '../../../common/services';
 import { getProperties, type PropertyValue } from '../common/frontmatter';
 import { parseProperty, PROPERTY_KINDS, propertyKind, type PropertyKind } from '../common/propertyKind';
 import './propertiesView.css';
@@ -108,16 +109,7 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
   return (
     <ViewFrame editor={editor} view="properties" className="dd-controls dd-properties" data-collapsed={isCollapsed || undefined}>
       {(entries.length > 0 || adding) && (
-        <button
-          type="button"
-          className="dd-properties-toggle"
-          aria-expanded={!isCollapsed}
-          onClick={() => setCollapsed(!isCollapsed)}
-        >
-          <ChevronIcon />
-          <span>{message(services, 'properties.title')}</span>
-          {isCollapsed && <span className="dd-properties-count">{entries.length}</span>}
-        </button>
+        <PropertiesToggle title={message(services, 'properties.title')} count={entries.length} isCollapsed={isCollapsed} onClick={() => setCollapsed(!isCollapsed)} />
       )}
       {!isCollapsed && entries.map(([name, value]) => {
         const kind = resolveKind(name, value);
@@ -182,16 +174,7 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
                   }}
                 />
               ) : (
-                <button
-                  type="button"
-                  className="dd-property-key"
-                  disabled={!editable}
-                  aria-expanded={editable ? isMenuOpen : undefined}
-                  onClick={() => editable && setMenuFor(isMenuOpen ? null : name)}
-                >
-                  <PropertyKindIcon kind={kind} />
-                  <span>{name}</span>
-                </button>
+                <PropertyKey name={name} kind={kind} editable={editable} isMenuOpen={isMenuOpen} onClick={() => setMenuFor(isMenuOpen ? null : name)} />
               )}
 
               {editable && isMenuOpen && (
@@ -242,27 +225,7 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
             </div>
 
             <div className="dd-property-value">
-              {kind === 'list' || kind === 'tags' ? (
-                <ChipsInput
-                  name={name}
-                  kind={kind}
-                  value={value}
-                  placeholder={message(services, 'properties.placeholder')}
-                  readOnly={!editable}
-                  onChange={(next) => editor.commands.setProperties({ [name]: next })}
-                />
-              ) : kind ? (
-                <PropertyInput
-                  name={name}
-                  kind={kind}
-                  value={value}
-                  placeholder={message(services, 'properties.placeholder')}
-                  readOnly={!editable}
-                  onChange={(next) => editor.commands.setProperties({ [name]: next })}
-                />
-              ) : (
-                <code>{JSON.stringify(value)}</code>
-              )}
+              <PropertyField name={name} kind={kind} value={value} placeholder={message(services, 'properties.placeholder')} readOnly={!editable} onChange={(next) => editor.commands.setProperties({ [name]: next })} />
             </div>
           </div>
         );
@@ -286,6 +249,74 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
         ))}
     </ViewFrame>
   );
+}
+
+/** 달라진 속성 하나 */
+export interface PropertyDiffRow {
+  name: string;
+  value: PropertyValue;
+  /** 변경의 이름. 요소의 data-change가 된다 */
+  change: string | null;
+  tone: 'added' | 'removed' | 'modified' | 'moved' | null;
+}
+export interface PropertiesDiffViewProps {
+  /** null은 상대편에만 있는 속성의 자리 */
+  rows: ReadonlyArray<PropertyDiffRow | null>;
+  services?: EditorServices;
+  /** 지금 보고 있는 변경 */
+  current?: string | null;
+}
+
+/** 문서 속성을 견준 모습. 줄의 모양은 PropertiesView 그대로이고 읽기만 한다 */
+export function PropertiesDiffView({ rows, services = {}, current = null }: PropertiesDiffViewProps) {
+  const isChanged = rows.some((row) => row === null || row.tone !== null);
+  const [isClosed, setClosed] = useState(!isChanged);
+  if (rows.length === 0) return null;
+  return (
+    <div className="dd-controls dd-properties" data-collapsed={isClosed || undefined}>
+      <PropertiesToggle title={message(services, 'properties.title')} count={rows.filter((row) => row !== null).length} isCollapsed={isClosed} onClick={() => setClosed(!isClosed)} />
+      {!isClosed &&
+        rows.map((row, index) => {
+          if (!row) return <div key={index} className="dd-property dd-property-empty" />;
+          const { name, value, change, tone } = row;
+          const kind = propertyKind(name, value);
+          return (
+            <div key={index} className="dd-property" data-change={change ?? undefined} data-diff={tone ?? undefined} data-current={(change !== null && change === current) || undefined}>
+              <div className="dd-property-name">
+                <PropertyKey name={name} kind={kind} editable={false} />
+              </div>
+              <div className="dd-property-value">
+                <PropertyField name={name} kind={kind} value={value} placeholder="" readOnly />
+              </div>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
+function PropertiesToggle({ title, count, isCollapsed, onClick }: { title: string; count: number; isCollapsed: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="dd-properties-toggle" aria-expanded={!isCollapsed} onClick={onClick}>
+      <ChevronIcon />
+      <span>{title}</span>
+      {isCollapsed && <span className="dd-properties-count">{count}</span>}
+    </button>
+  );
+}
+
+function PropertyKey({ name, kind, editable, isMenuOpen, onClick }: { name: string; kind: PropertyKind | null; editable: boolean; isMenuOpen?: boolean; onClick?: () => void }) {
+  return (
+    <button type="button" className="dd-property-key" disabled={!editable} aria-expanded={editable ? isMenuOpen : undefined} onClick={onClick}>
+      <PropertyKindIcon kind={kind} />
+      <span>{name}</span>
+    </button>
+  );
+}
+
+function PropertyField({ kind, onChange = () => undefined, ...rest }: Omit<PropertyInputProps, 'kind' | 'onChange'> & { kind: PropertyKind | null; onChange?: PropertyInputProps['onChange'] }) {
+  if (kind === null) return <code>{JSON.stringify(rest.value)}</code>;
+  return kind === 'list' || kind === 'tags' ? <ChipsInput kind={kind} onChange={onChange} {...rest} /> : <PropertyInput kind={kind} onChange={onChange} {...rest} />;
 }
 
 function RenameInput({ initial, label, onCommit }: { initial: string; label: string; onCommit: (next: string) => void }) {

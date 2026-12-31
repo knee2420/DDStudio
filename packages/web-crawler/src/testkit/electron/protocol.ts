@@ -8,6 +8,7 @@ import type {
   FrameSnapshot,
   NetworkEntry,
 } from '../../core/types';
+import type { ActTarget, PageAct, PageActed, PageFile, PageGlimpse, PageHtml, PageLook, PageShot, PageShots, SavedPageFiles, ViewedPage } from '../../core/viewer';
 
 /** 프로세스 사이를 건너는 모양. 바이트는 base64로 적는다 */
 export type Crossed<T> = { ok: true; value: T } | { ok: false; code: CrawlErrorCode | null; message: string; temporary: boolean; retryAfterMs?: number };
@@ -39,9 +40,26 @@ export interface HostFunctions {
   companionCapture: (tabId: string) => Promise<Crossed<{ mime: 'image/png'; base64: string }>>;
   companionReadNetwork: (tabId: string, limit?: number) => Promise<Crossed<NetworkEntry[]>>;
   companionCloseAll: () => Promise<void>;
+  // 보이지 않는 창으로 페이지 보기
+  viewerOpen: (id: string, url: string, options: { width?: number; inside?: boolean; signedIn?: boolean; forHuman?: boolean }) => Promise<Crossed<ViewedPage>>;
+  viewerShoot: (id: string, pageId: string, options: { width?: number; from?: number | null; screens?: number; selector?: string }) => Promise<Crossed<Omit<PageShots, 'shots'> & { shots: (Omit<PageShot, 'bytes'> & { base64: string })[] }>>;
+  viewerLook: (id: string, pageId: string, options: { width?: number }) => Promise<Crossed<PageLook>>;
+  viewerHtml: (id: string, pageId: string, options: { selector: string; maxChars?: number }) => Promise<Crossed<PageHtml>>;
+  viewerAct: (id: string, pageId: string, act: PageAct) => Promise<Crossed<PageActed>>;
+  viewerHandOver: (pageId: string) => Promise<Crossed<ViewedPage>>;
+  viewerTakeBack: (id: string, pageId: string) => Promise<Crossed<ViewedPage>>;
+  viewerPdf: (id: string, pageId: string) => Promise<Crossed<{ page: ViewedPage; base64: string }>>;
+  viewerFiles: (id: string, pageId: string, urls: readonly string[] | undefined) => Promise<Crossed<Omit<SavedPageFiles, 'files'> & { files: (Omit<PageFile, 'bytes'> & { base64: string })[] }>>;
+  /** 시험에서 사람을 대신한다. 이 주소를 연 창에서 돈다 */
+  inWindow: (address: string, script: string) => Promise<unknown>;
+  viewerPeek: (pageId: string, imageWidth: number) => Promise<Crossed<(Omit<PageGlimpse, 'image'> & { base64: string | null }) | null>>;
+  viewerClose: (pageId: string) => Promise<void>;
+  viewerCloseAll: () => Promise<void>;
+  windows: () => { visible: boolean; focused: boolean }[];
 }
 export interface CallerFunctions {
   allow: (id: string, url: string) => Promise<boolean>;
+  approve: (id: string, target: ActTarget) => Promise<boolean>;
 }
 
 export async function pack<T>(work: () => Promise<T>): Promise<Crossed<T>> {

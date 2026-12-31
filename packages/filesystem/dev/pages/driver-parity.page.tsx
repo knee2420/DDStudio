@@ -48,7 +48,7 @@ function ParityDemo({ log }: { log: (msg: string) => void }) {
           <tr>
             <td>1단계</td>
             <td><code>LocalLightProvider</code></td>
-            <td><code>chokidar@6</code>, <code>write-file-atomic@7</code>, <code>tinyglobby</code>, <code>ignore</code>, <code>trash</code></td>
+            <td><code>chokidar@6</code>, <code>tinyglobby</code>, <code>ignore</code>, <code>trash</code></td>
             <td>단일 로컬 워크스페이스 (Node/Electron)</td>
           </tr>
           <tr>

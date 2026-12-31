@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, session } from 'electron';
 import { Sequencer } from '../../../base/common/async';
 import { Disposable } from '../../../base/common/lifecycle';
 import { AppError } from '../../ipc/common/appError';
@@ -61,7 +61,8 @@ export class DocumentCaptureMainService extends Disposable implements IDocumentC
   }
 
   private async open(): Promise<BrowserWindow> {
-    const others = BrowserWindow.getAllWindows();
+    // 바깥 페이지를 보는 창은 뺀다. 그 창이 닫힐 때마다 찍던 것을 멈추면 안 된다
+    const others = BrowserWindow.getAllWindows().filter(({ webContents }) => webContents.session === session.defaultSession);
     const window = new BrowserWindow({ show: false, width: 800, height: 900, frame: false, webPreferences: { offscreen: true, contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false } });
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('will-navigate', (event) => event.preventDefault());

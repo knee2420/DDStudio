@@ -332,6 +332,8 @@ export interface WebCrawler {
   search?: (query: string, options: { providerId?: string; max?: number; signal: AbortSignal }) => Promise<SearchResult[]>;
   /** 연결된 동승 브라우저 (있으면) */
   companion?: BrowserCompanion;
+  /** 사이트가 robots.txt로 막아 둔 주소면 던진다. 크롤러 말고 다른 길로 페이지를 열기 전에 부른다 */
+  assertRobots: (url: string, signal: AbortSignal) => Promise<void>;
   /** 이 사이트에 다시 요청하기까지 둘 간격. robots.txt가 더 길게 적었으면 그만큼 */
   gapMs: (site: string) => number;
   /** 허락. 화면이 사용자의 답을 받은 뒤에만 부른다. 에이전트에게 도구로 주지 않는다 */

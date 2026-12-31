@@ -85,6 +85,7 @@ function buildDocumentGuide(): GuideItem[] {
 const OUTLINE: readonly GuideItem[] = [
   item('bullet', '- 줄\n  - 딸린 줄', '한 줄에 한 가지. 두 칸 들이면 딸린 줄이 된다', '긴 문단'),
   item('todo', '- [ ] 할 일\n- [x] 끝난 일', '할 일. 완료는 `setDone`으로 바꾼다'),
+  item('file', '- 설명 ![[그림.png]]', '줄 끝에 그림이나 파일을 붙인다. 작업 폴더의 파일 이름(또는 경로)이나 웹 주소를 적는다'),
   item('divider', '---', '묶음 나누기'),
   item('note', '- 줄\n    덧붙이는 설명', '줄에 딸린 메모. 불릿 없이 더 들여 쓴다'),
   item('node', '[{"id":"","text":"제목","nodeType":"h1","children":[]}]', '제목이나 카드처럼 글로 못 쓰는 줄을 넣을 때. JSON으로 적는다', '보통 줄로 될 때'),

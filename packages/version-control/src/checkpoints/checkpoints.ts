@@ -1,9 +1,11 @@
 import type { FormatRegistry } from '../contract/format';
-import type { Annotation, AuthorType, Checkpoint, CheckpointStorage, DiffTools, FileContent, FileMeta, FileOperation, WorkspaceFile } from '../contract/types';
+import { summaryOf } from '../contract/summary';
+import type { Annotation, AuthorType, Checkpoint, CheckpointStorage, CheckpointSummary, DiffTools, FileContent, FileMeta, FileOperation, WorkspaceFile } from '../contract/types';
 import { sameContent } from '../lib/content';
 import { eachInParallel } from '../lib/parallel';
 import { normalizePath } from '../lib/paths';
 import { createReviewSession, type ReviewOptions, type ReviewSession } from '../review/reviewSession';
+import { compareFiles } from './fileChanges';
 
 export interface CreateCheckpointOptions {
   label: string;
@@ -14,6 +16,8 @@ export interface CreateCheckpointOptions {
   reason?: string;
   /** 파일이나 문단마다 따로 적은 이유. 위의 이유보다 먼저 본다 */
   annotations?: readonly Annotation[];
+  /** 무엇에서 달라진 것으로 적을지. 비우면 마지막, null이면 앞이 없는 첫 번째 */
+  parentId?: string | null;
 }
 
 /** 지문만 있을 때 내용을 가져오는 방법. 없으면 null */
@@ -28,11 +32,13 @@ export interface Checkpoints {
   storeContents(files: Iterable<FileMeta>, read: ReadContent, signal?: AbortSignal): Promise<void>;
   /** 오래된 순서 */
   list(): Promise<Checkpoint[]>;
+  /** list와 같지만 파일 목록 없이 가볍다 */
+  summaries(): Promise<CheckpointSummary[]>;
   get(id: string): Promise<Checkpoint>;
   /** 그 시점의 내용. paths를 주면 그 파일만 */
   files(id: string, paths?: readonly string[]): Promise<WorkspaceFile[]>;
-  /** 이 모습을 그대로 남긴 가장 최근 체크포인트 */
-  find(files: readonly (WorkspaceFile | FileMeta)[]): Promise<Checkpoint | undefined>;
+  /** 그 체크포인트와 똑같은 모습인지 */
+  isSame(id: string, files: readonly FileMeta[]): Promise<boolean>;
   /** 뒤가 id면 두 시점의 비교, 파일 목록이면 지금과의 비교 */
   review(beforeId: string, after: string | readonly WorkspaceFile[], options?: ReviewOptions): Promise<ReviewSession>;
   /** 그 시점으로 돌아가려면 할 일. paths를 주면 그 파일만 */
@@ -57,12 +63,13 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
     return result;
   };
 
+  const summaries = async () => (storage.summaries ? storage.summaries() : (await storage.list()).map(summaryOf));
   const get = async (id: string) => {
-    const found = (await storage.list()).find((checkpoint) => checkpoint.id === id);
+    const found = storage.get ? await storage.get(id) : (await storage.list()).find((checkpoint) => checkpoint.id === id);
     if (!found) throw new Error(`체크포인트가 없습니다: ${id}`);
     return found;
   };
-  const read = async (meta: FileMeta): Promise<WorkspaceFile> => {
+  const readSaved = async (meta: FileMeta): Promise<WorkspaceFile> => {
     const bytes = await storage.readContent(meta.hash);
     if (!bytes) throw new Error(`체크포인트에 저장된 내용이 없습니다: ${meta.path}`);
     if (tools.hash(bytes) !== meta.hash) throw new Error(`체크포인트에 저장된 내용이 손상되었습니다: ${meta.path}`);
@@ -70,7 +77,7 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
   };
   const files = async (id: string, paths?: readonly string[]) => {
     const saved = (await get(id)).files;
-    return Promise.all((paths ? paths.flatMap((path) => saved[path] ?? []) : Object.values(saved)).map(read));
+    return Promise.all((paths ? paths.flatMap((path) => saved[path] ?? []) : Object.values(saved)).map(readSaved));
   };
 
   /** 저장소에 없는 내용만 읽어 담고, 담은 그대로의 지문을 돌려준다. 그사이 지워진 파일은 빠진다 */
@@ -104,8 +111,9 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
 
   const createFrom: Checkpoints['createFrom'] = (given, read, options) =>
     inTurn(async () => {
-      const existing = await storage.list();
-      const previous = existing.at(-1);
+      const existing = await summaries();
+      const parentId = options.parentId === undefined ? existing.at(-1)?.id : (options.parentId ?? undefined);
+      const previous = parentId === undefined ? undefined : await get(parentId);
       const manifest = await store(given, read);
       const annotations = [...(options.annotations ?? [])];
       if (options.reason) {
@@ -115,7 +123,8 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
       }
       const last = Math.max(0, ...existing.map(({ id }) => Number(/^cp-(\d+)$/.exec(id)?.[1] ?? 0)));
       const { label, authorType = 'human', authorId, agentRunId } = options;
-      const checkpoint: Checkpoint = { id: `cp-${String(last + 1).padStart(4, '0')}`, label, parentId: previous?.id, authorType, authorId, agentRunId, createdAt: Date.now(), files: manifest, annotations };
+      const changes = previous ? (await compareFiles(previous.files, manifest, (metas) => Promise.all(metas.map(readSaved)))).changes : null;
+      const checkpoint: Checkpoint = { id: `cp-${String(last + 1).padStart(4, '0')}`, label, parentId, authorType, authorId, agentRunId, createdAt: Date.now(), files: manifest, annotations, changes };
       await storage.save(checkpoint);
       return checkpoint;
     });
@@ -126,13 +135,11 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
     createFrom,
     storeContents: (given, read, signal) => inTurn(async () => void (await store(given, read, signal))),
     list: () => storage.list(),
+    summaries,
 
-    async find(given) {
-      const hashes = new Map(given.map((file) => [normalizePath(file.path), 'hash' in file ? file.hash : tools.hash(file.content)]));
-      return (await storage.list()).findLast((checkpoint) => {
-        const saved = Object.values(checkpoint.files);
-        return saved.length === hashes.size && saved.every((file) => hashes.get(file.path) === file.hash);
-      });
+    async isSame(id, given) {
+      const saved = (await get(id)).files;
+      return Object.keys(saved).length === given.length && given.every(({ path, hash }) => saved[path]?.hash === hash);
     },
 
     create(given, options) {
@@ -142,7 +149,7 @@ export function createCheckpoints(storage: CheckpointStorage, formats: FormatReg
 
     async review(beforeId, after, options = {}) {
       const [old, now] = await Promise.all([files(beforeId), typeof after === 'string' ? files(after) : after]);
-      const all = await storage.list();
+      const all = await summaries();
       const from = all.findIndex(({ id }) => id === beforeId);
       const to = typeof after === 'string' ? all.findIndex(({ id }) => id === after) : all.length - 1;
       // 사이의 모든 체크포인트에 적힌 이유 중 최근 것을 먼저 본다

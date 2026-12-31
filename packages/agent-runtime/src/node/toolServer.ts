@@ -40,7 +40,8 @@ export async function serveTools(name: string, tools: readonly BoundTool[], onEx
     const tool = byName.get(String(params['name']));
     if (!tool) return { isError: true, content: [{ type: 'text', text: `없는 도구: ${String(params['name'])}` }] };
     const result = await tool.call(params['arguments'] ?? {});
-    return { isError: !result.ok, content: [{ type: 'text', text: result.ok ? JSON.stringify(result.output ?? null) : result.error }] };
+    const images = (result.ok && result.images) || [];
+    return { isError: !result.ok, content: [{ type: 'text', text: result.ok ? JSON.stringify(result.output ?? null) : result.error }, ...images.map((image) => ({ type: 'image', ...image }))] };
   };
 
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {

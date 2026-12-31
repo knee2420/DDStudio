@@ -8,6 +8,8 @@ export interface FilePort {
   listDir(dir?: string, options?: { recursive?: boolean }): Promise<readonly { path: string; name: string; kind: 'file' | 'directory' }[]>;
   readFile(path: string): Promise<{ content: string }>;
   rename(from: string, to: string): Promise<void>;
+  /** 여러 개를 한 번에 옮긴다. 없으면 rename을 하나씩 부른다 */
+  renameAll?(moves: readonly { from: string; to: string }[]): Promise<void>;
   watch(pattern: null, listener: (events: readonly { path: string; oldPath?: string }[]) => void): () => void;
 }
 
@@ -68,7 +70,8 @@ export function createFileTreeProvider(files: FilePort, { language = 'ko', compa
     },
     async move(ids, targetId) {
       const moves = ids.map((id) => ({ from: id, to: join(targetId, nameOf(id)) }));
-      for (const { from, to } of moves) await files.rename(from, to);
+      if (files.renameAll) await files.renameAll(moves);
+      else for (const { from, to } of moves) await files.rename(from, to);
       return moveIds(moves);
     },
   };

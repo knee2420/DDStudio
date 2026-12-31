@@ -2,6 +2,7 @@ import { app, dialog, Menu } from 'electron';
 import { join } from 'node:path';
 import { onUnexpectedError, setUnexpectedErrorHandler } from '../../base/common/event';
 import { DisposableStore } from '../../base/common/lifecycle';
+import { addToTool } from '../../platform/agentTasks/node/toolTally';
 import { IBackgroundTasksHostService } from '../../platform/backgroundTasks/common/backgroundTasks';
 import { IDocumentCaptureService } from '../../platform/capture/common/capture';
 import { DocumentCaptureMainService } from '../../platform/capture/electron-main/captureMainService';
@@ -30,6 +31,8 @@ import type { AppStore } from '../../platform/storage/common/storage';
 import { openDatabase } from '../../platform/storage/node/databaseService';
 import { measureRecords } from '../../platform/storage/node/measuredRecords';
 import { APP_FLOW, AppendTelemetry, AppShown, CaptureCpuProfile, createIpcMeter, GetDiagnostics, ITelemetryService, NoTelemetry, SaveCapture } from '../../platform/telemetry/common/telemetry';
+import { IResourceProbe } from '../../platform/telemetry/common/resources';
+import { countHiddenPages, readAppProcesses } from '../../platform/telemetry/electron-main/appProcesses';
 import type { TelemetryHost } from '../../platform/telemetry/node/telemetryHostService';
 import { IUtilityProcess } from '../../platform/utilityProcess/node/utilityProcess';
 import { UtilityProcessMainService } from '../../platform/utilityProcess/electron-main/utilityProcessMainService';
@@ -103,6 +106,7 @@ export class Application {
         [IEnvironmentService, environment],
         [ILogService, log],
         [ITelemetryService, telemetry],
+        ...(this.telemetryHost ? ([[IResourceProbe, this.telemetryHost.resources]] as const) : []),
         [IDatabase, measureRecords(this.database, telemetry)],
         [IWindowChannel, ipc],
         [IAgentRelay, ipc.agentRelay],
@@ -110,7 +114,7 @@ export class Application {
         [ISecretStorage, new SecretStorageMainService(environment.secretsPath, log)],
         [IDocumentCaptureService, this.store.add(new DocumentCaptureMainService(pageUrl('capture/capture.html')))],
         [IDocumentPrinter, new DocumentPrinterMainService()],
-        [IWebEngine, new WebEngineMainService(environment.webOrigins)],
+        [IWebEngine, new WebEngineMainService(environment.webOrigins, environment.headless, telemetry.enabled ? (step, ms) => addToTool({ [`page_${step}_ms`]: ms }) : undefined)],
         [IUtilityProcess, new UtilityProcessMainService(__dirname)],
       ]),
     );
@@ -146,15 +150,8 @@ export class Application {
     this.telemetryHost = createTelemetryHost({
       folder,
       attributes: { commit: process.env.DDSTUDIO_COMMIT ?? 'unknown', run: Date.now().toString(36), build: process.env['ELECTRON_RENDERER_URL'] ? 'dev' : 'built' },
-      readProcesses: () =>
-        app.getAppMetrics().map((metric) => ({
-          type: metric.type,
-          pid: metric.pid,
-          cpuPercent: metric.cpu.percentCPUUsage,
-          memoryMB: metric.memory.workingSetSize / 1024,
-          // Windows에서만 알려 준다
-          privateMB: metric.memory.privateBytes === undefined ? null : metric.memory.privateBytes / 1024,
-        })),
+      readProcesses: readAppProcesses,
+      countPages: countHiddenPages,
     });
     return this.telemetryHost.service;
   }

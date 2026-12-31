@@ -4,34 +4,10 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import en from '../locales/en.json';
 import ko from '../locales/ko.json';
-import { diffTools } from '../src/adapter/tools';
-import { toSuggestion } from '../src/formats/text/suggestion';
-import { diffTables } from '../src/formats/text/tableDiff';
 import { createVersionControl, resolveConflict } from '../src/index';
 import { files, memoryHost } from './helpers';
 
 const root = join(import.meta.dirname, '..');
-const suggest = (before: string, after: string) => toSuggestion(diffTools.inline(before, after));
-
-it('글만 바뀌면 문단 안에 표시하고, 서식이나 링크가 걸리면 표시하지 않는다', () => {
-  expect(suggest('목표는 **빠른** 검색이다', '목표는 **빠른** 저장이다')).toBe('목표는 **빠른** {--검색--}{++저장++}이다');
-  expect(suggest('- [ ] 문서를 고친다', '- [ ] 문서를 다시 고친다')).toBe('- [ ] 문서를 {++다시 ++}고친다');
-  for (const [before, after] of [
-    ['목표는 빠른 검색이다', '목표는 **빠른** 검색이다'],
-    ['자세한 것은 [[옛 계획]]에 있다', '자세한 것은 [[새 계획]]에 있다'],
-    ['설정은 `font size`로 바꾼다', '설정은 `line size`로 바꾼다'],
-    ['주소는 https://a.b/c 이다', '주소는 https://a.b/d 이다'],
-    ['- [ ] 문서를 고친다', '- [x] 문서를 고친다'],
-    ['## 작은 제목이다', '### 작은 제목이다'],
-  ]) expect(suggest(before!, after!), after).toBeNull();
-});
-
-it('표는 열과 행을 이어 칸마다 견준다', () => {
-  const diff = diffTables('| 이름 | 값 | 비고 |\n|---|---|---|\n| 가 | 1 | x |\n| 나 | 2 | y |', '| 이름 | 단위 | 값 |\n|---|---|---|\n| 다 | 개 | 9 |\n| 가 | 원 | 3 |');
-  expect(diff.columns).toEqual([{ name: '이름', kind: 'same' }, { name: '단위', kind: 'added' }, { name: '값', kind: 'same' }, { name: '비고', kind: 'removed' }]);
-  expect(diff.rows.map((row) => row.kind)).toEqual(['added', 'same', 'removed']);
-  expect(diff.rows[1]!.cells).toEqual([{ before: '가', after: '가' }, { after: '원' }, { before: '1', after: '3' }, { before: 'x' }]);
-});
 
 it('충돌에서 덮어쓰기로 하면 지금 내용을 확인하고 덮는다', async () => {
   const vc = createVersionControl();

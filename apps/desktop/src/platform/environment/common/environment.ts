@@ -18,8 +18,10 @@ export interface IEnvironmentService {
   readonly snapshotsPath: string;
   readonly sourcesPath: string;
   readonly imagesPath: string;
-  /** 저장한 버전 */
+  /** 작업 폴더 전체의 커밋 */
   readonly versionsPath: string;
+  /** 문서 하나하나의 버전 */
+  readonly documentVersionsPath: string;
   /** 잠근 키 */
   readonly secretsPath: string;
   /** 다른 에이전트를 띄울 빈 폴더 */

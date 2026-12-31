@@ -3,7 +3,7 @@
 DDStudio 로컬/가상 워크스페이스 파일시스템 엔진 (`type: engine`)입니다.
 
 - `filesystem` (`src/index.ts`): DOM·Node 비의존 코어 계약 (`FileSystemProvider`, `FileSystemError`, `normalizeWorkspacePath`, `WatchBatcher`, `WriteQueue`, `createMemoryProvider`)
-- `filesystem/node` (`src/node.ts`): Node/Electron 1단계 드라이버 (`createLocalLightProvider` — `chokidar`, `write-file-atomic`, `tinyglobby`, `ignore`, `trash`)
+- `filesystem/node` (`src/node.ts`): Node/Electron 1단계 드라이버 (`createLocalLightProvider` — `chokidar`, `tinyglobby`, `ignore`, `trash`)
 
 ## 명령
 

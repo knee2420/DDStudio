@@ -12,6 +12,7 @@ export class EnvironmentService implements IEnvironmentService {
   readonly sourcesPath: string;
   readonly imagesPath: string;
   readonly versionsPath: string;
+  readonly documentVersionsPath: string;
   readonly secretsPath: string;
   readonly agentWorkPath: string;
   readonly folderToOpen: string | null;
@@ -34,6 +35,7 @@ export class EnvironmentService implements IEnvironmentService {
     this.sourcesPath = join(userDataPath, 'sources');
     this.imagesPath = join(userDataPath, 'images');
     this.versionsPath = join(userDataPath, 'versions');
+    this.documentVersionsPath = join(userDataPath, 'document-versions');
     this.secretsPath = join(userDataPath, 'secrets.json');
     this.agentWorkPath = join(userDataPath, 'agent-work');
     const folder = option('folder');

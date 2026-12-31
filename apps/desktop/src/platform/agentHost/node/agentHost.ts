@@ -1,4 +1,4 @@
-import type { Addition, AgentId, JobInfo, MarkAnswer, TaskId, TaskRequest } from 'contracts';
+import type { Addition, AgentId, ImageId, JobInfo, MarkAnswer, TaskId, TaskRequest } from 'contracts';
 import { Deferred } from '../../../base/common/async';
 import { onUnexpectedError } from '../../../base/common/event';
 import { createId } from '../../../base/common/ids';
@@ -10,7 +10,7 @@ import type { IContractChannel } from '../../ipc/common/ipc';
 import { AnswerQuestion } from '../../quickAsk/common/quickAsk';
 import { AddMessage, AgentProgressed, AnswerMark, CancelAgent, InvokeAgent, RequestApproval, type HistoryMessage } from '../common/agentHost';
 import type { AgentProvider, AgentSaying, AgentTask } from '../common/agentProvider';
-import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReportUse, StopAgent, TakeSeat } from '../common/hostProtocol';
+import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReadImage, ReportConnect, ReportUse, StopAgent, TakeSeat, type ConnectSteps } from '../common/hostProtocol';
 
 export const MAIN_AGENT: AgentId = 'main';
 const RESULT_LENGTH = 200;
@@ -82,6 +82,9 @@ class RunningTask implements AgentTask {
     if (agentId === MAIN_AGENT) this.isNewText = true;
     return (await this.host.call(ExecuteCommand, { taskId: this.request.taskId, agentId, command, input }, { signal: signal ? AbortSignal.any([this.signal, signal]) : this.signal })).output;
   }
+  async image(imageId: ImageId) {
+    return (await this.host.call(ReadImage, { taskId: this.request.taskId, imageId }, { signal: this.signal })).data;
+  }
   say({ agentId = MAIN_AGENT, targets = [], ...saying }: AgentSaying): void {
     if (this.signal.aborted && saying.kind !== 'stopped') return;
     if (agentId === MAIN_AGENT && saying.kind === 'text' && saying.text) {
@@ -92,6 +95,9 @@ class RunningTask implements AgentTask {
   }
   use({ agentId = MAIN_AGENT, ...use }: Parameters<AgentTask['use']>[0]): void {
     this.host.notify(ReportUse, { use: { ...use, agentId, taskId: this.request.taskId, backendId: this.backend.backendId } });
+  }
+  connected(steps: ConnectSteps): void {
+    this.host.notify(ReportConnect, { taskId: this.request.taskId, steps });
   }
   /** 남기지 못해도 하던 일은 그대로 한다 */
   private record(body: TraceBody, secret: string | null): void {

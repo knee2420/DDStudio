@@ -36,9 +36,10 @@ class TaskHostService extends Disposable implements ITaskHostService {
         const previous = await this.records.get(request.taskId);
         if (previous && !request.resume) throw new AppError('conflict', '이미 있는 작업 번호입니다');
         const allowed = [...new Set([...request.allowed, ...(await approvals.alwaysGranted())])];
+        // 늘 허락한 것은 물을 때마다 새로 본다. 여기 적어 두면 거두어도 이 일에는 남는다
         const state: TaskState = previous
-          ? { ...previous, run: { ...previous.run, request: { ...request, allowed }, status: 'working', updatedAt: Date.now() } }
-          : { run: { request: { ...request, allowed }, todos: [], decisions: [], jobIds: [], agents: [{ agentId: 'main', parentId: null, name: '에이전트', kind: 'main', status: 'working' }], usage: { minutes: 0, rounds: 0, cost: 0 }, status: 'working', updatedAt: Date.now() }, excluded: [], granted: [] };
+          ? { ...previous, run: { ...previous.run, request, status: 'working', updatedAt: Date.now() } }
+          : { run: { request, todos: [], decisions: [], jobIds: [], agents: [{ agentId: 'main', parentId: null, name: '에이전트', kind: 'main', status: 'working' }], usage: { minutes: 0, rounds: 0, cost: 0 }, status: 'working', updatedAt: Date.now() }, excluded: [], granted: [] };
         await this.records.put(state);
         this.running.set(request.taskId, { state, abort: new AbortController() });
         this.begun.fire({ taskId: request.taskId });

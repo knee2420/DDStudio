@@ -8,3 +8,4 @@ export { extractPage } from './page/extract';
 export { buildPageSnapshot } from './page/snapshot';
 export { extractStructured, structuredToMarkdown } from './page/structured';
 export type * from './core/types';
+export type * from './core/viewer';

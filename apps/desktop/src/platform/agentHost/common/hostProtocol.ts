@@ -1,4 +1,4 @@
-import { AgentId, CommandInfo, JobInfo, TaskId } from 'contracts';
+import { AgentId, CommandInfo, ImageId, JobInfo, TaskId } from 'contracts';
 import { z } from 'zod';
 import { BackendLaunch, BackendReport, BackendUse } from '../../agentBackends/common/agentBackends';
 import { defineNotice, defineRequest } from '../../ipc/common/ipc';
@@ -11,6 +11,8 @@ export const ExecuteCommand = defineRequest(
   { taskId: TaskId, agentId: AgentId, command: z.string().min(1), input: z.record(z.string(), z.unknown()) },
   { output: z.record(z.string(), z.unknown()) },
 );
+/** 도구가 돌려준 그림을 모델에게 보일 때 받아 간다. png를 base64로 */
+export const ReadImage = defineRequest('host.readImage', { taskId: TaskId, imageId: ImageId }, { data: z.string() });
 /** 그 일의 권한에 맞는 것만 온다 */
 export const GetCommands = defineRequest('host.getCommands', { taskId: TaskId }, { commands: z.array(CommandInfo) });
 /** 뒤에서 돌던 일이 끝났거나 정할 것이 생겼다. 내용은 `job.read`로 받아 간다 */
@@ -35,5 +37,9 @@ export const TakeSeat = defineRequest('host.takeSeat', { token: z.string() });
 /** 한 줄이 `TraceEntry` 하나 */
 export const AppendTrace = defineNotice('host.appendTrace', { taskId: TaskId, line: z.string() });
 export const ReportUse = defineNotice('host.reportUse', { use: BackendUse });
+/** 바깥 에이전트를 켜는 단계마다 걸린 시간(ms). launch 프로그램 켜기 · greet 인사 · session 대화 열기 */
+export const ConnectSteps = z.object({ launch: z.number().optional(), greet: z.number().optional(), session: z.number().optional() });
+export type ConnectSteps = z.infer<typeof ConnectSteps>;
+export const ReportConnect = defineNotice('host.reportConnect', { taskId: TaskId, steps: ConnectSteps });
 /** workbench 본체가 agent 본체에게. 이어지는지만 본다 */
 export const InspectBackend = defineRequest('agentHost.inspectBackend', { launch: BackendLaunch }, { report: BackendReport });

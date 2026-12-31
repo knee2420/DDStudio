@@ -22,6 +22,12 @@ export interface TaskView {
   run: RunRecord | null;
   evaluation: Evaluation | null;
 }
+/** 한 일 한 줄. 이 줄이나 바로 아래 줄이 바뀔 때만 새것이 된다 */
+export interface TaskRow {
+  activity: Activity | null;
+  /** 이 줄 아래에서 한 일. 보조를 부른 줄이면 보조가 한 일 */
+  children: readonly Activity[];
+}
 export const ITaskViewService = createServiceIdentifier<ITaskViewService>('taskViewService');
 /** 본체가 보내는 소식을 일마다 모은다. 대화, 현황판, 할 일 목록이 함께 본다 */
 export interface ITaskViewService {
@@ -30,6 +36,8 @@ export interface ITaskViewService {
   /** 그 줄이 어느 일의 것인지 */
   taskOf(callId: CallId): TaskId | null;
   viewOf(taskId: TaskId): IObservable<TaskView>;
+  /** 줄 하나만 듣는다. 줄이 수백 개여도 다른 줄의 소식으로는 다시 그리지 않는다 */
+  rowOf(callId: CallId): IObservable<TaskRow>;
   /** 지난 일을 다시 연다. 이미 받았으면 그대로 */
   load(taskId: TaskId): Promise<TaskView>;
 }

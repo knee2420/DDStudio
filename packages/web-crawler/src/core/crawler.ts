@@ -63,6 +63,10 @@ export function createWebCrawler(options: WebCrawlerOptions): WebCrawler {
     }
   }
 
+  async function assertRobots(url: string, signal: AbortSignal): Promise<void> {
+    if (!(await robotsOf(url, signal)).allows(url)) throw new CrawlError('robots_denied', '사이트가 자동으로 읽지 말라고 적어 둔 페이지입니다 (robots.txt)');
+  }
+
   /** 이 주소에 가도 되는지. 허락이 먼저고, 허락 없이는 robots.txt도 열지 않는다 */
   const gate = (start: string, { run = null, signedIn = false, signal }: ReadOptions) => async (url: string) => {
     if (url !== start && looksLikeSignIn(url) && !looksLikeSignIn(start)) throw needsLogin();
@@ -71,7 +75,7 @@ export function createWebCrawler(options: WebCrawlerOptions): WebCrawler {
       if (signedIn && site === siteOf(start)) throw needsLogin('이 사이트를 내 계정으로 읽어도 된다는 허락이 없습니다');
       throw new CrawlError('needs_consent', url === start ? `${site}을(를) 읽어도 된다는 허락이 없습니다` : `허락받지 않은 다른 사이트로 옮겨 갑니다: ${site}`, { site });
     }
-    if (!(await robotsOf(url, signal)).allows(url)) throw new CrawlError('robots_denied', '사이트가 자동으로 읽지 말라고 적어 둔 페이지입니다 (robots.txt)');
+    await assertRobots(url, signal);
   };
 
   /** 동승 브라우저(Chrome 확장 또는 내장 CDP)로 사용자 세션을 그대로 이어받아 읽는다 */
@@ -104,6 +108,7 @@ export function createWebCrawler(options: WebCrawlerOptions): WebCrawler {
 
   return {
     grants,
+    assertRobots,
     ...(companion && { companion }),
     ...(searchProviders.length > 0 && {
       async search(query: string, { providerId, max = 10, signal }: { providerId?: string; max?: number; signal: AbortSignal }): Promise<SearchResult[]> {

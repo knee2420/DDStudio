@@ -17,13 +17,9 @@ import {
   createInteractionBridge,
   createInteractionRegistry,
   createModelRouter,
-  createOrchestrator,
   createQuotaTracker,
   createSkillUpManager,
-  createWorkerPoolExecutor,
   type BackendMode,
-  type MissionHandle,
-  type MissionProgress,
 } from '../../src/index';
 import { createAcpProvider, createMockAcpAgent } from '../../src/providers/acp/index';
 import { createManagedProvider } from '../../src/providers/managed/index';
@@ -46,6 +42,7 @@ import {
   SAMPLE_CONTEXT_ITEMS,
   SAMPLE_HISTORY,
 } from '../fixtures';
+import { runMission, SYNTHESIS, type Mission, type MissionProgress } from '../mission';
 import { createStudioTelemetry, StudioTelemetryPanel, toAgentUiEvent } from '../studio';
 import { adviseSkillUp } from '../prompts';
 
@@ -77,7 +74,6 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
     () => createQuotaTracker({ limits: { maxTokens: 24_000, costUsd: 0.5, rounds: 20 }, lookupModel: (id) => router.getModel(id) }),
     [router],
   );
-  const executor = useMemo(() => createWorkerPoolExecutor(3), []);
 
   const [backend, setBackend] = useState<BackendMode>('acp');
   const [acpLive, setAcpLive] = useState(true);
@@ -95,7 +91,7 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
 
   const settingsRef = useRef({ backend, acpLive, orchMode, contextBudget, skillUpApplied });
   settingsRef.current = { backend, acpLive, orchMode, contextBudget, skillUpApplied };
-  const handleRef = useRef<MissionHandle | null>(null);
+  const handleRef = useRef<Mission | null>(null);
   const liveAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => interactionBridge.subscribe(() => setTick((t) => t + 1)), [interactionBridge]);
@@ -394,18 +390,8 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
               },
             });
 
-            const orchestrator = createOrchestrator({
-              runtime,
-              profiles,
-              contextManager,
-              router,
-              quota,
-              interactions: interactionBridge,
-              allTools,
-              executor,
-            });
-
-            const mission = orchestrator.runMission(
+            const mission = runMission(
+              { runtime, profiles, contextManager, router, interactions: interactionBridge, allTools },
               {
                 missionId: `pg-${Date.now()}`,
                 mode: cfg.orchMode,
@@ -431,7 +417,7 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
               const snap = mission.snapshot();
               while (cursor < snap.events.length) {
                 const entry = snap.events[cursor++]!;
-                if (entry.event.type === 'done' && entry.agentId !== '__synthesis__') continue;
+                if (entry.event.type === 'done' && entry.agentId !== SYNTHESIS) continue;
                 const mapped = toAgentUiEvent(entry.event);
                 if (mapped && mapped.type !== 'done') push(mapped);
               }
@@ -445,7 +431,7 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
             setProgress(final);
             handleRef.current = null;
             setRunning(false);
-            push(final.state === 'cancelled' ? { type: 'error', code: 'cancelled', message: '사용자가 취소했습니다' } : { type: 'done' });
+            push(final.state.status === 'cancelled' ? { type: 'error', code: 'cancelled', message: '사용자가 취소했습니다' } : { type: 'done' });
             finish();
             setTick((t) => t + 1);
           });
@@ -481,11 +467,11 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
       },
     };
     return createConversation(port);
-  }, [acpStatus, allTools, contextManager, executor, interactionBridge, log, profiles, quota, router, studio]);
+  }, [acpStatus, allTools, contextManager, interactionBridge, log, profiles, quota, router, studio]);
 
   const pending = interactionBridge.pending();
   const snap = quota.snapshot();
-  const firstPack = progress?.results[0]?.contextPack;
+  const firstPack = progress?.tasks.find(({ result }) => result)?.result?.contextPack;
   const quotaPct = Math.min(100, Math.round((snap.usedTokens / 24_000) * 100));
   const modelCfg = acpStatus?.configOptions.find((c) => c.id === 'model');
   const thoughtCfg = acpStatus?.configOptions.find((c) => c.id === 'thought_level');
@@ -505,8 +491,8 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
                   {acpStatus.agentInfo?.name ?? 'agy acp'} {acpStatus.tier ? `· ${acpStatus.tier.name}` : ''}
                 </Badge>
               )}
-              <Badge variant={progress?.state === 'done' ? 'success' : running ? 'accent' : progress?.state === 'cancelled' ? 'danger' : 'neutral'}>
-                {running ? '실행 중' : progress?.state ?? '대기'}
+              <Badge variant={progress?.state.status === 'done' ? 'success' : running ? 'accent' : progress?.state.status === 'cancelled' ? 'danger' : 'neutral'}>
+                {running ? '실행 중' : progress?.state.status ?? '대기'}
               </Badge>
               <Badge variant={snap.status === 'ok' ? 'success' : snap.status === 'warning' ? 'warning' : 'danger'}>
                 잔여 {snap.remainingTokens ?? '∞'} tok
@@ -746,7 +732,7 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
       <Tabs.Root defaultValue="chat">
         <Tabs.List variant="line">
           <Tabs.Tab value="chat">실시간 대화 (agent-ui)</Tabs.Tab>
-          <Tabs.Tab value="orchestration">오케스트레이션 · 워커 풀 ({progress?.scheduled.length ?? 0})</Tabs.Tab>
+          <Tabs.Tab value="orchestration">오케스트레이션 ({progress?.tasks.length ?? 0})</Tabs.Tab>
           <Tabs.Tab value="telemetry">Telemetry (TraceView · Summary)</Tabs.Tab>
           <Tabs.Tab value="context">Context · Pipeline · Quota</Tabs.Tab>
         </Tabs.List>
@@ -763,34 +749,20 @@ function FullRuntimePlayground({ log }: { log: (message: string) => void }) {
         <Tabs.Panel value="orchestration">
           <div className="ar-stack">
             <div className="ar-grid">
-              {executor.slots().map((slot) => (
-                <div key={slot.workerId} className="ar-lane" data-state={slot.busy ? 'running' : undefined}>
+              {(progress?.tasks ?? []).map((task) => (
+                <div key={task.id} className="ar-lane" data-state={task.status}>
                   <div className="ar-head">
-                    <strong>{slot.workerId}</strong>
-                    <Badge variant={slot.busy ? 'accent' : 'neutral'}>{slot.busy ? '실행 중' : '유휴'}</Badge>
+                    <strong>{task.name}</strong>
+                    <Badge variant={task.status === 'done' ? 'success' : task.status === 'running' ? 'accent' : task.status === 'cancelled' || task.status === 'failed' ? 'danger' : 'neutral'}>
+                      {task.status}
+                    </Badge>
                   </div>
-                  <div className="ar-muted">작업: {slot.currentTaskId ?? '-'} · 누적 완료 {slot.completedCount}건</div>
+                  <div className="ar-muted">{task.profileId}{task.result ? ` · ${task.result.modelId} · ${task.result.durationMs}ms` : ''}{task.error ? ` · ${task.error}` : ''}</div>
+                  {task.status === 'running' && (
+                    <Button size="xs" variant="outline" onClick={() => handleRef.current?.cancelTask(task.id)}>이 서브에이전트만 취소</Button>
+                  )}
                 </div>
               ))}
-            </div>
-            <div className="ar-grid">
-              {(progress?.scheduled ?? []).map((task) => {
-                const res = progress?.results.find((r) => r.id === task.id) ?? (task.id === '__synthesis__' ? progress?.synthesis : undefined);
-                return (
-                  <div key={task.id} className="ar-lane" data-state={task.state}>
-                    <div className="ar-head">
-                      <strong>{task.name}</strong>
-                      <Badge variant={task.state === 'done' ? 'success' : task.state === 'running' ? 'accent' : task.state === 'cancelled' ? 'danger' : 'neutral'}>
-                        {task.state}
-                      </Badge>
-                    </div>
-                    <div className="ar-muted">{task.profileId} · {task.workerId ?? 'queue'}{res ? ` · ${res.modelId} · ${res.durationMs}ms` : ''}</div>
-                    {task.state === 'running' && task.id !== '__synthesis__' && (
-                      <Button size="xs" variant="outline" onClick={() => handleRef.current?.cancelSubagent(task.id)}>이 서브에이전트만 취소</Button>
-                    )}
-                  </div>
-                );
-              })}
             </div>
           </div>
         </Tabs.Panel>
@@ -855,7 +827,7 @@ export default {
   description: '실제 로컬 agy acp --stdio 서버와의 실시간 대화·도구 호출·권한 승인·모델 전환 및 agent-ui, telemetry(TraceView), pipeline 거버넌스를 통합 검증합니다.',
   spec: [
     { name: 'agyAcpBridge + streamAcpPrompt', type: 'dev/agyAcpBridge.ts', description: 'Vite Node 미들웨어에서 agy acp --stdio 를 실행해 브라우저로 SSE 스트리밍한다' },
-    { name: 'createOrchestrator + AgentThread', type: 'agent-runtime + agent-ui', description: '멀티 오케스트레이션 · OpenTelemetry 트레이스 · 실시간 대화 UI 통합' },
+    { name: 'runMission + AgentThread', type: 'dev/mission.ts + agent-ui', description: '멀티 오케스트레이션 · OpenTelemetry 트레이스 · 실시간 대화 UI 통합' },
   ],
   render: (log) => <FullRuntimePlayground log={log} />,
 } satisfies BookPage;

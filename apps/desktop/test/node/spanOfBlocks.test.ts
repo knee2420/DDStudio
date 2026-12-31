@@ -1,3 +1,4 @@
+import { OUTLINE_FORMAT_VERSION, serializeOutline } from 'editor-outline';
 import { expect, it } from 'vitest';
 import { quoteAt, spanOfBlocks } from '../../src/editor/common/anchors';
 import { requireOnlyInside, touchesAt } from '../../src/editor/common/editGuard';
@@ -22,4 +23,25 @@ it('여러 블록에 걸친 자리는 그 블록들을 모두 고칠 수 있고,
   expect(touchesAt('글.md', text, targets[0]!)).toHaveLength(2);
   expect(() => requireOnlyInside('글.md', text, text, '가2\n\n나2\n\n다\n', targets)).not.toThrow();
   expect(() => requireOnlyInside('글.md', text, text, '가\n\n나\n\n다2\n', targets)).toThrow('고르지 않은 자리');
+});
+
+it('아웃라인에서 여러 불릿에 걸친 quote 자리는 고른 불릿만 고칠 수 있고 밖은 막는다', () => {
+  const serialize = (texts: [string, string, string]) =>
+    serializeOutline({
+      version: OUTLINE_FORMAT_VERSION,
+      id: 'o',
+      title: '제목',
+      createdAt: 0,
+      updatedAt: 0,
+      rootNodes: [
+        { id: 'n1', text: texts[0], children: [] },
+        { id: 'n2', text: texts[1], children: [] },
+        { id: 'n3', text: texts[2], children: [] },
+      ],
+    });
+  const doc = serialize(['첫 불릿', '둘째 불릿', '셋째 불릿']);
+  const targets = [{ uri: '메모.outline', sourceId: null, snapshotId: null, label: '', anchor: quoteAt('첫 불릿\n둘째 불릿\n셋째 불릿', { start: 0, end: 11 }) }];
+  expect(touchesAt('메모.outline', doc, targets[0]!).map((t) => t.nodeId)).toEqual(['n1', 'n2']);
+  expect(() => requireOnlyInside('메모.outline', doc, doc, serialize(['고친 첫째', '고친 둘째', '셋째 불릿']), targets)).not.toThrow();
+  expect(() => requireOnlyInside('메모.outline', doc, doc, serialize(['첫 불릿', '둘째 불릿', '건드린 셋째']), targets)).toThrow('고르지 않은 자리');
 });

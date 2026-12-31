@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createVersionControl, readWorkspace, type Checkpoint, type CheckpointStorage, type ReviewSession } from '../../src/index';
 import { CheckpointTimeline, ReviewView } from '../../src/react';
 import { useApply } from '../ApplyFlow';
-import { renderMarkdown, useBookTheme } from '../bookKit';
+import { useBookTheme, views } from '../bookKit';
 import { readBlocks } from '../documentBlocks';
 import { workspaceBefore } from '../samples';
 import { hostOf, memoryWorkspace } from '../workspace';
@@ -74,8 +74,8 @@ function HistoryDemo({ log }: { log: (message: string) => void }) {
     await reload();
   };
   const restore = async (id: string) => {
-    const { result, safety } = await vc.restore(host, id);
-    log(result.ok ? `${id} 시점으로 복원. 복원 전 모습은 ${safety.id}에 있습니다` : `복원 실패: ${result.error}`);
+    const result = await vc.restore(host, id);
+    log(result.ok ? `${id} 시점으로 복원` : `복원 실패: ${result.error}`);
     setComparing(undefined);
     await reload();
   };
@@ -119,7 +119,7 @@ function HistoryDemo({ log }: { log: (message: string) => void }) {
       </div>
       {conflictView ?? (comparing && (
         <div className="vc-demo">
-          <ReviewView key={comparing.id} session={comparing.session} renderMarkdown={renderMarkdown} theme={theme} onApply={(operations) => void act(() => apply(operations))} />
+          <ReviewView key={comparing.id} session={comparing.session} views={views} theme={theme} onApply={(operations) => void act(() => apply(operations))} />
         </div>
       ))}
     </>

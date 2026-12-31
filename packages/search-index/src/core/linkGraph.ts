@@ -1,10 +1,10 @@
-import type { CreateLinkResolver, IndexRecord, LinkRewrite, OutgoingLink, PathMove } from '../contract/types';
+import type { CreateLinkResolver, IndexRecord, LinkKeys, LinkRewrite, OutgoingLink, PathMove } from '../contract/types';
 
 const isInside = (path: string, folder: string) => path === folder || path.startsWith(`${folder}/`);
 
 /**
  * 파일 사이의 링크. 적힌 이름이 어느 파일인지는 파일이 생기고 없어질 때마다 달라지므로,
- * 이름이 바뀌면 다음에 물을 때 모두 다시 잇는다. 내용만 바뀌면 그 파일의 것만 고친다.
+ * 이름이 바뀌면 다음에 물을 때 그 이름을 적었을 수 있는 링크를 다시 잇는다. 내용만 바뀌면 그 파일의 것만 고친다.
  */
 export class LinkGraph {
   private readonly paths = new Set<string>();
@@ -13,7 +13,17 @@ export class LinkGraph {
   private readonly backward = new Map<string, Set<string>>();
   private resolver: ReturnType<CreateLinkResolver> | null = null;
 
-  constructor(private readonly createResolver: CreateLinkResolver) {}
+  /** 이름 열쇠마다, 그 열쇠의 링크가 든 글 */
+  private readonly byKey = new Map<string, Set<string>>();
+  /** 한 번이라도 모두 이었는지. 그 뒤에는 달라진 것만 다시 잇는다 */
+  private isConnected = false;
+  private readonly changedKeys = new Set<string>();
+  private readonly changedRecords = new Set<string>();
+
+  constructor(
+    private readonly createResolver: CreateLinkResolver,
+    private readonly keys?: LinkKeys,
+  ) {}
 
   get names(): readonly string[] {
     return [...this.paths].sort();
@@ -31,18 +41,25 @@ export class LinkGraph {
   addName(path: string): void {
     if (this.paths.has(path)) return;
     this.paths.add(path);
-    this.resolver = null;
+    this.renamed(path);
   }
   set(record: IndexRecord): void {
     this.addName(record.path);
-    this.unlink(record.path);
+    this.forget(record.path);
     this.records.set(record.path, record);
+    for (const key of this.keysIn(record)) {
+      const same = this.byKey.get(key);
+      if (same) same.add(record.path);
+      else this.byKey.set(key, new Set([record.path]));
+    }
     if (this.resolver) this.link(record);
+    else this.changedRecords.add(record.path);
   }
   delete(path: string): void {
-    this.unlink(path);
+    this.forget(path);
     this.records.delete(path);
-    if (this.paths.delete(path)) this.resolver = null;
+    this.changedRecords.delete(path);
+    if (this.paths.delete(path)) this.renamed(path);
   }
 
   resolve(target: string, from: string): string | null {
@@ -65,9 +82,15 @@ export class LinkGraph {
       const move = moves.find(({ from }) => isInside(path, from));
       return move ? move.to + path.slice(move.from.length) : path;
     };
-    const after = this.createResolver(this.names.map(moved).sort());
+    const names = this.names;
+    const after = this.createResolver(names.map(moved).sort());
+    const { keys } = this;
+    // 옮긴 파일의 옛 이름과 새 이름을 적었을 수 있는 글과, 자리가 바뀐 글만 본다
+    const touched = keys && new Set(names.flatMap((path) => (moved(path) === path ? [] : [keys.ofPath(path), keys.ofPath(moved(path))])));
+    const docs = touched ? new Set([...[...touched].flatMap((key) => [...(this.byKey.get(key) ?? [])]), ...names.filter((path) => moved(path) !== path)]) : this.forward.keys();
     const plan: LinkRewrite[] = [];
-    for (const [path, links] of this.forward) {
+    for (const path of docs) {
+      const links = this.forward.get(path) ?? [];
       const now = moved(path);
       const replace = new Map<string, string>();
       let count = 0;
@@ -86,9 +109,38 @@ export class LinkGraph {
   private connect(): void {
     if (this.resolver) return;
     this.resolver = this.createResolver(this.names);
-    this.forward.clear();
-    this.backward.clear();
-    for (const record of this.records.values()) this.link(record);
+    if (this.isConnected && this.keys) {
+      const again = new Set([...this.changedRecords, ...[...this.changedKeys].flatMap((key) => [...(this.byKey.get(key) ?? [])])]);
+      for (const path of again) {
+        this.unlink(path);
+        this.link(this.records.get(path)!);
+      }
+    } else {
+      this.forward.clear();
+      this.backward.clear();
+      for (const record of this.records.values()) this.link(record);
+      this.isConnected = true;
+    }
+    this.changedKeys.clear();
+    this.changedRecords.clear();
+  }
+  private renamed(path: string): void {
+    this.resolver = null;
+    if (this.isConnected && this.keys) this.changedKeys.add(this.keys.ofPath(path));
+  }
+  private keysIn(record: IndexRecord): Set<string> {
+    const { keys } = this;
+    return new Set(keys ? record.links.map(({ target }) => keys.ofTarget(target)) : []);
+  }
+  private forget(path: string): void {
+    this.unlink(path);
+    const record = this.records.get(path);
+    if (!record) return;
+    for (const key of this.keysIn(record)) {
+      const same = this.byKey.get(key);
+      same?.delete(path);
+      if (same?.size === 0) this.byKey.delete(key);
+    }
   }
   private link(record: IndexRecord): void {
     const links = record.links.map(({ target }) => ({ target, path: this.resolver!.resolve(target, record.path) }));

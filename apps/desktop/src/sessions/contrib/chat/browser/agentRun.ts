@@ -4,12 +4,13 @@ import { onUnexpectedError } from '../../../../base/common/event';
 import { createId } from '../../../../base/common/ids';
 import { DisposableStore } from '../../../../base/common/lifecycle';
 import { AddMessage, AgentProgressed, CancelAgent, InvokeAgent, type HistoryMessage } from '../../../../platform/agentHost/common/agentHost';
+import { ApprovalPolicySetting, ExecutionPolicySetting } from '../../../../platform/agentTasks/common/agentPermissions';
 import { BeginTask, EndTask, TaskEnded } from '../../../../platform/agentTasks/common/agentTasks';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
+import type { ISettingsService } from '../../../../platform/settings/common/settings';
 import { DiscardSnapshots, SaveSnapshots } from '../../../../platform/snapshots/common/snapshots';
 import { toLiveSnapshot } from '../../../../workbench/contrib/documentTools/common/liveSnapshot';
-import type { IVersionsService } from '../../../../workbench/contrib/versions/common/versions';
 import type { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import type { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import { toRequestContext, type SentContext } from '../../../services/contextSources/common/contextSources';
@@ -26,7 +27,7 @@ export interface AgentRunServices {
   texts: ITextFileService;
   editors: IEditorService;
   outcomes: IJobOutcomes;
-  versions: IVersionsService;
+  settings: ISettingsService;
 }
 export interface AgentRunInput {
   conversationId: ConversationId;
@@ -57,16 +58,16 @@ export class AgentRun {
   }
 
   private async start(): Promise<void> {
-    const { workbench, agent, versions } = this.services;
-    const { extra, prompt, history } = this.input;
+    const { workbench, agent, texts } = this.services;
+    const { extra, history } = this.input;
     const request = extra.resume === null ? await this.createRequest() : await this.resumeRequest();
     if (this.ended) return;
     const { allowed } = await workbench.call(BeginTask, { request });
     this.begun = true;
     if (this.ended) return this.endHost('stopped');
     this.listen();
-    // 고치기 전의 모습을 남긴다. 남기지 못해도 고친 것은 승인을 거치므로 맡긴다
-    if (extra.resume === null && request.permission !== 'read_only') await versions.commit(`맡기기 전 · ${prompt.slice(0, 30)}`, { author: 'agent', taskId: this.taskId }).catch(onUnexpectedError);
+    // 에이전트는 파일을 읽으므로 쓰던 글을 먼저 저장한다.
+    if (extra.resume === null && request.permission !== 'read_only') await texts.saveAll().catch(onUnexpectedError);
     if (this.isEnded()) return;
     this.invoked = true;
     await agent.call(InvokeAgent, { request: { ...request, allowed }, history });
@@ -76,13 +77,17 @@ export class AgentRun {
   }
 
   private async createRequest(): Promise<TaskRequest> {
-    const { workbench, editors, texts, outcomes } = this.services;
+    const { workbench, editors, texts, outcomes, settings } = this.services;
     const { conversationId, prompt, extra, jobIds } = this.input;
     // 저장하지 않은 글이 있을 수 있어, 알려 주지 않는 탭이라도 사본은 모두 맡긴다
     const uris = [...new Set(editors.tabs.get().flatMap((tab) => tab.uri ?? []))];
     const documents = uris.flatMap((uri) => texts.get(uri) ?? []).map((model) => toLiveSnapshot(model, editors));
     const { snapshots } = await workbench.call(SaveSnapshots, { taskId: this.taskId, documents });
     const seen = toRequestContext(extra.sent, extra.context);
+    const configuredExec = settings.observe(ExecutionPolicySetting).get();
+    const configuredApproval = settings.observe(ApprovalPolicySetting).get();
+    const execution = extra.permission === 'read_only' || extra.permission === 'allow_edits' ? 'auto' : (extra.execution ?? configuredExec);
+    const approval = extra.permission === 'allow_edits' ? 'immediate' : extra.permission === 'read_only' ? 'review' : (extra.approval ?? configuredApproval);
     return {
       taskId: this.taskId,
       conversationId,
@@ -93,6 +98,8 @@ export class AgentRun {
       allowed: [],
       scope: { ...seen.scope, ...(extra.web !== null && { web: extra.web }) },
       permission: extra.permission,
+      execution,
+      approval,
       limits: extra.limits ?? DEFAULT_LIMITS,
       previousReview: await outcomes.take(jobIds),
       resume: false,

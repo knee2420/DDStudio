@@ -38,7 +38,7 @@ function Folders({ uris }: { uris: readonly Uri[] }) {
   const move = async (folder: Uri) => {
     moving.set(null);
     try {
-      for (const uri of uris) if (parentOf(uri) !== folder) await files.move(uri, joinPath(folder, baseName(uri)));
+      await files.moveAll(uris.filter((uri) => parentOf(uri) !== folder).map((uri) => ({ from: uri, to: joinPath(folder, baseName(uri)) })));
       notifications.info(`「${folder || '맨 위'}」로 옮겼습니다`);
     } catch (error) {
       notifications.error(error, '옮기지 못했습니다');

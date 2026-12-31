@@ -4,7 +4,6 @@ import { onUnexpectedError } from '../../base/common/event';
 import { useService } from '../../platform/instantiation/browser/serviceContext';
 import { IEditorService } from '../../workbench/services/editor/common/editorService';
 import { IDocumentIndex } from '../../workbench/services/files/common/documentIndex';
-import { IFileService } from '../../workbench/services/files/common/fileService';
 import { buildWorkspacePathIndex, orderWorkspacePaths, type WorkspacePath, type WorkspacePathIndex } from '../common/workspacePathOrder';
 
 export type { WorkspacePath, WorkspacePathIndex };
@@ -12,7 +11,6 @@ export type { WorkspacePath, WorkspacePathIndex };
 /** 볼트 전체 파일·폴더(빈 폴더 포함) 색인과 폴더별 하위 파일 수. 파일·폴더 생성·삭제·이동 때만 갱신한다 */
 export function useWorkspacePathIndex(): WorkspacePathIndex {
   const index = useService(IDocumentIndex);
-  const files = useService(IFileService);
   const [state, setState] = useState<{ uris: readonly string[]; folders: readonly string[] }>({ uris: [], folders: [] });
   useEffect(() => {
     let left = false;
@@ -22,12 +20,12 @@ export function useWorkspacePathIndex(): WorkspacePathIndex {
         onUnexpectedError,
       );
     load();
-    const subscription = files.onDidChange((changes) => changes.some(({ kind }) => kind !== 'changed') && load());
+    const subscription = index.onDidChange(load);
     return () => {
       left = true;
       subscription.dispose();
     };
-  }, [index, files]);
+  }, [index]);
   return useMemo(() => buildWorkspacePathIndex(state.uris, state.folders), [state]);
 }
 

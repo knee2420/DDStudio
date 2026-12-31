@@ -1,0 +1,89 @@
+[
+  {
+    "name": "web.readTab",
+    "title": "보고 있는 웹 탭 읽기",
+    "description": "앱 웹 탭의 보이는 텍스트와 본문을 Markdown 사본으로 고정해 자료(Sources)에 등록한다. 사람에게 매번 읽기 허락을 받는다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.search",
+    "title": "웹에서 찾기",
+    "description": "검색 질의로 웹 페이지 목록과 짧은 요약을 조회한다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.read",
+    "title": "웹 페이지 읽기",
+    "description": "지정한 URL 목록의 본문을 사본으로 읽어 자료(Sources)에 등록한다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.crawl",
+    "title": "사이트에서 여러 쪽 모으기",
+    "description": "시작 URL 하위(section·site)의 여러 페이지 본문을 수집해 자료(Sources)에 등록한다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.openPage",
+    "title": "웹 페이지 열어 보기",
+    "description": "사람에게 보이지 않는 창으로 페이지를 열고 첫 화면을 그림으로 본다. 로그인하지 않은 전용 저장소를 쓰고, 사람이 사이트마다 허락하면 앱에 로그인해 둔 것으로 연다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.capturePage",
+    "title": "웹 페이지 화면 찍기",
+    "description": "연 페이지를 한 화면씩 내려가며, 또는 고른 자리만 찍는다. 폭을 바꿔 볼 수 있다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.inspectPage",
+    "title": "웹 페이지 구조와 스타일 읽기",
+    "description": "덩어리의 자리와 레이아웃, 되풀이되는 부품, 색·글꼴·간격, CSS 변수, 폭에 따른 변화를 읽는다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.readPageHtml",
+    "title": "웹 페이지 HTML 읽기",
+    "description": "고른 자리의 HTML과 계산된 스타일을 읽는다. 스크립트는 빼고 비밀번호 칸은 가린다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.actOnPage",
+    "title": "웹 페이지에서 누르고 적기",
+    "description": "연 페이지에서 한 가지를 하고 그 뒤의 화면을 본다. 메뉴·탭·링크는 바로 하고, 바뀌거나 보내지는 것은 할 때마다 사람에게 묻는다. 결제·로그인·비밀번호·로봇 확인은 하지 않는다.",
+    "status": "implemented",
+    "operations": [
+      "click",
+      "hover",
+      "type",
+      "select",
+      "press",
+      "goto",
+      "back"
+    ]
+  },
+  {
+    "name": "web.handOver",
+    "title": "사람에게 웹 페이지 넘기기",
+    "description": "로그인이나 로봇 확인처럼 사람만 할 수 있는 것이 나오면 그 창을 사람에게 보이고, 끝나면 이어서 본다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.savePdf",
+    "title": "웹 페이지를 PDF로 보관",
+    "description": "연 페이지를 지금 모습 그대로 PDF로 만들어 작업 폴더에 새 파일로 둔다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.saveFiles",
+    "title": "웹 페이지의 파일 받아 두기",
+    "description": "HTML·스타일·그림을 인터넷 없이 열리는 묶음으로, 또는 고른 첨부 파일만 작업 폴더에 둔다. 스크립트와 실행 파일은 받지 않는다.",
+    "status": "implemented"
+  },
+  {
+    "name": "web.closePage",
+    "title": "웹 페이지 닫기",
+    "description": "다 본 페이지를 닫는다. 일이 끝나면 저절로 닫힌다.",
+    "status": "implemented"
+  }
+]

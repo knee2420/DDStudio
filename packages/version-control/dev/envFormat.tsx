@@ -1,5 +1,5 @@
 import type { FormatHandler, ReviewChange } from '../src/index';
-import { ChangeCard, type FormatView } from '../src/react';
+import { useReview, type FormatView } from '../src/react';
 
 interface EnvRow {
   change: string | null;
@@ -39,14 +39,16 @@ export const envFormat: FormatHandler<EnvBody> = {
   },
 };
 
-export const envView: FormatView<EnvBody> = {
-  id: 'env',
-  Body: ({ body }) => (
+function EnvTable({ body }: { body: EnvBody }) {
+  const { action, current } = useReview();
+  return (
     <>
-      {body.rows.map((row) => {
-        const text = <code>{row.name}: {row.before !== row.after && <><del>{row.before ?? '없음'}</del> → </>}{row.after ?? '없음'}</code>;
-        return row.change ? <ChangeCard key={row.name} id={row.change}>{text}</ChangeCard> : <p key={row.name}>{text}</p>;
-      })}
+      {body.rows.map(({ change, name, before, after }) => (
+        <p key={name} data-change={change ?? undefined} data-current={(change !== null && change === current) || undefined}>
+          <code>{name}: {before !== after && <><del>{before ?? '없음'}</del> → </>}{after ?? '없음'}</code> {change && action?.(change)}
+        </p>
+      ))}
     </>
-  ),
-};
+  );
+}
+export const envView: FormatView<EnvBody> = { id: 'env', Body: EnvTable };

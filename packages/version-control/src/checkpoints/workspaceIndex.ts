@@ -3,6 +3,10 @@ import { eachInParallel } from '../lib/parallel';
 import { normalizePath } from '../lib/paths';
 import { metaOf } from './checkpoints';
 
+/** 이보다 많이 알려 오면 하나씩 보지 않고 전체 목록을 본다 */
+const MANY = 200;
+const isInside = (path: string, folder: string) => path === folder || path.startsWith(`${folder}/`);
+
 /** 작업 폴더에 있는 파일의 지문. 내용은 들고 있지 않는다 */
 export interface WorkspaceIndex {
   readonly files: ReadonlyMap<string, FileMeta>;
@@ -74,9 +78,12 @@ export function createWorkspaceIndex(host: WorkspaceHost, storage: CheckpointSto
       await readFiles(known);
       // 아는 파일의 내용만 바뀌었으면 목록을 볼 필요가 없다. 폴더째 생기거나 사라지면 목록으로 알아낸다
       if (!isAll && known.length === paths.length && known.every((path) => files.has(path))) return;
-      const seen = await host.stamps?.();
-      const listed = new Set(seen ? seen.keys() : await host.list());
-      const gone = [...files.keys()].filter((path) => !listed.has(path));
+      // 표시를 줄 수 있으면 알려 온 자리만 본다. 파일 하나를 옮길 때마다 작업 폴더를 다 훑지 않는다
+      const within = isAll || !host.stamps || paths.length > MANY ? undefined : paths;
+      const isSeen = (path: string) => !within || within.some((folder) => isInside(path, folder));
+      const seen = await host.stamps?.(within);
+      const listed = new Set([...(seen ? seen.keys() : await host.list())].filter(isSeen));
+      const gone = [...files.keys()].filter((path) => !listed.has(path) && isSeen(path));
       gone.forEach(forget);
       const changed = [...listed].filter((path) => !files.has(path) || (isAll && (!seen || stamps.get(path) !== seen.get(path))));
       await readFiles(changed, seen);

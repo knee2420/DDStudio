@@ -15,9 +15,9 @@ import { AppError } from '../../../../platform/ipc/common/appError';
 import { IAgentChannel, IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { ILifecycleService } from '../../../../platform/lifecycle/common/lifecycle';
+import { ISettingsService } from '../../../../platform/settings/common/settings';
 import { IQuickAskService, isWorkId, type StartedWork } from '../../../../platform/quickAsk/common/quickAsk';
 import { ILayoutService } from '../../../../workbench/browser/layout';
-import { IVersionsService } from '../../../../workbench/contrib/versions/common/versions';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import { IWorkspaceService } from '../../../../workbench/services/workspace/common/workspace';
@@ -35,7 +35,7 @@ import { IContextSourcesService } from '../../../browser/contextSources';
 import { IJobOutcomes } from '../../../services/jobOutcomes/common/jobOutcomes';
 import { ADAPTER_COMMANDS, ITaskViewService } from '../../../services/tasks/common/tasks';
 import { IChatService, IComposerContext, SentExtra, type CurrentTask, type SendOptions } from '../common/chatService';
-import { encodeMessage, historyOf, restoreConversation } from '../common/conversationCodec';
+import { encodeMessage, historyOf, restoreConversation, type HistoryImage } from '../common/conversationCodec';
 import { contextOfPlace, inlineMetaOf, isInline, type InlineMeta } from '../common/inlineSession';
 import { AgentRun, type AgentRunServices } from './agentRun';
 import { EventQueue } from './eventQueue';
@@ -85,7 +85,6 @@ class ChatService extends Disposable implements IChatService {
     texts: ITextFileService,
     editors: IEditorService,
     outcomes: IJobOutcomes,
-    versions: IVersionsService,
     private readonly context: IComposerContext,
     private readonly sources: IContextSourcesService,
     private readonly layout: ILayoutService,
@@ -94,9 +93,10 @@ class ChatService extends Disposable implements IChatService {
     private readonly auth: IAuthService,
     lifecycle: ILifecycleService,
     asks: IQuickAskService,
+    settings: ISettingsService,
   ) {
     super();
-    this.services = { workbench, agent, tasks, texts, editors, outcomes, versions };
+    this.services = { workbench, agent, tasks, texts, editors, outcomes, settings };
     this.register(asks.followWorks((work) => this.followWork(work)));
     this.lastAccountKey = accountKeyOf(auth.info.get());
     this.register(workspaces.onDidOpen(() => void this.open().catch(onUnexpectedError)));
@@ -349,7 +349,7 @@ class ChatService extends Disposable implements IChatService {
     const given = SentExtra.safeParse(context.extra).data ?? { ...this.takeOptions(), context: this.placeOf(id) };
     const extra = { ...given, sent: given.sent ?? this.sources.take() };
     const quoted = context.quote ? `> ${context.quote.text.replaceAll('\n', '\n> ')}\n\n${prompt}` : prompt;
-    const run = new AgentRun(this.services, { conversationId: id, prompt: quoted, extra, history: historyOf(context.history, (callId) => this.isByModel(callId)), jobIds: this.jobsOf(id) });
+    const run = new AgentRun(this.services, { conversationId: id, prompt: quoted, extra, history: historyOf(context.history, (callId) => this.isByModel(callId), (callId) => this.imagesOf(callId)), jobIds: this.jobsOf(id) });
     this.runs.set(id, run);
     this.assign(id, run.taskId, context);
     return { events: run.events, cancel: () => run.cancel() };
@@ -438,6 +438,12 @@ class ChatService extends Disposable implements IChatService {
     const taskId = this.tasks.taskOf(callId);
     const activity = taskId === null ? undefined : this.tasks.viewOf(taskId).get().activities.find((each) => each.callId === callId);
     return !activity || !ADAPTER_COMMANDS.has(activity.command);
+  }
+  private imagesOf(callId: CallId): HistoryImage[] {
+    const taskId = this.tasks.taskOf(callId);
+    const activity = taskId === null ? undefined : this.tasks.viewOf(taskId).get().activities.find((each) => each.callId === callId);
+    if (!activity) return [];
+    return activity.items.flatMap((item) => (item.imageId ? [{ imageId: item.imageId, label: item.label, note: item.note }] : []));
   }
   /** 보고 있는 대화가 바뀌거나, 그 대화의 일이 시작되고 끝날 때 */
   private follow(list: Pick<ConversationList, 'getState' | 'current'> | null): void {
@@ -573,7 +579,6 @@ registerSingleton(IChatService, ChatService, [
   ITextFileService,
   IEditorService,
   IJobOutcomes,
-  IVersionsService,
   IComposerContext,
   IContextSourcesService,
   ILayoutService,
@@ -582,4 +587,5 @@ registerSingleton(IChatService, ChatService, [
   IAuthService,
   ILifecycleService,
   IQuickAskService,
+  ISettingsService,
 ]);

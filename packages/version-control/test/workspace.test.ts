@@ -149,11 +149,11 @@ describe('체크포인트', () => {
     const reopened = createVersionControl(createDiskStorage(folder));
     await host.write('a.md', '고침', original['a.md']);
     await host.write('new.md', '새 글', null);
-    const { result, safety } = await reopened.restore(host, saved.id);
-    expect(result).toMatchObject({ ok: true });
+    const now = (await reopened.save(host, { label: '지금' })).checkpoint;
+    expect(await reopened.restore(host, saved.id)).toMatchObject({ ok: true });
     expect(contents()).toEqual(original);
 
-    await reopened.restore(host, safety.id);
+    await reopened.restore(host, now.id);
     expect(contents()).toMatchObject({ 'a.md': '고침', 'new.md': '새 글' });
     expect((await reopened.checkpoints.list()).map(({ id }) => id)).toEqual(['cp-0001', 'cp-0002']);
   });

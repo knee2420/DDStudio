@@ -39,7 +39,7 @@ function sandboxFsMiddleware(): Plugin {
           await p.writeFile('README.md', '# DDStudio .sandbox/\n\n실제 디스크(LocalLightProvider) 기반 샌드박스 워크스페이스입니다.\n');
         }
         if (!(await p.exists('docs/spec.md'))) {
-          await p.writeFile('docs/spec.md', '# Sandbox Spec\n\n이 파일은 write-file-atomic + chokidar로 보호됩니다.\n');
+          await p.writeFile('docs/spec.md', '# Sandbox Spec\n\n이 파일은 원자적 저장과 chokidar로 보호됩니다.\n');
         }
         return p;
       });

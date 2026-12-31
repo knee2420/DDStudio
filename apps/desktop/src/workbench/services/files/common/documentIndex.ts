@@ -20,6 +20,8 @@ export interface IDocumentIndex {
   resolveNow(target: string, from: Uri | null): Uri;
   /** 목록을 아직 모르면 있는 것으로 본다 */
   isMissing(target: string, from: Uri | null): boolean;
+  /** 곧 생길 파일. 아직 없어도 있는 것으로 본다. 적힌 이름이 이 경로와 같을 때만이다 */
+  expect(uris: readonly Uri[]): void;
   /** 파일이 생기거나 없어져서 답이 달라질 수 있다 */
   readonly onDidChange: Event<void>;
   search(query: string): Promise<FoundDocument[]>;

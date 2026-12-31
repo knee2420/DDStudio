@@ -138,7 +138,7 @@ export function createMemoryProvider(options: MemoryProviderOptions = {}): FileS
     async find(rawPath) {
       const rel = normalizeWorkspacePath(rawPath);
       const node = nodes.get(keyOf(rel));
-      return node?.path === rel && !baseName(rel).startsWith('.') ? { path: rel, name: baseName(rel), kind: node.kind } : null;
+      return node?.path === rel && !rel.split('/').some((part) => part.startsWith('.')) ? { path: rel, name: baseName(rel), kind: node.kind } : null;
     },
 
     async listNames(dirPath, opts) {
@@ -208,7 +208,7 @@ export function createMemoryProvider(options: MemoryProviderOptions = {}): FileS
     async rename(oldRaw, newRaw) {
       const oldPath = normalizeWorkspacePath(oldRaw);
       const newPath = normalizeWorkspacePath(newRaw);
-      await queue.enqueue(newPath, async () => {
+      await queue.enqueue([oldPath, newPath], async () => {
         const src = nodes.get(keyOf(oldPath));
         if (!src) throw new FileSystemError('NOT_FOUND', `이동할 대상을 찾을 수 없습니다: ${oldPath}`, { path: oldPath });
         if (newPath.startsWith(`${oldPath}/`)) {
@@ -243,7 +243,7 @@ export function createMemoryProvider(options: MemoryProviderOptions = {}): FileS
       if (!src || src.kind !== 'file') {
         throw new FileSystemError('NOT_FOUND', `복사할 파일을 찾을 수 없습니다: ${fromPath}`, { path: fromPath });
       }
-      await queue.enqueue(toPath, async () => {
+      await queue.enqueue([fromPath, toPath], async () => {
         putBytes(toPath, src.data, undefined, 'self');
       });
     },

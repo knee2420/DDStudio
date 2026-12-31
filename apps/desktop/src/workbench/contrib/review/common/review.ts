@@ -1,6 +1,7 @@
 import { FindHit, Hunk, ReviewFile, Uri, type BatchId, type HunkId, type Ref, type TaskId } from 'contracts';
 import { z } from 'zod';
 import type { Event } from '../../../../base/common/event';
+import type { IDisposable } from '../../../../base/common/lifecycle';
 import type { IObservable } from '../../../../base/common/observable';
 import { defineCommand } from '../../../../platform/commands/common/commands';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
@@ -77,6 +78,8 @@ export interface IReviewService {
   reviewOf(uri: Uri): IObservable<DocumentReview | null>;
   /** 에이전트가 고친 글을 승인 대기로 넣는다. 새로 생긴 고친 곳을 돌려준다 */
   propose(proposal: EditProposal): Promise<Hunk[]>;
+  /** 승인한 글을 파일에 쓰기 전에 할 일. 실패하면 승인 대기로 그대로 둔다 */
+  onWillKeep(participant: (uri: Uri, text: string) => Promise<void>): IDisposable;
   /** 남은 수를 돌려준다 */
   keep(choice: HunkChoice): Promise<number>;
   revert(choice: HunkChoice): Promise<number>;

@@ -49,12 +49,12 @@ class SearchIndexService extends Disposable implements ISearchIndexService {
   async rebuild(): Promise<void> {
     await this.channel.call(RebuildIndex, {});
   }
-  async planFixes({ from, to }: FileMove, saved: readonly Uri[]): Promise<LinkFix[]> {
+  async planFixes(moves: readonly FileMove[], saved: readonly Uri[]): Promise<LinkFix[]> {
     // 큰 폴더를 처음 색인하는 중이면 끝날 때까지 기다린다
-    return (await this.channel.call(PlanLinkFixes, { from, to, saved: [...saved] })).fixes;
+    return (await this.channel.call(PlanLinkFixes, { moves: [...moves], saved: [...saved] })).fixes;
   }
-  fix({ from, to }: FileMove, fixes: readonly LinkFix[]) {
-    return this.channel.call(FixLinks, { from, to, fixes: [...fixes] });
+  fix(moves: readonly FileMove[], fixes: readonly LinkFix[]) {
+    return this.channel.call(FixLinks, { moves: [...moves], fixes: [...fixes] });
   }
 }
 registerSingleton(ISearchIndexService, SearchIndexService, [IWorkbenchChannel]);

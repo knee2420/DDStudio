@@ -6,6 +6,7 @@ import { createServiceIdentifier } from '../../../../platform/instantiation/comm
 import { defineNotice, defineRequest } from '../../../../platform/ipc/common/ipc';
 import type { FileMove } from '../../files/common/fileService';
 
+const Moves = z.array(z.object({ from: Uri, to: Uri })).min(1);
 const Line = z.object({ line: z.int(), text: z.string(), ranges: z.array(z.tuple([z.int(), z.int()])) });
 const LinkPlace = Line.extend({ heading: z.string().nullable() });
 
@@ -40,9 +41,9 @@ export const GetIndexStatus = defineRequest('workbench.index.status', {}, { stat
 /** 파일과 어긋났을 때. 지우고 처음부터 다시 만든다. 파일은 건드리지 않는다 */
 export const RebuildIndex = defineRequest('workbench.index.rebuild', {});
 /** 옮기기 전에 묻는다. saved는 방금 저장해 색인이 아직 모를 수 있는 문서 */
-export const PlanLinkFixes = defineRequest('workbench.index.planFixes', { from: Uri, to: Uri, saved: z.array(Uri) }, { fixes: z.array(LinkFix) });
+export const PlanLinkFixes = defineRequest('workbench.index.planFixes', { moves: Moves, saved: z.array(Uri) }, { fixes: z.array(LinkFix) });
 /** 옮긴 뒤에 부른다. 고칠 것이 없어도 색인이 새 이름을 바로 알게 된다 */
-export const FixLinks = defineRequest('workbench.index.fix', { from: Uri, to: Uri, fixes: z.array(LinkFix) }, { links: z.int(), documents: z.int(), failed: z.array(Uri) });
+export const FixLinks = defineRequest('workbench.index.fix', { moves: Moves, fixes: z.array(LinkFix) }, { links: z.int(), documents: z.int(), failed: z.array(Uri) });
 
 export const IndexStatusChanged = defineNotice('workbench.index.statusChanged', { status: IndexStatus });
 export const LinksChanged = defineNotice('workbench.index.linksChanged', {});
@@ -62,6 +63,6 @@ export interface ISearchIndexService {
   allLinks(): Promise<{ from: Uri; to: Uri }[]>;
   brokenLinks(): Promise<BrokenLinks>;
   rebuild(): Promise<void>;
-  planFixes(move: FileMove, saved: readonly Uri[]): Promise<LinkFix[]>;
-  fix(move: FileMove, fixes: readonly LinkFix[]): Promise<{ links: number; documents: number; failed: Uri[] }>;
+  planFixes(moves: readonly FileMove[], saved: readonly Uri[]): Promise<LinkFix[]>;
+  fix(moves: readonly FileMove[], fixes: readonly LinkFix[]): Promise<{ links: number; documents: number; failed: Uri[] }>;
 }

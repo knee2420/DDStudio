@@ -1,5 +1,5 @@
 import type { Uri } from 'contracts';
-import { mapObservable, type IObservable } from '../../../../base/common/observable';
+import { combineObservables, type IObservable } from '../../../../base/common/observable';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { registerDocumentLayer } from '../../../../editor/browser/documentLayers';
 import { MenuId, registerAction } from '../../../../platform/actions/common/actions';
@@ -9,6 +9,7 @@ import { AppError } from '../../../../platform/ipc/common/appError';
 import { registerView } from '../../../common/views';
 import { IDecorationsService, type FileDecorations } from '../../../services/decorations/common/decorations';
 import { IEditorService } from '../../../services/editor/common/editorService';
+import { IPendingFilesService, urisOf } from '../../pendingFiles/common/pendingFiles';
 import { GoToNextEdit, GoToPreviousEdit, IncludeSkipped, IReviewService, KeepEdits, RestoreEdits, RevertEdits, REVIEW_VIEW } from '../common/review';
 import { ChangeBar } from './changeBar';
 import { ChangeList } from './changeList';
@@ -19,15 +20,22 @@ registerDocumentLayer({ id: 'changeBar', place: 'top', order: 1, component: Chan
 registerDocumentLayer({ id: 'hunks', place: 'over', component: HunkLayer });
 registerDocumentLayer({ id: 'hunkMap', place: 'edge', component: HunkScrollMap });
 
-/** 파일 목록에 승인을 기다리는 문서를 표시한다. 버전의 표시보다 앞선다 */
+/** 파일 목록에 승인을 기다리는 문서와 파일 변경을 표시한다. 버전의 표시보다 앞선다 */
 class ReviewDecorations extends Disposable {
-  constructor(reviews: IReviewService, decorations: IDecorationsService) {
+  constructor(reviews: IReviewService, pendingFiles: IPendingFilesService, decorations: IDecorationsService) {
     super();
-    const marks = mapObservable(reviews.counts, (counts): FileDecorations => new Map([...counts].filter(([, count]) => count > 0).map(([uri, count]) => [uri, { tone: 'info', label: `승인 대기 ${count}곳`, badge: String(count) }])));
+    const marks = combineObservables([reviews.counts, pendingFiles.items], (counts, items): FileDecorations => {
+      const map = new Map<Uri, { tone: 'info'; label: string; badge: string }>();
+      for (const [uri, count] of counts) {
+        if (count > 0) map.set(uri, { tone: 'info', label: `승인 대기 ${count}곳`, badge: String(count) });
+      }
+      for (const uri of items.flatMap(urisOf)) if (!map.has(uri)) map.set(uri, { tone: 'info', label: '승인 대기', badge: '1' });
+      return map;
+    });
     this.register(decorations.addProvider(marks, 5));
   }
 }
-windowContributions.register('reviewDecorations', ReviewDecorations, [IReviewService, IDecorationsService]);
+windowContributions.register('reviewDecorations', ReviewDecorations, [IReviewService, IPendingFilesService, IDecorationsService]);
 
 const totals = new WeakMap<IReviewService, IObservable<number>>();
 registerView({
@@ -39,7 +47,10 @@ registerView({
   component: ChangeList,
   count: (accessor) => {
     const reviews = accessor.get(IReviewService);
-    const total = totals.get(reviews) ?? mapObservable(reviews.counts, (counts) => [...counts.values()].reduce((sum, count) => sum + count, 0));
+    const pendingFiles = accessor.get(IPendingFilesService);
+    const total =
+      totals.get(reviews) ??
+      combineObservables([reviews.counts, pendingFiles.items], (counts, items) => [...counts.values()].reduce((sum, count) => sum + count, 0) + items.length);
     totals.set(reviews, total);
     return total;
   },

@@ -1,0 +1,66 @@
+.app-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+.app-history h3 {
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--dd-ui-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-history form {
+  display: flex;
+  gap: var(--dd-space-1);
+}
+.app-history form > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.app-history ol {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-history li {
+  display: flex;
+  align-items: center;
+  border-radius: var(--dd-radius-sm);
+}
+.app-history li:hover {
+  background: var(--dd-hover);
+}
+.app-history-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--dd-space-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.app-history-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-history-open time {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-history-actions {
+  display: flex;
+  flex-shrink: 0;
+}

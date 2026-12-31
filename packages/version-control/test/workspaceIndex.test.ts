@@ -53,7 +53,7 @@ it('바뀐 파일만 읽어 남기고, 지운 파일은 뺀다', async () => {
   read.length = 0;
   const { checkpoint } = await vc.save(host, { label: '둘' });
   expect(new Set(read)).toEqual(new Set(['b.md']));
-  expect(Object.keys(checkpoint.files).sort()).toEqual(['a.md', 'b.md', 'c/같은 글.md']);
+  expect((await vc.checkpoints.files(checkpoint.id)).map(({ path }) => path).sort()).toEqual(['a.md', 'b.md', 'c/같은 글.md']);
   expect((await vc.checkpoints.files(checkpoint.id, ['b.md']))[0]!.content).toBe('둘째');
 });
 
@@ -88,6 +88,26 @@ it('감시가 알려 준 파일은 표시가 그대로여도 읽는다', async (
   expect(tracker.getState().changes.map(({ path }) => path)).toEqual(['a.md']);
 });
 
+it('옮긴 파일을 알려 오면 그 자리만 묻는다. 폴더째 옮겨도 안의 것을 모두 찾는다', async () => {
+  const vc = open();
+  const { checkpoint } = await vc.save(host, { label: '첫' });
+  const asked: (readonly string[] | undefined)[] = [];
+  const all = host.stamps!;
+  host.stamps = async (within) => (asked.push(within), all());
+  const tracker = vc.trackChanges(host);
+  await tracker.setBaseline(checkpoint.id);
+  await tracker.refresh();
+  asked.length = 0;
+  read.length = 0;
+  await host.move('c/d.png', '새/d.png');
+  await host.move('c/같은 글.md', '새/같은 글.md');
+  await host.write('알려 오지 않은 글.md', '글', null);
+  await tracker.refresh(['c', '새']);
+  expect(asked).toEqual([['c', '새']]);
+  expect(new Set(read)).toEqual(new Set(['새/d.png', '새/같은 글.md']));
+  expect(tracker.getState().changes.map(({ kind, path }) => `${kind} ${path}`).sort()).toEqual(['moved 새/d.png', 'moved 새/같은 글.md']);
+});
+
 it('미리 담아 두면 첫 저장은 읽지 않는다. 담는 사이에 고친 글도 맞게 남는다', async () => {
   const vc = open();
   await vc.storeAhead(host);
@@ -108,12 +128,13 @@ it('되돌리기도 달라진 파일만 읽고, 모두 제 모습으로 돌아�
   await edit('새.md', '새로');
   await host.remove('c/d.png');
   const changed = contents();
+  const now = (await vc.save(host, { label: '지금' })).checkpoint;
   read.length = 0;
-  const { safety, result } = await vc.restore(host, checkpoint.id);
+  const result = await vc.restore(host, checkpoint.id);
   expect(result.ok).toBe(true);
   expect(contents()).toEqual(before);
   expect(read).not.toContain('a.md');
   for (const path of ['b.md', '새.md', 'c/d.png']) times.set(path, 99);
-  await vc.restore(host, safety.id);
+  await vc.restore(host, now.id);
   expect(contents()).toEqual(changed);
 });

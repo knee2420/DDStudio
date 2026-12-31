@@ -17,7 +17,7 @@ export { runProposalGates, trigramJaccard } from './harness/gates';
 
 // Core runtime, tools, hooks, model router, quota tracker, lifecycle, fallback, sessions
 export { createAgentRuntime, type AgentRun, type AgentRuntime, type AgentRuntimeOptions, type RunRequest } from './core/runtime';
-export { defineTool, bindTools, type BindToolsOptions } from './core/tools';
+export { defineTool, bindTools, withImages, type BindToolsOptions } from './core/tools';
 export { createHookRunner, type HookRunner, type RunHookContext, type RuntimeHook } from './core/hooks';
 export { createModelRouter, DEFAULT_MODEL_CATALOG, type ModelRouter, type ModelRouterOptions, type RouteResult } from './core/modelRouter';
 export { createQuotaTracker, parseRateLimitHeaders, type QuotaTracker, type QuotaTrackerOptions, type RateLimitHeaders } from './core/quotaTracker';
@@ -78,19 +78,5 @@ export { createInteractionRegistry, defineInteraction, type InteractionRegistry 
 export { createInteractionBridge, type InteractionBridge, type InteractionHistoryEntry } from './interactions/bridge';
 export { ApprovalInteraction, AskInteraction, BUILTIN_INTERACTIONS, EvidenceInteraction, MarkInteraction } from './interactions/builtin';
 
-// Multi-agent orchestration, parallel scheduling & ReAct loop
-export { createCancellationTree, type CancellationTree } from './orchestration/cancellationTree';
-export { createInProcessWorkerExecutor, createWorkerPoolExecutor, validateSubagentLimits, type WorkerExecutor, type WorkerSlotInfo } from './orchestration/workerPort';
-export { createSubagentScheduler, type ScheduledTaskSnapshot, type SubagentScheduler, type SubagentSchedulerOptions } from './orchestration/scheduler';
-export { runOrchestrationGraph, type GraphNodeSpec, type GraphNodeStatus, type GraphRunResult } from './orchestration/graphRunner';
-export { compactJson, runReActLoop, type ReActToolOutcome, type ReActToolSpec, type ReActTraceWriter, type ReActTurn, type RunReActLoopInput } from './orchestration/reactLoop';
-export {
-  createOrchestrator,
-  type MissionHandle,
-  type MissionProgress,
-  type MissionRequest,
-  type MissionSubagentResult,
-  type Orchestrator,
-  type OrchestratorOptions,
-  type SubagentMissionTask,
-} from './orchestration/orchestrator';
+// ReAct loop
+export { compactJson, runReActLoop, type ReActToolOutcome, type ReActToolSpec, type ReActTraceWriter, type ReActTurn, type RunReActLoopInput } from './core/reactLoop';

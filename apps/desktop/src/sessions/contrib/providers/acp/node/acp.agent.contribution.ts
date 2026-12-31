@@ -1,5 +1,5 @@
 import { launchAcpProcess, serveTools } from 'agent-runtime/node';
-import { createAcpProvider, inspectAcpAgent, type AcpPermissionRequest } from 'agent-runtime/providers/acp';
+import { createAcpProvider, inspectAcpAgent, type AcpPermissionRequest, type AcpStep } from 'agent-runtime/providers/acp';
 import type { BackendLaunch } from '../../../../../platform/agentBackends/common/agentBackends';
 import { registerAgentProvider } from '../../../../../platform/agentHost/common/agentProvider';
 import { product } from '../../../../../platform/product/common/product';
@@ -29,8 +29,13 @@ registerAgentProvider(
     open(context) {
       const { launch, report } = context;
       let toolNames: string[] = [];
+      const steps: Partial<Record<AcpStep, number>> = {};
       return createAcpProvider({
         ...connection(launch),
+        onStep(step, ms) {
+          steps[step] = Math.round(ms);
+          if (step === 'session') context.task?.connected(steps);
+        },
         serveTools: (tools, onExchange) => {
           toolNames = [...new Set([...toolNames, ...tools.map((tool) => tool.name)])];
           return serveTools(TOOL_SERVER, tools, onExchange);

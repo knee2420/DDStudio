@@ -1,36 +1,98 @@
 .app-versions {
   display: flex;
   flex-direction: column;
-  gap: var(--dd-space-3);
+  gap: var(--dd-space-2);
+  box-sizing: border-box;
   height: 100%;
-  overflow: auto;
+  /* 스크롤은 안의 두 목록이 저마다 맡는다 */
+  overflow: hidden;
   padding: var(--dd-space-2);
   font-size: var(--dd-ui-size-sm);
 }
 .app-versions form {
   display: flex;
+  flex-direction: column;
   gap: var(--dd-space-1);
 }
-.app-versions form > :first-child {
-  flex: 1;
-  min-width: 0;
+.app-versions form > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.4em;
+  max-height: 12em;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font: inherit;
+  resize: vertical;
 }
 .app-versions h3 {
-  margin: 0 0 var(--dd-space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  margin: 0;
+  padding: var(--dd-space-1) 0;
   color: var(--dd-text-secondary);
   font-size: var(--dd-ui-size-xs);
   font-weight: 600;
 }
-.app-versions ul {
+.app-changes,
+.app-commit-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.app-changes {
+  flex-grow: 3;
+}
+.app-commit-list {
+  flex-grow: 2;
+  border-top: 1px solid var(--dd-border);
+}
+.app-changes > div {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 줄 끝의 단추는 줄에 올렸을 때만 */
+.app-change-actions {
+  display: none;
+  flex-shrink: 0;
+}
+[role='treeitem']:hover .app-change-actions,
+.app-commit:hover .app-change-actions,
+.app-commit:focus-within .app-change-actions {
+  display: inline-flex;
+}
+
+.app-commits {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.app-commits,
+.app-commits ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.app-versions li > button {
+.app-commits ul {
+  padding-left: var(--dd-space-4);
+}
+.app-commit {
   display: flex;
-  align-items: baseline;
-  gap: var(--dd-space-2);
+  align-items: center;
+  border-radius: var(--dd-radius-sm);
+}
+.app-commits button[type='button']:not(.app-change-actions > button) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--dd-space-1);
   width: 100%;
+  min-width: 0;
   padding: var(--dd-space-1);
   border: 0;
   border-radius: var(--dd-radius-sm);
@@ -40,18 +102,35 @@
   text-align: left;
   cursor: pointer;
 }
-.app-versions li > button:hover {
+.app-commit:hover,
+.app-commits ul button[type='button']:hover {
   background: var(--dd-hover);
 }
-.app-versions li small {
+.app-commits svg {
+  flex-shrink: 0;
+}
+.app-commits button > span,
+.app-commits button > small {
   overflow: hidden;
-  color: var(--dd-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.app-versions li b {
+.app-commits button > small,
+.app-commits time,
+.app-commit-note {
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-commits time,
+.app-commits b {
+  flex-shrink: 0;
   margin-left: auto;
+}
+.app-commits b {
   font-weight: 600;
+}
+.app-commit-note {
+  padding: var(--dd-space-1);
 }
 [data-tone='success'] {
   color: var(--dd-success);
@@ -77,4 +156,16 @@
   justify-content: flex-end;
   gap: var(--dd-space-2);
   padding-top: var(--dd-space-2);
+}
+
+/* 비교 탭. 문서는 여는 편집기의 틀을 그대로 쓰고, 나란히 놓을 때만 양옆의 여백을 줄인다 */
+.app-compare {
+  height: 100%;
+  min-height: 0;
+}
+.app-compare .dd-diff-pane {
+  padding: var(--dd-space-3) var(--dd-space-4) 20vh;
+}
+.app-compare [data-panes='2'] > .dd-diff-pane {
+  max-width: none;
 }

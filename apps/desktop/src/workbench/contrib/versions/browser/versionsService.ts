@@ -1,4 +1,4 @@
-import type { TaskId, Uri } from 'contracts';
+import type { Uri } from 'contracts';
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { ObservableValue } from '../../../../base/common/observable';
@@ -39,19 +39,16 @@ class VersionsService extends Disposable implements IVersionsService {
     this.status.set(status);
   }
 
-  async commit(label?: string, { author = 'person', taskId = null }: { author?: 'person' | 'agent'; taskId?: TaskId | null } = {}): Promise<VersionInfo | null> {
+  async commit(label?: string): Promise<VersionInfo | null> {
     await this.saveAll();
-    const { version, created } = await this.channel.call(CommitVersion, { label: label?.trim() || null, author, taskId });
+    const { version, created } = await this.channel.call(CommitVersion, { label: label?.trim() || null });
     return created ? version : null;
   }
-  async history(uri: Uri): Promise<readonly VersionInfo[]> {
-    return (await this.channel.call(ListVersions, { uri })).versions;
-  }
-  async compare(from: string, to: string | null, uri: Uri | null): Promise<{ before: VersionedFile[]; after: VersionedFile[] }> {
+  async compare(from: string, to: string | null, uris: readonly Uri[] | null): Promise<{ before: VersionedFile[]; after: VersionedFile[] }> {
     if (to === null) await this.saveAll();
-    return this.channel.call(CompareVersions, { from, to, uri });
+    return this.channel.call(CompareVersions, { from, to, uris: uris && [...uris] });
   }
-  async restore(id: string, uris: readonly Uri[] | null): Promise<{ safety: VersionInfo; changed: Uri[] }> {
+  async restore(id: string, uris: readonly Uri[] | null): Promise<{ changed: Uri[] }> {
     await this.saveAll();
     return this.channel.call(RestoreVersion, { id, uris: uris && [...uris] });
   }

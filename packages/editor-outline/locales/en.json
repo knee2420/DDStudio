@@ -75,5 +75,7 @@
   "cardMove": "Zoom into card. Drag to move",
   "cardDelete": "Delete card",
   "noCards": "No cards",
-  "addChild": "Add child bullet"
+  "addChild": "Add child bullet",
+  "movedFrom": "Moved from “{target}”",
+  "movedFromTop": "Moved from the top level"
 }

@@ -1,13 +1,13 @@
 import type { FileChange, FileEntry, Uri } from 'contracts';
 import { Emitter, onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, toDisposable, type IDisposable } from '../../../../base/common/lifecycle';
-import { CopyFile, CreateFolder, ImportFile, ListFileTimes, FilesChanged, FindFile, ListFiles, MoveFile, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
+import { CopyFile, CreateFolder, ImportFile, ListFileTimes, FilesChanged, FindFile, ListFiles, MoveFiles, ReadFile, ReadFileBytes, SaveAttachment, TrashFile, WriteFile } from '../../../../platform/files/common/files';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import { ISettingsService } from '../../../../platform/settings/common/settings';
-import { ATTACHMENT_FOLDERS, AttachmentSetting } from '../common/attachments';
-import { IFileService, type FileMove, type MoveParticipant } from '../common/fileService';
+import { AttachmentFolderSetting, AttachmentSetting, resolveAttachmentFolder } from '../common/attachments';
+import { IFileService, type FileMove, type MoveEffects, type MoveParticipant } from '../common/fileService';
 
 class FileService extends Disposable implements IFileService {
   private readonly changed = this.register(new Emitter<readonly FileChange[]>());
@@ -53,7 +53,11 @@ class FileService extends Disposable implements IFileService {
     return this.channel.call(WriteFile, { uri, content, version });
   }
   async saveAttachment(document: Uri, name: string, bytes: Uint8Array): Promise<Uri> {
-    return (await this.channel.call(SaveAttachment, { document, name, bytes, folder: ATTACHMENT_FOLDERS[this.settings.observe(AttachmentSetting).get()] })).uri;
+    const folder = resolveAttachmentFolder(
+      this.settings.observe(AttachmentSetting).get(),
+      this.settings.observe(AttachmentFolderSetting).get(),
+    );
+    return (await this.channel.call(SaveAttachment, { document, name, bytes, folder })).uri;
   }
   async times(uri: Uri): Promise<ReadonlyMap<Uri, { modifiedAt: number; createdAt: number }>> {
     return new Map((await this.channel.call(ListFileTimes, { uri })).times.map((time) => [time.uri, time]));
@@ -70,17 +74,29 @@ class FileService extends Disposable implements IFileService {
     await this.channel.call(CreateFolder, { uri });
   }
   async move(from: Uri, to: Uri): Promise<void> {
-    if (from === to) return;
-    const move = { from, to };
-    await this.prepare([from]);
-    const after: (() => Promise<void>)[] = [];
+    await this.moveAll([{ from, to }]);
+  }
+  async moveAll(all: readonly FileMove[]): Promise<MoveEffects> {
+    const effects = { links: 0, documents: 0, failed: [] as Uri[] };
+    // 폴더와 그 안의 파일을 함께 골랐으면 폴더만 옮긴다
+    const moves = all.filter(({ from, to }) => from !== to && !all.some((other) => from.startsWith(`${other.from}/`)));
+    if (moves.length === 0) return effects;
+    await this.prepare(moves.map(({ from }) => from));
+    const after: (() => Promise<MoveEffects | void>)[] = [];
     for (const participant of this.moving) {
-      const finish = await participant(move).catch(onUnexpectedError);
+      const finish = await participant(moves).catch(onUnexpectedError);
       if (finish) after.push(finish);
     }
-    await this.channel.call(MoveFile, move);
-    this.moved.fire(move);
-    for (const finish of after) await finish().catch(onUnexpectedError);
+    await this.channel.call(MoveFiles, { moves });
+    for (const move of moves) this.moved.fire(move);
+    for (const finish of after) {
+      const done = await finish().catch(onUnexpectedError);
+      if (!done) continue;
+      effects.links += done.links;
+      effects.documents += done.documents;
+      effects.failed.push(...done.failed);
+    }
+    return effects;
   }
   async trash(uris: readonly Uri[]): Promise<void> {
     await this.prepare(uris);

@@ -13,6 +13,7 @@ import type { ChatMessage, ConversationState, MessagePart, ToolRecord } from '..
 import { createAttachmentAdapter, fromChatAttachment, toDictationAdapter, toDraft, type Dictation } from './adapters';
 import { ConversationContext, ConversationListContext, SlotsContext, type Slots } from './context';
 import { LanguageContext, MESSAGES, type Language } from './messages';
+import { findTool, screenOf } from './screenState';
 
 export interface Suggestion {
   /** 누르면 보내는 글 */
@@ -94,7 +95,7 @@ function toThreadMessage(message: ChatMessage, tools: readonly ToolRecord[]): Th
     role: message.role,
     content: parts.map((part) =>
       part.type === 'tool'
-        ? { type: 'tool-call' as const, toolCallId: part.callId, toolName: tools.find((tool) => tool.callId === part.callId)?.name ?? '' }
+        ? { type: 'tool-call' as const, toolCallId: part.callId, toolName: findTool(tools, part.callId)?.name ?? '' }
         : part.type === 'addition'
           ? { type: 'tool-call' as const, toolCallId: part.id, toolName: 'user.addition' }
           : part,
@@ -144,7 +145,8 @@ export function AgentUiProvider({
   const list = 'current' in source ? source : null;
   const listState = useSyncExternalStore(list?.subscribe ?? noSubscribe, list?.getState ?? noList);
   const conversation = 'current' in source ? source.current() : source;
-  const state = useSyncExternalStore(conversation.subscribe, conversation.getState);
+  const screen = screenOf(conversation);
+  const state = useSyncExternalStore(screen.subscribe, screen.getState);
 
   const [speaker] = useState(() => new WebSpeechSynthesisAdapter());
   const attachments = useMemo(() => createAttachmentAdapter(maxAttachmentBytes, MESSAGES[language].attachmentTooLarge), [maxAttachmentBytes, language]);

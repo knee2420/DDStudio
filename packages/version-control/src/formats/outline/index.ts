@@ -1,5 +1,5 @@
 import type { FormatHandler } from '../../contract/format';
-import type { DiffTools, ReviewChange } from '../../contract/types';
+import type { DiffTools, ReviewChange, SourceLine } from '../../contract/types';
 import { isJsonPath, readJson } from '../../lib/jsonText';
 import { insertByNeighbor, keptInOrder } from '../../lib/order';
 import { mergeOutlines } from './merge';
@@ -19,6 +19,8 @@ export interface OutlineRow {
 
 export interface OutlineBody {
   type: 'outline';
+  /** 문서의 제목. 그대로면 change가 null이다. 파일의 이름을 제목으로 쓰는 문서에는 없다 */
+  title?: { change: string | null; before: string; after: string };
   rows: OutlineRow[];
   inline: DiffTools['inline'];
 }
@@ -118,8 +120,27 @@ function reviewOutline(before: OutlineDoc, after: OutlineDoc, tools: DiffTools) 
     };
     return { ...after, ...(rejected.has(TITLE) && { title: before.title }), rootNodes: build(null) };
   };
-  const body: OutlineBody = { type: 'outline', rows, inline: tools.inline };
-  return { body, changes, compose, shown: rows.flatMap((row) => row.change ?? []) };
+  const titled = before.title !== undefined || after.title !== undefined;
+  const title = { change: before.title === after.title ? null : TITLE, before: before.title ?? '', after: after.title ?? '' };
+  const body: OutlineBody = { type: 'outline', ...(titled && { title }), rows, inline: tools.inline };
+  const [oldPaths, newPaths] = [pathsOf(before), pathsOf(after)];
+  const places = [
+    ...(title.change === null ? [] : [{ change: TITLE, side: after.title === undefined ? ('before' as const) : ('after' as const), path: ['title'] }]),
+    ...rows.flatMap(({ change, id, after: node }) => (change === null ? [] : [{ change, side: node ? ('after' as const) : ('before' as const), path: (node ? newPaths : oldPaths).get(id)! }])),
+  ];
+  return { body, changes, places, compose, shown: [...(title.change === null ? [] : [TITLE]), ...rows.flatMap((row) => row.change ?? [])] };
+}
+
+/** 항목마다 파일 안에서 글이 적힌 자리 */
+function pathsOf(doc: OutlineDoc): Map<string, Array<string | number>> {
+  const paths = new Map<string, Array<string | number>>();
+  const visit = (nodes: readonly OutlineNode[], at: Array<string | number>) =>
+    nodes.forEach((node, index) => {
+      paths.set(node.id, [...at, index, 'text']);
+      visit(node.children ?? [], [...at, index, 'children']);
+    });
+  visit(doc.rootNodes, ['rootNodes']);
+  return paths;
 }
 
 /**
@@ -149,9 +170,19 @@ export const outlineFormat: FormatHandler<OutlineBody> = {
   compare({ before, after }, tools) {
     const [old, now] = [readJson(before), readJson(after)];
     if (!old || !now || !isOutline(old.value) || !isOutline(now.value)) return null;
-    const result = reviewOutline(old.value, now.value, tools);
-    return result && { ...result, compose: (rejected) => now.write(result.compose(rejected)), isAt: (anchor, change) => change.id === `node:${anchor}` };
+    const found = reviewOutline(old.value, now.value, tools);
+    if (!found) return null;
+    const { places, ...result } = found;
+    const lines = places.flatMap(({ change, side, path }): SourceLine[] => {
+      const line = (side === 'after' ? now : old).lineOf(path);
+      return line === undefined ? [] : [{ change, side, line }];
+    });
+    return { ...result, lines, compose: (rejected) => now.write(result.compose(rejected)), isAt: (anchor, change) => change.id === `node:${anchor}` };
   },
   merge: mergeOutlines,
-  oneSided: (body, added) => ({ ...body, rows: body.rows.map((row) => ({ ...row, ...(added ? { before: null } : { after: null }) })) }),
+  oneSided: ({ title, ...body }, added) => ({
+    ...body,
+    ...(title && { title: { ...title, ...(added ? { before: '' } : { after: '' }) } }),
+    rows: body.rows.map((row) => ({ ...row, ...(added ? { before: null } : { after: null }) })),
+  }),
 };

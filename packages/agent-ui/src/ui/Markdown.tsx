@@ -1,7 +1,7 @@
 import { StreamdownTextPrimitive, type CodeHeaderProps, type StreamdownProps, type StreamdownTextComponents, type SyntaxHighlighterProps } from '@assistant-ui/react-streamdown';
 import { createCjkPlugin } from '@streamdown/cjk';
 import { Check, Copy } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { IconButton } from './IconButton';
 import { useMessages } from './messages';
 
@@ -49,6 +49,8 @@ const components = { ...elements, CodeHeader, SyntaxHighlighter: CodeBlock } as 
 const plugins = { cjk: createCjkPlugin({ singleTilde: false }) };
 
 /** 지금 그리는 글 조각을 Markdown으로 보인다. 글이 다 들어오지 않아도 모양을 맞춘다 */
-export const Markdown = () => (
-  <StreamdownTextPrimitive containerClassName="agent-text agent-markdown" components={components} plugins={plugins} controls={false} linkSafety={{ enabled: false }} />
-);
+export const Markdown = memo(function Markdown() {
+  return (
+    <StreamdownTextPrimitive containerClassName="agent-text agent-markdown" components={components} plugins={plugins} controls={false} linkSafety={{ enabled: false }} />
+  );
+});

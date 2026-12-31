@@ -96,6 +96,23 @@
   padding: var(--dd-space-2);
   font-size: var(--dd-ui-size-sm);
 }
+.app-change-files {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--dd-space-2);
+}
+.app-change-files > ul {
+  max-height: 200px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.app-change-all {
+  display: flex;
+  gap: var(--dd-space-2);
+}
 .app-change-list h3 {
   margin: 0 0 var(--dd-space-1);
   font-size: var(--dd-ui-size-sm);

@@ -11,10 +11,9 @@ export default packageBoundaries({
     profiles: { path: 'src/profiles', uses: ['contract'], modules: ['zod'] },
     context: { path: 'src/context', uses: ['contract'], modules: ['zod'] },
     interactions: { path: 'src/interactions', uses: ['contract'], modules: ['zod'] },
-    orchestration: { path: 'src/orchestration', uses: ['contract', 'core', 'profiles', 'context', 'interactions', 'harness'], modules: ['zod'] },
     provider: { path: 'src/providers', uses: ['contract'], modules: ['@google/adk', '@agentclientprotocol/sdk', 'zod'] },
     nodeLayer: { path: 'src/node', uses: ['contract'], modules: ['@agentclientprotocol/sdk', 'zod', 'node:*'] },
-    testkit: { path: 'src/testkit', uses: ['contract', 'core', 'profiles', 'context', 'interactions', 'orchestration', 'harness', 'provider'], modules: ['zod'] },
+    testkit: { path: 'src/testkit', uses: ['contract', 'core', 'profiles', 'context', 'interactions', 'harness', 'provider'], modules: ['zod'] },
   },
-  entries: { node: { path: 'src/node.ts', uses: ['nodeLayer'] }, index: { path: 'src/index.ts', uses: ['contract', 'core', 'profiles', 'context', 'interactions', 'orchestration', 'harness'] } },
+  entries: { node: { path: 'src/node.ts', uses: ['nodeLayer'] }, index: { path: 'src/index.ts', uses: ['contract', 'core', 'profiles', 'context', 'interactions', 'harness'] } },
 });

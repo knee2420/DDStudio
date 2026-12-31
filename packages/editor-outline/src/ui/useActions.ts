@@ -86,6 +86,7 @@ export function useActions() {
       writeDrag(ids: NodeId[], text: string, data: DataTransfer) {
         data.setData('text/plain', text);
         data.setData('text/markdown', toOutlineText(nodesOf(ids)));
+        host.writeDrag?.(ids, data);
       },
       /** 클립보드 이벤트가 없는 단축키(Ctrl+Shift+C)용. 글자로만 복사한다. */
       copyText: (ids: NodeId[]) =>

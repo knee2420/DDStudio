@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AgentProvider, BoundTool, ProviderEvent, TokenUsage, ToolResult } from '../../contract/types';
+import type { AgentProvider, BoundTool, ProviderEvent, TokenUsage, ToolImage, ToolResult } from '../../contract/types';
 import type { OnExchange } from '../../contract/trace';
 import { readServerEvents } from './serverEvents';
 
@@ -23,6 +23,7 @@ interface WireCall {
 }
 type WireMessage =
   | { role: 'system' | 'user'; content: string }
+  | { role: 'user'; content: ({ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } })[] }
   | { role: 'assistant'; content: string | null; tool_calls?: WireCall[] }
   | { role: 'tool'; tool_call_id: string; content: string };
 
@@ -43,6 +44,23 @@ interface WireChunk {
   choices?: { delta?: WireDelta; message?: WireDelta }[];
   usage?: WireUsage | null;
   error?: { message?: string };
+}
+
+/** 부를 때마다 앞의 것을 모두 다시 보내므로 최근의 그림만 남긴다 */
+const MAX_IMAGES = 8;
+const NOT_SEEN = '(이 모델은 그림을 받지 못합니다. 그림을 본 것처럼 말하지 말고, 글로 받은 것만 쓰세요)';
+const hasImages = ({ content }: WireMessage) => Array.isArray(content);
+const toImages = (name: string, images: readonly ToolImage[]): WireMessage => ({
+  role: 'user',
+  content: [{ type: 'text', text: `${name}가 돌려준 그림` }, ...images.map(({ mimeType, data }) => ({ type: 'image_url' as const, image_url: { url: `data:${mimeType};base64,${data}` } }))],
+});
+function dropImages(messages: WireMessage[], keep: number, instead: string): void {
+  let left = keep;
+  for (const [index, message] of [...messages.entries()].toReversed()) {
+    if (!Array.isArray(message.content)) continue;
+    left -= message.content.length - 1;
+    if (left < 0) messages[index] = { role: 'user', content: instead };
+  }
 }
 
 /** 이 방식의 도구 이름에는 점을 쓸 수 없다 */
@@ -72,7 +90,7 @@ export function createDirectApiProvider(options: DirectApiProviderOptions): Agen
     onExchange?.({ direction: 'received', channel: 'http', name: `chat/completions ${response.status}`, body: detail });
     if (response.status === 401 || response.status === 403) throw failure(`인증 실패 (${response.status}): API 키를 확인해 주세요`, 'auth_failed');
     if (response.status === 429) throw failure(`요청 한도 초과 (429): 잠시 후 다시 시도하거나 폴백 모델로 전환하세요. ${detail}`, 'rate_limited');
-    throw failure(`Direct API 오류 (${response.status}): ${detail}`);
+    throw Object.assign(failure(`Direct API 오류 (${response.status}): ${detail}`), { refused: true });
   }
 
   return {
@@ -88,19 +106,32 @@ export function createDirectApiProvider(options: DirectApiProviderOptions): Agen
         { role: 'user', content: prompt },
       ];
 
+      let canSee = true;
       const limit = maxModelCalls ?? options.maxModelCalls ?? 50;
       for (let round = 1; ; round += 1) {
         if (round > limit) throw failure(`모델을 ${limit}번 불러도 끝나지 않아 멈췄습니다`);
-        const response = await ask({ model: usedModel, messages, stream: true, stream_options: { include_usage: true }, ...(declared.length > 0 && { tools: declared }) }, signal, onExchange);
+        const send = () => ask({ model: usedModel, messages: [...messages], stream: true, stream_options: { include_usage: true }, ...(declared.length > 0 && { tools: declared }) }, signal, onExchange);
+        const response = await send().catch((error: Error & { refused?: true }) => {
+          // 그림을 못 보는 모델은 부탁을 통째로 거절한다. 그림을 빼고 한 번 더 묻는다
+          if (!error.refused || !messages.some(hasImages)) throw error;
+          canSee = false;
+          dropImages(messages, 0, NOT_SEEN);
+          return send();
+        });
         const { text, calls } = yield* readReply(response, usedModel, onExchange);
         messages.push({ role: 'assistant', content: text === '' ? null : text, ...(calls.length > 0 && { tool_calls: calls }) });
         if (calls.length === 0) return;
 
         for (const call of calls) yield { type: 'tool_call', callId: call.id, name: byName.get(call.function.name)?.name ?? call.function.name, input: parseInput(call) ?? {} };
+        const shown: WireMessage[] = [];
         for await (const { call, result } of runCalls(calls, byName)) {
           messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result.ok ? (result.output ?? null) : { error: result.error }) });
+          // 도구의 답에는 글만 실을 수 있어, 답이 모두 끝난 뒤에 따로 보인다
+          if (result.ok && result.images) shown.push(canSee ? toImages(call.function.name, result.images) : { role: 'user', content: NOT_SEEN });
           yield { type: 'tool_result', callId: call.id, name: byName.get(call.function.name)?.name ?? call.function.name, result };
         }
+        messages.push(...shown);
+        dropImages(messages, MAX_IMAGES, '(앞에서 본 그림은 치웠습니다. 다시 보려면 도구를 다시 부르세요)');
         if (shouldStop?.()) return;
         for (const { text: added } of takeAdditions?.() ?? []) messages.push({ role: 'user', content: added });
       }

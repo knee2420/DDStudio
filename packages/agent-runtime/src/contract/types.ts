@@ -31,7 +31,13 @@ export type AgentEvent =
   | { type: 'done' }
   | { type: 'error'; code: AgentErrorCode; message: string };
 
-export type ToolResult = { ok: true; output: unknown } | { ok: false; error: string };
+/** 모델이 눈으로 볼 그림 */
+export interface ToolImage {
+  mimeType: string;
+  /** base64 */
+  data: string;
+}
+export type ToolResult = { ok: true; output: unknown; images?: readonly ToolImage[] } | { ok: false; error: string };
 
 export interface ToolDefinition<Input extends z.ZodObject = z.ZodObject> {
   name: string;

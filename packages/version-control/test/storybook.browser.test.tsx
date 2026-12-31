@@ -9,6 +9,7 @@ const open = (id: string) => void (close = openBook(App, id));
 
 const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const file = (name: string) => page.getByRole('complementary', { name: '바뀐 파일' }).getByRole('button', { name: new RegExp(name) }).first();
+const change = (name: string | RegExp) => page.getByRole('group', { name }).or(page.getByRole('region', { name }));
 const tree = (name: string) => page.getByRole('treeitem', { name, exact: true });
 const logged = (text: string) => expect.element(page.getByText(text, { exact: false }).first()).toBeInTheDocument();
 
@@ -47,7 +48,7 @@ it('앱을 다시 켜도 체크포인트가 남아 비교하고 복원한다', a
 
   await button('이 시점으로 복원').last().click();
   await expect.element(tree('옛 계획.md')).toBeInTheDocument();
-  await logged('복원 전 모습은 cp-0003에 있습니다');
+  await logged('시점으로 복원');
 });
 
 it('직접 고치면 바로 다시 견주고, 거절한 최종 내용을 보여 준다', async () => {
@@ -66,11 +67,19 @@ it('직접 고치면 바로 다시 견주고, 거절한 최종 내용을 보여 
   await expect.element(page.getByText('바뀐 것이 없습니다')).toBeVisible();
 });
 
-it('파일 251개와 긴 문서도 보이는 문단만 그린다', async () => {
+it('파일 251개와 긴 문서도 원래 편집기 두 개로 견주고, 멀리 있는 변경으로 간다', async () => {
   open('large');
   await expect.element(page.getByRole('status').first()).toMatchTextContent('변경 400개');
-  await expect.poll(() => document.querySelectorAll('.dd-editor').length).toBeGreaterThan(0);
-  expect(document.querySelectorAll('.dd-editor').length).toBeLessThan(60);
+  await expect.poll(() => document.querySelectorAll('.dd-diff [data-change]').length, { timeout: 30_000 }).toBeGreaterThan(200);
+  expect(document.querySelectorAll('.dd-editor')).toHaveLength(2);
+  await button('이전 변경').click();
+  await button('다음 변경').click();
+  for (let i = 0; i < 5; i += 1) await button('다음 변경').click();
+  const content = document.querySelector('.dd-vc-content')!;
+  await expect.poll(() => {
+    const [box, view] = [document.querySelector('.dd-diff [data-current]')?.getBoundingClientRect(), content.getBoundingClientRect()];
+    return box !== undefined && box.top >= view.top && box.bottom <= view.bottom;
+  }).toBe(true);
 });
 
 it('형식 Registry의 시험이 모두 통과하고, CSV에서 행과 열을 따로 거절한다', async () => {
@@ -79,9 +88,9 @@ it('형식 Registry의 시험이 모두 통과하고, CSV에서 행과 열을 �
   await expect.element(page.getByTestId('summary')).toMatchTextContent('11개 중 통과 11 · 실패 0');
 
   const result = page.getByLabelText('최종 내용');
-  await page.getByRole('row', { name: /^노을/ }).getByRole('button', { name: '거절' }).click();
+  await change(/^추가: 노을/).getByRole('button', { name: '거절' }).click();
   await expect.element(result).not.toMatchTextContent('노을');
-  await page.getByRole('columnheader', { name: /^비고/ }).getByRole('button', { name: '거절' }).click();
+  await change(/^추가: 비고/).getByRole('button', { name: '거절' }).click();
   await expect.element(result).not.toMatchTextContent('휴가');
   await expect.element(result).toMatchTextContent('하늘,기획,12');
 });
@@ -90,10 +99,10 @@ it('앱이 더한 형식은 화면을 넣지 않아도 정할 수 있고, 넣으
   open('formats');
   await button('.env (앱이 더함)').click();
   await expect.element(page.getByTestId('handler')).toMatchTextContent('.env');
-  await page.getByRole('region', { name: '추가: 언어' }).getByRole('button', { name: '거절' }).click();
+  await change('추가: 언어').getByRole('button', { name: '거절' }).click();
   await expect.element(page.getByLabelText('최종 내용')).not.toMatchTextContent('언어');
   await button('비교만 넣음').click();
-  await page.getByRole('region', { name: '수정: 포트' }).getByRole('button', { name: '거절' }).click();
+  await change('수정: 포트').getByRole('button', { name: '거절' }).click();
   await expect.element(page.getByLabelText('최종 내용')).toMatchTextContent('포트=3000');
   await button('넣지 않음').click();
   await expect.element(page.getByTestId('handler')).toMatchTextContent('글');

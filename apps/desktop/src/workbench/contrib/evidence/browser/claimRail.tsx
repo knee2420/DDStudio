@@ -1,6 +1,7 @@
 import type { Mark } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { useEffect, useRef, useState } from 'react';
+import { useImage } from '../../../../base/browser/useImage';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { locate } from '../../../../editor/common/anchors';
 import { readBlocks } from '../../../../editor/common/documentText';
@@ -97,12 +98,7 @@ function Quote({ mark }: { mark: Mark }) {
   const sources = useService(ISourcesService);
   const commands = useService(ICommandService);
   const title = useObservable(sources.stateOf({ uri: null, sourceId: mark.sourceId }))?.source;
-  const [image, setImage] = useState<string | null>(null);
-  useEffect(() => {
-    let left = false;
-    if (mark.imageId) void sources.image(mark.imageId, 600).then((url) => !left && setImage(url), () => undefined);
-    return () => void (left = true);
-  }, [sources, mark.imageId]);
+  const image = useImage(sources, mark.imageId, 600);
   const page = mark.anchor.kind === 'page' ? ` · ${mark.anchor.parts[0]!.page}쪽` : '';
   return (
     <button type="button" className="app-quote" title="원문에서 보기" onClick={() => commands.run(ViewSource, { target: { uri: title?.uri ?? null, sourceId: title?.uri ? null : mark.sourceId, snapshotId: null, anchor: mark.anchor, label: title?.title ?? '' } })}>

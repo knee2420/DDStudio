@@ -1,5 +1,5 @@
 import type { FormatHandler } from '../../contract/format';
-import type { DiffTools, ReviewChange } from '../../contract/types';
+import type { DiffTools, ReviewChange, SourceLine } from '../../contract/types';
 import { isJsonPath, readJson } from '../../lib/jsonText';
 import { insertByNeighbor } from '../../lib/order';
 
@@ -38,15 +38,18 @@ function namesOf(before: unknown[], after: unknown[]): (item: unknown) => string
 function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
   const rows: JsonRow[] = [];
   const changes: ReviewChange[] = [];
-  const change = (path: JsonRow['path'], from?: { value: unknown }, to?: { value: unknown }): Diff => {
+  /** 값이 놓인 자리. 앞의 글과 뒤의 글에서 배열의 차례가 다를 수 있다 */
+  const places: Array<Pick<SourceLine, 'change' | 'side'> & Pick<JsonRow, 'path'>> = [];
+  const change = (path: JsonRow['path'], was: JsonRow['path'], from?: { value: unknown }, to?: { value: unknown }): Diff => {
     const id = `value:${changes.length}`;
     const label = path.reduce<string>((text, part) => (typeof part === 'number' ? `${text}[${part}]` : text ? `${text}.${part}` : part), '');
     changes.push({ id, kind: !from ? 'added' : !to ? 'removed' : 'modified', target: 'value', label, requires: [] });
+    places.push(to ? { change: id, side: 'after', path } : { change: id, side: 'before', path: was });
     rows.push({ change: id, path, ...(from && { before: from }), ...(to && { after: to }) });
     return { type: 'change', id, ...(from && { before: from }), ...(to && { after: to }) };
   };
 
-  const compare = (from: unknown, to: unknown, path: JsonRow['path']): Diff => {
+  const compare = (from: unknown, to: unknown, path: JsonRow['path'], was: JsonRow['path']): Diff => {
     if (stable(from) === stable(to)) return { type: 'same', value: to };
     if (isObject(from) && isObject(to)) {
       const gone = new Set(Object.keys(from).filter((key) => !Object.hasOwn(to, key)));
@@ -54,9 +57,9 @@ function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
       return {
         type: 'object',
         entries: keys.map((key) => {
-          const at = [...path, key];
-          if (gone.has(key)) return [key, change(at, { value: from[key] })];
-          return [key, Object.hasOwn(from, key) ? compare(from[key], to[key], at) : change(at, undefined, { value: to[key] })];
+          const [at, old] = [[...path, key], [...was, key]];
+          if (gone.has(key)) return [key, change(at, old, { value: from[key] })];
+          return [key, Object.hasOwn(from, key) ? compare(from[key], to[key], at, old) : change(at, old, undefined, { value: to[key] })];
         }),
       };
     }
@@ -66,17 +69,17 @@ function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
       let [i, j] = [0, 0];
       for (const [nextI, nextJ] of [...tools.align(from.map(name), to.map(name)), [from.length, to.length] as const]) {
         // 같은 자리에서 바뀐 것은 고친 것으로 본다
-        for (; i < nextI && j < nextJ && name === stable; i += 1, j += 1) items.push(compare(from[i], to[j], [...path, j]));
-        for (; i < nextI; i += 1) items.push(change([...path, i], { value: from[i] }));
-        for (; j < nextJ; j += 1) items.push(change([...path, j], undefined, { value: to[j] }));
-        if (nextI < from.length) items.push(compare(from[nextI], to[nextJ], [...path, nextJ]));
+        for (; i < nextI && j < nextJ && name === stable; i += 1, j += 1) items.push(compare(from[i], to[j], [...path, j], [...was, i]));
+        for (; i < nextI; i += 1) items.push(change([...path, i], [...was, i], { value: from[i] }));
+        for (; j < nextJ; j += 1) items.push(change([...path, j], [...was, j], undefined, { value: to[j] }));
+        if (nextI < from.length) items.push(compare(from[nextI], to[nextJ], [...path, nextJ], [...was, nextI]));
         [i, j] = [nextI + 1, nextJ + 1];
       }
       return { type: 'array', items };
     }
-    return change(path, { value: from }, { value: to });
+    return change(path, was, { value: from }, { value: to });
   };
-  const root = compare(before, after, []);
+  const root = compare(before, after, [], []);
 
   /** 없어져야 할 자리면 undefined */
   const build = (diff: Diff, rejected: ReadonlySet<string>): { value: unknown } | undefined => {
@@ -89,7 +92,7 @@ function reviewJson(before: unknown, after: unknown, tools: DiffTools) {
     })) };
   };
   const body: JsonBody = { type: 'json', rows };
-  return { body, changes, shown: rows.map((row) => row.change), compose: (rejected: ReadonlySet<string>) => build(root, rejected)!.value };
+  return { body, changes, places, shown: rows.map((row) => row.change), compose: (rejected: ReadonlySet<string>) => build(root, rejected)!.value };
 }
 
 /** 설정 같은 JSON. 값마다 정한다. 손으로 줄을 맞춘 것은 모양을 지키려고 글에 맡긴다 */
@@ -99,8 +102,9 @@ export const jsonFormat: FormatHandler<JsonBody> = {
   compare({ before, after }, tools) {
     const [old, now] = [readJson(before), readJson(after)];
     if (!old?.exact || !now?.exact) return null;
-    const result = reviewJson(old.value, now.value, tools);
-    return { ...result, compose: (rejected) => now.write(result.compose(rejected)) };
+    const { places, ...result } = reviewJson(old.value, now.value, tools);
+    const lines = places.map(({ change, side, path }): SourceLine => ({ change, side, line: (side === 'after' ? now : old).lineOf(path)! }));
+    return { ...result, lines, compose: (rejected) => now.write(result.compose(rejected)) };
   },
   isValid: (text) => readJson(text) !== null,
 };

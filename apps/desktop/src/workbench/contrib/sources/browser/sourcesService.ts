@@ -5,19 +5,29 @@ import { ObservableValue, type IObservable } from '../../../../base/common/obser
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
 import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
+import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry';
 import { IWorkspaceService } from '../../../services/workspace/common/workspace';
-import { AddSource, AddWebPage, CorrectSource, ISourcesService, KeepSource, ListOutsideSources, LoadSource, ReadImage, ReadSource, ReadSourceText, RemoveSource, SourceChanged, type SourceKey, type SourceState } from '../common/sources';
+import { AddSource, AddWebPage, AddWebRegion, CorrectSource, ISourcesService, KeepSource, ListOutsideSources, LoadSource, ReadImage, ReadSource, ReadSourceText, RemoveSource, SourceChanged, type BorrowedImage, type SourceKey, type SourceState, type WebRegion } from '../common/sources';
+
+/** 아무도 보지 않는 그림도 이만큼은 둔다. 되돌아오면 바로 보인다 */
+const SPARE_IMAGES = 24;
+interface HeldImage {
+  readonly url: Promise<string>;
+  users: number;
+  bytes: number;
+}
 
 const NONE = new ObservableValue<SourceState | null>(null);
 
 class SourcesService extends Disposable implements ISourcesService {
   readonly outside = new ObservableValue<readonly SourceInfo[]>([]);
   private readonly states = new Map<string, { key: SourceKey; state: ObservableValue<SourceState | null>; asked: number }>();
-  private readonly images = new Map<string, Promise<string>>();
+  private readonly images = new Map<string, HeldImage>();
 
   constructor(
     private readonly channel: IContractChannel,
     workspaces: IWorkspaceService,
+    private readonly telemetry: ITelemetryService,
   ) {
     super();
     const refreshOutside = () => void channel.call(ListOutsideSources, {}).then(({ sources }) => this.outside.set(sources)).catch(onUnexpectedError);
@@ -74,6 +84,9 @@ class SourcesService extends Disposable implements ISourcesService {
   async addPage(page: { url: string; html: string; text: string }): Promise<SourceInfo> {
     return (await this.channel.call(AddWebPage, page)).source;
   }
+  async addWebRegion(region: WebRegion): Promise<readonly SourceInfo[]> {
+    return (await this.channel.call(AddWebRegion, { region })).sources;
+  }
   async remove(sourceId: SourceId): Promise<void> {
     await this.channel.call(RemoveSource, { sourceId });
   }
@@ -89,19 +102,52 @@ class SourcesService extends Disposable implements ISourcesService {
   async keep(sourceId: SourceId): Promise<Uri> {
     return (await this.channel.call(KeepSource, { sourceId })).uri;
   }
-  image(imageId: ImageId, width?: number): Promise<string> {
+  image(imageId: ImageId, width?: number): BorrowedImage {
     const id = `${imageId}@${width ?? ''}`;
-    let image = this.images.get(id);
-    if (!image) {
-      image = this.channel.call(ReadImage, { imageId, width: width ?? null }).then(({ bytes }) => URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' })));
-      image.catch(() => this.images.delete(id));
-      this.images.set(id, image);
-    }
+    const image = this.images.get(id) ?? this.loadImage(id, imageId, width);
+    // 마지막에 본 것이 뒤로 가게 한다
+    this.images.delete(id);
+    this.images.set(id, image);
+    image.users += 1;
+    let isReturned = false;
+    const dispose = () => {
+      if (isReturned) return;
+      isReturned = true;
+      image.users -= 1;
+      this.dropSpare();
+    };
+    return { url: image.url, dispose };
+  }
+  private loadImage(id: string, imageId: ImageId, width: number | undefined): HeldImage {
+    const image: HeldImage = {
+      users: 0,
+      bytes: 0,
+      url: this.channel.call(ReadImage, { imageId, width: width ?? null }).then(({ bytes }) => {
+        image.bytes = bytes.byteLength;
+        this.measureImages();
+        return URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+      }),
+    };
+    image.url.catch(() => this.images.get(id) === image && this.images.delete(id));
     return image;
   }
+  private dropSpare(): void {
+    const spare = [...this.images].filter(([, { users }]) => users === 0);
+    for (const [id, image] of spare.slice(0, Math.max(0, spare.length - SPARE_IMAGES))) this.drop(id, image);
+    this.measureImages();
+  }
+  private drop(id: string, image: HeldImage): void {
+    this.images.delete(id);
+    void image.url.then((url) => URL.revokeObjectURL(url), () => undefined);
+  }
   private clearImages(): void {
-    for (const image of this.images.values()) void image.then((url) => URL.revokeObjectURL(url), () => undefined);
-    this.images.clear();
+    for (const [id, image] of [...this.images]) this.drop(id, image);
+  }
+  private measureImages(): void {
+    if (!this.telemetry.enabled) return;
+    const held = [...this.images.values()];
+    const kb = held.reduce((sum, { bytes }) => sum + bytes, 0) / 1024;
+    this.telemetry.observe('render.images_kb', Number(kb.toFixed(1)), { unit: 'KB', about: { images: held.length, shown: held.filter(({ users }) => users > 0).length } });
   }
 }
-registerSingleton(ISourcesService, SourcesService, [IWorkbenchChannel, IWorkspaceService]);
+registerSingleton(ISourcesService, SourcesService, [IWorkbenchChannel, IWorkspaceService, ITelemetryService]);

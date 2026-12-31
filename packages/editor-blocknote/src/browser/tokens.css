@@ -101,4 +101,12 @@
   --dd-marker-highlight: #8250df;
   --dd-marker-note: #6a00f5;
   --dd-marker-notes-width: 240px;
+
+  /* 두 모습을 견줄 때 */
+  --dd-diff-added: var(--dd-insert);
+  --dd-diff-removed: var(--dd-delete);
+  --dd-diff-modified: var(--dd-marker-search);
+  --dd-diff-moved: var(--dd-marker-evidence);
+  --dd-diff-tone: var(--dd-diff-modified); /* 지금 칠하는 것. 종류마다 규칙이 정한다 */
+  --dd-diff-spacer: color-mix(in srgb, var(--dd-border) 48%, transparent);
 }

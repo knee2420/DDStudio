@@ -4,3 +4,4 @@ export { crawl, readCrawlRequest } from './crawl';
 export { CrawlError } from './errors';
 export { isGranted, memoryGrants } from './grants';
 export type * from './types';
+export * from './viewer';

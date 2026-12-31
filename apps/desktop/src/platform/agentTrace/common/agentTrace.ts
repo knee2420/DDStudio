@@ -39,9 +39,12 @@ export type TraceBody = z.infer<typeof TraceBody>;
 export const TraceEntry = z.object({ at: z.number() }).and(TraceBody);
 export type TraceEntry = z.infer<typeof TraceEntry>;
 
+/** 그림의 원문은 길기만 하고 읽을 수 없다 */
+const withoutImages = (_key: string, value: unknown) => (typeof value === 'string' && value.length > 1_000 && /^(data:image\/|iVBOR)/.test(value) ? `(그림 ${value.length}자)` : value);
+
 /** 한 줄로 적는다. 뒤에 바뀌는 값도 있어 그 자리에서 글로 만든다. 키는 어디에 섞여 있어도 가린다 */
 export function toTraceLine(body: TraceBody, secret: string | null, at = Date.now()): string {
-  const line = JSON.stringify({ at, ...body });
+  const line = JSON.stringify({ at, ...body }, withoutImages);
   return secret ? line.replaceAll(JSON.stringify(secret).slice(1, -1), '***') : line;
 }
 /** 앱이 갑자기 꺼져 잘린 줄은 넘어간다 */

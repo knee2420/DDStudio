@@ -1,6 +1,7 @@
 import type { FormatRegistry } from '../contract/format';
-import type { ApplyResult, DiffTools, FileContent, FileOperation, OperationConflict, PreparedOperations, WorkspaceHost } from '../contract/types';
+import type { ApplyResult, DiffTools, FileContent, FileOperation, FolderMove, OperationConflict, PreparedOperations, WorkspaceHost } from '../contract/types';
 import { sameContent } from '../lib/content';
+import { isInside } from '../lib/paths';
 import { mergeTexts } from './merge';
 
 /** 지금 파일과 견줘 바로 할 수 있는 일과 사람이 정해야 할 일로 나눈다. 파일은 고치지 않는다 */
@@ -12,12 +13,15 @@ export async function prepareOperations(host: WorkspaceHost, operations: readonl
 
   for (const operation of operations) {
     const path = operation.type === 'move' ? operation.from : operation.path;
-    const current = await host.read(path);
+    // 이 자리에 있던 파일은 다른 일이 치운다
+    const current = operation.type === 'write' && operation.expected === null && leaving.has(path) ? null : await host.read(path);
     const conflict = (reason: OperationConflict['reason'], more: Partial<OperationConflict> = {}) => conflicts.push({ operation, path, reason, current, ...more });
 
     if (operation.type === 'move') {
       // 이름의 대소문자만 다르면 같은 파일이다
       const occupied = operation.from.toLowerCase() === operation.to.toLowerCase() || leaving.has(operation.to) ? null : await host.read(operation.to);
+      // 둘 다 같은 곳으로 옮겼다
+      if (current === null && sameContent(occupied, operation.content)) continue;
       if (occupied !== null) {
         conflict('occupied', { path: operation.to, current: occupied });
         continue;
@@ -41,13 +45,23 @@ export async function prepareOperations(host: WorkspaceHost, operations: readonl
       }
     } else conflict('changed');
   }
+  // 자리를 비워 줄 일이 충돌로 빠졌으면 그 자리로 갈 수 없다
+  for (let isBlocked = conflicts.length > 0; isBlocked; ) {
+    const staying = new Set(conflicts.map(({ operation }) => (operation.type === 'move' ? operation.from : operation.path)));
+    const blocked = ready.find((operation) => (operation.type === 'move' ? operation.from !== operation.to && staying.has(operation.to) : operation.type === 'write' && operation.expected === null && staying.has(operation.path)));
+    isBlocked = blocked !== undefined;
+    if (!blocked || blocked.type === 'delete') break;
+    const path = blocked.type === 'move' ? blocked.to : blocked.path;
+    ready.splice(ready.indexOf(blocked), 1);
+    conflicts.push({ operation: blocked, path, reason: 'occupied', current: await host.read(path) });
+  }
   return { operations: ready, conflicts, mergedPaths };
 }
 
 /**
  * 정한 대로 파일을 고친다. 하나라도 실패하면 앞서 고친 것을 거꾸로 돌려놓는다.
  */
-export async function applyOperations(host: WorkspaceHost, operations: readonly FileOperation[]): Promise<ApplyResult> {
+export async function applyOperations(host: WorkspaceHost, operations: readonly FileOperation[], folders: readonly FolderMove[] = []): Promise<ApplyResult> {
   const undo: Array<{ path: string; run: () => Promise<void> }> = [];
   const write = async (path: string, content: FileContent, expected: FileContent | null) => {
     await host.write(path, content, expected);
@@ -71,10 +85,18 @@ export async function applyOperations(host: WorkspaceHost, operations: readonly 
     // 새 파일이 들어갈 자리를 먼저 비운다
     for (const operation of operations) if (operation.type === 'delete') await remove(operation.path, operation.expected);
     for (const move of tangled) await remove(move.from, move.expected);
+    const carried: FolderMove[] = [];
+    for (const { from, to } of folders) {
+      if (!(await host.moveFolder?.(from, to))) continue;
+      undo.push({ path: from, run: async () => void (await host.moveFolder!(to, from)) });
+      carried.push({ from, to });
+    }
     for (const move of moves) {
       if (tangled.includes(move)) continue;
-      await host.move(move.from, move.to);
-      undo.push({ path: move.from, run: () => host.move(move.to, move.from) });
+      if (!carried.some(({ from, to }) => isInside(move.from, from) && move.to === `${to}${move.from.slice(from.length)}`)) {
+        await host.move(move.from, move.to);
+        undo.push({ path: move.from, run: () => host.move(move.to, move.from) });
+      }
       if (!sameContent(move.content, move.expected)) await write(move.to, move.content, move.expected);
     }
     for (const move of tangled) await write(move.to, move.content, null);

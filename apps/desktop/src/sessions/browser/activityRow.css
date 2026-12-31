@@ -76,3 +76,35 @@ summary.app-activity-line {
   color: var(--dd-text-secondary);
   overflow-wrap: anywhere;
 }
+.app-activity-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-1) 0 var(--dd-space-2) var(--dd-space-5);
+}
+.app-activity-shot {
+  height: 96px;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: none;
+  cursor: zoom-in;
+}
+.app-activity-shot > img {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+.app-activity-shot[aria-expanded='true'] {
+  flex-basis: 100%;
+  height: auto;
+  cursor: zoom-out;
+}
+.app-activity-shot[aria-expanded='true'] > img {
+  width: 100%;
+  height: auto;
+}

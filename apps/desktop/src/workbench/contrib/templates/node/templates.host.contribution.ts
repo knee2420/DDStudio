@@ -198,7 +198,7 @@ registerAgentTool({
   access: 'edit',
   feature: 'templates',
   say: { doing: ({ templateId }) => `${templateId} 틀로 문서 만드는 중`, done: ({ uris }) => `문서 ${uris.length}개 만듦` },
-  async run(accessor, { templateId, values, folder }) {
+  async run(accessor, { templateId, values, folder }, call) {
     const template = findTemplate(cachedKits, templateId);
     if (!template) throw new AppError('not_found', `없는 틀입니다: ${templateId}`);
     const today = new Date().toLocaleDateString('sv-SE');
@@ -206,7 +206,9 @@ registerAgentTool({
     const store = accessor.get(IFileHostService);
     const uris: Uri[] = [];
     for (const { path, text } of createDocuments(template, merged, { today })) {
-      uris.push(await store.create(joinPath(folder, parentOf(path)), baseName(path), new TextEncoder().encode(text)));
+      const uri = await store.create(joinPath(folder, parentOf(path)), baseName(path), new TextEncoder().encode(text));
+      call.markCreated(uri);
+      uris.push(uri);
     }
     return { uris };
   },

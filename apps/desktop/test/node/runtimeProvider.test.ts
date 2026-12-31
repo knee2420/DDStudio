@@ -21,8 +21,9 @@ interface Setup {
   additions?: Addition[];
   beginHelper?: () => Promise<void>;
   helperSignal?: AbortSignal;
+  commands?: CommandInfo[];
 }
-function setup({ script, request = {}, execute = () => ({}), answer = {}, additions = [], beginHelper = async () => undefined, helperSignal = new AbortController().signal }: Setup) {
+function setup({ script, request = {}, execute = () => ({}), answer = {}, additions = [], beginHelper = async () => undefined, helperSignal = new AbortController().signal, commands = COMMANDS }: Setup) {
   const said: AgentSaying[] = [];
   const uses: Omit<BackendUse, 'taskId' | 'agentId' | 'backendId'>[] = [];
   const calls: string[] = [];
@@ -47,12 +48,17 @@ function setup({ script, request = {}, execute = () => ({}), answer = {}, additi
     signal: abort.signal,
     beginHelper: () => (calls.push('beginHelper'), beginHelper()),
     signalOf: () => helperSignal,
-    commands: async () => COMMANDS,
+    commands: async () => commands,
     execute: async (name, input) => {
       calls.push(name);
       return (await execute(name, input)) as Record<string, unknown>;
     },
+    image: async (imageId) => {
+      if (imageId === '없음') throw new AppError('not_found', '그림이 없습니다');
+      return `그림:${imageId}`;
+    },
     say: (saying) => void said.push(saying),
+    connected: () => undefined,
     use: (use) => void uses.push(use),
     trace: (body) => void traced.push(toTraceLine(body, 'sk-비밀')),
     requestApproval: async (ask) => (asked.push(ask.kind), { askId: 'a', choiceIds: [], text: null, skipped: false, ...answer }) as Answer,
@@ -66,6 +72,24 @@ function setup({ script, request = {}, execute = () => ({}), answer = {}, additi
 const say = (delta: string): ProviderEvent => ({ type: 'text', delta });
 
 describe('앱의 일을 agent-runtime으로 돌린다', () => {
+  it('화면을 찍는 도구의 그림은 모델에게 그림으로 간다. 읽지 못한 그림은 뺀다', async () => {
+    const results: unknown[] = [];
+    const { run } = setup({
+      commands: [command('web.capturePage'), command('workspace.viewImage'), command('document.read')],
+      execute: (name) => (name === 'web.capturePage' ? { shots: [{ imageId: '하나' }, { imageId: '없음' }] } : { imageId: '하나' }),
+      async *script(_, call) {
+        results.push(await call('web.capturePage'), await call('workspace.viewImage'), await call('document.read'));
+        yield say('봄');
+      },
+    });
+    await run();
+    expect(results).toEqual([
+      { ok: true, output: { shots: [{ imageId: '하나' }, { imageId: '없음' }] }, images: [{ mimeType: 'image/png', data: '그림:하나' }] },
+      { ok: true, output: { imageId: '하나' }, images: [{ mimeType: 'image/png', data: '그림:하나' }] },
+      { ok: true, output: { imageId: '하나' } },
+    ]);
+  });
+
   it('단계의 시간은 앞 단계나 도구가 끝난 때부터, 합계의 시간은 처음부터 잰다', async () => {
     const wait = () => new Promise((resolve) => setTimeout(resolve, 60));
     const usage = { input: 1, output: 1 };

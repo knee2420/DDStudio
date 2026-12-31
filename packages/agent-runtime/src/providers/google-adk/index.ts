@@ -1,6 +1,6 @@
 import type { BaseLlm, BaseSessionService, BaseTool, InMemorySessionService } from '@google/adk';
 import type { HistoryTurn } from '../../contract/context';
-import type { AgentProvider, ProviderEvent, BoundTool, ToolResult } from '../../contract/types';
+import type { AgentProvider, ProviderEvent, BoundTool, ToolImage, ToolResult } from '../../contract/types';
 
 export interface GoogleAdkOptions {
   /** Gemini/Gemma 모델 이름, 또는 다른 모델을 잇는 BaseLlm */
@@ -43,6 +43,15 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
             ? new adk.Gemini({ model: options.model, apiKey })
             : options.model;
 
+      // 도구의 답에는 글만 실린다. 그림은 다음에 모델을 부를 때 이어서 보인다
+      const shown: { name: string; images: readonly ToolImage[] }[] = [];
+      const callTool = async (tool: BoundTool, input: unknown): Promise<ToolResult> => {
+        const result = await tool.call(input);
+        if (!result.ok || !result.images) return result;
+        shown.push({ name: tool.name, images: result.images });
+        return { ok: true, output: result.output };
+      };
+
       /** JSON Schema로 적힌 도구. ADK가 스스로 바꾸면 빠지는 칸이 있어 모델에 그대로 넘긴다 */
       class DeclaredTool extends adk.BaseTool {
         constructor(private readonly tool: BoundTool) {
@@ -52,7 +61,7 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
           return { name: this.tool.name, description: this.tool.description, parametersJsonSchema: this.tool.inputSchema };
         }
         override runAsync({ args }: { args: Record<string, unknown> }) {
-          return this.tool.call(args);
+          return callTool(this.tool, args);
         }
       }
       const toAdkTool = (tool: BoundTool): BaseTool =>
@@ -62,7 +71,7 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
               name: tool.name,
               description: tool.description,
               parameters: tool.input,
-              execute: (input: unknown) => tool.call(input),
+              execute: (input: unknown) => callTool(tool, input),
             }) as unknown as BaseTool);
 
       const address = { appName: options.appName ?? 'agent-runtime', userId: USER_ID, sessionId };
@@ -84,8 +93,12 @@ export function createGoogleAdkProvider(options: GoogleAdkOptions): AgentProvide
           ...(options.emitThoughts && { generateContentConfig: { thinkingConfig: { includeThoughts: true } } }),
           // 도구를 마치고 모델을 다시 부르기 직전. 세션에도 적어야 그다음 호출에서도 기억한다
           beforeModelCallback: async ({ context, request }) => {
-            for (const { text } of takeAdditions?.() ?? []) {
-              const content = { role: 'user', parts: [{ text }] };
+            const added = [
+              ...shown.splice(0).map(({ name, images }) => [{ text: `${name}가 돌려준 그림` }, ...images.map((inlineData) => ({ inlineData: { ...inlineData } }))]),
+              ...(takeAdditions?.() ?? []).map(({ text }) => [{ text }]),
+            ];
+            for (const parts of added) {
+              const content = { role: 'user', parts };
               await sessions!.appendEvent({ session: context.session, event: adk.createEvent({ author: 'user', invocationId: context.invocationId, content }) });
               request.contents.push(content);
             }

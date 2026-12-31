@@ -9,7 +9,8 @@ const open = (id: string) => void (close = openBook(App, id));
 
 const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const file = (name: string) => page.getByRole('complementary', { name: '바뀐 파일' }).getByRole('button', { name: new RegExp(name) }).first();
-const change = (name: string | RegExp) => page.getByRole('region', { name });
+// 편집기 옆의 단추 묶음이거나, 원문의 줄에 붙은 카드다
+const change = (name: string | RegExp) => page.getByRole('group', { name }).or(page.getByRole('region', { name }));
 const tree = (name: string) => page.getByRole('treeitem', { name, exact: true });
 const logged = (text: string) => expect.element(page.getByText(text, { exact: false }).first()).toBeInTheDocument();
 
@@ -32,17 +33,34 @@ it('문서 위에서 하나만 거절하면 그것만 파일에서 되돌아간�
 it('문단 안의 바뀐 낱말을 편집기 모양 위에 표시한다', async () => {
   open('review');
   await file('회의록').click();
-  const changed = () => document.querySelector('.dd-vc-change[data-kind="modified"] .dd-editor');
-  await expect.poll(() => changed()?.querySelector('del')?.textContent).toBe('파일');
-  expect(changed()!.querySelector('ins')!.textContent).toBe('변경');
-  expect(document.querySelector('.dd-vc-document')!.textContent).not.toContain('{--');
+  const words = (name: string) => [...document.querySelectorAll(`.dd-diff .dd-editor ${name}.dd-diff-word`)].map((word) => word.textContent);
+  await expect.poll(() => words('del')).toContain('파일');
+  expect(words('ins')).toContain('변경');
+  expect(document.querySelectorAll('.dd-diff .dd-editor')).toHaveLength(2);
+  await button('통합').click();
+  await expect.poll(() => document.querySelectorAll('.dd-diff .dd-editor').length).toBe(1);
+  await expect.poll(() => [words('del').includes('파일'), words('ins').includes('변경')]).toEqual([true, true]);
+});
+
+it('되돌리기만 있는 화면은 누른 곳만 바로 되돌리고, 옮긴 문서도 이력이 이어진다', async () => {
+  open('document-versions');
+  await button('버전 저장').click();
+  await logged('버전 1 저장');
+  const text = page.getByLabelText('지금 글');
+  await text.fill('# 회의록\n\n되돌리기는 변경마다 한다.\n\n다음 회의는 12월 17일이다.\n');
+  await button('문서 옮기기').click();
+  await button('지금과 비교').click();
+  await expect.element(page.getByText('변경 2개').first()).toBeVisible();
+  await expect.element(button('수락')).not.toBeInTheDocument();
+  await change(/^수정: 다음 회의/).getByRole('button', { name: '되돌리기' }).click();
+  await expect.element(text).toHaveValue('# 회의록\n\n되돌리기는 변경마다 한다.\n\n다음 회의는 12월 10일이다.\n');
 });
 
 it('키보드로 다음 변경에 가서 정하고 무른다', async () => {
   open('review');
   await file('설정.json').click();
   await userEvent.keyboard('j');
-  await expect.poll(() => document.querySelector('[data-current] th')?.textContent).toContain('editor.fontSize');
+  await expect.poll(() => document.querySelector('.dd-vc-change[data-current]')?.getAttribute('aria-label')).toContain('editor.fontSize');
   await userEvent.keyboard('r');
   await expect.element(page.getByRole('status').first()).toMatchTextContent('중 1개 정함');
   await button(/^되돌릴 것 1$/).click();

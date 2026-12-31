@@ -6,7 +6,7 @@ import { createNodeRequester } from 'web-crawler/node';
 import { openFakeWeb, type FakeWeb } from 'web-crawler/testkit';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Emitter } from '../../src/base/common/event';
-import { ITaskHostService } from '../../src/platform/agentTasks/common/agentTasks';
+import { IApprovalHostService, ITaskHostService } from '../../src/platform/agentTasks/common/agentTasks';
 import { getAgentTool, type ToolCall } from '../../src/platform/agentTasks/common/agentTool';
 import { AnswerBackgroundTask, GetBackgroundTask, GetBackgroundTasks, IBackgroundTasksHostService, type TaskItem } from '../../src/platform/backgroundTasks/common/backgroundTasks';
 import '../../src/platform/backgroundTasks/node/backgroundTasksHostService';
@@ -54,6 +54,7 @@ async function openHost() {
     [IWindowChannel, channel as never],
     [ITelemetryService, new NoTelemetry()],
     [ITaskHostService, { onDidEnd: new Emitter().event, get: async () => null } as never],
+    [IApprovalHostService, { alwaysGranted: async () => [] } as never],
     [IEntitlementHostService, { require: () => undefined } as never],
     [ILogService, { info: () => undefined, warn: () => undefined, error: () => undefined }],
     [IWebContentExtractor, { canSearch: false, extract: async (source: never) => extractPage(source) } as never],
@@ -136,7 +137,7 @@ it('웹을 켜 두었으면 옮겨 간 곳을 묻지 않는다. 로그인은 그
   expect((await output).sources).toHaveLength(2);
   // 앞으로도 허락한 것은 보이고, 거둘 수 있다
   expect((await host.window.call(ListWebGrants, {})).grants).toMatchObject([{ site: web.members.site, signedIn: true }]);
-  await host.window.call(RevokeWebGrant, { site: web.members.site });
+  await host.window.call(RevokeWebGrant, { kind: 'read', site: web.members.site });
   expect((await host.window.call(ListWebGrants, {})).grants).toEqual([]);
   await expect(host.window.call(SignInForTask, { jobId, itemId: item.id })).rejects.toMatchObject({ code: 'not_found' });
 }, 30_000);

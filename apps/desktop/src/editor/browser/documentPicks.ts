@@ -95,12 +95,20 @@ export class DocumentPicks extends Disposable implements IDocumentPicks {
     const editor = element.closest('.bn-editor');
     return editor === null || editor === content;
   }
-  private placeOf({ ids, markdown, text: shownText, first, last, nth }: PickedRun): PickedPlace {
-    const range = document.createRange();
-    range.setStart(first, 0);
-    range.setEnd(last, last.childNodes.length);
+  private placeOf({ ids, markdown, text: shownText, first, last, nth, anchor }: PickedRun): PickedPlace {
     const text = shownText || markdown;
-    const span = spanOfBlocks(this.model.text, { markdown, shown: this.source.spanOf(range), nth });
-    return { text, anchor: span ? quoteAt(this.model.text, span) : { kind: 'quote', exact: markdown || text, prefix: '', suffix: '' }, blocks: ids.length };
+    if (anchor) return { text, anchor, blocks: ids.length };
+    if (first && last) {
+      const range = document.createRange();
+      range.setStart(first, 0);
+      range.setEnd(last, last.childNodes.length);
+      const span = spanOfBlocks(this.model.text, { markdown, shown: this.source.spanOf(range), nth });
+      if (span) return { text, anchor: quoteAt(this.model.text, span), blocks: ids.length };
+    }
+    const fallback: PickedPlace['anchor'] =
+      markdown || text
+        ? { kind: 'quote', exact: markdown || text, prefix: '', suffix: '' }
+        : { kind: 'node', nodeId: ids[0]!, range: null };
+    return { text, anchor: fallback, blocks: ids.length };
   }
 }

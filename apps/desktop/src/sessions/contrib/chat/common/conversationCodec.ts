@@ -85,12 +85,44 @@ export function restoreConversation(messages: readonly ConversationMessage[], ac
     cut,
   };
 }
+export interface HistoryImage {
+  imageId: string;
+  label: string;
+  note: string | null;
+}
+
+function collectHistoryImages(message: ChatMessage, imagesOf: (callId: string) => readonly HistoryImage[]): HistoryImage[] {
+  const seen = new Set<string>();
+  const collected: HistoryImage[] = [];
+  for (const part of message.parts) {
+    if (part.type !== 'tool') continue;
+    for (const image of imagesOf(part.callId)) {
+      if (seen.has(image.imageId)) continue;
+      seen.add(image.imageId);
+      collected.push(image);
+    }
+  }
+  return collected;
+}
+
 /** 답도 한 일도 없이 사람이 멈춘 것 */
 const isUntouched = ({ role, end, parts }: ChatMessage, isByModel: (callId: string) => boolean): boolean => role === 'assistant' && end === 'cancelled' && !parts.some((part) => (part.type === 'tool' && isByModel(part.callId)) || ('text' in part && part.type !== 'reasoning' && part.text.trim() !== ''));
 /** 에이전트에게 줄 앞의 대화. 시작도 하기 전에 멈춘 부탁은 거둔 것이라 뺀다. 이어 하기로 되살린 것은 남긴다 */
-export function historyOf(messages: readonly ChatMessage[], isByModel: (callId: string) => boolean): HistoryMessage[] {
+export function historyOf(
+  messages: readonly ChatMessage[],
+  isByModel: (callId: string) => boolean,
+  imagesOf?: (callId: string) => readonly HistoryImage[],
+): HistoryMessage[] {
   const withdrawn = new Set(messages.flatMap((message, index) => (isUntouched(message, isByModel) && !SentExtra.safeParse(messages[index + 1]?.extra).data?.resume ? [message.id, message.parentId] : [])));
-  return messages.filter(({ id }) => !withdrawn.has(id)).map((message) => ({ role: message.role, text: message.quote ? `> ${message.quote.text.replaceAll('\n', '\n> ')}\n\n${textOfMessage(message)}` : textOfMessage(message) }));
+  return messages
+    .filter(({ id }) => !withdrawn.has(id))
+    .map((message) => {
+      const quoted = message.quote ? `> ${message.quote.text.replaceAll('\n', '\n> ')}\n\n${textOfMessage(message)}` : textOfMessage(message);
+      const images = imagesOf ? collectHistoryImages(message, imagesOf) : [];
+      if (images.length === 0) return { role: message.role, text: quoted };
+      const summary = `[이 차례에 남겨 둔 화면 그림: ${images.map(({ imageId, label, note }) => `${imageId} (${[label, note].filter(Boolean).join(' · ')})`).join(', ')}]`;
+      return { role: message.role, text: quoted ? `${quoted}\n\n${summary}` : summary };
+    });
 }
 /** 에이전트에게 줄 앞의 말. 한 일은 빼고 글만 */
 export const textOfMessage = ({ parts }: ChatMessage): string => parts.flatMap((part) => (part.type === 'text' || part.type === 'addition' ? [part.text] : [])).join('\n\n');

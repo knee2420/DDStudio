@@ -1,5 +1,6 @@
+import { approvalOf, executionOf } from '../../../../../platform/agentTasks/common/agentPermissions';
 import type { InstructionPart } from '../../../../../platform/agentTrace/common/agentTrace';
-import type { Addition, Brief, ContextItem, MarkAnswer, OpenPage, Permission, Target, TaskRequest } from 'contracts';
+import type { Addition, Brief, ContextItem, MarkAnswer, OpenPage, Target, TaskRequest } from 'contracts';
 
 const ROLES: Readonly<Record<ContextItem['role'], string>> = {
   edit: '고칠 곳. 여기만 고친다',
@@ -8,11 +9,17 @@ const ROLES: Readonly<Record<ContextItem['role'], string>> = {
   material: '재료. 읽기만 한다',
   rule: '지킬 규칙. 일하는 내내 지킨다',
 };
-const PERMISSIONS: Readonly<Record<Permission, string>> = {
-  read_only: '읽기만 허락받았다. 문서를 고치지 않고, 고칠 것이 있으면 말로 알린다.',
-  ask: '고친 것은 사람이 보고 승인해야 파일에 저장된다. 승인을 기다리지 말고 이어서 일한다.',
-  allow_edits: '고친 것은 바로 저장된다. 부탁받은 범위를 더 조심해서 지킨다.',
-};
+const READ_ONLY_PERMISSION = '읽기만 허락받았다. 문서를 고치지 않고, 고칠 것이 있으면 말로 알린다.';
+
+function permissionText(request: Pick<TaskRequest, 'permission' | 'execution' | 'approval'>): string {
+  if (request.permission === 'read_only') return READ_ONLY_PERMISSION;
+  const asking = executionOf(request) === 'ask' ? '파일을 만들거나 옮기는 일은 앱이 사람에게 먼저 묻는다.' : '도구는 묻지 않고 실행된다. 새 문서와 폴더 만들기, 복사, 옮기기는 바로 반영된다.';
+  const saving =
+    approvalOf(request) === 'review'
+      ? `${executionOf(request) === 'auto' ? '고친 글과 그림, 받은 파일, 삭제' : '고친 글과 그림, 받은 파일'}는 사람이 보고 승인해야 작업 폴더에 반영된다. 승인을 기다리지 말고 이어서 일하되, 아직 반영되지 않은 것을 됐다고 알리지 않는다.`
+      : '고친 것과 파일은 바로 저장된다. 부탁받은 범위를 더 조심해서 지킨다.';
+  return `${asking} ${saving}`;
+}
 
 const list = (title: string, lines: readonly string[]): string[] => (lines.length === 0 ? [] : [`## ${title}\n${lines.map((line) => `- ${line}`).join('\n')}`]);
 /** 자리는 도구에 그대로 넣을 수 있게 적는다 */
@@ -33,15 +40,16 @@ const describePage = ({ tabId, title, address, shown }: OpenPage): string => `${
 /** 규칙 팩의 글 뒤에 활성 스킬, 이 일의 권한, 작업 폴더의 약속을 붙인다. 이으면 지시문이 된다 */
 export function describeInstruction(
   rules: readonly { ref: string; text: string }[],
-  { permission, scope }: Pick<TaskRequest, 'permission' | 'scope'>,
+  request: Pick<TaskRequest, 'permission' | 'execution' | 'approval' | 'scope'>,
   workspaceRules: string | null,
   skills: readonly { ref: string; text: string }[] = [],
 ): InstructionPart[] {
+  const { scope } = request;
   const web = { off: '웹은 볼 수 없다.', ask: '웹을 볼 때는 앱이 사람에게 허락을 받는다.', on: '웹을 봐도 된다.' }[scope.web];
   return [
     ...rules.map(({ ref, text }): InstructionPart => ({ source: 'pack', name: ref, text: text.trim() })),
     ...skills.map(({ ref, text }): InstructionPart => ({ source: 'pack', name: ref, text: text.trim() })),
-    { source: 'task', name: '이번 일의 권한', text: `## 이번 일의 권한\n- ${PERMISSIONS[permission]}\n- ${web}${scope.uris.length > 0 || scope.onlyListed ? `\n- 볼 수 있는 곳: ${[...scope.uris, '붙인 것'].join(', ')}. 나머지는 막혀 있다` : ''}` },
+    { source: 'task', name: '이번 일의 권한', text: `## 이번 일의 권한\n- ${permissionText(request)}\n- ${web}${scope.uris.length > 0 || scope.onlyListed ? `\n- 볼 수 있는 곳: ${[...scope.uris, '붙인 것'].join(', ')}. 나머지는 막혀 있다` : ''}` },
     ...(workspaceRules ? [{ source: 'workspace' as const, name: 'AGENT.md', text: `## 이 작업 폴더의 약속\n${workspaceRules}` }] : []),
   ];
 }

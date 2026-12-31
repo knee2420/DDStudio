@@ -3,13 +3,15 @@ import type { FileContent } from '../../contract/types';
 import { useReview } from '../reviewContext';
 
 const bytesOf = (content: FileContent | null) => (typeof content === 'string' ? new TextEncoder().encode(content) : content);
-const IMAGE: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp' };
+const IMAGE: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', svg: 'image/svg+xml', ico: 'image/x-icon' };
+const typeOf = (path: string) => IMAGE[/\.(\w+)$/.exec(path)?.[1]?.toLowerCase() ?? ''];
+export const isPicture = (path: string) => typeOf(path) !== undefined;
 
 function Picture({ side }: { side: 'before' | 'after' }) {
   const { review, t } = useReview();
   const content = review[side];
   const bytes = useMemo(() => bytesOf(content), [content]);
-  const type = IMAGE[/\.(\w+)$/.exec(review.entry.path)?.[1]?.toLowerCase() ?? ''];
+  const type = typeOf(review.entry.path);
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     if (!bytes || !type) return;

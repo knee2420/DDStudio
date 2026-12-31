@@ -12,8 +12,9 @@ import { INativeHost } from '../../../../platform/native/common/nativeHost';
 import { IWebContentExtractor } from '../../../../platform/webContentExtractor/common/webContentExtractor';
 import { ReadCover } from '../../../common/documentCover';
 import { keepWebPage } from '../common/keepWebPage';
+import { keepWebRegion } from '../common/keepWebRegion';
 import { ISourceHostService, type SourceRecord } from '../common/sourceHost';
-import { AddSource, AddWebPage, CorrectSource, KeepSource, ListOutsideSources, ReadImage, ReadSource, ReadSourceText, RemoveSource, SummarizeSources } from '../common/sources';
+import { AddSource, AddWebPage, AddWebRegion, CorrectSource, KeepSource, ListOutsideSources, ReadImage, ReadSource, ReadSourceText, RemoveSource, SummarizeSources } from '../common/sources';
 import { writeScrap } from './scrapWriter';
 import './sourceService';
 import './sourceTools';
@@ -55,6 +56,12 @@ class SourcesHost extends Disposable {
         entitlements.require('webViewer');
         const record = await keepWebPage(sources, web, page, signal);
         return { source: (await sources.toInfos([record]))[0]! };
+      }),
+    );
+    this.register(
+      channel.handle(AddWebRegion, async ({ region }, { signal }) => {
+        entitlements.require('webAnalysis');
+        return { sources: await sources.toInfos(await keepWebRegion(sources, region, signal)) };
       }),
     );
     this.register(channel.handle(ListOutsideSources, async () => ({ sources: await sources.toInfos(await sources.outside()) })));

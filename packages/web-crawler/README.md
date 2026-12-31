@@ -6,6 +6,11 @@
 - `.`: `createWebCrawler`, `crawl`, `extractPage` (Defuddle + Readability + 구조화 추출), `buildPageSnapshot` (`[eN]` 접근성 스냅샷 + 민감 마스킹), `createCompanionGuard`, `createBrowserTools`, `memoryGrants` — Node/Electron 비의존 순수 레이어
 - `./node`: `createNodeRequester`, `createCompanionBridge` (로컬 루프백 WebSocket + 6자리 페어링 코드 + 확장 Origin CSRF 차단), `buildNativeMessagingManifest`
 - `./electron`: `createElectronWeb` (중첩 iframe 수집 포함), `createElectronCompanion` (내장 Chromium + CDP `Network.enable` + 스크린샷)
+- `./electron`의 `createElectronViewer`: 사람에게 보이지 않는 창으로 페이지를 연 채 화면마다 찍고, 폭을 바꾸고, 구조·스타일·HTML을 읽는다. 로그인 없는 전용 저장소를 쓰고, 마우스와 앞에 있는 창을 건드리지 않으며, 알림·인쇄·권한 창과 다운로드를 막는다. 안쪽 주소는 `inside: true`로 연 그 서버만 된다. 막은 사이트는 `CrawlError`로 알린다. `peek`은 하는 일을 멈추지 않고 지금 모습과 손대는 곳을 옆에서 보여 준다
+  - `act`: 누르고, 적고, 옮겨 간다. 무엇을 누르는지 코드가 보고 `free`(메뉴, 탭, 링크) · `type`(글 적기) · `ask`(보내기, 저장, 삭제, 알 수 없는 것)로 나눠 `approve`를 부른다. 결제, 로그인, 비밀번호, 인증번호, 로봇 확인, 파일 올리기는 `never`라 부르는 쪽이 허락해도 하지 않는다
+  - `handOver` / `takeBack`: 사람만 할 수 있는 것이 나오면 같은 창을 사람에게 보이고, 끝나면 숨기고 이어서 본다. 그동안 다른 일은 거절한다
+  - `signedIn: true`: `electronWeb.signedIn`의 저장소로 연다. 은행, 결제, 비밀번호 관리 사이트는 열지 않는다. 허락은 부르는 쪽이 먼저 받는다
+  - `pdf` / `files`: 지금 모습을 PDF로, 또는 스크립트를 뺀 HTML 묶음으로 준다. 파일로 쓰는 일은 부르는 쪽이 한다
 - `./extension`: Chrome / Edge / Whale에서 바로 로드할 수 있는 MV3 동승 확장 프로그램 (`manifest.json`, `background.js`, `popup.*`)
 - `./testkit`: 시험용 로컬 웹 서버(포털·중첩 iframe 블로그·인터랙티브 대시보드·봇 차단 포함)와 Electron 실행기
 

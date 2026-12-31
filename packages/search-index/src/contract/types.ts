@@ -61,6 +61,10 @@ export interface LinkResolver {
   write(path: string, from: string, was: { target: string; path: string; from: string }): string;
 }
 export type CreateLinkResolver = (paths: readonly string[]) => LinkResolver;
+export interface LinkKeys {
+  ofTarget(target: string): string;
+  ofPath(path: string): string;
+}
 
 export interface SearchIndexOptions {
   files: IndexFiles;
@@ -68,6 +72,11 @@ export interface SearchIndexOptions {
   /** 글이 든 파일이 아니면 null. 이름만 알아 둔다 */
   extractorFor(path: string): Extractor | null;
   createResolver: CreateLinkResolver;
+  /**
+   * 링크에 적힌 글과 파일의 이름 열쇠. 글이 어떤 파일을 가리킬 수 있으면 둘의 열쇠가 같아야 한다(열쇠가 같다고 꼭 이어지는 것은 아니다).
+   * 주면 이름이 바뀔 때 같은 열쇠의 링크만 다시 잇고, 없으면 모두 다시 잇는다
+   */
+  linkKeys?: LinkKeys;
   /** 뽑는 법이 바뀌면 올린다. 다르면 모두 다시 뽑는다 */
   version: string;
   /** 파일 하나를 뽑지 못했다. 그 파일은 찾을 때 직접 읽는다 */

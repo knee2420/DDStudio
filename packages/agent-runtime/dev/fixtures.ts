@@ -219,7 +219,7 @@ export const SAMPLE_CONTEXT_RESOLVERS: readonly ContextResolver[] = [
     label: '문서 (Markdown/Code)',
     description: '활성 탭 및 참조 파일 원문',
     resolve: (item) => ({
-      content: `파일: ${item.uri ?? item.title}\n핵심 내용: agent-runtime은 contract ← core / profiles / context / interactions / orchestration ← providers/* 경계를 유지한다.`,
+      content: `파일: ${item.uri ?? item.title}\n핵심 내용: agent-runtime은 contract ← core / profiles / context / interactions ← providers/* 경계를 유지한다.`,
     }),
   },
   {
@@ -227,7 +227,7 @@ export const SAMPLE_CONTEXT_RESOLVERS: readonly ContextResolver[] = [
     label: 'AST 심볼 정의',
     description: 'IDE급 타입/함수 시그니처와 호출 그래프',
     resolve: (item) => ({
-      content: `Symbol: ${item.title}\nSignature: createOrchestrator(options: OrchestratorOptions): Orchestrator\nCallers: agentHostWorker.ts, playground.page.tsx`,
+      content: `Symbol: ${item.title}\nSignature: createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime\nCallers: agentHostWorker.ts, playground.page.tsx`,
     }),
   },
   {
@@ -251,7 +251,7 @@ export const SAMPLE_CONTEXT_RESOLVERS: readonly ContextResolver[] = [
     label: '버전 Diff',
     description: '현재 작업 트리의 변경 hunk 요약',
     resolve: (item) => ({
-      content: `Diff (${item.title}):\n+ export function createContextManager()\n+ export function createOrchestrator()\n- Legacy single-session runner only`,
+      content: `Diff (${item.title}):\n+ export function createContextManager()\n- Legacy single-session runner only`,
     }),
   },
   {
@@ -275,7 +275,7 @@ export const SAMPLE_CONTEXT_RESOLVERS: readonly ContextResolver[] = [
 export const SAMPLE_CONTEXT_ITEMS: readonly ContextItem[] = [
   { id: 'ctx-rule', kind: 'document', role: 'rule', title: '아키텍처 경계 규칙', uri: '.dependency-cruiser.cjs', priority: 98, pinned: true, stable: true },
   { id: 'ctx-active', kind: 'document', role: 'edit', title: 'runtime.ts (편집 중)', uri: 'packages/agent-runtime/src/core/runtime.ts', priority: 92, stable: false },
-  { id: 'ctx-ast', kind: 'ast_symbol', role: 'reference', title: 'createOrchestrator', uri: 'src/orchestration/orchestrator.ts#L84', priority: 86, stable: true },
+  { id: 'ctx-ast', kind: 'ast_symbol', role: 'reference', title: 'createAgentRuntime', uri: 'src/core/runtime.ts#L72', priority: 86, stable: true },
   { id: 'ctx-outline', kind: 'outline_node', role: 'reference', title: 'runtime 제어요소.outline', uri: 'docs/runtime 제어요소.outline', priority: 82, stable: true },
   { id: 'ctx-mark', kind: 'mark', role: 'verify', title: 'L42 병렬 취소 조건 확인', priority: 88, stable: false },
   { id: 'ctx-evidence', kind: 'evidence', role: 'verify', title: 'EV-104 경계 검증 근거', priority: 74, stable: true },

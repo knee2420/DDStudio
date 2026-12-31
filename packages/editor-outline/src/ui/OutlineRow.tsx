@@ -1,5 +1,5 @@
 import { Check, ChevronRight, LayoutGrid, MoreHorizontal } from 'lucide-react';
-import { memo, type DragEvent, type MouseEvent } from 'react';
+import { memo, type DragEvent, type MouseEvent, type ReactNode } from 'react';
 import { isFullyExpanded, type DropPosition, type FlattenedNode, type NodeId } from '../core';
 import { useEditorState, useOutline } from './context';
 import { FileBlock } from './FileBlock';
@@ -23,12 +23,14 @@ interface OutlineRowProps {
   isDragging: boolean;
   dropPosition: DropPosition | null;
   handlers: RowHandlers;
+  /** 읽기만 하는 줄의 글과 노트. 있으면 고치는 칸과 단추가 모두 멈춘다 */
+  shown?: { text: ReactNode; note?: ReactNode; isNoteOpen?: boolean };
 }
 
 export const INDENT_PX = 24;
 
 export const OutlineRow = memo(
-  function OutlineRow({ item, isSelected, isMenuOpen = false, isDragging, dropPosition, handlers }: OutlineRowProps) {
+  function OutlineRow({ item, isSelected, isMenuOpen = false, isDragging, dropPosition, handlers, shown }: OutlineRowProps) {
     const { t } = useOutline();
     const isNoteEditing = useEditorState((s) => s.noteEditingNodeId === item.id);
     const { id, node, depth } = item;
@@ -50,22 +52,23 @@ export const OutlineRow = memo(
       >
         {dropPosition && <DropLine position={dropPosition} depth={depth} />}
         {depth > 0 && <div className="dd-outline-guides" style={{ width: depth * INDENT_PX }} aria-hidden />}
-        <RowControls item={item} handlers={handlers} />
+        <RowControls item={item} handlers={handlers} isStill={shown !== undefined} />
         <div className="dd-outline-body" data-row-text>
           {nodeType === 'divider' ? (
             <hr />
           ) : (
             <>
               <div className="dd-outline-line">
-                <OutlineInput item={item} getRows={handlers.getRows} />
+                {shown ? <div className="dd-outline-text">{shown.text}</div> : <OutlineInput item={item} getRows={handlers.getRows} />}
                 {node.viewMode === 'board' && (
                   <span className="dd-outline-chip" title={t('boardHint')}>
                     <LayoutGrid size={12} aria-hidden /> {t('viewBoard')}
                   </span>
                 )}
               </div>
-              {node.file && <FileBlock nodeId={id} file={node.file} />}
-              {(node.note || isNoteEditing) && <OutlineNote item={item} getRows={handlers.getRows} />}
+              {node.file && <FileBlock nodeId={id} file={node.file} readOnly={shown !== undefined} />}
+              {shown?.note && <div className="dd-outline-note" data-editing={shown.isNoteOpen || undefined}>{shown.note}</div>}
+              {!shown && (node.note || isNoteEditing) && <OutlineNote item={item} getRows={handlers.getRows} />}
             </>
           )}
         </div>
@@ -81,7 +84,8 @@ export const OutlineRow = memo(
     before.isMenuOpen === after.isMenuOpen &&
     before.isDragging === after.isDragging &&
     before.dropPosition === after.dropPosition &&
-    before.handlers === after.handlers
+    before.handlers === after.handlers &&
+    before.shown === after.shown
 );
 
 /** 끌고 있는 불릿을 놓으면 들어갈 자리 */
@@ -91,7 +95,7 @@ function DropLine({ position, depth }: { position: DropPosition; depth: number }
 }
 
 /** 줄 왼쪽: 메뉴, 접기, 불릿 점, 할 일이면 체크 상자 */
-function RowControls({ item, handlers }: { item: FlattenedNode; handlers: RowHandlers }) {
+function RowControls({ item, handlers, isStill }: { item: FlattenedNode; handlers: RowHandlers; isStill: boolean }) {
   const { store, t } = useOutline();
   const { id, node, hasChildren, isFolded } = item;
   const isChoice = node.nodeType === 'choice';
@@ -103,7 +107,7 @@ function RowControls({ item, handlers }: { item: FlattenedNode; handlers: RowHan
   };
 
   return (
-    <div className="dd-outline-controls" data-row-control>
+    <div className="dd-outline-controls" data-row-control inert={isStill}>
       <button
         type="button"
         tabIndex={-1}

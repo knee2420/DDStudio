@@ -7,10 +7,8 @@ import {
   createInteractionBridge,
   createInteractionRegistry,
   createModelRouter,
-  createOrchestrator,
   createQuotaTracker,
   createSkillUpManager,
-  createWorkerPoolExecutor,
   defineInteraction,
   parseRateLimitHeaders,
   type AgentEvent,
@@ -26,6 +24,7 @@ import {
   SAMPLE_CONTEXT_ITEMS,
   SAMPLE_HISTORY,
 } from '../dev/fixtures';
+import { runMission } from '../dev/mission';
 import { adviseSkillUp } from '../dev/prompts';
 
 const collect = async (events: AsyncIterable<AgentEvent>) => {
@@ -231,33 +230,49 @@ describe('5) 멀티 오케스트레이션 · 병렬 실행 · Task 제어', () =
     ]);
 
     const runtime = createAgentRuntime({ providers: [provider], tools: allTools });
-    const orchestrator = createOrchestrator({
-      runtime,
-      profiles,
-      contextManager,
-      router,
-      allTools,
-      executor: createWorkerPoolExecutor(2),
-    });
+    const outcome = await runMission(
+      { runtime, profiles, contextManager, router, allTools },
+      {
+        missionId: 'm-dag',
+        mode: 'dag',
+        orchestratorProfileId: 'orchestrator',
+        goal: '종합 점검',
+        subtasks: [
+          { id: 'a', name: '조사 A', profileId: 'researcher', prompt: 'A 조사' },
+          { id: 'b', name: '감사 B', profileId: 'architect', prompt: 'B 감사' },
+          { id: 'c', name: '검증 C', profileId: 'verifier', prompt: 'C 검증', dependsOn: ['a', 'b'] },
+        ],
+        maxConcurrency: 2,
+        limits: { rounds: 10, costUsd: 1.0 },
+      },
+    ).done;
+    expect(outcome.state).toMatchObject({ status: 'done', spent: { rounds: 4, tokens: 1_200 } });
+    expect(outcome.tasks).toHaveLength(4);
+    expect(outcome.tasks.at(-1)?.result?.output).toContain('orchestrator');
+  });
 
-    const handle = orchestrator.runMission({
-      missionId: 'm-dag',
-      mode: 'dag',
-      orchestratorProfileId: 'orchestrator',
-      goal: '종합 점검',
-      subtasks: [
-        { id: 'a', name: '조사 A', profileId: 'researcher', prompt: 'A 조사' },
-        { id: 'b', name: '감사 B', profileId: 'architect', prompt: 'B 감사' },
-        { id: 'c', name: '검증 C', profileId: 'verifier', prompt: 'C 검증', dependsOn: ['a', 'b'] },
-      ],
-      maxConcurrency: 2,
-      limits: { rounds: 10, costUsd: 1.0 },
+  it('모델이 실패하면 그 뒤를 하지 않고 다 됐다고 하지 않는다', async () => {
+    const router = createModelRouter({ initialSelection: { mode: 'byok', providerId: 'scripted', modelId: 'gemini-4-neon' } });
+    for (const m of router.listModels()) router.registerModel({ ...m, providerId: 'scripted' });
+    const provider = createDynamicScriptedProvider(({ sessionId }) => {
+      if (sessionId.endsWith(':a')) throw new Error('429 rate limit');
+      return [{ text: ['됨'] }];
     });
-
-    const outcome = await handle.done;
-    expect(outcome.state).toBe('done');
-    expect(outcome.results).toHaveLength(3);
-    expect(outcome.synthesis?.output).toContain('orchestrator');
+    const { state } = await runMission(
+      { runtime: createAgentRuntime({ providers: [provider] }), profiles: createSampleProfileRegistry(), contextManager: createSampleContextManager(), router },
+      {
+        missionId: 'm-fail',
+        mode: 'parallel',
+        orchestratorProfileId: 'orchestrator',
+        goal: '점검',
+        subtasks: [
+          { id: 'a', name: 'A', profileId: 'researcher', prompt: 'A' },
+          { id: 'b', name: 'B', profileId: 'architect', prompt: 'B' },
+        ],
+      },
+    ).done;
+    expect(state.status).toBe('partial');
+    expect(state.steps.map(({ status, failure }) => [status, failure?.code])).toEqual([['failed', 'rate_limited'], ['done', undefined], ['blocked', 'blocked']]);
   });
 
   it('Graceful Stop과 Steer가 런타임에서 정상 동작한다', async () => {

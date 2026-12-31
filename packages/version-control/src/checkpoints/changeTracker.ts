@@ -1,6 +1,6 @@
 import type { FileContent, FileDiffEntry, FileMeta, WorkspaceHost } from '../contract/types';
-import { diffWorkspace } from '../review/workspaceDiff';
 import type { Checkpoints } from './checkpoints';
+import { compareFiles } from './fileChanges';
 import type { WorkspaceIndex } from './workspaceIndex';
 
 export interface ChangeState {
@@ -48,25 +48,14 @@ export function createChangeTracker(host: WorkspaceHost, checkpoints: Checkpoint
   const compare = async (): Promise<FileDiffEntry[]> => {
     // 아직 읽지 않았으면 모두 지워진 것처럼 보인다
     if (!baseline || !index.hasRead) return [];
-    const now = Object.fromEntries(current);
-    const gone = Object.values(baseline).filter((meta) => meta.kind === 'text' && !current.has(meta.path));
-    const born = [...current.values()].filter((meta) => meta.kind === 'text' && !baseline![meta.path]);
-    const needed = new Map<string, FileContent>();
-    // 많이 바뀐 때는 비교기도 비슷한 파일을 찾지 않는다
-    if (gone.length > 0 && born.length > 0 && gone.length * born.length <= 10_000) {
-      const missing = gone.filter((meta) => !texts.has(meta.hash));
-      // 저장소에 내용이 없으면 이름 변경 대신 삭제와 추가로 보인다
-      const saved = await checkpoints.files(state.baselineId!, missing.map((meta) => meta.path)).catch(() => []);
-      for (const file of saved) texts.set(baseline[file.path]!.hash, file.content);
-      for (const meta of born) {
-        const content = texts.has(meta.hash) ? null : await host.read(meta.path).catch(() => null);
-        if (content !== null) texts.set(meta.hash, content);
-      }
-      for (const { hash } of [...gone, ...born]) if (texts.has(hash)) needed.set(hash, texts.get(hash)!);
-    }
-    texts = needed;
-    // 내용이 없는 파일은 빈 바이트로 알려 비슷한지 보지 않게 한다
-    return diffWorkspace(baseline, now, (meta) => texts.get(meta.hash) ?? new Uint8Array());
+    const compared = await compareFiles(baseline, Object.fromEntries(current), async (metas, from) => {
+      const paths = metas.map(({ path }) => path);
+      if (from === 'before') return checkpoints.files(state.baselineId!, paths);
+      const files = await Promise.all(paths.map(async (path) => ({ path, content: await host.read(path).catch(() => null) })));
+      return files.flatMap(({ path, content }) => (content === null ? [] : [{ path, content }]));
+    }, texts);
+    texts = compared.texts;
+    return compared.changes;
   };
 
   const update = async () => {

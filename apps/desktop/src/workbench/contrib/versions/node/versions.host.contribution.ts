@@ -1,30 +1,42 @@
 import { join } from 'node:path';
 import type { Uri } from 'contracts';
-import type { ChangeTracker, Checkpoint, FileContent, VersionControl, WorkspaceFile, WorkspaceHost } from 'version-control';
+import type { ChangeTracker, CheckpointSummary, FileContent, FileDiffEntry, VersionControl, WorkspaceFile, WorkspaceHost } from 'version-control';
 import { createDiskStorage } from 'version-control/node';
 import { Sequencer } from '../../../../base/common/async';
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle';
 import { createDocumentCompare } from '../../../../editor/common/documentCompare';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment';
-import { IFileHostService } from '../../../../platform/files/node/fileService';
+import { filesUnder, IFileHostService } from '../../../../platform/files/node/fileService';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
 import { AppError, isAppError } from '../../../../platform/ipc/common/appError';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { IWorkspaceHostService, type HostWorkspace } from '../../../../platform/workspaces/common/workspaces';
-import { CommitVersion, CompareVersions, defaultLabel, GetVersionStatus, ListVersions, RestoreVersion, VersionsChanged, type ChangeStatus, type VersionInfo } from '../common/versions';
+import { IDocumentVersionsHostService } from '../../documentVersions/common/documentVersions';
+import { CommitVersion, CompareVersions, defaultLabel, GetVersionStatus, ListVersions, RestoreVersion, VersionsChanged, type ChangeStatus, type VersionChange, type VersionInfo } from '../common/versions';
 
 /** 이보다 큰 파일은 버전에 담지 않는다. 영상 하나가 버전마다 쌓이지 않게 한다 */
 const MAX_FILE = 20 * 1024 * 1024;
 
-const toInfo = ({ id, label, authorType, agentRunId, createdAt, files }: Checkpoint): VersionInfo => ({
+/** 목록에서 커밋마다 보일 만큼만. 나머지는 견주기에서 본다 */
+const MAX_LISTED = 200;
+
+
+const toChange = ({ kind, path, oldPath, contentChanged }: FileDiffEntry): VersionChange => ({ kind, uri: path, oldUri: oldPath ?? null, contentChanged });
+const toInfo = ({ id, label, createdAt, fileCount, parentId, changes }: CheckpointSummary): VersionInfo => ({
   id,
   label,
-  author: authorType === 'agent' ? 'agent' : 'person',
-  taskId: agentRunId ?? null,
   createdAt,
-  files: Object.keys(files).length,
+  files: fileCount,
+  parentId: changes ? (parentId ?? null) : null,
+  changeCount: changes?.length ?? 0,
+  changes: (changes ?? []).slice(0, MAX_LISTED).map(toChange),
 });
+/** 사람이 남긴 것만 커밋이다. 이 화면이 생기기 전에 저절로 남은 것(에이전트의 것과 「되돌리기 전」)은 보관만 한다 */
+const isCommit = ({ authorType, changes, label }: CheckpointSummary) => authorType === 'human' && !(changes === undefined && label === '되돌리기 전');
+async function commitsOf(engine: VersionControl): Promise<CheckpointSummary[]> {
+  return (await engine.checkpoints.summaries()).filter(isCommit);
+}
 
 /** 글로 읽히면 글, 아니면 바이트 그대로 */
 function toContent(bytes: Uint8Array): FileContent {
@@ -39,14 +51,14 @@ const sameContent = (a: FileContent | null, b: FileContent | null) =>
   a === b || (a instanceof Uint8Array && b instanceof Uint8Array && a.length === b.length && a.every((byte, index) => byte === b[index]));
 
 /** 작업 폴더를 버전 관리 패키지가 아는 모양으로 */
-function createHost({ files }: HostWorkspace): WorkspaceHost {
+function createHost({ files }: HostWorkspace, documents: IDocumentVersionsHostService): WorkspaceHost {
   const read = async (path: string): Promise<{ content: FileContent; version: string } | null> => {
     if (!(await files.exists(path))) return null;
     const { data, version } = await files.readBytes(path);
     return { content: toContent(data), version };
   };
-  const stamps = async () =>
-    new Map((await files.listDir('', { recursive: true })).flatMap(({ kind, path, size = 0, mtimeMs }) => (kind === 'file' && size <= MAX_FILE ? [[path, `${size}:${mtimeMs}`] as const] : [])));
+  const stamps = async (within: readonly string[] = ['']) =>
+    new Map((await Promise.all(within.map((path) => filesUnder(files, path)))).flat().flatMap(({ path, size, mtimeMs }) => (size <= MAX_FILE ? [[path, `${size}:${mtimeMs}`] as const] : [])));
   return {
     stamps,
     list: async () => [...(await stamps()).keys()],
@@ -60,7 +72,10 @@ function createHost({ files }: HostWorkspace): WorkspaceHost {
     },
     // 버전에 없는 파일도 영영 지우지는 않는다
     remove: async (path) => void (await files.moveToTrash(path)),
-    move: async (from, to) => void (await files.rename(from, to)),
+    async move(from, to) {
+      await files.rename(from, to);
+      await documents.move(from, to).catch(onUnexpectedError);
+    },
   };
 }
 
@@ -70,7 +85,7 @@ interface Session {
   tracker: ChangeTracker;
 }
 
-/** 작업 폴더마다 버전을 남기고 되돌린다 */
+/** 작업 폴더 전체를 커밋하고, 마지막 커밋에서 바뀐 것을 알리고, 되돌린다 */
 class VersionsHost extends Disposable {
   private session: Session | null = null;
   private readonly watching = this.register(new DisposableStore());
@@ -82,6 +97,7 @@ class VersionsHost extends Disposable {
     private readonly workspaces: IWorkspaceHostService,
     files: IFileHostService,
     private readonly environment: IEnvironmentService,
+    private readonly documents: IDocumentVersionsHostService,
   ) {
     super();
     this.register(workspaces.onDidChange((workspace) => this.open(workspace)));
@@ -90,30 +106,24 @@ class VersionsHost extends Disposable {
 
     this.register(channel.handle(GetVersionStatus, () => this.status()));
     this.register(channel.handle(CommitVersion, (input) => this.inTurn(async (session) => {
-      const last = (await session.engine.checkpoints.list()).at(-1);
+      const last = (await commitsOf(session.engine)).at(-1);
       // 파일이 바뀌었다는 소식은 조금 늦게 오므로, 이름을 짓기 전에 다시 견준다
       if (last && input.label === null) await session.tracker.refresh();
-      const label = input.label ?? (last ? defaultLabel(this.status().changes) : '첫 버전');
-      const { checkpoint, created } = await session.engine.save(session.host, { label, authorType: input.author === 'agent' ? 'agent' : 'human', ...(input.taskId !== null && { agentRunId: input.taskId }) });
+      const label = input.label ?? (last ? defaultLabel(this.status().changes) : '첫 커밋');
+      const { checkpoint, created } = await session.engine.save(session.host, { label, parentId: last?.id ?? null });
       if (!created) return { version: toInfo(checkpoint), created };
       await session.tracker.setBaseline(checkpoint.id);
       this.announce(true);
       return { version: toInfo(checkpoint), created };
     })));
-    this.register(channel.handle(ListVersions, async ({ uri }) => {
-      const all = await this.require().engine.checkpoints.list();
-      const changed = uri === null ? all : all.filter((checkpoint, index) => checkpoint.files[uri]?.hash !== all[index - 1]?.files[uri]?.hash);
-      return { versions: changed.map(toInfo) };
-    }));
-    this.register(channel.handle(CompareVersions, ({ from, to, uri }) => this.compare(from, to, uri)));
+    this.register(channel.handle(ListVersions, async () => ({ versions: (await commitsOf(this.require().engine)).map(toInfo) })));
+    this.register(channel.handle(CompareVersions, ({ from, to, uris }) => this.compare(from, to, uris)));
     this.register(channel.handle(RestoreVersion, ({ id, uris }) => this.inTurn(async (session) => {
       await this.checkpoint(session, id);
-      const { safety, result } = await session.engine.restore(session.host, id, { ...(uris && { paths: uris }), safetyLabel: '되돌리기 전' });
-      await session.tracker.setBaseline((await session.engine.checkpoints.list()).at(-1)!.id);
-      this.announce(true);
+      const result = await session.engine.restore(session.host, id, uris ? { paths: uris } : {});
       if (!result.ok) throw new AppError('conflict', result.notRolledBack.length > 0 ? `${result.error} · 원래대로 돌리지 못한 파일: ${result.notRolledBack.join(', ')}` : result.error);
       await session.tracker.refresh(result.changedPaths);
-      return { safety: toInfo(safety), changed: result.changedPaths };
+      return { changed: result.changedPaths };
     })));
   }
 
@@ -121,7 +131,7 @@ class VersionsHost extends Disposable {
     this.watching.clear();
     this.session = null;
     if (!workspace) return;
-    const host = createHost(workspace);
+    const host = createHost(workspace, this.documents);
     const engine = createDocumentCompare(createDiskStorage(join(this.environment.versionsPath, workspace.id)));
     const tracker = engine.trackChanges(host);
     this.session = { host, engine, tracker };
@@ -130,10 +140,10 @@ class VersionsHost extends Disposable {
     this.watching.add(toDisposable(() => closing.abort()));
     // 큰 폴더면 오래 걸리므로 기다리지 않는다. 다 읽으면 알린다
     void (async () => {
-      const last = (await engine.checkpoints.list()).at(-1);
+      const last = (await commitsOf(engine)).at(-1);
       await tracker.setBaseline(last?.id ?? null);
       await tracker.refresh();
-      // 처음 여는 폴더는 내용을 미리 담아, 처음 저장하거나 맡길 때 기다리지 않게 한다
+      // 처음 여는 폴더는 내용을 미리 담아, 처음 커밋할 때 기다리지 않게 한다
       if (!last) await engine.storeAhead(host, closing.signal);
     })().catch((error: unknown) => void (closing.signal.aborted || onUnexpectedError(error)));
   }
@@ -146,10 +156,10 @@ class VersionsHost extends Disposable {
     const session = this.require();
     return this.sequence.run('versions', () => work(session));
   }
-  private async checkpoint({ engine }: Pick<Session, 'engine'>, id: string): Promise<Checkpoint> {
-    const found = (await engine.checkpoints.list()).find((checkpoint) => checkpoint.id === id);
-    if (!found) throw new AppError('not_found', `없는 버전입니다: ${id}`);
-    return found;
+  private checkpoint({ engine }: Pick<Session, 'engine'>, id: string) {
+    return engine.checkpoints.get(id).catch((error: unknown) => {
+      throw new AppError('not_found', `없는 커밋입니다: ${id}`, { cause: error });
+    });
   }
 
   private status(): ChangeStatus {
@@ -157,20 +167,20 @@ class VersionsHost extends Disposable {
     return {
       baseline: state?.baselineId ?? null,
       ready: state?.isReady ?? false,
-      changes: (state?.changes ?? []).map(({ kind, path, oldPath, contentChanged }) => ({ kind, uri: path, oldUri: oldPath ?? null, contentChanged })),
+      changes: (state?.changes ?? []).map(toChange),
     };
   }
   private announce(list: boolean): void {
     this.channel.notify(VersionsChanged, { status: this.status(), list });
   }
 
-  private async compare(from: string, to: string | null, uri: Uri | null): Promise<{ before: WorkspaceFile[]; after: WorkspaceFile[] }> {
+  private async compare(from: string, to: string | null, uris: readonly Uri[] | null): Promise<{ before: WorkspaceFile[]; after: WorkspaceFile[] }> {
     const { engine, host } = this.require();
     const { checkpoints } = engine;
     const old = (await this.checkpoint({ engine }, from)).files;
-    const now = to !== null ? (await this.checkpoint({ engine }, to)).files : uri === null ? Object.fromEntries(await engine.scan(host)) : null;
+    const now = to !== null ? (await this.checkpoint({ engine }, to)).files : uris === null ? Object.fromEntries(await engine.scan(host)) : null;
     // 내용은 달라진 파일만 읽는다
-    const paths = uri !== null ? [uri] : [...new Set([...Object.keys(old), ...Object.keys(now!)])].filter((path) => old[path]?.hash !== now![path]?.hash);
+    const paths = uris !== null ? [...uris] : [...new Set([...Object.keys(old), ...Object.keys(now!)])].filter((path) => old[path]?.hash !== now![path]?.hash);
     const readNow = async (path: string): Promise<WorkspaceFile[]> => {
       const content = await host.read(path).catch((error: unknown) => {
         if (isAppError(error, 'not_found')) return null;
@@ -186,4 +196,4 @@ class VersionsHost extends Disposable {
     return { before: before.filter(differs), after: after.filter(differs) };
   }
 }
-hostContributions.register('versions', VersionsHost, [IWindowChannel, IWorkspaceHostService, IFileHostService, IEnvironmentService]);
+hostContributions.register('versions', VersionsHost, [IWindowChannel, IWorkspaceHostService, IFileHostService, IEnvironmentService, IDocumentVersionsHostService]);

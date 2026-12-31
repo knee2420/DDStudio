@@ -10,11 +10,11 @@ import {
 import type { HistoryTurn } from '../../contract/context';
 import type { OnExchange } from '../../contract/trace';
 import type { AgentProvider, BoundTool, ProviderEvent, TokenUsage } from '../../contract/types';
-import { isAuthRequired, open, type AcpConnectionOptions } from './connection';
+import { isAuthRequired, open, timerOf, type AcpConnectionOptions } from './connection';
 import { readQuota, type AcpQuotaPool } from './quota';
 
 export { inspectAcpAccount, signInAcpAccount, signOutAcpAccount, type AcpAccount, type AcpAccountOptions, type AcpAccountReport, type AcpSignInMethod } from './account';
-export type { AcpConnectionOptions, AcpTarget } from './connection';
+export type { AcpConnectionOptions, AcpStep, AcpTarget } from './connection';
 export type { AcpQuotaMeter, AcpQuotaPool } from './quota';
 
 export interface AcpPermissionRequest {
@@ -162,7 +162,7 @@ export function createAcpProvider(options: AcpProviderOptions): AgentProvider {
           const { agent, greeting, close } = await open(app, options, { signal, onExchange });
           try {
             if (served && served.servers.some((server) => 'type' in server && server.type === 'http') && !greeting.agentCapabilities?.mcpCapabilities?.http) throw new Error('이 에이전트는 앱의 도구를 쓰는 방식(HTTP MCP)을 지원하지 않습니다');
-            const { sessionId, configOptions } = await agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: served?.servers ?? [] });
+            const { sessionId, configOptions } = await timerOf(options)('session', () => agent.request(methods.agent.session.new, { cwd: options.cwd ?? '/', mcpServers: served?.servers ?? [] }));
             const modelOption = ((configOptions ?? []) as ConfigOption[]).find(isModelOption);
             if (model && modelOption && modelOption.currentValue !== model) await agent.request(methods.agent.session.setConfigOption, { sessionId, configId: modelOption.id, value: model });
 

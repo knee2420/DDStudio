@@ -17,7 +17,7 @@ function kindOf(target: string): keyof typeof ICONS {
 }
 
 /** 불릿에 딸린 파일 하나. 그릴 수 없으면 이름만 보인다. */
-export function FileBlock({ nodeId, file }: { nodeId: NodeId; file: OutlineNodeFile }) {
+export function FileBlock({ nodeId, file, readOnly = false }: { nodeId: NodeId; file: OutlineNodeFile; readOnly?: boolean }) {
   const { store, host, t } = useOutline();
   const { files } = host;
   const { target } = file;
@@ -52,9 +52,11 @@ export function FileBlock({ nodeId, file }: { nodeId: NodeId; file: OutlineNodeF
         {display !== 'title' && kind === 'image' && <img src={url!} alt={name} loading="lazy" draggable={false} data-size={display} />}
         {display !== 'title' && kind === 'pdf' && <PdfCover target={target} width={COVER_WIDTH[display]} name={name} fallback={label} />}
       </button>
-      <button type="button" className="dd-outline-icon" data-reveal title={t('detach')} aria-label={t('detach')} onClick={() => store.getState().detachFile(nodeId)}>
-        <X size={12} />
-      </button>
+      {!readOnly && (
+        <button type="button" className="dd-outline-icon" data-reveal title={t('detach')} aria-label={t('detach')} onClick={() => store.getState().detachFile(nodeId)}>
+          <X size={12} />
+        </button>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { featurePages, type Feature, type KeyOptions, type Tester } from 'dev-book/checks';
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import {
   createEmptyOutline,
   createOutlineEditorStore,
@@ -24,12 +24,15 @@ export interface OutlineDemo {
   host: OutlineHost;
   /** 앱에 부탁한 일. 진짜 앱이라면 창을 열거나 파일을 만든다 */
   asked: string[];
+  show?: (document: OutlineDocument) => ReactNode;
 }
 
 interface OutlineFeature extends Feature<OutlineDemo> {
   document: () => OutlineDocument;
   /** ask: 앱에 부탁한 일을 적는다 */
   host?: (ask: (what: string) => void) => OutlineHost;
+  /** 편집 화면 대신 보일 것 */
+  show?: (document: OutlineDocument) => ReactNode;
 }
 
 export function OutlineWithFile({ demo: { model, store, host } }: { demo: Pick<OutlineDemo, 'model' | 'store' | 'host'> }) {
@@ -55,9 +58,9 @@ export const featurePage = featurePages<OutlineDemo, OutlineFeature>({
       asked.push(what);
       log(`앱에 부탁: ${what}`);
     };
-    return { model, store: createOutlineEditorStore(model), host: feature.host?.(ask) ?? {}, asked };
+    return { model, store: createOutlineEditorStore(model), host: feature.host?.(ask) ?? {}, asked, ...(feature.show && { show: feature.show }) };
   },
-  render: (demo) => <OutlineWithFile demo={demo} />,
+  render: (demo) => demo.show?.(demo.model.getDocument()) ?? <OutlineWithFile demo={demo} />,
 });
 
 type T = Tester<OutlineDemo>;

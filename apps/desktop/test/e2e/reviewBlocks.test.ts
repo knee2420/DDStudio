@@ -79,14 +79,17 @@ it('버전 비교도 콜아웃 안을 같은 자리에서 나눈다', async () =
   await hunk('첫 할 일').getByRole('button', { name: '승인' }).click();
   await hunk('끝 문단').getByRole('button', { name: '승인' }).click();
   await app.page.locator('.bn-editor').getByText('끝 문단은 새 글').click();
-  await app.page.keyboard.press('Control+s');
-  await app.page.getByText(/버전을 저장했습니다/).first().waitFor();
+  await app.page.getByRole('button', { name: /^변경 사항( \(\d+\))?$/ }).first().click();
+  await app.page.getByRole('button', { name: '커밋', exact: true }).click();
+  await app.page.getByText(/커밋했습니다/).first().waitFor();
   writeFileSync(join(app.vault, '보고.md'), disk().replace('안쪽 둘째 글은 옛 글', '안쪽 둘째 글은 고친 글').replace('둘째 할 일은 그대로', '둘째 할 일은 바뀜'));
-  await app.page.getByRole('button', { name: /^버전( \(\d+\))?$/ }).first().click();
-  await app.page.locator('.app-versions section').first().getByRole('button', { name: /보고/ }).click();
+  await app.page.locator('.app-changes').getByRole('treeitem', { name: /보고/ }).click();
   const compare = app.page.locator('.app-compare');
-  await compare.getByRole('region', { name: '콜아웃 · 알림' }).getByText('안쪽 둘째 글은').first().waitFor();
-  await until(async () => expect(await compare.locator('.dd-vc-change').count()).toBe(2));
+  const now = compare.locator('.dd-diff-pane').last();
+  // 콜아웃은 통째로 칠하지 않고, 안의 바뀐 글만 원래 상자 안에서 칠한다
+  await now.locator('.dd-callout [data-change]').getByText('안쪽 둘째 글은').waitFor();
+  await until(async () => expect(await now.locator('[data-change]').count()).toBe(2));
+  await until(async () => expect(await now.locator('ins.dd-diff-word').allInnerTexts()).toEqual(['고친', '바뀜']));
   await app.page.screenshot({ path: 'out/e2e/compare-blocks.png' });
 });
 

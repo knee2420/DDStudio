@@ -1,4 +1,4 @@
-import type { ActivityItem, ActivityStatus, AgentId, Answer, Ask, CallId, CommandInfo, Target, TaskId } from 'contracts';
+import type { ActivityItem, ActivityStatus, AgentId, Answer, Ask, CallId, CommandInfo, Target, TaskId, Uri } from 'contracts';
 import { z } from 'zod';
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
 import type { Feature } from '../../entitlement/common/features';
@@ -30,10 +30,12 @@ export interface ToolCall {
   rest<T>(doing: string, work: () => Promise<T>): Promise<T>;
   /** 끝났을 때의 상태. 일부만 됐으면 `partial`. 정하지 않으면 `done` */
   finishAs(status: Extract<ActivityStatus, 'partial' | 'skipped' | 'blocked'>, reason?: string): void;
+  /** 이 일 안에서 새로 만든 파일은 그 뒤 읽기·고치기 범위로 바로 이어 쓴다 */
+  markCreated(uri: Uri): void;
   /** 사람에게 묻고 기다린다 */
   ask(ask: Omit<Ask, 'askId' | 'taskId'>, subject?: string): Promise<Answer>;
   /** 허락받지 않은 것이면 묻는다. 안 된다고 하면 `denied` */
-  requireGrant(subject: string, question: { text: string; why: string; /** 「늘 허락」을 둘지. 볼 때마다 내용이 다르면 두지 않는다. 기본은 둔다 */ canAlways?: boolean }): Promise<void>;
+  requireGrant(subject: string, question: { text: string; why: string; /** 「항상 허용」을 둘지. 볼 때마다 내용이 다르면 두지 않는다. 기본은 둔다 */ canAlways?: boolean; /** 앞의 허락을 잇지 않고 매번 묻는다 */ everyTime?: boolean }): Promise<void>;
 }
 
 type Say<Args extends unknown[]> = string | ((...args: Args) => string);

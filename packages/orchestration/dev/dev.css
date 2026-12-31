@@ -1,0 +1,65 @@
+.oc-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+}
+.oc-section h3 {
+  margin: var(--dd-space-2) 0 0;
+  font-size: var(--dd-ui-size-lg);
+}
+.oc-section p,
+.oc-pane p {
+  margin: 0;
+  color: var(--dd-text-secondary);
+}
+.oc-table td {
+  vertical-align: top;
+}
+.oc-table tr[data-head] td {
+  background: var(--dd-panel);
+  font-weight: 600;
+}
+.oc-table th,
+.oc-table td:first-child {
+  min-width: 5em;
+}
+.oc-table details summary,
+.oc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+}
+.oc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+}
+.oc-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--dd-space-3);
+}
+.oc-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+.oc-step[data-status='running'],
+.oc-step[data-status='merging'] {
+  border-color: var(--dd-accent);
+}
+.oc-step[data-status='conflict'] {
+  border-color: var(--dd-warning);
+}
+.oc-muted {
+  color: var(--dd-text-secondary);
+}
+.oc-log {
+  max-height: 260px;
+  margin: 0;
+  overflow: auto;
+}

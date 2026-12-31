@@ -1,4 +1,4 @@
-import type { Activity, AgentId, Ask, CommandInfo, TaskId } from 'contracts';
+import type { Activity, AgentId, Ask, CommandInfo, TaskId, Uri } from 'contracts';
 import type { Measurement } from 'telemetry';
 import { z } from 'zod';
 import { onUnexpectedError } from '../../../base/common/event';
@@ -12,7 +12,8 @@ import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { agentOf, GRANT, IActivityHostService, IApprovalHostService, ITaskHostService, type TaskState } from '../common/agentTasks';
 import { getAgentTool, getAgentTools, toCommandInfo, type AgentTool, type ToolCall, type ToolProgress } from '../common/agentTool';
 import { ToolScope } from '../common/toolScope';
-import { tallyTool } from './toolTally';
+import { IRunClock } from '../common/runClock';
+import { addToTool, tallyTool } from './toolTally';
 
 export const ICommandGate = createServiceIdentifier<ICommandGate>('commandGate');
 export interface ICommandGate {
@@ -21,7 +22,8 @@ export interface ICommandGate {
   execute(request: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>>;
 }
 
-function refusal(tool: AgentTool, { run: { request } }: TaskState): string | null {
+function refusal(tool: AgentTool, { run: { request } }: TaskState, isHelper = false): string | null {
+  if (tool.access === 'edit' && isHelper) return '보조는 문서와 파일을 고칠 수 없습니다. 찾은 것을 맡긴 쪽에 돌려주세요';
   if (tool.access === 'edit' && request.permission === 'read_only') return '읽기만 허락받았습니다';
   if (tool.access === 'web' && request.scope.web === 'off') return '이 일에서는 웹을 볼 수 없습니다. 사람이 입력창 위의 「웹」에서 껐습니다';
   return null;
@@ -33,6 +35,8 @@ const sizeOf = (value: unknown): number => JSON.stringify(value)?.length ?? 0;
 
 /** 에이전트가 부른 command를 검사하고, 실행하고, 기록하는 한 곳 */
 class CommandGate implements ICommandGate {
+  private readonly created = new Map<TaskId, Set<Uri>>();
+
   constructor(
     private readonly services: IInstantiationService,
     private readonly tasks: ITaskHostService,
@@ -41,19 +45,23 @@ class CommandGate implements ICommandGate {
     private readonly telemetry: ITelemetryService,
     private readonly entitlements: IEntitlementHostService,
     private readonly runs: IAgentRunHostService,
-  ) {}
+    private readonly clock: IRunClock,
+  ) {
+    this.tasks.onDidEnd(({ taskId }) => void this.created.delete(taskId));
+  }
 
   list(taskId: TaskId): CommandInfo[] {
     const state = this.tasks.requireRunning(taskId);
     return getAgentTools().filter((tool) => refusal(tool, state) === null && (!tool.feature || this.entitlements.has(tool.feature))).map(toCommandInfo);
   }
 
-  /** 부른 도구마다 걸린 시간, 실패, 주고받은 크기를 남긴다. 사람의 답을 기다린 시간도 들어 있다 */
+  /** 부른 도구마다 걸린 시간, 실패, 주고받은 크기를 남긴다. 사람의 답을 기다린 몫은 `asking_ms`로 따로 적는다 */
   execute(request: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>> {
     const name = getAgentTool(request.command) ? request.command : 'unknown';
     return this.telemetry.flows.within(agentFlow(request.taskId)).measure(`agent.tool.${name}`, async (measurement) => {
       if (!this.telemetry.enabled) return this.run(request, signal);
       const tally = new Map<string, number>();
+      const from = Date.now();
       measurement.set({ input_chars: sizeOf(request.input) });
       try {
         const output = await tallyTool(tally, () => this.run(request, signal, measurement));
@@ -63,9 +71,22 @@ class CommandGate implements ICommandGate {
         measurement.set({ error_code: AppError.from(error).code });
         throw error;
       } finally {
+        this.clock.add(request.taskId, { kind: 'tool', from, to: Date.now() });
         measurement.set(Object.fromEntries([...tally].map(([name, amount]) => [name, Number(amount.toFixed(2))])));
       }
     });
+  }
+
+  private async measureAnswer<T>(taskId: TaskId, answered: Promise<T>): Promise<T> {
+    if (!this.telemetry.enabled) return answered;
+    const from = Date.now();
+    try {
+      return await answered;
+    } finally {
+      const to = Date.now();
+      this.clock.add(taskId, { kind: 'asking', from, to });
+      addToTool({ asking_ms: to - from, asked: 1 });
+    }
   }
 
   private async run({ taskId, agentId, command, input }: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal, measurement?: Measurement): Promise<Record<string, unknown>> {
@@ -102,6 +123,8 @@ class CommandGate implements ICommandGate {
       return this.activities.publish(row);
     };
     let finish: Parameters<ToolCall['finishAs']> | null = null;
+    const created = this.created.get(taskId) ?? new Set<Uri>();
+    this.created.set(taskId, created);
     const call: ToolCall = {
       taskId,
       agentId,
@@ -110,21 +133,22 @@ class CommandGate implements ICommandGate {
       get state() {
         return state;
       },
-      scope: new ToolScope(state.run.request, state.excluded, agent.parentId !== null),
+      scope: new ToolScope(state.run.request, state.excluded, agent.parentId !== null, created),
       report: (progress: ToolProgress) => void publish(progress).catch(onUnexpectedError),
       rest: (doing, work) => this.runs.rest(taskId, agentId, { doing }, work),
       finishAs: (...given) => void (finish = given),
+      markCreated: (uri) => void created.add(uri),
       ask: async (given, subject) => {
         const ask: Ask = { ...given, askId: createId('ask'), taskId };
         const answered = this.approvals.waitFor(ask, subject ?? null, stop);
         await publish({ status: 'asking', ask });
         // 사람을 기다리는 동안에는 다른 에이전트가 일한다
-        const answer = await this.runs.rest(taskId, agentId, { question: ask.text }, () => answered);
+        const answer = await this.runs.rest(taskId, agentId, { question: ask.text }, () => this.measureAnswer(taskId, answered));
         await publish({ status: 'running', ask: null });
         return answer;
       },
-      requireGrant: async (subject, { text, why, canAlways = true }) => {
-        if (state.run.request.allowed.includes(subject) || (await this.approvals.isGranted(taskId, subject))) return;
+      requireGrant: async (subject, { text, why, canAlways = true, everyTime = false }) => {
+        if (!everyTime && (state.run.request.allowed.includes(subject) || (await this.approvals.isGranted(taskId, subject)))) return;
         const { choiceIds, skipped } = await call.ask(
           {
             kind: 'permission',
@@ -133,8 +157,8 @@ class CommandGate implements ICommandGate {
             allowText: false,
             choices: [
               { id: GRANT.once, label: '이번만', detail: '', recommended: true },
-              { id: GRANT.task, label: '이 일이 끝날 때까지', detail: '', recommended: false },
-              ...(canAlways ? [{ id: GRANT.always, label: '늘 허락', detail: '다음부터 묻지 않습니다', recommended: false }] : []),
+              ...(everyTime ? [] : [{ id: GRANT.task, label: '이 일이 끝날 때까지', detail: '', recommended: false }]),
+              ...(canAlways && !everyTime ? [{ id: GRANT.always, label: '항상 허용', detail: '다음부터 묻지 않습니다', recommended: false }] : []),
               { id: GRANT.deny, label: '안 됨', detail: '', recommended: false },
             ],
           },
@@ -146,7 +170,7 @@ class CommandGate implements ICommandGate {
 
     await publish({});
     try {
-      const refused = refusal(tool, state);
+      const refused = refusal(tool, state, agent.parentId !== null);
       if (refused) throw new AppError('denied', refused);
       if (tool.feature) this.entitlements.require(tool.feature);
       const output = z.object(tool.output).parse(await this.services.invoke((accessor) => tool.run(accessor, parsed.data, call)));
@@ -161,4 +185,4 @@ class CommandGate implements ICommandGate {
     }
   }
 }
-registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IEntitlementHostService, IAgentRunHostService]);
+registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IEntitlementHostService, IAgentRunHostService, IRunClock]);

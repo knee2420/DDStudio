@@ -53,6 +53,13 @@ export interface Checkpoint {
   createdAt: number;
   files: Record<string, FileMeta>;
   annotations: Annotation[];
+  /** 앞 체크포인트에서 달라진 파일. 앞이 없으면 null */
+  changes?: FileDiffEntry[] | null;
+}
+
+/** 목록에 보일 만큼만. 파일이 수천 개여도 가볍다 */
+export interface CheckpointSummary extends Omit<Checkpoint, 'files'> {
+  fileCount: number;
 }
 
 /** 체크포인트를 남겨 두는 곳. 앱이 정한다 (메모리, 디스크) */
@@ -69,6 +76,39 @@ export interface CheckpointStorage {
   /** 지난번에 읽은 작업 폴더의 지문. 없거나 읽을 수 없으면 null. 둘 다 없는 저장소면 켤 때마다 모두 읽는다 */
   readIndex?(): Promise<IndexedFile[] | null>;
   writeIndex?(files: readonly IndexedFile[]): Promise<void>;
+  /** 목록만 가볍게, 오래된 순서. 없으면 list로 대신한다 */
+  summaries?(): Promise<CheckpointSummary[]>;
+  /** 하나만 읽는다. 없으면 list로 대신한다 */
+  get?(id: string): Promise<Checkpoint | null>;
+}
+
+/* ── 문서 하나의 버전 ── */
+
+/** 문서 하나의 어느 때 모습 */
+export interface DocumentVersion {
+  /** 그 문서 안에서 하나뿐이다 */
+  id: string;
+  label: string;
+  createdAt: number;
+  /** 그때의 경로 */
+  path: string;
+  kind: FileMeta['kind'];
+  hash: string;
+  size: number;
+}
+export interface DocumentHistory {
+  id: string;
+  /** 지금의 경로. 그 자리를 다른 문서에 내주었으면 null */
+  path: string | null;
+  /** 오래된 순서 */
+  versions: DocumentVersion[];
+}
+export interface DocumentStorage {
+  list(): Promise<DocumentHistory[]>;
+  save(history: DocumentHistory): Promise<void>;
+  hasContent(hash: string): Promise<boolean>;
+  readContent(hash: string): Promise<Uint8Array | null>;
+  writeContent(hash: string, bytes: Uint8Array): Promise<void>;
 }
 
 /** 파일의 지문과, 그것을 읽었을 때의 표시 */
@@ -164,8 +204,8 @@ export type MergeChoice = 'local' | 'external' | 'both' | 'base' | { text: strin
 /** 작업 폴더. 앱이 filesystem 등으로 이어 준다 */
 export interface WorkspaceHost {
   list(): Promise<string[]>;
-  /** 목록과 함께 주는 파일마다의 표시(크기와 고친 시각). 읽지 않고 알 수 있어야 한다. 표시가 그대로면 다시 읽지 않는다. 없으면 볼 때마다 모두 읽는다 */
-  stamps?(): Promise<ReadonlyMap<string, string>>;
+  /** 목록과 함께 주는 파일마다의 표시(크기와 고친 시각). 읽지 않고 알 수 있어야 한다. 표시가 그대로면 다시 읽지 않는다. 없으면 볼 때마다 모두 읽는다. within을 주면 그 파일이나 폴더 아래의 것만 있으면 된다. 더 주어도 된다 */
+  stamps?(within?: readonly string[]): Promise<ReadonlyMap<string, string>>;
   /** 없으면 null */
   read(path: string): Promise<FileContent | null>;
   /** 지금 내용이 expected와 다르면 쓰지 말고 던져야 한다. null은 아직 없어야 한다는 뜻 */
@@ -173,6 +213,8 @@ export interface WorkspaceHost {
   remove(path: string): Promise<void>;
   /** 받는 자리는 비어 있다 */
   move(from: string, to: string): Promise<void>;
+  /** 폴더째 옮긴다. 목록에 없는 파일과 빈 폴더도 함께 간다. 받는 자리가 있거나 옮길 폴더가 없으면 아무것도 하지 않고 false. 없으면 파일마다 옮기고 옛 폴더는 빈 채로 남는다 */
+  moveFolder?(from: string, to: string): Promise<boolean>;
 }
 
 /** expected는 고치기 전에 있어야 할 내용. 다르면 그사이 누가 고친 것이다 */
@@ -184,8 +226,8 @@ export type FileOperation =
 export interface OperationConflict {
   operation: FileOperation;
   path: string;
-  /** changed: 그사이 내용이 바뀜, missing: 그사이 없어짐, occupied: 쓸 자리에 다른 파일이 생김 */
-  reason: 'changed' | 'missing' | 'occupied';
+  /** changed: 그사이 내용이 바뀜, missing: 그사이 없어짐, occupied: 쓸 자리에 다른 파일이 생김, moved: 그사이 다른 곳으로 옮겨짐 */
+  reason: 'changed' | 'missing' | 'occupied' | 'moved';
   current: FileContent | null;
   /** 글이면 줄마다 골라 풀 수 있다 */
   merge?: MergeResult;
@@ -197,5 +239,31 @@ export interface PreparedOperations {
   /** 그사이 바뀐 내용과 저절로 합쳐진 파일 */
   mergedPaths: string[];
 }
+
+export interface FolderMove {
+  from: string;
+  to: string;
+}
+
+/** 원본에서 갈라져 따로 고친 폴더 */
+export interface WorkspaceBranch {
+  /** 갈라질 때 원본에 있던 모든 파일의 지문 (scan이 준 것) */
+  base: ReadonlyMap<string, FileMeta>;
+  /** 갈라질 때 담아 간 파일. base의 일부여도 된다 */
+  before: readonly WorkspaceFile[];
+  /** 그 파일들의 지금 모습 */
+  after: readonly WorkspaceFile[];
+  /** 지금 있는 폴더. 주면, 비었어도 남아 있는 폴더는 폴더째 옮긴 것으로 보지 않는다 */
+  folders?: readonly string[];
+}
+
+export interface PreparedMerge extends PreparedOperations {
+  /** 폴더째 옮길 수 있는 것. apply에 함께 준다 */
+  folders: FolderMove[];
+  /** 다른 쪽이 폴더를 옮겨서 따라간 파일 */
+  followed: FolderMove[];
+}
+
+export type RecoverResult = { ok: true; changedPaths: string[] } | { ok: false; error: string; /** 그사이 고쳐져 손대지 않은 파일 */ conflicts: string[] };
 
 export type ApplyResult = { ok: true; changedPaths: string[] } | { ok: false; error: string; /** 원래대로 돌려놓지 못한 파일 */ notRolledBack: string[] };

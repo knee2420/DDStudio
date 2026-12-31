@@ -1,15 +1,33 @@
 import type { ErrorCode } from 'contracts';
-import type { CrawlErrorCode, Grant, GrantStore, PageBrowser, Requester, WebCrawler } from 'web-crawler/crawl';
+import type { CrawlErrorCode, Grant, GrantStore, PageBrowser, PageViewer, Requester, WebCrawler } from 'web-crawler/crawl';
 import { createServiceIdentifier } from '../../instantiation/common/instantiation';
 
 /** 사용자가 앱 안에서 로그인해 두는 저장소. 앱의 것과 섞이지 않고, 웹 보기와 크롤러가 함께 쓴다 */
 export const WEB_PARTITION = 'persist:web';
+
+/** 이 사이트에서는 묻지 않고 눌러도 된다는 허락의 이름 앞머리 */
+export const PRESS_GRANT = 'web.press:';
+export const SIGNED_IN_GRANT = 'web.signedIn:';
+export const READ_TAB_GRANT = 'web.readTab:';
+export const INSIDE_GRANT = 'web.inside:';
+export const TYPE_GRANT = 'web.type:';
+
+/** 설정에서 사이트마다 미리 허락할 수 있는 것. 내 로그인으로 여는 것과 보고 있는 탭을 읽는 것은 늘 그 자리에서 묻는다 */
+export const WEB_CAPS = ['inside', 'press', 'type'] as const;
+export type WebCapKind = (typeof WEB_CAPS)[number];
+export interface WebSiteCap {
+  kind: WebCapKind;
+  site: string;
+  grantedAt: number;
+}
 
 export const IWebEngine = createServiceIdentifier<IWebEngine>('webEngine');
 /** 앱에 든 브라우저로 웹에 닿는 길. 나머지는 Electron을 모르고 이것만 쓴다 */
 export interface IWebEngine {
   readonly request: Requester;
   readonly browser: PageBrowser;
+  /** 에이전트가 페이지를 연 채로 살펴보고 누르는 숨은 창. 사람이 허락한 사이트만 사용자의 로그인으로 연다 */
+  readonly viewer: PageViewer;
   /** 로그인 창을 띄운다. 사용자가 닫으면 끝난다. 비밀번호는 그 사이트로만 간다 */
   signIn(url: string): Promise<void>;
   /** 웹에 로그인해 둔 것을 모두 지운다 */
@@ -20,6 +38,12 @@ export interface IWebEngine {
 export interface WebGrants extends GrantStore {
   /** 앞으로도 읽어도 된다고 한 것 */
   always(): Promise<Grant[]>;
+  /** 읽기만 거둔다 */
+  removeRead(site: string): Promise<void>;
+  hasCap(kind: WebCapKind, site: string): Promise<boolean>;
+  allowCap(kind: WebCapKind, site: string): Promise<void>;
+  listCaps(): Promise<WebSiteCap[]>;
+  removeCap(kind: WebCapKind, site: string): Promise<void>;
 }
 export const IWebCrawlerHostService = createServiceIdentifier<IWebCrawlerHostService>('webCrawlerHostService');
 export interface IWebCrawlerHostService {

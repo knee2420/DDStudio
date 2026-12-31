@@ -3,6 +3,9 @@ import type { OnExchange } from '../../contract/trace';
 
 export type AcpTarget = Stream | AgentApp | { stream: Stream | AgentApp; close(): void };
 
+/** launch 프로그램을 켜고 잇기 · greet 인사 · session 대화 열기 */
+export type AcpStep = 'launch' | 'greet' | 'session';
+
 export interface AcpConnectionOptions {
   /** 외부 ACP 에이전트 Stream(ndJsonStream/WS/HTTP) 또는 인프로세스 AgentApp 생성기. close를 함께 주면 다 쓴 뒤에 부른다 */
   connect: () => AcpTarget | Promise<AcpTarget>;
@@ -12,6 +15,8 @@ export interface AcpConnectionOptions {
   clientName?: string;
   /** 클라이언트 버전 */
   clientVersion?: string;
+  /** 첫 부탁을 보내기까지의 단계마다 걸린 시간(ms) */
+  onStep?: (step: AcpStep, ms: number) => void;
 }
 
 export type ClientApp = ReturnType<typeof createAcpClientApp>;
@@ -33,9 +38,20 @@ function watch(stream: Stream, onExchange: OnExchange): Stream {
   return { writable: out.writable, readable: stream.readable.pipeThrough(tap('received')) };
 }
 
+/** 실패한 단계도 걸린 만큼 알린다 */
+export const timerOf = ({ onStep }: Pick<AcpConnectionOptions, 'onStep'>) => async <T>(step: AcpStep, work: () => Promise<T>): Promise<T> => {
+  const from = performance.now();
+  try {
+    return await work();
+  } finally {
+    onStep?.(step, performance.now() - from);
+  }
+};
+
 /** 잇고 인사까지 한다. 다 쓰면 close */
 export async function open(app: ClientApp, options: AcpConnectionOptions, { signal, onExchange, capabilities = {} }: { signal?: AbortSignal; onExchange?: OnExchange; capabilities?: ClientCapabilities } = {}) {
-  const connected = await options.connect();
+  const timed = timerOf(options);
+  const connected = await timed('launch', async () => options.connect());
   const { stream: target, close: closeTarget } = 'stream' in connected ? connected : { stream: connected, close: undefined };
   const connection = 'writable' in target ? app.connect(onExchange ? watch(target, onExchange) : target) : app.connect(target);
   let closed = false;
@@ -49,11 +65,11 @@ export async function open(app: ClientApp, options: AcpConnectionOptions, { sign
   signal?.addEventListener('abort', close, { once: true });
   if (signal?.aborted) close();
   try {
-    const greeting = await connection.agent.request(methods.agent.initialize, {
+    const greeting = await timed('greet', () => connection.agent.request(methods.agent.initialize, {
       protocolVersion: PROTOCOL_VERSION,
       clientInfo: { name: options.clientName ?? 'agent-runtime', version: options.clientVersion ?? '0.1.0' },
       clientCapabilities: capabilities,
-    });
+    }));
     return { agent: connection.agent, greeting, close };
   } catch (error) {
     close();

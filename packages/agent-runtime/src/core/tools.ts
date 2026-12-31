@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { RuntimeObserver } from '../contract/telemetry';
-import type { Approve, BoundTool, ToolDefinition, ToolResult } from '../contract/types';
+import type { Approve, BoundTool, ToolDefinition, ToolImage, ToolResult } from '../contract/types';
 
 const DEFAULT_MAX_OUTPUT_CHARS = 32_000;
 
@@ -8,6 +8,15 @@ const DEFAULT_MAX_OUTPUT_CHARS = 32_000;
 export function defineTool<Input extends z.ZodObject>(tool: ToolDefinition<Input>): ToolDefinition {
   return tool as unknown as ToolDefinition;
 }
+
+class Illustrated {
+  constructor(
+    readonly output: unknown,
+    readonly images: readonly ToolImage[],
+  ) {}
+}
+/** 도구가 글과 함께 그림을 돌려줄 때. `run`에서 이것을 돌려준다 */
+export const withImages = (output: unknown, images: readonly ToolImage[]): unknown => (images.length > 0 ? new Illustrated(output, images) : output);
 
 function truncateOutput(output: unknown, maxChars: number): unknown {
   if (typeof output === 'string' && output.length > maxChars) {
@@ -67,9 +76,11 @@ export function bindTools(tools: readonly ToolDefinition[], options: BindToolsOp
           return result;
         }
         const toolAbort = tool.timeoutMs ? AbortSignal.any([signal, AbortSignal.timeout(tool.timeoutMs)]) : signal;
-        const output = truncateOutput((await tool.run(parsed.data, { signal: toolAbort })) ?? null, maxOutputChars);
+        const returned = await tool.run(parsed.data, { signal: toolAbort });
+        const { output: raw, images } = returned instanceof Illustrated ? returned : { output: returned, images: undefined };
+        const output = truncateOutput(raw ?? null, maxOutputChars);
         observer?.onToolCall?.({ sessionId, callId, name: tool.name, ok: true, durationMs: Date.now() - startedAt });
-        return { ok: true, output };
+        return { ok: true, output, ...(images && { images }) };
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         observer?.onToolCall?.({ sessionId, callId, name: tool.name, ok: false, durationMs: Date.now() - startedAt });

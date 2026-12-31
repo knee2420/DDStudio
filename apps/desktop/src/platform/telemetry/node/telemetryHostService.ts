@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { createAggregator, createBudgetWatcher, createFlightRecorder, createRouterSink, createTelemetry, redact, type Attributes, type Processor, type TelemetryRecord } from 'telemetry';
-import { asyncContext, createCaptureStore, createFileSink, createIncidentCapture, sampleProcess, type Capture, type Reading } from 'telemetry/node';
+import { asyncContext, createCaptureStore, createOutsideWatcher, createFileSink, createIncidentCapture, sampleProcess, type Capture, type Reading } from 'telemetry/node';
+import type { IResourceProbe } from '../common/resources';
 import { APP_SIGNALS } from '../common/signals';
 import { partOf, TELEMETRY_PARTS, toTelemetryService, type Diagnostics, type ITelemetryService, type TelemetryPartName } from '../common/telemetry';
 import { diagnose } from './diagnose';
@@ -12,6 +13,8 @@ export interface TelemetryHostOptions {
   attributes: Attributes;
   /** 앱의 프로세스마다 CPU와 메모리. Electron의 `app.getAppMetrics()` */
   readProcesses?: () => Diagnostics['processes'];
+  /** 에이전트가 보는 숨은 창의 수 */
+  countPages?: () => number;
 }
 
 export interface TelemetryHost {
@@ -22,6 +25,7 @@ export interface TelemetryHost {
   capture(reason: string): Promise<Capture>;
   captureCpu(durationMs?: number): Promise<Capture>;
   diagnostics(): Diagnostics;
+  readonly resources: IResourceProbe;
   /** 남은 것을 쓰고 닫는다 */
   dispose(): Promise<void>;
 }
@@ -59,7 +63,7 @@ function privateTotal(processes: Diagnostics['processes']): number | null {
   return Math.round(processes.reduce((sum, { privateMB }) => sum + privateMB!, 0));
 }
 
-export function createTelemetryHost({ folder, attributes, readProcesses }: TelemetryHostOptions): TelemetryHost {
+export function createTelemetryHost({ folder, attributes, readProcesses, countPages }: TelemetryHostOptions): TelemetryHost {
   const stamp: Processor = (record) => ({ ...record, attributes: { ...record.attributes, ...attributes } });
   const recorder = createFlightRecorder();
   const files = createRouterSink<TelemetryPartName>({
@@ -98,6 +102,7 @@ export function createTelemetryHost({ folder, attributes, readProcesses }: Telem
     });
     return total === null ? readings : [...readings, { name: 'process.private_total', value: total, unit: 'MB', attributes: { processes: processes.length } }];
   };
+  const readOutside = createOutsideWatcher({ known: () => new Set(readProcesses?.().map(({ pid }) => pid)) });
   const stopSampling = sampleProcess(telemetry, { attributes: { process_type: 'Browser', pid: process.pid }, more: others });
   const service = toTelemetryService(telemetry, createAggregator(telemetry));
 
@@ -106,6 +111,18 @@ export function createTelemetryHost({ folder, attributes, readProcesses }: Telem
     // 우리 화면이 만든 것이라 모양만 빠르게 본다
     receive: (records) => void telemetry.receive(records, { trusted: true }),
     capture: (reason) => captures.saveBundle(recorder.snapshot(reason)),
+    resources: {
+      async read() {
+        // 바깥을 읽는 데 1초쯤 걸린다. 우리 것은 부른 때의 모습이어야 하므로 먼저 본다
+        const processes = readProcesses?.() ?? [];
+        const own = { privateMB: privateTotal(processes), processes: processes.length, hiddenPages: countPages?.() ?? 0 };
+        const outside = await readOutside().catch((error: unknown) => {
+          telemetry.log.warn('바깥 프로그램을 읽지 못했습니다', { reason: String(error) });
+          return [];
+        });
+        return { ...own, outside };
+      },
+    },
     captureCpu: (durationMs) => captures.captureCpu(durationMs),
     diagnostics: () => {
       const processes = readProcesses?.() ?? [];

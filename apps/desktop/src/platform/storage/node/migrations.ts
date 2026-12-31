@@ -70,4 +70,8 @@ export const MIGRATIONS: StoreMigrations = {
   v010_job_outcomes: recordTables({ job_outcomes: [] }),
   /** 작업마다 화면 위에 짚은 표시와 on/off/done 상태 */
   v011_screen_marks: recordTables({ screen_marks: [] }),
+  /** 승인하면 작업 폴더에 넣을 그림 */
+  v012_staged_images: recordTables({ staged_images: ['uri'] }),
+  /** 승인하면 작업 폴더에 반영할 파일 변경 */
+  v013_pending_changes: recordTables({ pending_changes: ['uri'] }),
 };

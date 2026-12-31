@@ -8,7 +8,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 let app: RunningApp;
 const TEXT = '# 제목\n\n가 문단\n\n나 문단\n\n![[점.png|80]]\n\n다 문단\n\n- 하나\n- 둘\n\n라 문단\n';
 beforeAll(async () => {
-  app = await launchApp({ '글.md': TEXT, '딴글.md': '딴 문단\n', '점.png': PIXEL }, { args: ['--agent-provider=scripted'] });
+  app = await launchApp({ '글.md': TEXT, '딴글.md': '딴 문단\n', '목록.outline': JSON.stringify({ version: '1.0.0', id: 'o1', title: '목록', rootNodes: [{ id: 'o1', text: '안건 하나', children: [] }, { id: 'o2', text: '안건 둘', children: [] }, { id: 'o3', text: '안건 셋', children: [] }] }), '점.png': PIXEL }, { args: ['--agent-provider=scripted'] });
   await app.page.getByRole('treeitem', { name: /^글/ }).click();
   await text('라 문단').waitFor();
   await app.page.getByRole('button', { name: 'AI 채팅' }).click();
@@ -124,6 +124,36 @@ it('다른 문서로 가면 그 문서에서 고른 것을 보인다', async () 
   await picked().waitFor();
   await app.page.getByRole('treeitem', { name: /딴글/ }).click();
   await text('딴 문단').waitFor();
+  await until(async () => expect(await chips().count()).toBe(0));
+});
+
+it('아웃라인에서 여러 불릿을 고르면 대화에 잡히고, 채팅을 눌러도 풀리지 않는다', async () => {
+  await app.page.getByRole('treeitem', { name: '목록.outline' }).click();
+  const firstText = app.page.locator('.dd-outline-row:visible').getByText('안건 하나', { exact: true }).first();
+  const secondText = app.page.locator('.dd-outline-row:visible').getByText('안건 둘', { exact: true }).first();
+  await Promise.all([firstText.waitFor(), secondText.waitFor()]);
+  const tree = app.page.locator('.dd-outline-tree:visible').first();
+  const [treeBox, b1, b2] = [
+    (await tree.boundingBox())!,
+    (await firstText.boundingBox())!,
+    (await secondText.boundingBox())!,
+  ];
+  await app.page.mouse.move(treeBox.x + 12, b1.y + 4);
+  await app.page.mouse.down();
+  await app.page.mouse.move(b2.x + 80, b2.y + b2.height - 2, { steps: 8 });
+  await app.page.mouse.up();
+
+  await picked().getByText('블록 2개 · 목록.outline').waitFor();
+  await picked().getByRole('button', { name: '안건 하나 안건 둘', exact: true }).waitFor();
+  await input().click();
+  await input().fill('이 두 불릿 정리해 줘');
+  expect(await picked().count()).toBe(1);
+  expect(await app.page.locator('.dd-outline-row[data-selected]').count()).toBe(2);
+
+  await picked().getByRole('button', { name: /붙여 두기$/ }).click();
+  await until(async () => expect(await app.page.locator('.dd-outline-row[data-selected]').count()).toBe(0));
+  await chips().getByText('블록 2개 · 목록.outline').waitFor();
+  await chips().getByRole('button', { name: /빼기$/ }).click();
   await until(async () => expect(await chips().count()).toBe(0));
 });
 

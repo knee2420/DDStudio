@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { createScriptedApi, type ScriptedApiRequest } from '../dev/scriptedApi';
 import { ScriptedLlm } from '../dev/scriptedLlm';
-import { createAgentRuntime, defineTool, type AgentEvent } from '../src/index';
+import { createAgentRuntime, defineTool, withImages, type AgentEvent } from '../src/index';
 import { createAcpProvider, inspectAcpAgent } from '../src/providers/acp/index';
 import { launchAcpProcess, readUsageByCommand, serveTools, splitCommand } from '../src/node';
 import { createDirectApiProvider } from '../src/providers/direct-api/index';
@@ -81,6 +81,65 @@ it('direct-api: 앞 대화, 지시문, 도구의 모양, 더한 말이 모델에
 it('direct-api: 모델을 부르는 횟수를 넘으면 실패로 끝난다', async () => {
   const provider = createDirectApiProvider({ baseUrl: 'https://local.test/v1', defaultModel: 'm', maxModelCalls: 1, fetchImpl: createScriptedApi(script) });
   expect((await runWithSteer(provider)).events.at(-1)).toMatchObject({ type: 'error', code: 'provider_failed' });
+});
+
+const PICTURE = { mimeType: 'image/png', data: 'aGk=' };
+const camera = defineTool({ name: 'page.capture', description: '찍기', input: z.looseObject({}), effect: 'read', run: () => withImages({ width: 10 }, [PICTURE]) });
+const captures = (count: number) => [...Array.from({ length: count }, () => ({ call: { name: 'page_capture', input: {} } })), { text: ['끝'] }];
+
+it('direct-api: 도구가 준 그림을 답 뒤에 이어 보이고, 오래된 것은 치운다', async () => {
+  const seen: ScriptedApiRequest[] = [];
+  const runtime = createAgentRuntime({ providers: [createDirectApiProvider({ baseUrl: 'https://local.test/v1', defaultModel: 'm', fetchImpl: createScriptedApi(captures(9), seen) })] });
+  for await (const event of runtime.run({ providerId: 'direct-api', sessionId: 's', prompt: '질문', tools: [camera] }).events) if (event.type === 'tool_result') expect(event.result).toMatchObject({ output: { width: 10 } });
+  expect(seen[1]!.messages.slice(-2)).toEqual([
+    { role: 'tool', tool_call_id: expect.any(String), content: '{"width":10}' },
+    { role: 'user', content: [{ type: 'text', text: 'page_capture가 돌려준 그림' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,aGk=' } }] },
+  ]);
+  expect(seen.at(-1)!.messages.filter(({ content }) => Array.isArray(content))).toHaveLength(8);
+});
+
+it('direct-api: 그림을 못 보는 모델이면 그림을 빼고 이어 간다', async () => {
+  const seen: ScriptedApiRequest[] = [];
+  const answer = createScriptedApi(captures(2), seen);
+  const refused: string[] = [];
+  const fetchImpl: typeof fetch = async (url, init) => {
+    const body = String(init?.body);
+    if (!body.includes('image_url')) return answer(url, init);
+    refused.push(body);
+    return new Response('이 모델은 그림을 받지 않습니다', { status: 400 });
+  };
+  const runtime = createAgentRuntime({ providers: [createDirectApiProvider({ baseUrl: 'https://local.test/v1', defaultModel: 'm', fetchImpl })] });
+  const types: string[] = [];
+  for await (const event of runtime.run({ providerId: 'direct-api', sessionId: 's', prompt: '질문', tools: [camera] }).events) types.push(event.type);
+  expect(types.at(-1)).toBe('done');
+  expect(refused).toHaveLength(1);
+  expect(seen.at(-1)!.messages.filter(({ role, content }) => role === 'user' && String(content).includes('그림을 받지 못합니다'))).toHaveLength(2);
+});
+
+it('google-adk: 도구가 준 그림이 진짜 통신에 그림으로 실린다', { timeout: 40_000 }, async () => {
+  const seen: { contents: { parts: Record<string, unknown>[] }[] }[] = [];
+  const server = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    seen.push(JSON.parse(body));
+    const parts = seen.length === 1 ? [{ functionCall: { name: 'page.capture', args: {} } }] : [{ text: '끝' }];
+    response.writeHead(200, { 'content-type': 'text/event-stream' }).end(`data: ${JSON.stringify({ candidates: [{ content: { role: 'model', parts }, finishReason: 'STOP' }] })}\r\n\r\n`);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  process.env['GOOGLE_GEMINI_BASE_URL'] = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    const runtime = createAgentRuntime({ providers: [createGoogleAdkProvider({ model: 'gemini-test', apiKey: 'test' })] });
+    const types: string[] = [];
+    for await (const event of runtime.run({ providerId: 'google-adk', sessionId: 's', prompt: '질문', tools: [camera] }).events) types.push(event.type);
+    expect(types.at(-1)).toBe('done');
+    const [answered, shown] = seen[1]!.contents.slice(-2);
+    expect(JSON.stringify(answered)).not.toContain(PICTURE.data);
+    expect(shown!.parts).toEqual([{ text: 'page.capture가 돌려준 그림' }, { inlineData: PICTURE }]);
+  } finally {
+    delete process.env['GOOGLE_GEMINI_BASE_URL'];
+    server.closeAllConnections();
+    server.close();
+  }
 });
 
 it('google-adk: 진짜 통신에서도 앞 대화, 도구의 모양, 더한 말이 모델에 간다', { timeout: 40_000 }, async () => {
@@ -229,6 +288,16 @@ describe('acp: 우리 도구 내놓기', () => {
       expect((await call('tools/call', { name: 'document_read', arguments: { uri: 'a.md' } })).body!.result).toEqual({ isError: false, content: [{ type: 'text', text: '{"uri":"a.md"}' }] });
       expect((await call('tools/call', { name: 'document_read' })).body!.result).toMatchObject({ isError: true });
       expect((await call('nope')).body!.error).toMatchObject({ code: -32601 });
+    } finally {
+      await close();
+    }
+  });
+  it('그림은 그림으로 내놓는다', async () => {
+    const { servers, close } = await serveTools('app', [{ ...bound, call: async () => ({ ok: true, output: { width: 10 }, images: [PICTURE] }) }]);
+    const { url, headers: [key] } = servers[0] as { url: string; headers: { value: string }[] };
+    try {
+      const response = await fetch(url, { method: 'POST', headers: { authorization: key!.value }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'document_read' } }) });
+      expect(await response.json()).toMatchObject({ result: { content: [{ type: 'text', text: '{"width":10}' }, { type: 'image', ...PICTURE }] } });
     } finally {
       await close();
     }

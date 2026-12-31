@@ -3,10 +3,10 @@ import { FileSystemError, type FileSystemProvider } from 'filesystem';
 import { createSearchIndex, rewriteLinks, type IndexFiles, type IndexRecord, type IndexStore, type SearchIndex, type TextResult } from 'search-index';
 import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle';
-import { createLinkResolver } from '../../../../editor/common/linkResolver';
+import { createLinkResolver, linkKeys } from '../../../../editor/common/linkResolver';
 import { ensureMarkdownEngine } from '../../../../editor/common/markdownEngine';
 import { EXTRACTOR_VERSION, extractorFor, toReadable } from '../../../../editor/common/textExtractors';
-import { IFileHostService } from '../../../../platform/files/node/fileService';
+import { filesUnder, IFileHostService } from '../../../../platform/files/node/fileService';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
 import { createServiceIdentifier } from '../../../../platform/instantiation/common/instantiation';
@@ -35,11 +35,7 @@ function filesOf(provider: FileSystemProvider): IndexFiles {
   const stampOf = ({ mtimeMs, size }: { mtimeMs: number; size: number }) => `${mtimeMs}:${size}`;
   return {
     async list(path) {
-      const kind = path === '' ? 'directory' : (await provider.find(path))?.kind;
-      if (kind === undefined) return [];
-      // 본 다음에 지워졌을 수 있다
-      if (kind === 'file') return provider.stat(path).then((file) => [{ path, stamp: stampOf(file) }], () => []);
-      return (await provider.listDir(path, { recursive: true })).filter((entry) => entry.kind === 'file').map((entry) => ({ path: entry.path, stamp: stampOf(entry) }));
+      return (await filesUnder(provider, path)).map((file) => ({ path: file.path, stamp: stampOf(file) }));
     },
     async read(path) {
       try {
@@ -98,7 +94,7 @@ export class SearchIndexHostService extends Disposable implements ISearchIndexHo
     const store = this.storage.open(workspace.id);
     // 닫은 뒤에 끝나는 일은 실패해도 된다
     const report = (error: unknown) => this.index === index && onUnexpectedError(error);
-    const index: SearchIndex = createSearchIndex({ files: filesOf(workspace.files), store: storeOf(store), extractorFor, createResolver: createLinkResolver, version: EXTRACTOR_VERSION, onError: report });
+    const index: SearchIndex = createSearchIndex({ files: filesOf(workspace.files), store: storeOf(store), extractorFor, createResolver: createLinkResolver, linkKeys, version: EXTRACTOR_VERSION, onError: report });
     this.index = index;
     this.open.add(toDisposable(index.onDidChange((status) => this.channel.notify(IndexStatusChanged, { status }))));
     this.open.add(toDisposable(index.onDidChangeLinks(() => this.channel.notify(LinksChanged, {}))));
@@ -178,20 +174,20 @@ class SearchIndexHost extends Disposable {
     );
     this.register(channel.handle(GetIndexStatus, () => ({ status: workspaces.current ? indexes.current.status : { phase: 'ready' as const, done: 0, total: 0 } })));
     this.register(
-      channel.handle(PlanLinkFixes, async ({ from, to, saved }) =>
+      channel.handle(PlanLinkFixes, async ({ moves, saved }) =>
         telemetry.measure('index.planMove', async () => {
           const index = indexes.current;
           if (saved.length > 0) await index.refresh(saved);
-          return { fixes: (await index.planMove([{ from, to }])).map(({ path, replace, count }) => ({ uri: path, replace: [...replace], count })) };
+          return { fixes: (await index.planMove(moves)).map(({ path, replace, count }) => ({ uri: path, replace: [...replace], count })) };
         }),
       ),
     );
     this.register(
-      channel.handle(FixLinks, async ({ from, to, fixes }) =>
+      channel.handle(FixLinks, async ({ moves, fixes }) =>
         telemetry.measure('index.fix', { attributes: { count: fixes.length } }, async () => {
           const done = await indexes.fix(fixes);
           // 파일이 바뀌었다는 알림을 기다리지 않는다. 이어서 또 옮길 수 있다
-          await indexes.current.refresh([from, to, ...fixes.map(({ uri }) => uri)]);
+          await indexes.current.refresh([...moves.flatMap(({ from, to }) => [from, to]), ...fixes.map(({ uri }) => uri)]);
           return done;
         }),
       ),

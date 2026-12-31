@@ -31,11 +31,13 @@ async function record(replies: Reply[], { execute = () => ({}), additions = [], 
     backend: { backendId: 'b', provider: 'x', model: 'm', fields: {}, secret: SECRET, price: null, workFolder: '.' },
     history: [{ role: 'user', text: '앞 질문' }, { role: 'assistant', text: '앞 "답"' }],
     signal: new AbortController().signal,
+    image: async () => '',
     beginHelper: async () => undefined,
     signalOf: () => new AbortController().signal,
     commands: async () => [...COMMANDS, ...extraCommands],
     execute: async (name) => (name === 'agent.spawn' ? { agent: { agentId: 'helper-1', parentId: 'main', status: 'running' } } : execute(name)) as Record<string, unknown>,
     say: () => undefined,
+    connected: () => undefined,
     use: () => undefined,
     trace,
     requestApproval: async () => { throw new Error('묻지 않는다'); },
@@ -72,7 +74,7 @@ describe('에이전트가 맞게 도는지 원문으로 점검한다', () => {
     });
     const [main, helper] = readTurns(entries);
     expect(main!.start.parts.filter(({ source }) => source === 'pack').map(({ name }) => name)).toEqual([
-      'core:rules/workspace-head.md', 'desktop:rules/show.md', 'desktop:rules/work.md', 'desktop:rules/evidence.md', 'desktop:rules/loop.md', 'core:sandbox/rules.md', 'core:rules/workspace-tail.md',
+      'core:rules/workspace-head.md', 'desktop:rules/show.md', 'desktop:rules/work.md', 'desktop:rules/evidence.md', 'desktop:rules/loop.md', 'webPage:rules/webPage.md', 'workspace:rules/workspace.md', 'core:sandbox/rules.md', 'core:rules/workspace-tail.md',
     ]);
     expect([main!.rounds.length, helper!.rounds.length]).toEqual([6, 2]);
     expect(helper!.start.tools.map(({ name }) => name)).not.toContain('document.applyBlocks');

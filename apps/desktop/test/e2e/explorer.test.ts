@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Locator } from 'playwright';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { launchApp, until, type RunningApp } from './app';
+import { callHost, launchApp, until, type RunningApp } from './app';
 
 // 파일 목록의 일. 바탕 기능이라 무료 등급으로 본다
 let app: RunningApp;
@@ -118,6 +118,40 @@ it('폴더를 골라 옮기면 이은 링크도 따라간다', async () => {
   expect(existsSync(join(app.vault, '가.md'))).toBe(false);
 });
 
+it('여러 개를 한 번에 옮기고 링크도 한 번에 고친다. 하나라도 못 옮기면 모두 제자리에 둔다', async () => {
+  const write = (path: string, text: string) => writeFileSync(join(app.vault, path), text);
+  const disk = (path: string) => readFileSync(join(app.vault, path), 'utf8');
+  mkdirSync(join(app.vault, '모음'));
+  mkdirSync(join(app.vault, '옛 모음'));
+  for (const name of ['짐 1', '짐 2']) write(`옛 모음/${name}.md`, `# ${name}\n`);
+  // 이름만 적은 링크는 옮겨도 이어지므로 그대로 둔다
+  write('짐 목록.md', '[하나](옛%20모음/짐%201.md) [[옛 모음/짐 2]] [[짐 2]]\n');
+  const moveBoth = async (folder: string) => {
+    await row('짐 1.md').click();
+    await row('짐 2.md').click({ modifiers: ['Control'] });
+    await row('짐 2.md').click({ button: 'right' });
+    await app.page.getByRole('menuitem', { name: '다른 폴더로 옮기기…' }).click();
+    await app.page.getByRole('dialog').getByRole('button', { name: folder, exact: true }).click();
+  };
+  await row('옛 모음').click();
+  await row('짐 2.md').waitFor();
+  await until(async () => expect(await callHost(app.page, 'workbench.index.links', { uri: '옛 모음/짐 2.md' })).toMatchObject({ links: { from: [{ uri: '짐 목록.md' }] } }));
+  await moveBoth('모음');
+  await app.page.getByText('문서 1개의 링크 2곳을 새 이름으로 고쳤습니다').waitFor();
+  expect(readdirSync(join(app.vault, '모음')).sort()).toEqual(['짐 1.md', '짐 2.md']);
+  expect(decodeURI(disk('짐 목록.md'))).toBe('[하나](모음/짐 1.md) [[모음/짐 2]] [[짐 2]]\n');
+
+  for (const name of ['짐 1', '짐 2']) write(`${name}.md`, '다른 글\n');
+  mkdirSync(join(app.vault, '막힌 곳'));
+  write('막힌 곳/짐 2.md', '먼저 있던 글\n');
+  await row('막힌 곳').waitFor();
+  await row('짐 1.md').waitFor();
+  await moveBoth('막힌 곳');
+  await app.page.getByText('옮기지 못했습니다').first().waitFor();
+  expect([existsSync(join(app.vault, '짐 1.md')), existsSync(join(app.vault, '짐 2.md'))]).toEqual([true, true]);
+  expect([readdirSync(join(app.vault, '막힌 곳')), disk('막힌 곳/짐 2.md')]).toEqual([['짐 2.md'], '먼저 있던 글\n']);
+});
+
 it('컴퓨터의 파일과 폴더를 끌어다 놓으면 복사한다. 접힌 폴더는 잠깐 머물면 펴진다', async () => {
   await viewMenu('모두 접기');
   await until(async () => expect(await row('안.md').count()).toBe(0));
@@ -135,21 +169,27 @@ it('컴퓨터의 그림을 글에 놓으면 고른 첨부 자리에 복사하고
   await row('안.md').click();
   const editor = app.page.locator('.app-block-editor [contenteditable="true"]:visible').first();
   await editor.waitFor();
-  const settings = async (choice: string) => {
+  const settings = async (choice: string, folderName?: string) => {
     await app.page.keyboard.press('Control+,');
     await app.page.getByRole('tab', { name: '문서와 링크' }).or(app.page.getByRole('button', { name: '문서와 링크' })).first().click();
-    await app.page.getByRole('combobox', { name: '붙여 넣은 파일을 둘 곳' }).click();
+    await app.page.getByRole('combobox', { name: '새 첨부 파일을 생성할 위치' }).click();
     expect(await app.page.getByRole('option', { name: '옵시디언 설정을 따름' }).count()).toBe(0);
     await app.page.getByRole('option', { name: choice }).click();
+    if (folderName !== undefined) {
+      await app.page.getByRole('textbox', { name: '하위 폴더 이름' }).fill(folderName);
+    }
     await row('안.md').click();
     await editor.waitFor();
   };
   await dropFiles(editor, [join(outside, '사진.png')]);
   await until(() => expect(existsSync(join(app.vault, '폴더/사진.png'))).toBe(true));
   await until(() => expect(readFileSync(join(app.vault, '폴더/안.md'), 'utf8')).toContain('사진.png'));
-  await settings('attachments 폴더');
+  await settings('지정된 폴더');
   await dropFiles(editor, [join(outside, '사진.png')]);
   await until(() => expect(existsSync(join(app.vault, 'attachments/사진.png'))).toBe(true));
+  await settings('현재 폴더의 하위 폴더', '이미지');
+  await dropFiles(editor, [join(outside, '사진.png')]);
+  await until(() => expect(existsSync(join(app.vault, '폴더/이미지/사진.png'))).toBe(true));
 });
 
 it('화면에서 난 오류가 없다', () => expect(app.errors).toEqual([]));

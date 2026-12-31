@@ -2,8 +2,24 @@ import { createOutlineEditorStore, createOutlineModel, parseOutline, serializeOu
 import { OutlineEditor as OutlineView } from 'editor-outline/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { baseName, withoutExtension } from '../../../base/common/path';
-import type { EditorPaneProps } from '../editorPane';
+import type { EditorHost, EditorPaneProps } from '../editorPane';
 import TextEditor from './textEditor';
+
+/** 아웃라인의 링크와 딸린 파일을 앱에 잇는다. 편집할 때와 견줄 때가 같다 */
+import { BLOCKS_DRAG_TYPE, KEEP_SELECTION } from 'editor-blocknote/light';
+import { createOutlineBlockPicker } from './outlineBlocks';
+
+export const outlineFiles = (host: EditorHost, uri: string) => ({
+  openLink: (target: string) => void host.openLink(target, uri),
+  files: {
+    resolveUrl: (target: string) => host.fileUrl(target, uri),
+    open: (target: string) => void host.openLink(target, uri),
+    // 표지는 화면 배율을 헤아려 또렷하게 받는다
+    thumbnail: (target: string, width: number) => host.cover(target, uri, Math.round(width * devicePixelRatio)),
+    pick: async () => null,
+    importFiles: async (): Promise<string[]> => [],
+  },
+});
 
 /** 아웃라인. 읽을 수 없으면 글자 그대로 보여 고칠 수 있게 한다 */
 export default function OutlineEditor(props: EditorPaneProps) {
@@ -52,31 +68,43 @@ function Outline({ model, editable, host, rootId = null, fileDisplay = 'small', 
       outline.replace(parsed.document);
       receiving = false;
     });
-    onReady({ focus: () => document.querySelector<HTMLElement>('.dd-outline [contenteditable]')?.focus() });
+    onReady({
+      focus: () => document.querySelector<HTMLElement>('.dd-outline [contenteditable]')?.focus(),
+      blocks: createOutlineBlockPicker(outline, store, (listener) => {
+        const sub = model.onDidChange(() => listener());
+        return () => sub.dispose();
+      }),
+    });
     requestAnimationFrame(onLayout);
     return () => {
       stop();
       subscription.dispose();
       onReady(null);
     };
-  }, [model, outline, title, view, onReady, onLayout]);
+  }, [model, outline, store, title, view, onReady, onLayout]);
 
   const outlineHost = useMemo(
-    () => ({
-      openLink: (target: string) => host.openLink(target, model.uri),
-      findLinks: (query: string) => host.findLinks(query),
-      copyNodeLink: (nodeId: string) => host.copyAddress(model.uri, nodeId),
-      files: {
-        display: { image: fileDisplay, pdf: fileDisplay },
-        resolveUrl: (target: string) => host.fileUrl(target, model.uri),
-        open: (target: string) => host.openLink(target, model.uri),
-        // 표지는 화면 배율을 헤아려 또렷하게 받는다
-        thumbnail: (target: string, width: number) => host.cover(target, model.uri, Math.round(width * devicePixelRatio)),
-        pick: async () => null,
-        importFiles: (files: File[]) => host.saveFiles(files, model.uri),
-      },
-    }),
-    [host, model, fileDisplay],
+    () => {
+      const shown = outlineFiles(host, model.uri);
+      return {
+        openLink: shown.openLink,
+        findLinks: (query: string) => host.findLinks(query),
+        copyNodeLink: (nodeId: string) => host.copyAddress(model.uri, nodeId),
+        writeDrag: (ids: string[], data: DataTransfer) => data.setData(BLOCKS_DRAG_TYPE, JSON.stringify(ids)),
+        shouldKeepSelection: (target: EventTarget | null) => target instanceof Element && target.closest(`[${KEEP_SELECTION}]`) !== null,
+        menuItems: (ids: string[]) =>
+          (host.services(model.uri).blockActions?.(ids.length > 1) ?? []).map(({ label, run }) => ({
+            label,
+            run: () => {
+              const current = store.getState().selectedNodeIds;
+              if (current.length === 0 || !ids.every((id) => current.includes(id))) store.getState().selectNodes(ids);
+              run();
+            },
+          })),
+        files: { ...shown.files, display: { image: fileDisplay, pdf: fileDisplay }, importFiles: (files: File[]) => host.saveFiles(files, model.uri) },
+      };
+    },
+    [host, model, store, fileDisplay],
   );
   return (
     <div className="app-outline-editor" inert={!editable || undefined}>

@@ -3,6 +3,7 @@ import { siteOf } from 'web-crawler/crawl';
 import { z } from 'zod';
 import { registerAgentTool } from '../../../../platform/agentTasks/common/agentTool';
 import { AppError } from '../../../../platform/ipc/common/appError';
+import { READ_TAB_GRANT } from '../../../../platform/webCrawler/common/webCrawler';
 import { IWebContentExtractor } from '../../../../platform/webContentExtractor/common/webContentExtractor';
 import { keepWebPage } from '../../sources/common/keepWebPage';
 import { ISourceHostService } from '../../sources/common/sourceHost';
@@ -26,8 +27,8 @@ registerAgentTool({
     if (!call.state.run.request.openPages.some((page) => page.tabId === tabId)) throw new AppError('denied', '사람이 알려 준 웹 탭이 아닙니다', { hint: '「화면」에 적힌 tabId만 쓰세요' });
 
     const seen = await tabs.read(tabId, false, call.signal);
-    // 로그인한 화면일 수 있어 「웹도 봄」이어도 묻고, 「늘 허락」은 두지 않는다
-    await call.requireGrant(`web.readTab:${siteOf(seen.url)}`, { text: `${seen.title}\n${toAddress(seen.url)}`, why: '보고 있는 이 웹 탭의 글을 AI가 읽습니다. 로그인해야 보이는 내용도 들어갑니다', canAlways: false });
+    // 로그인한 화면일 수 있어 「웹도 봄」이어도 묻고, 「항상 허용」은 두지 않는다
+    await call.requireGrant(READ_TAB_GRANT + siteOf(seen.url), { text: `${seen.title}\n${toAddress(seen.url)}`, why: '보고 있는 이 웹 탭의 글을 AI가 읽습니다. 로그인해야 보이는 내용도 들어갑니다', canAlways: false });
     const page = await tabs.read(tabId, true, call.signal);
     if (page.url !== seen.url || page.content === null) throw new AppError('conflict', '묻는 사이에 탭이 다른 페이지로 옮겨 갔습니다', { retryable: true, hint: '지금 페이지를 읽으려면 다시 부르세요' });
 

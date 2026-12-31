@@ -1,8 +1,9 @@
-import type { Addition, AgentId, Answer, Ask, CommandInfo, JobInfo, MarkAnswer, Progress, TaskRequest } from 'contracts';
+import type { Addition, AgentId, Answer, Ask, CommandInfo, ImageId, JobInfo, MarkAnswer, Progress, TaskRequest } from 'contracts';
 import type { BackendLaunch, BackendReport, BackendUse } from '../../agentBackends/common/agentBackends';
 import type { QuickAnswer } from '../../quickAsk/common/quickAsk';
 import type { TraceBody } from '../../agentTrace/common/agentTrace';
 import type { HistoryMessage } from './agentHost';
+import type { ConnectSteps } from './hostProtocol';
 import { toDisposable, type IDisposable } from '../../../base/common/lifecycle';
 
 /** 에이전트가 하는 말. 누구의 몇 번째 말인지는 받는 쪽이 붙인다 */
@@ -25,9 +26,13 @@ export interface AgentTask {
   commands(): Promise<readonly CommandInfo[]>;
   /** 실패는 `AppError`로 던진다. code와 hint를 모델에게 그대로 보여도 된다. 비우면 맨 위 에이전트가 부른 것 */
   execute(command: string, input: Record<string, unknown>, options?: { agentId?: AgentId; signal?: AbortSignal }): Promise<Record<string, unknown>>;
+  /** 도구가 돌려준 그림. png를 base64로, 모델이 보기에 알맞은 크기로 준다 */
+  image(imageId: ImageId): Promise<string>;
   say(saying: AgentSaying): void;
   /** 모델을 한 번 부를 때마다 쓴 양을 알린다 */
   use(use: Omit<BackendUse, 'taskId' | 'agentId' | 'backendId'> & { agentId?: AgentId }): void;
+  /** 바깥 에이전트를 켜서 대화를 열기까지 걸린 시간(ms) */
+  connected(steps: ConnectSteps): void;
   /** 보낸 것과 돌아온 것의 원문을 남긴다. 남기지 않을 때는 null이다 */
   readonly trace: ((body: TraceBody) => void) | null;
   /** 앱의 command를 거치지 않는 일의 허락. 한도를 넘었을 때 */

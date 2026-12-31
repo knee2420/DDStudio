@@ -8,7 +8,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { ActivityBar } from 'workspace-layout/react';
 import { createVersionControl, readWorkspace, type ChangeTracker, type ReviewSession, type VersionControl, type WorkspaceHost } from '../../src/index';
 import { changeMarks, ReviewView } from '../../src/react';
-import { renderMarkdown, useBookTheme } from '../bookKit';
+import { useBookTheme, views } from '../bookKit';
 import { readBlocks } from '../documentBlocks';
 import { workspaceAfter, workspaceBefore } from '../samples';
 import { hostOf, memoryWorkspace } from '../workspace';
@@ -71,7 +71,7 @@ function AppLike({ demo: { tracker, tree, vc, host } }: { demo: Demo }) {
         <TreeView provider={tree} label="작업 폴더" marks={marks} initialExpanded={['기획', '개발']} />
       </div>
       <div className="vc-app-main">
-        {view === 'changes' && session ? <ReviewView session={session} renderMarkdown={renderMarkdown} theme={theme} readOnly /> : <p>왼쪽의 「변경 사항」을 누르면 바뀐 내용이 열립니다.</p>}
+        {view === 'changes' && session ? <ReviewView session={session} views={views} theme={theme} readOnly /> : <p>왼쪽의 「변경 사항」을 누르면 바뀐 내용이 열립니다.</p>}
       </div>
     </div>
   );

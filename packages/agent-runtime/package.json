@@ -38,6 +38,7 @@
     "eslint-plugin-boundaries": "7.4.5",
     "harness-packs": "workspace:*",
     "lucide-react": "1.95.0",
+    "orchestration": "workspace:*",
     "pipeline": "workspace:*",
     "playwright": "1.66.1",
     "react": "19.3.1",

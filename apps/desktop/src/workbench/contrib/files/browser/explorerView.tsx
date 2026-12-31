@@ -48,6 +48,7 @@ function createProvider(files: IFileService, flows: TelemetryFlows, sort: SortOr
     },
     readFile: (path) => files.read(path),
     rename: (from, to) => files.move(from, to),
+    renameAll: async (moves) => void (await files.moveAll(moves)),
     watch: (_, listener) => {
       const subscription = files.onDidChange((changes) => {
         // 글만 바뀐 파일은 이름 차례의 목록을 바꾸지 않는다. 시각 차례일 때만 다시 읽는다

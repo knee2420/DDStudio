@@ -1,0 +1,65 @@
+.app-web-watch-tray {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.app-web-watch-tray > span {
+  flex: 1;
+  min-width: 0;
+}
+.app-web-watch {
+  height: 100%;
+  padding: var(--dd-space-3);
+  overflow: auto;
+  font-size: var(--dd-ui-size-sm);
+}
+.app-web-watch header p {
+  margin: 0 0 var(--dd-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-web-watch header > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1);
+  margin-bottom: var(--dd-space-2);
+}
+.app-web-watch-page {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-web-watch small,
+.app-web-watch-note {
+  color: var(--dd-muted);
+}
+.app-web-watch figure {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--dd-space-2) 0;
+  overflow: hidden;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+}
+.app-web-watch figure[data-over] {
+  opacity: 0.6;
+}
+.app-web-watch img {
+  display: block;
+  max-width: 100%;
+}
+.app-web-watch-touch {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--dd-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.app-web-watch-touch[data-waiting] {
+  border-color: var(--dd-warning);
+  border-style: dashed;
+}

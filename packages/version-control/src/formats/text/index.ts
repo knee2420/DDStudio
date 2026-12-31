@@ -4,6 +4,7 @@ import { extension } from '../../lib/paths';
 import { reviewText } from './compare';
 import type { TextBody, TextRow } from './types';
 
+export { propertyPanes, textPanes, type PaneLayout, type PaneRow, type PaneTone, type PropertyPaneRow, type TextPane } from './panes';
 export type { PropertyRow, TextBlock, TextBody, TextRow } from './types';
 
 function oneSided(body: TextBody, added: boolean): TextBody {

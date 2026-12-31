@@ -1,5 +1,5 @@
 import type { Uri } from 'contracts';
-import type { LinkResolver } from 'search-index';
+import type { LinkKeys, LinkResolver } from 'search-index';
 import { baseName, extensionOf, joinPath, parentOf, withoutExtension } from '../../base/common/path';
 import { isMarkdown, isOutline } from './editorRegistry';
 
@@ -14,6 +14,14 @@ export interface DocumentLinkResolver extends LinkResolver {
   /** 새로 적을 때. 같은 이름이 또 있으면 경로를 쓴다 */
   linkTo(uri: Uri): string;
 }
+
+/** 아래 규칙은 맨 끝 이름이 같은 파일만 잇는다. 문서의 확장자는 적어도 되고 빼도 되므로 모두 떼고 견준다 */
+const nameKey = (path: string): string => {
+  let name = baseName(path);
+  while (isNote(name) && withoutExtension(name) !== name) name = withoutExtension(name);
+  return name.toLowerCase();
+};
+export const linkKeys: LinkKeys = { ofTarget: (target) => nameKey(decode(target).toLowerCase()), ofPath: nameKey };
 
 /** `[[문서]]`가 어느 파일인지. 화면과 본체가 이 규칙 하나를 쓴다 */
 export function createLinkResolver(uris: readonly Uri[]): DocumentLinkResolver {

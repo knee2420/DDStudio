@@ -5,7 +5,7 @@ import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { createVersionControl, type FileContent, type VersionControl } from '../../src/index';
 import { ReviewView } from '../../src/react';
-import { renderMarkdown, useBookTheme } from '../bookKit';
+import { useBookTheme, views } from '../bookKit';
 import { readBlocks } from '../documentBlocks';
 import { envFormat, envView } from '../envFormat';
 import { csvAfter, csvBefore, workspaceAfter, workspaceBefore } from '../samples';
@@ -137,7 +137,7 @@ function FormatsDemo({ log }: { log: (message: string) => void }) {
         <Badge variant="info" data-testid="handler">맡은 형식: {NAMES[review.body.type]}</Badge>
       </div>
       <div className="vc-demo">
-        <ReviewView session={session} renderMarkdown={renderMarkdown} views={added === 'both' ? [envView] : undefined} theme={theme} />
+        <ReviewView session={session} views={added === 'both' ? [envView, ...views] : views} theme={theme} />
       </div>
       {typeof result === 'string' && (
         <div className="db-pane">

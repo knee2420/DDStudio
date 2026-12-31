@@ -9,6 +9,8 @@
       "desktop:rules/work.md",
       "desktop:rules/evidence.md",
       "desktop:rules/loop.md",
+      "webPage:rules/webPage.md",
+      "workspace:rules/workspace.md",
       "core:sandbox/rules.md",
       "core:rules/workspace-tail.md"
     ],
@@ -16,6 +18,7 @@
       "core:rules/workspace-head.md",
       "desktop:rules/helper.md",
       "desktop:rules/evidence.md",
+      "webPage:rules/webPage.md",
       "core:sandbox/rules.md"
     ]
   }

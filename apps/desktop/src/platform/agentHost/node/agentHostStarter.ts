@@ -1,3 +1,4 @@
+import type { TaskId } from 'contracts';
 import { createProcessHost, type ProcessHost } from 'process-host';
 import { Emitter, onUnexpectedError } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
@@ -6,6 +7,8 @@ import { IAgentTraceHostService } from '../../agentTrace/common/agentTrace';
 import { IAgentRunHostService } from '../../agentRuns/common/agentRuns';
 import { ICommandGate } from '../../agentTasks/node/commandGate';
 import { ITaskHostService } from '../../agentTasks/common/agentTasks';
+import { IRunClock } from '../../agentTasks/common/runClock';
+import { IImageHostService } from '../../images/common/images';
 import { hostContributions } from '../../instantiation/common/contributions';
 import { AppError } from '../../ipc/common/appError';
 import { IAgentRelay, IWindowChannel } from '../../ipc/common/channels';
@@ -15,14 +18,16 @@ import { ILogService } from '../../log/common/log';
 import { fromErrorText, type ErrorText } from '../../log/common/windowErrors';
 import { ITaskPipeline } from '../../pipeline/common/taskPipeline';
 import { AnswerQuestion, AskModel } from '../../quickAsk/common/quickAsk';
-import { ITelemetryService } from '../../telemetry/common/telemetry';
+import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { IUtilityProcess } from '../../utilityProcess/node/utilityProcess';
-import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReportUse, StopAgent, TakeSeat } from '../common/hostProtocol';
+import { AgentEnded, AgentQueued, AgentResult, AppendTrace, BeginHelper, ExecuteCommand, GetCommands, InspectBackend, LaunchBackend, LeaveSeat, NotifyAgent, ReadImage, ReportConnect, ReportUse, StopAgent, TakeSeat } from '../common/hostProtocol';
 import { AGENT_ERROR, AGENT_MESSAGE, type AgentEnvelope } from './agentHostWorker';
 
 /** 로그인 창을 띄우는 에이전트도 있어 넉넉히 기다린다 */
 const CHECK_TIMEOUT = 60_000;
 const ANSWER_TIMEOUT = 110_000;
+/** 모델은 큰 그림을 어차피 줄여서 본다 */
+const SEEN_WIDTH = 1_024;
 
 /**
  * agent 본체를 띄우고 말을 전한다. 처음 맡길 때 띄우므로 앱은 늦게 켜지지 않는다.
@@ -50,6 +55,8 @@ class AgentHostStarter extends Disposable {
     pipeline: ITaskPipeline,
     runs: IAgentRunHostService,
     telemetry: ITelemetryService,
+    images: IImageHostService,
+    clock: IRunClock,
   ) {
     super();
     this.process = createProcessHost({ launch: processes.launcher('agentHost'), startTimeoutMs: 30_000, requestTimeoutMs: 30_000 });
@@ -81,6 +88,12 @@ class AgentHostStarter extends Disposable {
       }),
     );
     this.register(peer.handle(ExecuteCommand, async (request, { signal }) => ({ output: await gate.execute(request, signal) })));
+    this.register(
+      peer.handle(ReadImage, async ({ taskId, imageId }) => {
+        tasks.requireRunning(taskId);
+        return { data: Buffer.from(await images.read(imageId, SEEN_WIDTH)).toString('base64') };
+      }),
+    );
     this.register(peer.handle(GetCommands, ({ taskId }) => ({ commands: gate.list(taskId) })));
     this.register(
       peer.handle(LaunchBackend, async ({ taskId, runId }, { signal }) => {
@@ -92,8 +105,33 @@ class AgentHostStarter extends Disposable {
     this.register(peer.on(AgentEnded, ({ taskId, runId, how }) => void (runs.isCurrent(taskId, runId) && tasks.finish(taskId, how).catch(onUnexpectedError))));
     this.register(runs.onDidRequestStop((which) => void (this.connected && peer.notify(StopAgent, which))));
     this.register(peer.handle(BeginHelper, ({ taskId, agentId }) => runs.beginHelper(taskId, agentId)));
-    this.register(peer.handle(LeaveSeat, ({ taskId, agentId, question }) => ({ token: runs.leave(taskId, agentId, question === null ? { doing: '맡긴 일을 기다리는 중' } : { question }) })));
-    this.register(peer.handle(TakeSeat, ({ token }) => runs.comeBack(token)));
+    /** 도구 밖에서 사람에게 묻고 기다리는 것 */
+    const asking = new Map<string, { taskId: TaskId; from: number }>();
+    this.register(
+      peer.handle(LeaveSeat, ({ taskId, agentId, question }) => {
+        const token = runs.leave(taskId, agentId, question === null ? { doing: '맡긴 일을 기다리는 중' } : { question });
+        if (telemetry.enabled && question !== null) asking.set(token, { taskId, from: Date.now() });
+        return { token };
+      }),
+    );
+    this.register(
+      peer.handle(TakeSeat, ({ token }) => {
+        const asked = asking.get(token);
+        if (asked) clock.add(asked.taskId, { kind: 'asking', from: asked.from, to: Date.now() });
+        asking.delete(token);
+        return runs.comeBack(token);
+      }),
+    );
+    this.register(tasks.onDidEnd(({ taskId }) => asking.forEach((asked, token) => asked.taskId === taskId && asking.delete(token))));
+    this.register(
+      peer.on(ReportConnect, ({ taskId, steps }) => {
+        const { launch = 0, greet = 0, session = 0 } = steps;
+        const to = Date.now();
+        const from = to - launch - greet - session;
+        clock.add(taskId, { kind: 'connect', from, to });
+        telemetry.flows.within(agentFlow(taskId)).start('agent.connect', { at: from, attributes: { launch_ms: launch, greet_ms: greet, session_ms: session } }).end();
+      }),
+    );
     this.register(peer.on(AppendTrace, ({ taskId, line }) => traces.append(taskId, line)));
     this.register(peer.on(ReportUse, ({ use }) => void backends.use(use).catch(onUnexpectedError)));
     this.register(
@@ -154,4 +192,4 @@ class AgentHostStarter extends Disposable {
     this.relay.send({ type: 'response', id, error: error.toShape() });
   }
 }
-hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService, ITaskPipeline, IAgentRunHostService, ITelemetryService]);
+hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService, ITaskPipeline, IAgentRunHostService, ITelemetryService, IImageHostService, IRunClock]);

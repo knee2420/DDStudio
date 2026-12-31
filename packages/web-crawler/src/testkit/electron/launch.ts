@@ -15,6 +15,7 @@ import type {
   PageSource,
   Requester,
 } from '../../core/types';
+import type { ActTarget, PageViewer } from '../../core/viewer';
 import { unpack, type CallerFunctions, type HostFunctions } from './protocol';
 
 export interface LaunchElectronOptions {
@@ -28,6 +29,11 @@ export interface ElectronHost {
   request: Requester;
   browser: PageBrowser;
   companion: BrowserCompanion & { closeAll: () => Promise<void> };
+  viewer: PageViewer;
+  /** 떠 있는 창마다 사람에게 보이는지 */
+  windows: () => Promise<{ visible: boolean; focused: boolean }[]>;
+  /** 사람을 대신해 그 주소를 연 창에서 돌린다 */
+  inWindow: (address: string, script: string) => Promise<unknown>;
   openSignIn: (url: string, options?: { autofill?: boolean }) => Promise<void>;
   signOut: () => Promise<void>;
   versions: () => Promise<{ electron: string; chrome: string; path: string }>;
@@ -68,7 +74,9 @@ export async function launchElectronWeb({ trust, env = {}, extract = fallbackExt
 
   /** 그리는 중인 것마다, 옮겨 가도 되는지 묻는 문과 막은 까닭 */
   const gates = new Map<string, { allow: (url: string) => Promise<void>; refusal?: unknown }>();
+  const approvals = new Map<string, (target: ActTarget) => Promise<void>>();
   const callers: CallerFunctions = {
+    approve: async (id, target) => (approvals.get(id)?.(target) ?? Promise.reject()).then(() => true, () => false),
     async allow(id, url) {
       const gate = gates.get(id);
       try {
@@ -162,6 +170,47 @@ export async function launchElectronWeb({ trust, env = {}, extract = fallbackExt
         }),
     },
     companion,
+    viewer: {
+      open: (url, { signal, width, inside, signedIn, forHuman }) => cancellable(signal, async (id) => unpack(await host.viewerOpen(id, url, { width, inside, signedIn, forHuman }))),
+      shoot: (pageId, { signal, ...options }) =>
+        cancellable(signal, async (id) => {
+          const { shots, ...rest } = unpack(await host.viewerShoot(id, pageId, options));
+          return { ...rest, shots: shots.map(({ base64, ...shot }) => ({ ...shot, bytes: new Uint8Array(Buffer.from(base64, 'base64')) })) };
+        }),
+      look: (pageId, { signal, ...options }) => cancellable(signal, async (id) => unpack(await host.viewerLook(id, pageId, options))),
+      html: (pageId, { signal, ...options }) => cancellable(signal, async (id) => unpack(await host.viewerHtml(id, pageId, options))),
+      act: (pageId, act, { signal, approve }) =>
+        cancellable(signal, async (id) => {
+          approvals.set(id, (target) => approve(target, { pageId, url: '', title: '', status: 0, width: 0, viewHeight: 0, height: 0, signedIn: false }));
+          try {
+            return unpack(await host.viewerAct(id, pageId, act));
+          } finally {
+            approvals.delete(id);
+          }
+        }),
+      handOver: async (pageId) => unpack(await host.viewerHandOver(pageId)),
+      takeBack: (pageId, { signal }) => cancellable(signal, async (id) => unpack(await host.viewerTakeBack(id, pageId))),
+      pdf: (pageId, { signal }) =>
+        cancellable(signal, async (id) => {
+          const { page, base64 } = unpack(await host.viewerPdf(id, pageId));
+          return { page, bytes: new Uint8Array(Buffer.from(base64, 'base64')) };
+        }),
+      files: (pageId, { signal, urls }) =>
+        cancellable(signal, async (id) => {
+          const { files, ...rest } = unpack(await host.viewerFiles(id, pageId, urls));
+          return { ...rest, files: files.map(({ base64, ...file }) => ({ ...file, bytes: new Uint8Array(Buffer.from(base64, 'base64')) })) };
+        }),
+      async peek(pageId, { imageWidth }) {
+        const seen = unpack(await host.viewerPeek(pageId, imageWidth));
+        if (!seen) return null;
+        const { base64, ...rest } = seen;
+        return { ...rest, image: base64 === null ? null : new Uint8Array(Buffer.from(base64, 'base64')) };
+      },
+      close: (pageId) => host.viewerClose(pageId),
+      closeAll: () => host.viewerCloseAll(),
+    },
+    windows: () => host.windows(),
+    inWindow: (address, script) => host.inWindow(address, script),
     openSignIn: (url, { autofill = false } = {}) => host.openSignIn(url, autofill),
     signOut: () => host.signOut(),
     versions: () => host.versions(),

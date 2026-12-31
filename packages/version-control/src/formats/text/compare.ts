@@ -135,10 +135,10 @@ export function reviewText(before: string, after: string, options: TextReviewOpt
     compose,
     shown: [...new Set([...properties.rows, ...rows].flatMap((row) => row.change ?? []))],
     // 옮긴 것은 옮겨 간 자리에서만 정한다
-    lines: rows.flatMap((row): SourceLine[] => {
+    lines: [...properties.lines, ...rows.flatMap((row): SourceLine[] => {
       if (row.change === null || (!row.after && kinds.get(row.change) === 'moved')) return [];
       return [{ change: row.change, side: row.after ? 'after' : 'before', line: (row.after ?? row.before)!.endLine }];
-    }),
+    })],
     isAt: (anchor, change) => change.id === `property:${anchor}` || rows.some((row) => row.change === change.id && [row.before, row.after].some((block) => block?.text.includes(anchor))),
   };
 }

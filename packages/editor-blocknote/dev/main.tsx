@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { DocumentEditor } from '../src/index';
-import { contribViewExtensions, DocumentOutline, EditorView, FindReplacePanel, MarkerNotes, PropertiesView, WordCount } from '../src/react';
+import type { CompareWords, DocumentEditor } from '../src/index';
+import { contribViewExtensions, DocumentDiffView, DocumentOutline, EditorView, FindReplacePanel, MarkerNotes, PropertiesView, WordCount } from '../src/react';
 import type { Demo } from './demo';
 import { GROUPS } from './groups';
 import { Inspector } from './Inspector';
@@ -112,6 +112,39 @@ function LiveDemo({ demo, css }: Pick<Page, 'demo' | 'css'>) {
   );
 }
 
+/** 빈칸으로 나눈 낱말의 앞뒤에서 같은 것을 뺀다. 앱은 비교 엔진의 것을 넘긴다 */
+const compareWords: CompareWords = (before, after) => {
+  const [a, b] = [before.split(/(?<=\s)/), after.split(/(?<=\s)/)];
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && a.at(-1 - end) === b.at(-1 - end)) end += 1;
+  return [
+    { kind: 'same' as const, text: a.slice(0, start).join('') },
+    { kind: 'removed' as const, text: a.slice(start, a.length - end).join('') },
+    { kind: 'added' as const, text: b.slice(start, b.length - end).join('') },
+    { kind: 'same' as const, text: a.slice(a.length - end).join('') },
+  ].filter(({ text }) => text !== '');
+};
+
+/** 견준 화면의 데모. 변경 옆의 단추를 누르면 그 변경을 고른다 */
+function CompareDemo({ compare }: { compare: NonNullable<Demo['compare']> }) {
+  const [layout, setLayout] = useState<'split' | 'unified'>('split');
+  const [current, setCurrent] = useState<string | null>(null);
+  return (
+    <section className="demo">
+      <div className="demo-header">
+        라이브 데모
+        <label>
+          <input type="checkbox" checked={layout === 'unified'} onChange={(event) => setLayout(event.target.checked ? 'unified' : 'split')} />
+          통합으로 보기
+        </label>
+      </div>
+      <DocumentDiffView panes={compare[layout]} extensions={allExtensions} compareWords={compareWords} current={current} action={(change) => <button type="button" title={change} onClick={() => setCurrent(change)}>↩</button>} />
+    </section>
+  );
+}
+
 /** 페이지 하나: 제목, 설명, 라이브 데모, 위키 본문, 이전·다음 */
 function DemoPage({ page }: { page: Page }) {
   const index = ordered.indexOf(page);
@@ -124,7 +157,7 @@ function DemoPage({ page }: { page: Page }) {
         {page.contrib && <span className="badge">contrib</span>}
       </h1>
       <p className="docs-lead">{page.demo.description}</p>
-      <LiveDemo demo={page.demo} css={page.css} />
+      {page.demo.compare ? <CompareDemo compare={page.demo.compare} /> : <LiveDemo demo={page.demo} css={page.css} />}
       {page.demo.spec && <SpecTables spec={page.demo.spec} />}
       <div className="docs-body">
         <EditorView markdown={page.demo.doc} editable={false} />

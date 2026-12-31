@@ -16,7 +16,7 @@ export function useRowSelection(
   tree: RefObject<HTMLDivElement | null>,
   getRows: () => readonly FlattenedNode[]
 ) {
-  const { store } = useOutline();
+  const { store, host } = useOutline();
   const actions = useActions();
   const hasSelection = useEditorState((s) => s.selectedNodeIds.length > 0);
   const anchor = useRef<NodeId | null>(null);
@@ -194,7 +194,7 @@ export function useRowSelection(
   const onBlur = (event: FocusEvent<HTMLElement>) => {
     // 확인 창이 뜨면 뒤의 화면이 잠기면서 갈 곳 없이 초점만 빠진다. 다른 칸으로 옮겨 간 것이 분명할 때만 푼다
     const next = event.relatedTarget;
-    if (next === null || isOverlay(next) || event.currentTarget.contains(next)) return;
+    if (next === null || isOverlay(next) || host.shouldKeepSelection?.(next) || event.currentTarget.contains(next)) return;
     store.getState().clearSelection();
   };
 

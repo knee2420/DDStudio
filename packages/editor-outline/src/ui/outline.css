@@ -773,3 +773,102 @@
   width: 9px;
   cursor: col-resize;
 }
+
+/* 견준 모습. 줄의 모양은 그대로 두고 색만 더한다. 스크롤은 감싼 상자가 한다 */
+.dd-outline-diff {
+  height: auto;
+  min-height: 100%;
+}
+
+.dd-outline-diff .dd-outline-tree {
+  flex: 1;
+  padding-inline: var(--dd-space-3);
+}
+
+.dd-outline-diff .dd-outline-header {
+  padding-inline: var(--dd-space-3);
+}
+
+.dd-outline-diff-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ol-gutter);
+}
+
+.dd-outline-diff[data-layout='split'] .dd-outline-diff-line {
+  grid-template-columns: minmax(0, 1fr) var(--ol-gutter) minmax(0, 1fr);
+}
+
+.dd-outline-diff-action {
+  padding: 2px;
+}
+
+.dd-outline-diff-title {
+  padding: 2px var(--dd-space-2);
+  overflow-wrap: anywhere;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dd-outline-diff .dd-outline-row:hover {
+  background: none;
+}
+
+.dd-outline-diff .dd-outline-controls [data-reveal] {
+  visibility: hidden;
+}
+
+.dd-outline-diff [data-diff='added'] {
+  --ol-tone: var(--dd-success);
+}
+
+.dd-outline-diff [data-diff='removed'] {
+  --ol-tone: var(--dd-danger);
+}
+
+.dd-outline-diff [data-diff='modified'] {
+  --ol-tone: var(--dd-warning);
+}
+
+.dd-outline-diff [data-diff='moved'] {
+  --ol-tone: var(--dd-info);
+}
+
+.dd-outline-diff [data-diff]:not(.dd-outline-diff-place) {
+  background: color-mix(in srgb, var(--ol-tone) 11%, transparent);
+  box-shadow: inset 3px 0 0 var(--ol-tone);
+}
+
+.dd-outline-diff [data-current] {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: -1px;
+}
+
+.dd-outline-diff ins {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dd-success) 26%, transparent);
+  text-decoration: none;
+}
+
+.dd-outline-diff del {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dd-danger) 24%, transparent);
+}
+
+.dd-outline-diff-empty {
+  min-height: 24px;
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--dd-border) 48%, transparent) 6px 8px);
+}
+
+.dd-outline-diff-moved {
+  display: block;
+  padding: 0 var(--dd-space-2) 2px 50px;
+  color: var(--dd-muted);
+  font-size: var(--dd-ui-size-xs);
+}
+
+.dd-outline-diff-place {
+  position: absolute;
+  width: 1px;
+  height: 28px;
+  pointer-events: none;
+}

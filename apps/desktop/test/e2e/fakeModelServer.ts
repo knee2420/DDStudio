@@ -32,7 +32,11 @@ export async function startModelServer(key: string) {
       send({ choices: [], usage: { prompt_tokens: 100, completion_tokens: 10 } });
       send('[DONE]');
       response.end();
-    })().catch(() => response.destroy());
+    })().catch((error: unknown) => {
+      // 까닭을 남기지 않으면 앱에는 「fetch failed」만 보인다
+      console.error('가짜 모델 서버가 답을 만들지 못함', error, JSON.stringify(requests.at(-1)?.messages.slice(-2)).slice(0, 1_500));
+      response.destroy();
+    });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   return {

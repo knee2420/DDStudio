@@ -71,7 +71,7 @@ it('대화를 보내면 열어 둔 웹 탭의 제목과 주소만 함께 간다.
 it('안 된다고 하면 읽지 않는다', async () => {
   await readTab();
   await card().getByText(`${base}/shop`).waitFor();
-  expect(await card().getByRole('button', { name: '늘 허락' }).count()).toBe(0);
+  expect(await card().getByRole('button', { name: '항상 허용' }).count()).toBe(0);
   await app.page.screenshot({ path: 'out/e2e/webTabRead-ask.png' });
   await card().getByRole('button', { name: '안 됨' }).click();
   await chat().getByText(/web\.readTab 안 됨 \(denied\)/).waitFor();

@@ -5,7 +5,6 @@ import { serveRecords } from '../../../../platform/storage/node/serveRecords';
 import { ICitationHostService } from './citationHost';
 import { CitationRecords, SearchScholar } from '../common/citations';
 import './citationHostService';
-import './citationTools';
 
 class CitationsHost extends Disposable {
   constructor(channel: IWindowChannel, citations: ICitationHostService) {

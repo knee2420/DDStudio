@@ -8,7 +8,6 @@ import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { INSIDE_GRANT, IWebCrawlerHostService, IWebEngine, PRESS_GRANT, TYPE_GRANT, type WebCapKind } from '../../../../platform/webCrawler/common/webCrawler';
 import { AllowWebGrant, ListWebGrants, RevokeWebGrant, SignInForTask, SignOutOfWeb, WebGrantsChanged, WebQuestion, type WebGrant } from '../common/webCrawl';
 import { crawlKinds } from './crawlKinds';
-import './webTools';
 
 const CAP_PREFIXES: Readonly<Record<WebCapKind, string>> = {
   inside: INSIDE_GRANT,

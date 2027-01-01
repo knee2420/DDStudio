@@ -2,7 +2,7 @@ import type { FindOptions, Uri } from 'contracts';
 import { OUTLINE_FORMAT_VERSION, serializeOutline } from 'editor-outline';
 import { describe, expect, it } from 'vitest';
 import { locate, quoteAt } from '../../src/editor/common/anchors';
-import { describeEditor } from '../../src/editor/common/documentGuide';
+import { describeEditor } from '../../src/editor/common/agent/documentGuide';
 import { findInDocument } from '../../src/editor/common/findInDocument';
 import { readLibrary } from '../../src/workbench/contrib/library/common/library';
 

@@ -8,7 +8,6 @@ import { ISourceHostService } from '../../sources/common/sourceHost';
 import { LoadSource } from '../../sources/common/sources';
 import { IEvidenceHostService } from '../common/evidence';
 import './evidenceService';
-import './evidenceTools';
 
 /** 문서나 자료 하나에 딸린 것을 한 번에 준다 */
 class EvidenceHost extends Disposable {

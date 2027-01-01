@@ -18,5 +18,13 @@ export default tseslint.config(
       'no-restricted-imports': ['error', { patterns: [{ group: ['*/packages/*'], message: '패키지는 이름으로 가져오세요' }] }],
     },
   },
+  {
+    // 에이전트가 쓸 수 있는 도구는 모두 node/agent/에 있다. 사람의 요청을 받는 파일에 섞지 않는다
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/node/agent/**'],
+    rules: {
+      'no-restricted-syntax': ['error', { selector: "ImportSpecifier[imported.name='registerAgentTool']", message: '에이전트 도구는 그 기능의 node/agent/에서만 등록하세요' }],
+    },
+  },
   { files: NODE_FILES, languageOptions: typesOf('./tsconfig.node.json') },
 );

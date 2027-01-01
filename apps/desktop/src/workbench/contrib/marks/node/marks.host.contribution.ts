@@ -8,7 +8,6 @@ import { ISourceHostService } from '../../sources/common/sourceHost';
 import { IMarkHostService } from '../common/markHost';
 import { ListFileMarks, MY_LABELS, MY_REQUEST, SaveLinks, SaveMarks } from '../common/marks';
 import './markService';
-import './markTools';
 
 /** 사람이 짚는 벌. 자료마다 하나씩 있다 */
 const mySetId = (sourceId: string) => `my_${sourceId}`;

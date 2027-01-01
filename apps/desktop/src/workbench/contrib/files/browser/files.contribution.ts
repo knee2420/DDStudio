@@ -18,7 +18,6 @@ import { ILayoutService } from '../../../browser/layout';
 import { registerTabDrop } from '../../../common/tabDrops';
 import { registerOverlay } from '../../../browser/overlays';
 import { registerSettingRow } from '../../../common/settingPages';
-import './agentFiles';
 import { CopyFilePath, DuplicateFile, EXPLORER_VIEW, FILES_DRAG_TYPE, ImportAsMarkdown, MoveFiles, NewDocument, NewFolder, NewOutline, RevealInExplorer, TrashFiles } from '../common/explorer';
 import { ConvertFile } from '../common/fileConversion';
 import { MoveDialog, moving } from './moveDialog';

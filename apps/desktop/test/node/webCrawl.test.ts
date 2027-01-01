@@ -26,6 +26,7 @@ import '../../src/platform/webCrawler/node/webCrawlerHostService';
 import { ISourceHostService } from '../../src/workbench/contrib/sources/common/sourceHost';
 import { ListWebGrants, RevokeWebGrant, SignInForTask } from '../../src/workbench/contrib/webCrawl/common/webCrawl';
 import '../../src/workbench/contrib/webCrawl/node/webCrawl.host.contribution';
+import '../../src/workbench/contrib/webCrawl/node/agent/webTools';
 
 let folder: string;
 let web: FakeWeb;

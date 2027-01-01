@@ -2,7 +2,7 @@ import type { CompareItem } from 'contracts';
 import { MarkSetId } from 'contracts';
 import { AppError } from '../../../../../platform/ipc/common/appError';
 import { IMarkHostService } from '../../../../../workbench/contrib/marks/common/markHost';
-import { requireSources } from '../../../../../workbench/contrib/sources/common/sourceAccess';
+import { requireSources } from '../../../../../workbench/contrib/sources/common/agent/sourceAccess';
 import { registerCompareMethod } from '../../common/compareMethod';
 
 registerCompareMethod({

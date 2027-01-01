@@ -1,7 +1,7 @@
 import { OUTLINE_FORMAT_VERSION, createOutlineEditorStore, createOutlineModel, serializeOutline, type OutlineDocument } from 'editor-outline';
 import { describe, expect, it, vi } from 'vitest';
 import { createOutlineBlockPicker } from '../../src/editor/browser/editors/outlineBlocks';
-import { requireOnlyInside, touchesAt } from '../../src/editor/common/editGuard';
+import { requireOnlyInside, touchesAt } from '../../src/editor/common/agent/editGuard';
 
 const docState: OutlineDocument = {
   version: OUTLINE_FORMAT_VERSION,

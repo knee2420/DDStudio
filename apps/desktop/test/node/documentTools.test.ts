@@ -1,11 +1,11 @@
 import type { EditOperation, FindOptions, Target } from 'contracts';
 import { describe, expect, it } from 'vitest';
-import { unknownNotations } from '../../src/editor/common/documentGuide';
+import { unknownNotations } from '../../src/editor/common/agent/documentGuide';
 import { readBlocks } from '../../src/editor/common/documentText';
-import { requireNotExcluded, requireOnlyInside, requireSameWords } from '../../src/editor/common/editGuard';
+import { requireNotExcluded, requireOnlyInside, requireSameWords } from '../../src/editor/common/agent/editGuard';
 import { applyOperations } from '../../src/editor/common/editOperations';
 import { findInDocument, matchParticle } from '../../src/editor/common/findInDocument';
-import { mergeEdit, toSuggestions } from '../../src/workbench/contrib/documentTools/common/suggestions';
+import { mergeEdit, toSuggestions } from '../../src/workbench/contrib/documentTools/common/agent/suggestions';
 
 const uri = '글.md';
 const find = (text: string, options: Partial<FindOptions>) => findInDocument(uri, text, { text: '고객', replacement: '사용자', matchCase: false, wholeWord: false, regex: false, ...options });

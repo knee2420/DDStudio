@@ -17,6 +17,7 @@ import { IWorkspaceHostService } from '../../src/platform/workspaces/common/work
 import { IScreenMarksService, ShowMarks } from '../../src/workbench/contrib/screenMarks/common/screenMarks';
 import '../../src/workbench/contrib/screenMarks/browser/screenMarksService';
 import '../../src/workbench/contrib/screenMarks/node/screenMarks.host.contribution';
+import '../../src/workbench/contrib/screenMarks/node/agent/screenMarkTools';
 import { IWorkspaceService } from '../../src/workbench/services/workspace/common/workspace';
 
 let folder: string;

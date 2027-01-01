@@ -16,7 +16,6 @@ import { ISourceHostService, type SourceRecord } from '../common/sourceHost';
 import { AddSource, AddWebPage, AddWebRegion, CorrectSource, KeepSource, ListOutsideSources, ReadImage, ReadSource, ReadSourceText, RemoveSource, SummarizeSources } from '../common/sources';
 import { writeScrap } from './scrapWriter';
 import './sourceService';
-import './sourceTools';
 
 const MAX_SIZE = 300 * 1024 * 1024;
 

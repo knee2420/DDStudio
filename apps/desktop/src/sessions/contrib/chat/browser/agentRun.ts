@@ -11,7 +11,7 @@ import type { IContractChannel } from '../../../../platform/ipc/common/ipc';
 import type { INotificationService } from '../../../../platform/notification/common/notification';
 import type { ISettingsService } from '../../../../platform/settings/common/settings';
 import { DiscardSnapshots, SaveSnapshots } from '../../../../platform/snapshots/common/snapshots';
-import { toLiveSnapshot } from '../../../../workbench/contrib/documentTools/common/liveSnapshot';
+import { toLiveSnapshot } from '../../../../workbench/contrib/documentTools/common/agent/liveSnapshot';
 import type { IEditorService } from '../../../../workbench/services/editor/common/editorService';
 import type { ITextFileService } from '../../../../workbench/services/textfile/common/textfiles';
 import type { IContextSourcesService } from '../../../browser/contextSources';

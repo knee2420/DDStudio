@@ -26,6 +26,7 @@ import './services/textfile/browser/textFileService';
 import './services/workspace/browser/workspaceService';
 
 import './contrib/files/browser/files.contribution';
+import './contrib/files/browser/agent/agentFiles';
 import './contrib/embeds/browser/embeds.contribution';
 import './contrib/readingView/browser/readingView.contribution';
 import './contrib/readingView/browser/documentLook.contribution';
@@ -41,7 +42,7 @@ import './contrib/review/browser/review.contribution';
 import './contrib/pendingFiles/browser/pendingFiles.contribution';
 import './contrib/stagedImages/browser/stagedImages.contribution';
 import './contrib/selectionBar/browser/selectionBar.contribution';
-import './contrib/documentTools/browser/documentTools.contribution';
+import './contrib/documentTools/browser/agent/documentTools.contribution';
 import './contrib/screenMarks/browser/screenMarks.contribution';
 import './contrib/sources/browser/sources.contribution';
 import './contrib/marks/browser/marks.contribution';

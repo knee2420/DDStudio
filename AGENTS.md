@@ -14,6 +14,23 @@ VS Code처럼 층을 나누고, 지켜졌는지는 자동 검사가 본다. 아�
 - 패키지끼리는 서로 모른다. 함께 쓰는 것은 `design-kit`뿐이다.
 - 앱의 층은 base ← platform ← editor ← workbench ← sessions ← code 로만 쌓인다.
 
+## 에이전트만 쓰는 것
+
+도는 곳(`common`, `browser`, `node`, `electron-main`) 바로 아래의 `agent/`에 둔다.
+
+```
+contrib/files/
+  common/   explorer.ts               common/agent/   agentFiles.ts
+  browser/  files.contribution.ts     browser/agent/  agentFiles.ts
+  node/     files.host.contribution.ts  node/agent/   fileTools.ts, workspaceTools.ts
+```
+
+- 가르는 기준은 누가 쓰느냐다. 사람의 화면도 쓰면 `agent/` 밖, 에이전트만 쓰면 안.
+- `agent/` 밖의 코드는 `agent/`를 모른다. 불러오는 것은 `*.main.ts`가 한다. 에이전트와 일하는 층인 `sessions`는 아래층의 것을 써도 된다.
+- `registerAgentTool`은 `node/agent/`에서만 부른다.
+- 도구는 얇게 둔다. 사람도 하는 일이면 본체는 `node/`에 하나만 두고 도구가 그것을 부른다. 같은 일을 `agent/`에 다시 짜지 않는다.
+- `platform/agentTasks`처럼 에이전트를 돌리는 서비스와, 따로 뜨는 에이전트 프로세스의 `*.agent.contribution.ts`는 이 폴더와 상관없다.
+
 ## 검사
 
 - 규칙은 `.dependency-cruiser.cjs`, 패키지마다의 `eslint.config.js`, `scripts/check-*.mjs`에 있다.

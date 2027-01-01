@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ToolScope } from '../../src/platform/agentTasks/common/toolScope';
 import { openPdfFile } from '../../src/platform/documentReader/node/formats/pdf';
 import { openTextFile } from '../../src/platform/documentReader/node/formats/text';
-import { checkVerdict, missingNumbers } from '../../src/workbench/contrib/evidence/node/checkVerdict';
+import { checkVerdict, missingNumbers } from '../../src/workbench/contrib/evidence/node/agent/checkVerdict';
 import { joinAnchors, placeMark } from '../../src/workbench/contrib/marks/common/placeMark';
 
 const bytes = (text: string) => new TextEncoder().encode(text);

@@ -1,7 +1,7 @@
 import { OUTLINE_FORMAT_VERSION, serializeOutline } from 'editor-outline';
 import { expect, it } from 'vitest';
 import { quoteAt, spanOfBlocks } from '../../src/editor/common/anchors';
-import { requireOnlyInside, touchesAt } from '../../src/editor/common/editGuard';
+import { requireOnlyInside, touchesAt } from '../../src/editor/common/agent/editGuard';
 
 const cut = (text: string, span: { start: number; end: number } | null) => span && text.slice(span.start, span.end);
 

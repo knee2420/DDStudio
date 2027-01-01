@@ -2,7 +2,7 @@ import * as editor from 'editor-blocknote';
 import type { Contribution } from 'editor-blocknote';
 import { expect, it } from 'vitest';
 import { locate } from '../../src/editor/common/anchors';
-import { describeEditor } from '../../src/editor/common/documentGuide';
+import { describeEditor } from '../../src/editor/common/agent/documentGuide';
 import { findInDocument } from '../../src/editor/common/findInDocument';
 import { createMarkdownEngineFromModule, registerMarkdownEngine } from '../../src/editor/common/markdownEngine';
 import { extractorFor } from '../../src/editor/common/textExtractors';

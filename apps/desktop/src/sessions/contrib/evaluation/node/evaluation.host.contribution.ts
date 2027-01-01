@@ -4,7 +4,6 @@ import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { GetEvaluation } from '../../../services/tasks/common/tasks';
 import { IEvaluationHostService } from '../common/evaluation';
 import './evaluationStore';
-import './evaluationTools';
 import './compareMethods/claimsBalance';
 import './compareMethods/claimsCoverage';
 import './compareMethods/footnotesPair';

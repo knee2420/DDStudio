@@ -80,6 +80,20 @@ module.exports = {
       to: { path: ['^node:', '^(react|react-dom|electron)$', 'node_modules/(react|react-dom|electron)/'], dependencyTypesNot: ['type-only'] },
     },
     {
+      name: 'app-core-knows-no-agent',
+      comment: '에이전트만 쓰는 것은 도는 곳 아래의 agent/에 두고, 바깥의 코드는 그것을 모른다. 사람도 쓰는 것이면 agent/ 밖으로 꺼낸다. 모아 부르는 *.main.ts와, 에이전트와 일하는 층인 sessions만 안다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/', pathNot: ['/(common|browser|electron-browser|node|electron-main)/agent/', '\\.(main|all)\\.ts$', '^apps/desktop/src/sessions/'] },
+      to: { path: '^apps/desktop/src/.*/(common|browser|electron-browser|node|electron-main)/agent/' },
+    },
+    {
+      name: 'app-agent-sits-under-a-place',
+      comment: 'agent/는 도는 곳(common, browser, node …)의 바로 아래에만 둔다. 그래야 어디서 도는지의 규칙이 그대로 지켜진다.',
+      severity: 'error',
+      from: {},
+      to: { path: '^apps/desktop/src/.*/agent/', pathNot: '/(common|browser|electron-browser|node|electron-main)/agent/' },
+    },
+    {
       name: 'app-requests-pass-the-pipeline',
       comment: '본체에서 로그인, 팀 규칙, 요금제를 따지는 곳은 platform/pipeline 하나다. 기능은 contract나 도구에 feature를 적거나 IRequestPipeline을 지난다.',
       severity: 'error',

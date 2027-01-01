@@ -1,8 +1,8 @@
 import { Activity, type EditOperation, type Target } from 'contracts';
 import { describe, expect, it } from 'vitest';
-import { describeEditor, unknownNotations } from '../../src/editor/common/documentGuide';
+import { describeEditor, unknownNotations } from '../../src/editor/common/agent/documentGuide';
 import { inspectDocumentBlocks, readBlocks, readDocumentText, splitMarkdown } from '../../src/editor/common/documentText';
-import { requireNotExcluded, requireOnlyInside } from '../../src/editor/common/editGuard';
+import { requireNotExcluded, requireOnlyInside } from '../../src/editor/common/agent/editGuard';
 import { applyOperations } from '../../src/editor/common/editOperations';
 import { findInDocument } from '../../src/editor/common/findInDocument';
 import { whatIsLeft } from '../../src/sessions/contrib/plan/common/whatIsLeft';

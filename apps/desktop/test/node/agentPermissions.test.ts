@@ -30,6 +30,7 @@ import { IWorkspaceHostService } from '../../src/platform/workspaces/common/work
 import { ISourceHostService } from '../../src/workbench/contrib/sources/common/sourceHost';
 import { AllowWebGrant, ListWebGrants, RevokeWebGrant } from '../../src/workbench/contrib/webCrawl/common/webCrawl';
 import '../../src/workbench/contrib/webCrawl/node/webCrawl.host.contribution';
+import '../../src/workbench/contrib/webCrawl/node/agent/webTools';
 
 const cleanups: (() => Promise<unknown> | void)[] = [];
 afterEach(async () => {

@@ -8,7 +8,7 @@ import { Emitter } from '../../src/base/common/event';
 import { ITaskHostService } from '../../src/platform/agentTasks/common/agentTasks';
 import { BackgroundTasksChanged, BY_PERSON, describeItems, GetBackgroundTask, GetBackgroundTasks, IBackgroundTasksHostService, StopBackgroundTask, type TaskItem } from '../../src/platform/backgroundTasks/common/backgroundTasks';
 import '../../src/platform/backgroundTasks/node/backgroundTasksHostService';
-import { IEntitlementHostService } from '../../src/platform/entitlement/common/entitlement';
+import { IRequestPipeline, type RequestAsk } from '../../src/platform/pipeline/common/requestPipeline';
 import { getSingletonServices } from '../../src/platform/instantiation/common/extensions';
 import { InstantiationService } from '../../src/platform/instantiation/common/instantiation';
 import { AppError } from '../../src/platform/ipc/common/appError';
@@ -40,7 +40,10 @@ async function openHost(kinds: TaskKind[]) {
     [IWindowChannel, channel as never],
     [ITelemetryService, telemetry.service],
     [ITaskHostService, { onDidEnd: ended.event, get: async () => null } as never],
-    [IEntitlementHostService, { require: () => { throw new AppError('needs_plan', '요금제가 필요합니다'); } } as never],
+    [IRequestPipeline, { run: async ({ feature }: RequestAsk, work: () => unknown) => {
+      if (feature !== null) throw new AppError('needs_plan', '요금제가 필요합니다');
+      return work();
+    } } as never],
     [ILogService, { info: () => undefined, warn: () => undefined, error: () => undefined }],
   ]);
   const tasks = services.get(IBackgroundTasksHostService);

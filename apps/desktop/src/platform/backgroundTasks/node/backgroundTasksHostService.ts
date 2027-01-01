@@ -4,7 +4,7 @@ import { Sequencer } from '../../../base/common/async';
 import { Emitter, onUnexpectedError } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
 import { ITaskHostService } from '../../agentTasks/common/agentTasks';
-import { IEntitlementHostService } from '../../entitlement/common/entitlement';
+import { IRequestPipeline } from '../../pipeline/common/requestPipeline';
 import type { Feature } from '../../entitlement/common/features';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
@@ -75,7 +75,7 @@ class BackgroundTasksHostService extends Disposable implements IBackgroundTasksH
     private readonly channel: IWindowChannel,
     database: IDatabase,
     private readonly agentTasks: ITaskHostService,
-    entitlements: IEntitlementHostService,
+    requests: IRequestPipeline,
     private readonly telemetry: ITelemetryService,
     private readonly log: ILogService,
   ) {
@@ -84,9 +84,9 @@ class BackgroundTasksHostService extends Disposable implements IBackgroundTasksH
       resources: TASK_RESOURCES,
       store: createTaskStore(database),
       stopGraceMs: CLOSE_GRACE_MS,
-      admit({ feature }) {
-        // 막힌 까닭과 안내는 요금제 쪽이 던지는 것을 그대로 쓴다
-        if (feature !== null) entitlements.require(feature as Feature);
+      async admit({ kind, feature }) {
+        // 막힌 까닭과 안내는 통로가 던지는 것을 그대로 쓴다
+        await requests.run({ name: kind, from: 'host', feature: feature as Feature | null }, () => undefined);
         return null;
       },
       onError: (error, what) => onUnexpectedError(new Error(`뒤에서 도는 일: ${what}`, { cause: error })),
@@ -270,4 +270,4 @@ const toSummary = ({ id, kind, label, title, owner, parent, status, counts, item
   canRerun: known && finishedAt !== null && counts.done < items.length,
 });
 
-registerSingleton(IBackgroundTasksHostService, BackgroundTasksHostService, [IWindowChannel, IDatabase, ITaskHostService, IEntitlementHostService, ITelemetryService, ILogService]);
+registerSingleton(IBackgroundTasksHostService, BackgroundTasksHostService, [IWindowChannel, IDatabase, ITaskHostService, IRequestPipeline, ITelemetryService, ILogService]);

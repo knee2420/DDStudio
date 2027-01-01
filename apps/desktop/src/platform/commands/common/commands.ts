@@ -77,7 +77,12 @@ class CommandService implements ICommandService {
     const found = commandRegistry.get(id);
     if (!found) throw new AppError('not_found', `없는 command입니다: ${id}`);
     const { handler, feature } = found;
-    if (feature) this.entitlements.require(feature);
+    if (feature) {
+      // 막힌 것도 누른 것이다. 고장이 아니므로 실패로 남기지 않는다
+      if (!this.entitlements.has(feature)) this.telemetry.start(`commands.${id}`, { attributes: { stopped: feature } }).end();
+      // 여기서는 안내만 한다. 정말로 막는 것은 본체의 통로(IRequestPipeline)다
+      this.entitlements.require(feature);
+    }
     return this.telemetry.measure(`commands.${id}`, () => this.services.invoke((accessor) => handler(accessor, input)));
   }
 }

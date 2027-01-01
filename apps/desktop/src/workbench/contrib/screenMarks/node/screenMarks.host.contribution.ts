@@ -67,7 +67,7 @@ class ScreenMarksStart extends Disposable {
   ) {
     super();
     const store = new RecordStore(database.records.screen_marks, ScreenMarkJob, workspaces, ({ jobId }) => ({ id: jobId, keys: {} }));
-    this.register(serveRecords(channel, ScreenMarkRecords, store, { idOf: ({ jobId }) => jobId, require: () => undefined, written: (record) => record }));
+    this.register(serveRecords(channel, ScreenMarkRecords, store, { idOf: ({ jobId }) => jobId, feature: null, written: (record) => record }));
   }
 }
 hostContributions.register('screenMarks', ScreenMarksStart, [IScreenMarkHost, IWindowChannel, IDatabase, IWorkspaceHostService]);

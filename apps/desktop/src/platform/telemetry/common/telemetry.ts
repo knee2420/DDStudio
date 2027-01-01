@@ -1,5 +1,5 @@
 // 재지 않는 앱도 이 파일을 읽는다. 재는 도구는 모양(type)만 가져온다
-import type { Aggregator, Logger, Measurement, MeasureOptions, Measures, Telemetry } from 'telemetry';
+import type { Aggregator, Logger, Measurement, MeasureOptions, Measures, StageLike, Telemetry } from 'telemetry';
 import { z } from 'zod';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier } from '../../instantiation/common/instantiation';
@@ -34,6 +34,8 @@ export const TELEMETRY_PARTS = {
   /** 신규 확장 기능(noteGraph, library, citations, comments, sectionNotes, export, scaffold, proofing, reader, inlineWriting, embeds 등) */
   features: { maxMB: 5, keep: 3 },
   commands: { maxMB: 3, keep: 3 },
+  /** 로그인, 팀 규칙, 요금제를 따진 부탁. 막힌 것은 stopped에 까닭이 남는다 */
+  request: { maxMB: 3, keep: 3 },
   /** 화면과 본체 사이의 부탁, 호출률, 페이로드 크기 */
   ipc: { maxMB: 10, keep: 2 },
   /** 에이전트에게 맡긴 일, 모델 부르기, 도구. 시킨 말과 답은 남기지 않는다 */
@@ -99,9 +101,14 @@ export interface ITelemetryService extends Measures {
   readonly count: Aggregator['count'];
   /** React의 `<Profiler onRender>`에 그대로 넘긴다 */
   readonly onReactRender: (id: string, phase: string, actualMs: number, baseMs: number) => void;
+  /** pipeline의 단계를 하나씩 잰다. 재지 않으면 없다 */
+  readonly aroundStage?: AroundStage;
   /** 모으던 것까지 지금 남긴다 */
   flush(): Promise<void>;
 }
+
+/** 통로의 단계 하나를 감싼다. about은 함께 남길 것 */
+export type AroundStage = (info: StageLike & { about?: Readonly<Record<string, unknown>> | undefined }, next: () => Promise<{ stopped: string | null }>) => Promise<void>;
 
 /** 끝나지 않는 흐름을 이만큼 뒤에 놓는다. 끝을 알려 줄 화면이 닫혀 있을 때다 */
 const GIVE_UP_MS = 60_000;
@@ -110,10 +117,11 @@ export interface FlowOptions {
   /** 끝내기 전에 기다릴 것 */
   settled?: () => Promise<void>;
   onFinish?: (key: string) => void;
+  aroundStage?: AroundStage;
 }
 
 /** 재는 도구에 흐름과 모으기를 얹는다 */
-export function toTelemetryService(telemetry: Pick<Telemetry, keyof Measures | 'log' | 'metric' | 'flush'>, aggregator: Aggregator, { settled = async () => undefined, onFinish }: FlowOptions = {}): ITelemetryService {
+export function toTelemetryService(telemetry: Pick<Telemetry, keyof Measures | 'log' | 'metric' | 'flush'>, aggregator: Aggregator, { settled = async () => undefined, onFinish, aroundStage }: FlowOptions = {}): ITelemetryService {
   const live = new Map<string, { measurement: Measurement; timer: ReturnType<typeof setTimeout> | undefined }>();
   const take = (key: string): Measurement | undefined => {
     const flow = live.get(key);
@@ -147,6 +155,7 @@ export function toTelemetryService(telemetry: Pick<Telemetry, keyof Measures | '
     cancel: (key) => flows.fail(key, new AppError('cancelled', '취소했습니다')),
   };
   return {
+    ...(aroundStage && { aroundStage }),
     enabled: true,
     log: telemetry.log,
     measure: telemetry.measure,

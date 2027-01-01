@@ -70,9 +70,10 @@ export const CreateFromTemplate = defineRequest(
   'workbench.templates.create',
   { templateId: z.string(), values: z.record(z.string(), z.string().max(20_000)), folder: Uri, today: z.iso.date() },
   { uris: z.array(Uri).min(1) },
+  { feature: 'templates' },
 );
-export const SaveCustomTemplate = defineRequest('workbench.templates.saveCustom', CustomTemplateInput.shape, { templateId: z.string(), kits: z.array(KitInfo) });
-export const DeleteCustomTemplate = defineRequest('workbench.templates.deleteCustom', { templateId: z.string() }, { kits: z.array(KitInfo) });
+export const SaveCustomTemplate = defineRequest('workbench.templates.saveCustom', CustomTemplateInput.shape, { templateId: z.string(), kits: z.array(KitInfo) }, { feature: 'templates' });
+export const DeleteCustomTemplate = defineRequest('workbench.templates.deleteCustom', { templateId: z.string() }, { kits: z.array(KitInfo) }, { feature: 'templates' });
 export const TemplatesChanged = defineNotice('workbench.templates.changed', { kits: z.array(KitInfo) });
 
 export const OpenTemplates = defineCommand<{ folder?: Uri; templateId?: string; mode?: TemplateTabMode } | void>('template.open');

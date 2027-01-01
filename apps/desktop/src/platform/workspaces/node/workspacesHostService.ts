@@ -5,7 +5,7 @@ import { delay, Sequencer } from '../../../base/common/async';
 import { Emitter } from '../../../base/common/event';
 import { Disposable } from '../../../base/common/lifecycle';
 import { IEnvironmentService } from '../../environment/common/environment';
-import { IEntitlementHostService } from '../../entitlement/common/entitlement';
+import { IRequestPipeline } from '../../pipeline/common/requestPipeline';
 import { hostContributions } from '../../instantiation/common/contributions';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { AppError } from '../../ipc/common/appError';
@@ -54,7 +54,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
     private readonly indexes: IIndexStorageService,
     private readonly native: INativeHost,
     private readonly telemetry: ITelemetryService,
-    private readonly entitlements: Pick<IEntitlementHostService, 'ready' | 'requireRoom'>,
+    private readonly requests: Pick<IRequestPipeline, 'run'>,
   ) {
     super();
     this.registry = new WorkspaceRegistry(database);
@@ -88,9 +88,8 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
 
   /** 목록에 있는 것은 요금제가 내려가도 연다. 새것을 더하는 것만 막는다 */
   async requireRoom(rootPath: string | null): Promise<void> {
-    await this.entitlements.ready;
     const known = await this.registry.list();
-    if (rootPath === null || !known.some((item) => isSamePath(item.rootPath, rootPath))) this.entitlements.requireRoom('vaults', known.length);
+    if (rootPath === null || !known.some((item) => isSamePath(item.rootPath, rootPath))) await this.requests.run({ name: 'workspaces.add', from: 'host', feature: null, room: { limit: 'vaults', used: known.length } }, () => undefined);
   }
 
   list(): Promise<WorkspaceRecord[]> {
@@ -152,7 +151,7 @@ export class WorkspaceHostService extends Disposable implements IWorkspaceHostSe
     super.dispose();
   }
 }
-registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, IIndexStorageService, INativeHost, ITelemetryService, IEntitlementHostService]);
+registerSingleton(IWorkspaceHostService, WorkspaceHostService, [IDatabase, IIndexStorageService, INativeHost, ITelemetryService, IRequestPipeline]);
 
 /** 같은 이름의 폴더를 가를 만큼만. 전체 경로는 화면에 넘기지 않는다 */
 function locationOf(rootPath: string): string {

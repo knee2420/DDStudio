@@ -50,15 +50,3 @@ export interface IEntitlementService {
   /** 막혔다고 안내만 한다 */
   explain(name: Feature | Limit): void;
 }
-
-/** 본체에서 막는 곳. 화면의 말은 믿지 않는다 */
-export const IEntitlementHostService = createServiceIdentifier<IEntitlementHostService>('entitlementHostService');
-export interface IEntitlementHostService {
-  readonly onDidChange: Event<void>;
-  /** 지금 로그인한 사람의 요금제를 알 때까지 */
-  readonly ready: Promise<void>;
-  has(feature: Feature): boolean;
-  require(feature: Feature): void;
-  /** used개가 있을 때 하나를 더해도 되는지. 안 되면 던진다 */
-  requireRoom(limit: Limit, used: number): void;
-}

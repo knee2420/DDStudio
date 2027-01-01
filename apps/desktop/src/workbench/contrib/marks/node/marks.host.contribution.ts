@@ -1,7 +1,6 @@
 import type { FileMark, Mark } from 'contracts';
 import { createId } from '../../../../base/common/ids';
 import { Disposable } from '../../../../base/common/lifecycle';
-import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
@@ -15,12 +14,10 @@ import './markTools';
 const mySetId = (sourceId: string) => `my_${sourceId}`;
 
 class MarksHost extends Disposable {
-  constructor(channel: IWindowChannel, marks: IMarkHostService, sources: ISourceHostService, entitlements: IEntitlementHostService) {
+  constructor(channel: IWindowChannel, marks: IMarkHostService, sources: ISourceHostService) {
     super();
     this.register(
       channel.handle(SaveMarks, async ({ target, add, remove }) => {
-        // 있던 마킹은 요금제가 내려가도 보고 지울 수 있다
-        if (add.length > 0) entitlements.require('marks');
         const { info } = await sources.resolve(target);
         const { sourceId } = info;
         const markSetId = mySetId(sourceId);
@@ -50,4 +47,4 @@ class MarksHost extends Disposable {
     );
   }
 }
-hostContributions.register('marks', MarksHost, [IWindowChannel, IMarkHostService, ISourceHostService, IEntitlementHostService]);
+hostContributions.register('marks', MarksHost, [IWindowChannel, IMarkHostService, ISourceHostService]);

@@ -10,7 +10,7 @@ import { IApprovalHostService, ITaskHostService } from '../../src/platform/agent
 import { getAgentTool, type ToolCall } from '../../src/platform/agentTasks/common/agentTool';
 import { AnswerBackgroundTask, GetBackgroundTask, GetBackgroundTasks, IBackgroundTasksHostService, type TaskItem } from '../../src/platform/backgroundTasks/common/backgroundTasks';
 import '../../src/platform/backgroundTasks/node/backgroundTasksHostService';
-import { IEntitlementHostService } from '../../src/platform/entitlement/common/entitlement';
+import { IRequestPipeline } from '../../src/platform/pipeline/common/requestPipeline';
 import { hostContributions } from '../../src/platform/instantiation/common/contributions';
 import { getSingletonServices } from '../../src/platform/instantiation/common/extensions';
 import { InstantiationService } from '../../src/platform/instantiation/common/instantiation';
@@ -55,7 +55,7 @@ async function openHost() {
     [ITelemetryService, new NoTelemetry()],
     [ITaskHostService, { onDidEnd: new Emitter().event, get: async () => null } as never],
     [IApprovalHostService, { alwaysGranted: async () => [] } as never],
-    [IEntitlementHostService, { require: () => undefined } as never],
+    [IRequestPipeline, { run: async (_: unknown, work: () => unknown) => work() } as never],
     [ILogService, { info: () => undefined, warn: () => undefined, error: () => undefined }],
     [IWebContentExtractor, { canSearch: false, extract: async (source: never) => extractPage(source) } as never],
     [IWebEngine, { request: createNodeRequester({ allowInside: ({ origin }) => web.trusted.includes(origin), cookies: () => web.cookie }), browser: { render: () => Promise.reject(new Error('그리는 브라우저가 없다')) }, signIn: async (url: string) => void signIns.push(url), signOut: async () => undefined }],

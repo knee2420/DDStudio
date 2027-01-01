@@ -5,7 +5,7 @@ import { createServiceIdentifier } from '../../instantiation/common/instantiatio
 import { defineNotice, defineRequest } from '../../ipc/common/ipc';
 
 /** 이것이 끝나야 에이전트에게 맡긴다. 적혀 있지 않은 번호로 온 부탁은 모두 `denied`다 */
-export const BeginTask = defineRequest('workbench.agent.begin', { request: TaskRequest }, { /** 사람이 「항상 허용」한 것 */ allowed: z.array(z.string()) });
+export const BeginTask = defineRequest('workbench.agent.begin', { request: TaskRequest }, { /** 사람이 「항상 허용」한 것 */ allowed: z.array(z.string()) }, { feature: 'ai.composer' });
 /** 이 뒤로 그 일의 부탁은 받지 않는다 */
 export const EndTask = defineRequest('workbench.agent.end', { taskId: TaskId, how: z.enum(['done', 'stopped', 'failed']) });
 /** 일이 끝났다. `cut`은 에이전트가 갑자기 사라진 것이라 이어 할 수 있다 */

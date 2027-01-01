@@ -17,7 +17,7 @@ async function start() {
   cleanups.push(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   const database = await openDatabase({ databasePath: ':memory:', backupsPath: '' });
   cleanups.push(() => database.close());
-  const service = new WorkspaceHostService(database, new IndexStorageService({ indexesPath: join(root, '색인') }), {} as never, { measure: (_: string, work: () => unknown) => work() } as never, { ready: Promise.resolve(), requireRoom: () => undefined });
+  const service = new WorkspaceHostService(database, new IndexStorageService({ indexesPath: join(root, '색인') }), {} as never, { measure: (_: string, work: () => unknown) => work() } as never, { run: async (_, work) => work() });
   cleanups.push(async () => {
     await service.current?.files.dispose();
     service.dispose();

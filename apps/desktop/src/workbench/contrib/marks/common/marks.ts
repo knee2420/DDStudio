@@ -8,6 +8,8 @@ export const SaveMarks = defineRequest(
   'workbench.marks.save',
   { target: Target, add: z.array(z.object({ labelId: z.string(), anchor: Anchor, quote: z.string().min(1), reason: z.string().default('') })), remove: z.array(MarkId).default([]) },
   { marks: z.array(Mark) },
+  // 있던 마킹은 요금제가 내려가도 보고 지울 수 있다
+  { feature: ({ add }) => (add.length > 0 ? 'marks' : null) },
 );
 export const SaveLinks = defineRequest('workbench.links.save', { links: z.array(Link), remove: z.array(z.string()) });
 /** 파일 목록에 붙일 것. 저장하지 않고 남겨 둔 마킹에서 다시 만든다 */

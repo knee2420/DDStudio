@@ -4,7 +4,6 @@ import { writeFile } from 'node:fs/promises';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { extensionOf, parentOf } from '../../../../base/common/path';
 import { createLinkResolver } from '../../../../editor/common/linkResolver';
-import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { IDocumentPrinter } from '../../../../platform/export/common/documentPrinter';
 import { IFileHostService } from '../../../../platform/files/node/fileService';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
@@ -20,7 +19,6 @@ const TYPES: Readonly<Record<string, string>> = { png: 'image/png', jpg: 'image/
 class ExportHost extends Disposable {
   constructor(
     channel: IWindowChannel,
-    entitlements: IEntitlementHostService,
     private readonly files: IFileHostService,
     private readonly native: INativeHost,
     private readonly printer: IDocumentPrinter,
@@ -30,7 +28,6 @@ class ExportHost extends Disposable {
     super();
     this.register(
       channel.handle(PreviewExport, async ({ document }) => {
-        entitlements.require('export');
         return this.telemetry.measure('features.export.preview', { attributes: { chapters: document.chapters.length } }, async () => ({
           html: await toHtml(await this.inputOf(document), document),
         }));
@@ -38,7 +35,6 @@ class ExportHost extends Disposable {
     );
     this.register(
       channel.handle(RunExport, async ({ document, format, place }, { signal }) => {
-        entitlements.require('export');
         const name = `${document.title}.${EXPORT_FORMATS.find((each) => each.id === format)!.extension}`;
         const path = place === 'pick' ? await this.native.pickSavePath('내보내기', name) : null;
         if (place === 'pick' && path === null) return { uri: null, path: null };
@@ -94,4 +90,4 @@ class ExportHost extends Disposable {
     }
   }
 }
-hostContributions.register('export', ExportHost, [IWindowChannel, IEntitlementHostService, IFileHostService, INativeHost, IDocumentPrinter, IWorkspaceHostService, ITelemetryService]);
+hostContributions.register('export', ExportHost, [IWindowChannel, IFileHostService, INativeHost, IDocumentPrinter, IWorkspaceHostService, ITelemetryService]);

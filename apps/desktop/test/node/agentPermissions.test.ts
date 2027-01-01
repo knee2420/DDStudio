@@ -12,7 +12,7 @@ import { AllowAgentGrant, IApprovalHostService, ITaskHostService, ListAgentGrant
 import '../../src/platform/agentTasks/node/approvalService';
 import { IBackgroundTasksHostService } from '../../src/platform/backgroundTasks/common/backgroundTasks';
 import '../../src/platform/backgroundTasks/node/backgroundTasksHostService';
-import { IEntitlementHostService } from '../../src/platform/entitlement/common/entitlement';
+import { IRequestPipeline } from '../../src/platform/pipeline/common/requestPipeline';
 import { hostContributions } from '../../src/platform/instantiation/common/contributions';
 import { getSingletonServices } from '../../src/platform/instantiation/common/extensions';
 import { InstantiationService } from '../../src/platform/instantiation/common/instantiation';
@@ -95,7 +95,7 @@ describe('전역 에이전트 권한 설정과 웹·도구 항상 허용', () =>
       [IWorkspaceHostService, workspaces],
       [ITelemetryService, new NoTelemetry()],
       [ITaskHostService, { onDidEnd: new Emitter().event, get: async () => null } as never],
-      [IEntitlementHostService, { require: () => undefined } as never],
+      [IRequestPipeline, { run: async (_: unknown, work: () => unknown) => work() } as never],
       [ILogService, { info: () => undefined, warn: () => undefined, error: () => undefined }],
       [IWebContentExtractor, { canSearch: false, extract: async (source: never) => extractPage(source) } as never],
       [IWebEngine, { request: createNodeRequester({ allowInside: () => true, cookies: () => '' }), browser: { render: () => Promise.reject(new Error('no browser')) }, signIn: async () => undefined, signOut: async () => undefined }],

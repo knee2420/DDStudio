@@ -2,7 +2,6 @@ import { readFile, stat } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { formatInfo } from '../../../../platform/documentReader/common/documentReader';
-import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { IFileHostService } from '../../../../platform/files/node/fileService';
 import { IImageHostService } from '../../../../platform/images/common/images';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
@@ -22,7 +21,7 @@ import './sourceTools';
 const MAX_SIZE = 300 * 1024 * 1024;
 
 class SourcesHost extends Disposable {
-  constructor(channel: IWindowChannel, sources: ISourceHostService, files: IFileHostService, native: INativeHost, images: IImageHostService, web: IWebContentExtractor, entitlements: IEntitlementHostService) {
+  constructor(channel: IWindowChannel, sources: ISourceHostService, files: IFileHostService, native: INativeHost, images: IImageHostService, web: IWebContentExtractor) {
     super();
     files.setSourceReader((sourceId) => sources.bytes(sourceId));
     this.register(
@@ -53,14 +52,12 @@ class SourcesHost extends Disposable {
     );
     this.register(
       channel.handle(AddWebPage, async (page, { signal }) => {
-        entitlements.require('webViewer');
         const record = await keepWebPage(sources, web, page, signal);
         return { source: (await sources.toInfos([record]))[0]! };
       }),
     );
     this.register(
       channel.handle(AddWebRegion, async ({ region }, { signal }) => {
-        entitlements.require('webAnalysis');
         return { sources: await sources.toInfos(await keepWebRegion(sources, region, signal)) };
       }),
     );
@@ -97,4 +94,4 @@ class SourcesHost extends Disposable {
     this.register(channel.handle(KeepSource, async ({ sourceId }) => ({ uri: await writeScrap(sources, files, sourceId) })));
   }
 }
-hostContributions.register('sources', SourcesHost, [IWindowChannel, ISourceHostService, IFileHostService, INativeHost, IImageHostService, IWebContentExtractor, IEntitlementHostService]);
+hostContributions.register('sources', SourcesHost, [IWindowChannel, ISourceHostService, IFileHostService, INativeHost, IImageHostService, IWebContentExtractor]);

@@ -3,11 +3,11 @@ import type { Measurement } from 'telemetry';
 import { z } from 'zod';
 import { onUnexpectedError } from '../../../base/common/event';
 import { createId } from '../../../base/common/ids';
-import { IEntitlementHostService } from '../../entitlement/common/entitlement';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { createServiceIdentifier, IInstantiationService } from '../../instantiation/common/instantiation';
 import { IAgentRunHostService } from '../../agentRuns/common/agentRuns';
 import { AppError } from '../../ipc/common/appError';
+import { IRequestPipeline, type RequestLine } from '../../pipeline/common/requestPipeline';
 import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { agentOf, GRANT, IActivityHostService, IApprovalHostService, ITaskHostService, type TaskState } from '../common/agentTasks';
 import { getAgentTool, getAgentTools, toCommandInfo, type AgentTool, type ToolCall, type ToolProgress } from '../common/agentTool';
@@ -22,12 +22,19 @@ export interface ICommandGate {
   execute(request: { taskId: TaskId; agentId: AgentId; command: string; input: unknown }, signal?: AbortSignal): Promise<Record<string, unknown>>;
 }
 
-function refusal(tool: AgentTool, { run: { request } }: TaskState, isHelper = false): string | null {
-  if (tool.access === 'edit' && isHelper) return '보조는 문서와 파일을 고칠 수 없습니다. 찾은 것을 맡긴 쪽에 돌려주세요';
-  if (tool.access === 'edit' && request.permission === 'read_only') return '읽기만 허락받았습니다';
-  if (tool.access === 'web' && request.scope.web === 'off') return '이 일에서는 웹을 볼 수 없습니다. 사람이 입력창 위의 「웹」에서 껐습니다';
-  return null;
+/** 도구를 부른 때의 사정 */
+interface ToolRequest {
+  readonly tool: AgentTool;
+  readonly task: TaskState;
+  /** 일을 나눠 맡은 보조인지 */
+  readonly isHelper: boolean;
 }
+/** 에이전트에게만 거는 단계. 로그인, 팀 규칙, 요금제 뒤에 선다. 막을 까닭이 없으면 null */
+const AGENT_RULES: readonly { name: string; refuse: (request: ToolRequest) => string | null }[] = [
+  { name: 'helper', refuse: ({ tool, isHelper }) => (tool.access === 'edit' && isHelper ? '보조는 문서와 파일을 고칠 수 없습니다. 찾은 것을 맡긴 쪽에 돌려주세요' : null) },
+  { name: 'permission', refuse: ({ tool, task }) => (tool.access === 'edit' && task.run.request.permission === 'read_only' ? '읽기만 허락받았습니다' : null) },
+  { name: 'web', refuse: ({ tool, task }) => (tool.access === 'web' && task.run.request.scope.web === 'off' ? '이 일에서는 웹을 볼 수 없습니다. 사람이 입력창 위의 「웹」에서 껐습니다' : null) },
+];
 const describeIssues = (error: z.ZodError) => error.issues.map((issue) => `${issue.path.map(String).join('.') || '(전체)'} ${issue.message}`).join(', ');
 
 /** 모델이 쓰거나 읽는 글의 크기. 글은 남기지 않는다 */
@@ -36,6 +43,7 @@ const sizeOf = (value: unknown): number => JSON.stringify(value)?.length ?? 0;
 /** 에이전트가 부른 command를 검사하고, 실행하고, 기록하는 한 곳 */
 class CommandGate implements ICommandGate {
   private readonly created = new Map<TaskId, Set<Uri>>();
+  private readonly line: RequestLine<ToolRequest>;
 
   constructor(
     private readonly services: IInstantiationService,
@@ -43,16 +51,28 @@ class CommandGate implements ICommandGate {
     private readonly activities: IActivityHostService,
     private readonly approvals: IApprovalHostService,
     private readonly telemetry: ITelemetryService,
-    private readonly entitlements: IEntitlementHostService,
+    private readonly requests: IRequestPipeline,
     private readonly runs: IAgentRunHostService,
     private readonly clock: IRunClock,
   ) {
     this.tasks.onDidEnd(({ taskId }) => void this.created.delete(taskId));
+    this.line = requests.open<ToolRequest>(
+      'tool',
+      AGENT_RULES.map(({ name, refuse }) => ({
+        name,
+        run: (request, { deny }) => {
+          const message = refuse(request);
+          if (message !== null) deny({ code: `agent.${name}`, message });
+        },
+      })),
+    );
   }
 
   list(taskId: TaskId): CommandInfo[] {
-    const state = this.tasks.requireRunning(taskId);
-    return getAgentTools().filter((tool) => refusal(tool, state) === null && (!tool.feature || this.entitlements.has(tool.feature))).map(toCommandInfo);
+    const task = this.tasks.requireRunning(taskId);
+    return getAgentTools()
+      .filter((tool) => AGENT_RULES.every(({ refuse }) => refuse({ tool, task, isHelper: false }) === null) && (!tool.feature || this.requests.allows(tool.feature)))
+      .map(toCommandInfo);
   }
 
   /** 부른 도구마다 걸린 시간, 실패, 주고받은 크기를 남긴다. 사람의 답을 기다린 몫은 `asking_ms`로 따로 적는다 */
@@ -170,10 +190,11 @@ class CommandGate implements ICommandGate {
 
     await publish({});
     try {
-      const refused = refusal(tool, state, agent.parentId !== null);
-      if (refused) throw new AppError('denied', refused);
-      if (tool.feature) this.entitlements.require(tool.feature);
-      const output = z.object(tool.output).parse(await this.services.invoke((accessor) => tool.run(accessor, parsed.data, call)));
+      const output = await this.line.run(
+        { name: command, from: 'agent', feature: tool.feature ?? null, input: parsed.data, tool, task: state, isHelper: agent.parentId !== null },
+        async () => z.object(tool.output).parse(await this.services.invoke((accessor) => tool.run(accessor, parsed.data, call))),
+        { signal: stop, origin: measurement },
+      );
       const [status = 'done', reason = null] = finish ?? [];
       await publish({ status, reason, stage: null, ask: null, text: typeof tool.say.done === 'string' ? tool.say.done : tool.say.done(output, parsed.data) });
       return output;
@@ -185,4 +206,4 @@ class CommandGate implements ICommandGate {
     }
   }
 }
-registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IEntitlementHostService, IAgentRunHostService, IRunClock]);
+registerSingleton(ICommandGate, CommandGate, [IInstantiationService, ITaskHostService, IActivityHostService, IApprovalHostService, ITelemetryService, IRequestPipeline, IAgentRunHostService, IRunClock]);

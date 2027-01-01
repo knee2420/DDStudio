@@ -5,7 +5,6 @@ import { onUnexpectedError } from '../../../../base/common/event';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { baseName, isInside, joinPath, parentOf } from '../../../../base/common/path';
 import { registerAgentTool } from '../../../../platform/agentTasks/common/agentTool';
-import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { IFileHostService } from '../../../../platform/files/node/fileService';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
 import { AppError } from '../../../../platform/ipc/common/appError';
@@ -64,7 +63,6 @@ async function loadWorkspaceKits(workspaces: IWorkspaceHostService, log: ILogSer
 class TemplatesHost extends Disposable {
   constructor(
     private readonly channel: IWindowChannel,
-    entitlements: IEntitlementHostService,
     private readonly files: IFileHostService,
     private readonly workspaces: IWorkspaceHostService,
     private readonly log: ILogService,
@@ -97,7 +95,6 @@ class TemplatesHost extends Disposable {
     this.register(
       channel.handle(CreateFromTemplate, ({ templateId, values, folder, today }) =>
         this.telemetry.measure('features.templates.create', { attributes: { templateId } }, async () => {
-          entitlements.require('templates');
           const kits = await refresh();
           const template = findTemplate(kits, templateId);
           if (!template) throw new AppError('not_found', `없는 틀입니다: ${templateId}`);
@@ -112,7 +109,6 @@ class TemplatesHost extends Disposable {
     this.register(
       channel.handle(SaveCustomTemplate, (input) =>
         this.telemetry.measure('features.templates.saveCustom', async () => {
-          entitlements.require('templates');
           const provider = this.workspaces.require().files;
           const kitId = safeSlug(input.kitId, 'custom-kit');
           const slug = safeSlug(input.templateSlug, 'template');
@@ -148,7 +144,6 @@ class TemplatesHost extends Disposable {
     this.register(
       channel.handle(DeleteCustomTemplate, ({ templateId }) =>
         this.telemetry.measure('features.templates.deleteCustom', async () => {
-          entitlements.require('templates');
           const provider = this.workspaces.require().files;
           const [kitId, slug] = templateId.split('/');
           if (!kitId || !slug) throw new AppError('invalid', '지울 수 없는 틀 이름입니다');
@@ -162,7 +157,7 @@ class TemplatesHost extends Disposable {
     );
   }
 }
-hostContributions.register('templates', TemplatesHost, [IWindowChannel, IEntitlementHostService, IFileHostService, IWorkspaceHostService, ILogService, ITelemetryService]);
+hostContributions.register('templates', TemplatesHost, [IWindowChannel, IFileHostService, IWorkspaceHostService, ILogService, ITelemetryService]);
 
 registerAgentTool({
   id: 'template.list',

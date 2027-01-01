@@ -34,6 +34,8 @@ export const APP_SIGNALS: readonly Signal[] = [
   { name: 'tasks.overdue_ms', kind: 'metric', shape: 'point', per: ['kind'], what: '멈추라고 했는데 아직 돌고 있는 시간', budget: { category: 'tasks', warn: 1_000, critical: 30_000 } },
   { name: 'tasks.open', kind: 'span', shape: 'point', what: '앱을 켤 때 하다 만 일을 다시 잇는 시간', budget: { category: 'tasks', warn: 1_000, critical: 5_000 } },
   { name: 'tasks.tidy', kind: 'span', shape: 'point', what: '끝난 줄을 정리한 시간', budget: { category: 'tasks', warn: 100, critical: 500 } },
+  { name: 'web.clicks', kind: 'metric', shape: 'count', per: ['place'], what: '2초 동안 누른 횟수. 편집기, 입력 칸, 단추, 그 밖' },
+  { name: 'web.inputs', kind: 'metric', shape: 'count', per: ['place'], what: '2초 동안 적거나 지운 횟수. 적은 글은 남기지 않는다' },
   { name: 'files.watch_burst', kind: 'metric', shape: 'count', what: '2초 동안 바뀐 파일의 수' },
   { name: 'ipc.rate', kind: 'metric', shape: 'point', what: '1초에 부탁한 횟수', budget: { category: 'ipc', warn: 120, critical: 300 } },
   { name: 'ipc.payload_kb', kind: 'metric', shape: 'point', per: ['channel'], what: '큰 답의 크기', budget: { category: 'ipc', warn: 512, critical: 2048 } },

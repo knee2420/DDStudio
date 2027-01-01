@@ -1,9 +1,9 @@
 import { join } from 'node:path';
-import { createAggregator, createBudgetWatcher, createFlightRecorder, createRouterSink, createTelemetry, redact, type Attributes, type Processor, type TelemetryRecord } from 'telemetry';
+import { createAggregator, createBudgetWatcher, createFlightRecorder, createRouterSink, createTelemetry, measureStages, redact, type Attributes, type Processor, type TelemetryRecord } from 'telemetry';
 import { asyncContext, createCaptureStore, createOutsideWatcher, createFileSink, createIncidentCapture, sampleProcess, type Capture, type Reading } from 'telemetry/node';
 import type { IResourceProbe } from '../common/resources';
 import { APP_SIGNALS } from '../common/signals';
-import { partOf, TELEMETRY_PARTS, toTelemetryService, type Diagnostics, type ITelemetryService, type TelemetryPartName } from '../common/telemetry';
+import { partOf, TELEMETRY_PARTS, toTelemetryService, type AroundStage, type Diagnostics, type ITelemetryService, type TelemetryPartName } from '../common/telemetry';
 import { diagnose } from './diagnose';
 
 export interface TelemetryHostOptions {
@@ -104,7 +104,7 @@ export function createTelemetryHost({ folder, attributes, readProcesses, countPa
   };
   const readOutside = createOutsideWatcher({ known: () => new Set(readProcesses?.().map(({ pid }) => pid)) });
   const stopSampling = sampleProcess(telemetry, { attributes: { process_type: 'Browser', pid: process.pid }, more: others });
-  const service = toTelemetryService(telemetry, createAggregator(telemetry));
+  const service = toTelemetryService(telemetry, createAggregator(telemetry), { aroundStage: measureStages<Parameters<AroundStage>[0]>(telemetry, { attributes: ({ about }) => about }).around });
 
   return {
     service,

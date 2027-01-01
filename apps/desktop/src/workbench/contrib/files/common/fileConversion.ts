@@ -9,4 +9,4 @@ const CONVERTIBLE = new Set<string>(PARSED_FORMATS.filter(({ capabilities }) => 
 export const canConvert = (uri: Uri): boolean => CONVERTIBLE.has(extensionOf(uri));
 
 /** 옆에 같은 이름의 문서를 만들고, 안의 그림은 첨부 파일을 두는 곳에 둔다. 원래 파일은 그대로다. folder의 표기는 `SaveAttachment`와 같다 */
-export const ConvertFile = defineRequest('workbench.files.convert', { uri: Uri, folder: z.string().nullable().default(null) }, { uri: Uri, images: z.number() });
+export const ConvertFile = defineRequest('workbench.files.convert', { uri: Uri, folder: z.string().nullable().default(null) }, { uri: Uri, images: z.number() }, { feature: 'convert' });

@@ -1,5 +1,4 @@
 import { Disposable } from '../../../../base/common/lifecycle';
-import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
 import { hostContributions } from '../../../../platform/instantiation/common/contributions';
 import { IWindowChannel } from '../../../../platform/ipc/common/channels';
 import { serveRecords } from '../../../../platform/storage/node/serveRecords';
@@ -9,15 +8,12 @@ import './citationHostService';
 import './citationTools';
 
 class CitationsHost extends Disposable {
-  constructor(channel: IWindowChannel, citations: ICitationHostService, entitlements: IEntitlementHostService) {
+  constructor(channel: IWindowChannel, citations: ICitationHostService) {
     super();
-    this.register(serveRecords(channel, CitationRecords, citations.store, { idOf: ({ citationId }) => citationId, require: () => entitlements.require('citations'), written: ({ updatedAt: _, ...written }) => written }));
+    this.register(serveRecords(channel, CitationRecords, citations.store, { idOf: ({ citationId }) => citationId, feature: 'citations', written: ({ updatedAt: _, ...written }) => written }));
     this.register(
-      channel.handle(SearchScholar, (query, { signal }) => {
-        entitlements.require('citations');
-        return citations.search(query, signal);
-      }),
+      channel.handle(SearchScholar, (query, { signal }) => citations.search(query, signal)),
     );
   }
 }
-hostContributions.register('citations', CitationsHost, [IWindowChannel, ICitationHostService, IEntitlementHostService]);
+hostContributions.register('citations', CitationsHost, [IWindowChannel, ICitationHostService]);

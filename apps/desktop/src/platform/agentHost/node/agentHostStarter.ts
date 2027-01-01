@@ -16,7 +16,6 @@ import { ContractPeer, type IpcMessage } from '../../ipc/common/ipc';
 import { IJobHostService } from '../../jobs/common/jobs';
 import { ILogService } from '../../log/common/log';
 import { fromErrorText, type ErrorText } from '../../log/common/windowErrors';
-import { ITaskPipeline } from '../../pipeline/common/taskPipeline';
 import { AnswerQuestion, AskModel } from '../../quickAsk/common/quickAsk';
 import { agentFlow, ITelemetryService } from '../../telemetry/common/telemetry';
 import { IUtilityProcess } from '../../utilityProcess/node/utilityProcess';
@@ -52,7 +51,6 @@ class AgentHostStarter extends Disposable {
     window: IWindowChannel,
     log: ILogService,
     traces: IAgentTraceHostService,
-    pipeline: ITaskPipeline,
     runs: IAgentRunHostService,
     telemetry: ITelemetryService,
     images: IImageHostService,
@@ -162,7 +160,6 @@ class AgentHostStarter extends Disposable {
     );
     this.register(
       window.handle(AskModel, async ({ feature, ...question }, { signal }) => {
-        await pipeline.enter({ feature });
         const launch = await backends.current();
         if (!launch) throw new AppError('needs_login', '에이전트가 아직 연결되지 않았습니다', { hint: '에이전트 설정에서 연결을 골라 주세요' });
         // 물은 말과 답은 남기지 않는다. 어느 기능이 얼마나 기다리고 썼는지만 적는다
@@ -206,4 +203,4 @@ class AgentHostStarter extends Disposable {
     this.relay.send({ type: 'response', id, error: error.toShape() });
   }
 }
-hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService, ITaskPipeline, IAgentRunHostService, ITelemetryService, IImageHostService, IRunClock]);
+hostContributions.register('agentHost', AgentHostStarter, [IUtilityProcess, IAgentRelay, ICommandGate, ITaskHostService, IJobHostService, IAgentBackendHostService, IWindowChannel, ILogService, IAgentTraceHostService, IAgentRunHostService, ITelemetryService, IImageHostService, IRunClock]);

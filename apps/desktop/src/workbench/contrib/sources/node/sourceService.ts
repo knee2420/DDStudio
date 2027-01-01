@@ -9,7 +9,7 @@ import { createId } from '../../../../base/common/ids';
 import { Disposable } from '../../../../base/common/lifecycle';
 import { baseName, extensionOf } from '../../../../base/common/path';
 import { formatInfo, formatOf, IDocumentReader, type RawPiece, type ReadableFile } from '../../../../platform/documentReader/common/documentReader';
-import { IEntitlementHostService } from '../../../../platform/entitlement/common/entitlement';
+import { IRequestPipeline } from '../../../../platform/pipeline/common/requestPipeline';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment';
 import { withFileErrors } from '../../../../platform/files/node/fileErrors';
 import { registerSingleton } from '../../../../platform/instantiation/common/extensions';
@@ -52,7 +52,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
     private readonly reader: IDocumentReader,
     private readonly ocr: IOcrService,
     private readonly jobs: IJobHostService,
-    private readonly entitlements: IEntitlementHostService,
+    private readonly requests: IRequestPipeline,
   ) {
     super();
     this.records = new RecordStore(database.records.sources, SourceRecord, workspaces, ({ info, hash }) => ({ id: info.sourceId, keys: { uri: info.uri, content_hash: hash } }));
@@ -179,8 +179,12 @@ class SourceHostService extends Disposable implements ISourceHostService {
 
   // 뜯기
 
+  /** 요금제로 가르는 형식인지. 뜯거나 그리기 전에 부른다 */
+  private async requireFormat({ info }: SourceRecord): Promise<void> {
+    if (info.format === 'office') await this.requests.run({ name: 'source.read', from: 'host', feature: 'office' }, () => undefined);
+  }
   async describe(record: SourceRecord, signal?: AbortSignal): Promise<SourceRecord> {
-    if (record.info.format === 'office') this.entitlements.require('office');
+    await this.requireFormat(record);
     if (record.info.pages > 0 || record.range) return record;
     const { sourceId } = record.info;
     try {
@@ -412,7 +416,9 @@ class SourceHostService extends Disposable implements ISourceHostService {
     return { bytes: new Uint8Array(bytes), version: record.version };
   }
   async pageImage(sourceId: SourceId, page: number, width: number, signal?: AbortSignal): Promise<Uint8Array> {
-    return this.reader.pageImage(this.fileOf(await this.get(sourceId)), page, width, signal);
+    const record = await this.get(sourceId);
+    await this.requireFormat(record);
+    return this.reader.pageImage(this.fileOf(record), page, width, signal);
   }
 
   // 열람 기록
@@ -429,7 +435,7 @@ class SourceHostService extends Disposable implements ISourceHostService {
     this.channel.notify(SourceChanged, { what, refs: [...refs] });
   }
 }
-registerSingleton(ISourceHostService, SourceHostService, [IWindowChannel, IDatabase, IWorkspaceHostService, IEnvironmentService, IDocumentReader, IOcrService, IJobHostService, IEntitlementHostService]);
+registerSingleton(ISourceHostService, SourceHostService, [IWindowChannel, IDatabase, IWorkspaceHostService, IEnvironmentService, IDocumentReader, IOcrService, IJobHostService, IRequestPipeline]);
 
 const NO_TEXT = '글이 없는 쪽입니다';
 const NO_ENGINE = '글자를 인식하는 엔진이 아직 없어 읽지 못했습니다';

@@ -2,7 +2,7 @@ import { ipcMain, type WebContents } from 'electron';
 import { Emitter } from '../../../base/common/event';
 import { Disposable, toDisposable, type IDisposable } from '../../../base/common/lifecycle';
 import type { IAgentRelay, IWindowChannel } from '../common/channels';
-import { ContractPeer, IPC_CHANNEL, type HandlerContext, type InputOf, type IpcMessage, type IpcMeter, type NoticeContract, type ParsedInputOf, type ReplyOf, type RequestContract, type WindowEnvelope } from '../common/ipc';
+import { ContractPeer, IPC_CHANNEL, type HandlerContext, type IpcGate, type InputOf, type IpcMessage, type IpcMeter, type NoticeContract, type ParsedInputOf, type ReplyOf, type RequestContract, type WindowEnvelope } from '../common/ipc';
 
 type Handler = (input: any, context: HandlerContext) => unknown;
 type Listener = (input: any) => void;
@@ -20,7 +20,10 @@ export class IpcMainService extends Disposable implements IWindowChannel {
     },
   };
 
-  constructor(private readonly meter?: IpcMeter) {
+  constructor(
+    private readonly gate: IpcGate,
+    private readonly meter?: IpcMeter,
+  ) {
     super();
     const receive = (event: Electron.IpcMainEvent, envelope: WindowEnvelope) => {
       const window = this.windows.get(event.sender.id);
@@ -47,8 +50,16 @@ export class IpcMainService extends Disposable implements IWindowChannel {
   }
 
   handle<C extends RequestContract>(contract: C, handler: (input: ParsedInputOf<C>, context: HandlerContext) => ReplyOf<C> | void | Promise<ReplyOf<C> | void>): IDisposable {
-    this.handlers.set(contract, handler);
-    const added = [...this.windows.values()].map(({ peer }) => peer.handle(contract, handler));
+    const { name, feature } = contract;
+    // 창에서 온 부탁은 하나도 빠짐없이 통로를 지난다. 기능이 따로 막지 않는다
+    const gated: Handler = (input, { signal }) =>
+      this.gate.run(
+        { name, feature: (typeof feature === 'function' ? feature(input) : feature) ?? null, input },
+        () => handler(input, { signal, requireFeature: (needed) => this.gate.run({ name, feature: needed, input }, () => undefined, { signal }) }),
+        { signal },
+      );
+    this.handlers.set(contract, gated);
+    const added = [...this.windows.values()].map(({ peer }) => peer.handle(contract, gated as never));
     return toDisposable(() => {
       this.handlers.delete(contract);
       for (const item of added) item.dispose();

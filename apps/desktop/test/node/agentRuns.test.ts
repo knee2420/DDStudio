@@ -10,7 +10,7 @@ import '../../src/platform/agentRuns/node/agentRunHostService';
 import { ITaskHostService } from '../../src/platform/agentTasks/common/agentTasks';
 import { GetBackgroundTasks, IBackgroundTasksHostService } from '../../src/platform/backgroundTasks/common/backgroundTasks';
 import '../../src/platform/backgroundTasks/node/backgroundTasksHostService';
-import { IEntitlementHostService } from '../../src/platform/entitlement/common/entitlement';
+import { IRequestPipeline } from '../../src/platform/pipeline/common/requestPipeline';
 import { getSingletonServices } from '../../src/platform/instantiation/common/extensions';
 import { InstantiationService } from '../../src/platform/instantiation/common/instantiation';
 import { IWindowChannel } from '../../src/platform/ipc/common/channels';
@@ -39,7 +39,7 @@ async function openHost() {
     [IWindowChannel, channel as never],
     [ITelemetryService, new NoTelemetry()],
     [ITaskHostService, { onDidEnd: ended.event, get: async () => null, requireRunning: (taskId: TaskId) => ({ run: { request: { prompt: `\n  ${taskId}를 고쳐 줘\n둘째 줄` } } }) } as never],
-    [IEntitlementHostService, { require: () => undefined } as never],
+    [IRequestPipeline, { run: async (_: unknown, work: () => unknown) => work() } as never],
     [ILogService, { info: () => undefined, warn: () => undefined, error: () => undefined }],
   ]);
   const runs = services.get(IAgentRunHostService);

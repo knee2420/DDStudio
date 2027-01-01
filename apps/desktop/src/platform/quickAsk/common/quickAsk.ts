@@ -17,7 +17,7 @@ const Question = {
   prompt: z.string().min(1),
 };
 /** 화면이 workbench 본체에게. 로그인, 요금제, 고른 연결을 모두 지난다 */
-export const AskModel = defineRequest('workbench.quickAsk.ask', { feature: z.enum(Object.keys(FEATURES) as [Feature, ...Feature[]]), ...Question }, { text: z.string() });
+export const AskModel = defineRequest('workbench.quickAsk.ask', { feature: z.enum(Object.keys(FEATURES) as [Feature, ...Feature[]]), ...Question }, { text: z.string() }, { feature: ({ feature }) => feature });
 
 /** 물어본 답과 쓴 양 */
 export const QuickAnswer = z.object({ text: z.string(), tokens: Tokens.nullable().default(null), cost: z.number().nullable().default(null), durationMs: z.number() });

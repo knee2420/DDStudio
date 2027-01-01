@@ -80,6 +80,13 @@ module.exports = {
       to: { path: ['^node:', '^(react|react-dom|electron)$', 'node_modules/(react|react-dom|electron)/'], dependencyTypesNot: ['type-only'] },
     },
     {
+      name: 'app-requests-pass-the-pipeline',
+      comment: '본체에서 로그인, 팀 규칙, 요금제를 따지는 곳은 platform/pipeline 하나다. 기능은 contract나 도구에 feature를 적거나 IRequestPipeline을 지난다.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/', pathNot: '^apps/desktop/src/platform/(entitlement|pipeline)/' },
+      to: { path: '^apps/desktop/src/platform/entitlement/common/entitlementHost' },
+    },
+    {
       name: 'app-electron-stays-put',
       comment: 'Electron은 electron-main과 preload에서만 안다. 나머지는 INativeHost 같은 인터페이스로 쓴다.',
       severity: 'error',

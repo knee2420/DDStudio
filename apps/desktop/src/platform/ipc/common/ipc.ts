@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Emitter, onUnexpectedError, type Event } from '../../../base/common/event';
 import { Deferred } from '../../../base/common/async';
 import { Disposable, toDisposable, type IDisposable } from '../../../base/common/lifecycle';
+import type { Feature } from '../../entitlement/common/features';
 import { AppError } from './appError';
 
 /** 부탁하고 답을 받는 contract */
@@ -12,6 +13,8 @@ export interface RequestContract<I extends z.ZodType = z.ZodType, O extends z.Zo
   readonly name: string;
   readonly input: I;
   readonly output: O;
+  /** 요금제로 가르는 기능. 받은 값에 따라 다르면 함수로 적고, 가르지 않는 때는 null */
+  readonly feature?: Feature | ((input: any) => Feature | null);
 }
 /** 답이 없는 알림 */
 export interface NoticeContract<I extends z.ZodType = z.ZodType> {
@@ -29,8 +32,12 @@ type Shape = z.ZodRawShape;
 /** 돌려줄 것이 없는 contract의 답 */
 const nothing = z.object({});
 
-export function defineRequest<I extends Shape, O extends Shape = {}>(name: string, input: I, output?: O): RequestContract<z.ZodObject<I>, z.ZodObject<O>> {
-  return { kind: 'request', name, input: z.object(input), output: (output ? z.object(output) : nothing) as z.ZodObject<O> };
+export interface RequestOptions<I extends Shape> {
+  /** 본체가 이 부탁을 들어주기 전에 로그인, 팀 규칙, 요금제를 이것으로 따진다 */
+  feature: Feature | ((input: z.output<z.ZodObject<I>>) => Feature | null);
+}
+export function defineRequest<I extends Shape, O extends Shape = {}>(name: string, input: I, output?: O, options?: RequestOptions<I>): RequestContract<z.ZodObject<I>, z.ZodObject<O>> {
+  return { kind: 'request', name, input: z.object(input), output: (output ? z.object(output) : nothing) as z.ZodObject<O>, ...options };
 }
 export function defineNotice<I extends Shape>(name: string, input: I): NoticeContract<z.ZodObject<I>> {
   return { kind: 'notice', name, input: z.object(input) };
@@ -61,6 +68,12 @@ export interface IpcMeter {
 export interface HandlerContext {
   /** 부탁한 쪽이 그만두면 켜진다 */
   signal: AbortSignal;
+  /** 저장된 것을 보고서야 어느 기능인지 알 때. 안 되면 던진다. 받은 값만으로 알면 contract의 `feature`에 적는다 */
+  requireFeature(feature: Feature): Promise<void>;
+}
+/** 부탁마다 지나는 통로. 안 되는 일이면 work를 하지 않고 던진다 */
+export interface IpcGate {
+  run<T>(ask: { name: string; feature: Feature | null; input: unknown }, work: () => T | Promise<T>, options: { signal: AbortSignal }): Promise<T>;
 }
 export interface CallOptions {
   signal?: AbortSignal;
@@ -75,6 +88,9 @@ export interface IContractChannel {
   handle<C extends RequestContract>(contract: C, handler: (input: ParsedInputOf<C>, context: HandlerContext) => ReplyOf<C> | void | Promise<ReplyOf<C> | void>): IDisposable;
   on<C extends NoticeContract>(contract: C, listener: (input: ParsedInputOf<C>) => void): IDisposable;
 }
+
+/** 창과 본체 사이는 `IpcMainService`가 통로를 지나게 한다. 그 밖의 끝에는 가를 것이 없다 */
+const notGated = async () => undefined;
 
 function check(schema: z.ZodType, name: string, what: string, value: unknown): unknown {
   const result = schema.safeParse(value);
@@ -189,7 +205,7 @@ export class ContractPeer extends Disposable implements IContractChannel {
           const entry = this.handlers.get(name);
           if (!entry) throw new AppError('not_found', `맡은 곳이 없는 contract입니다: ${name}`);
           const input = check(entry.contract.input, name, '받는 값', message.input);
-          const work = async () => entry.handler(input, { signal: abort.signal });
+          const work = async () => entry.handler(input, { signal: abort.signal, requireFeature: notGated });
           const output = (await (this.meter ? this.meter.handle(name, message.carrier, work) : work())) ?? {};
           this.transport.send({ type: 'response', id, output: check(entry.contract.output, name, '돌려주는 값', output) });
         } catch (error) {

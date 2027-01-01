@@ -8,7 +8,7 @@ import { IDocumentCaptureService } from '../../platform/capture/common/capture';
 import { DocumentCaptureMainService } from '../../platform/capture/electron-main/captureMainService';
 import { IEnvironmentService } from '../../platform/environment/common/environment';
 import { EnvironmentService } from '../../platform/environment/node/environmentService';
-import { IEntitlementHostService } from '../../platform/entitlement/common/entitlement';
+import { IRequestPipeline } from '../../platform/pipeline/common/requestPipeline';
 import { IDocumentPrinter } from '../../platform/export/common/documentPrinter';
 import { DocumentPrinterMainService } from '../../platform/export/electron-main/documentPrinterMainService';
 import { IFileHostService } from '../../platform/files/node/fileService';
@@ -92,7 +92,11 @@ export class Application {
     const devServer = process.env['ELECTRON_RENDERER_URL'];
     const pageUrl = (page: string) => (devServer ? `${devServer}/${page}` : appUrl(page));
 
-    const ipc = this.store.add(new IpcMainService(createIpcMeter(telemetry)));
+    const ipc = this.store.add(new IpcMainService(
+      // 창은 서비스가 모두 선 뒤에 열린다
+      { run: (ask, work, options) => services.get(IRequestPipeline).run({ ...ask, from: 'window' }, work, options) },
+      createIpcMeter(telemetry),
+    ));
     ipc.on(AppendTelemetry, ({ records }) => this.telemetryHost?.receive(records));
     // 재고 있으면 telemetry에는 화면이 스스로 남긴다
     ipc.on(ReportWindowError, ({ error }) => log.error('화면에서 받는 곳이 없는 실패', fromErrorText(error)));
@@ -101,7 +105,7 @@ export class Application {
     ipc.handle(CaptureCpuProfile, async ({ durationMs }) => ({ capture: (await this.telemetryHost?.captureCpu(durationMs)) ?? null }));
     ipc.handle(GetDiagnostics, () => ({ diagnostics: this.telemetryHost?.diagnostics() ?? null }));
     const preparing = opening.start('app.services');
-    const services = this.store.add(
+    const services: InstantiationService = this.store.add(
       new InstantiationService(getSingletonServices(), [
         [IEnvironmentService, environment],
         [ILogService, log],
@@ -137,7 +141,7 @@ export class Application {
         environment,
         log,
         telemetry,
-        () => services.get(IEntitlementHostService).has('webViewer'),
+        () => services.get(IRequestPipeline).allows('webViewer'),
       ),
     );
     this.windows.open();

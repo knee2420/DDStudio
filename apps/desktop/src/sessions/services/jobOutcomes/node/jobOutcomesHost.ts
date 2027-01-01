@@ -14,7 +14,7 @@ class JobOutcomesHost extends Disposable {
     super();
     const store = new RecordStore(database.records.job_outcomes, JobOutcome, workspaces, ({ jobId }) => ({ id: jobId, keys: {} }));
     // 이미 한 일의 기록이라 요금제가 막지 않는다
-    this.register(serveRecords(channel, OutcomeRecords, store, { idOf: ({ jobId }) => jobId, require: () => undefined, written: (record) => record }));
+    this.register(serveRecords(channel, OutcomeRecords, store, { idOf: ({ jobId }) => jobId, feature: null, written: (record) => record }));
     const reviews = new RecordStore(database.records.reviews, ReviewFile, workspaces, ({ uri }) => ({ id: uri, keys: { uri } }));
     this.register(
       channel.handle(ListPendingEdits, async () => {

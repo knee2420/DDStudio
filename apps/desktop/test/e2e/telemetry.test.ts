@@ -81,7 +81,10 @@ it('에이전트가 문서를 고치면 도구, 문서 엔진, 화면에 그리�
   expect(second!.attributes).toMatchObject({ operations: 1, operation_kinds: 'editTable:1', table_changes: 'addRow:2', engine_table_count: 1, engine_table_ms: expect.any(Number) });
   // 화면이 한 일은 맡긴 도구의 아래에 있다
   const asked = own.filter(({ name }) => name === 'agent.edit');
-  expect(asked.map(({ parentId }) => parentId)).toEqual([first!.spanId, second!.spanId]);
+  // 도구와 실제 일 사이에는 로그인, 팀 규칙, 요금제를 따지는 통로가 있다
+  const passes = own.filter(({ name, attributes }) => name === 'request.tool' && attributes['request'] === 'document.applyBlocks');
+  expect(passes.map(({ parentId }) => parentId)).toEqual([first!.spanId, second!.spanId]);
+  expect(asked.map(({ parentId }) => parentId)).toEqual(passes.map(({ spanId }) => spanId));
   expect(own.filter(({ name }) => name === 'agent.edit.apply').map(({ service, parentId }) => [service, parentId])).toEqual(asked.map(({ spanId }) => ['window', spanId]));
   await until(() => {
     const engine = all().filter((record): record is MetricRecord => record.kind === 'metric' && record.name === 'editor.engine_ms');

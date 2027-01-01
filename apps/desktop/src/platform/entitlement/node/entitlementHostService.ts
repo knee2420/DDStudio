@@ -1,12 +1,13 @@
-import { createEntitlements, type EntitlementProvider } from 'entitlement';
-import { Emitter, onUnexpectedError } from '../../../base/common/event';
+import { createEntitlements, type Decision, type EntitlementProvider } from 'entitlement';
+import { onUnexpectedError } from '../../../base/common/event';
 import { Disposable, toDisposable } from '../../../base/common/lifecycle';
 import { IAuthHostService } from '../../auth/common/auth';
 import { devPlanOf } from '../../auth/node/devAccounts';
 import { registerSingleton } from '../../instantiation/common/extensions';
 import { IWindowChannel } from '../../ipc/common/channels';
 import { catalog } from '../common/catalog';
-import { BlockedError, EntitlementChanged, GetEntitlement, IEntitlementHostService, nameOfFeature, type EntitlementState } from '../common/entitlement';
+import { EntitlementChanged, GetEntitlement, type EntitlementState } from '../common/entitlement';
+import { IEntitlementHostService } from '../common/entitlementHost';
 import { FEATURES, LIMITS, type Feature, type Limit } from '../common/features';
 
 /**
@@ -19,8 +20,6 @@ const accountPlans: EntitlementProvider = {
 };
 
 class EntitlementHostService extends Disposable implements IEntitlementHostService {
-  private readonly changed = this.register(new Emitter<void>());
-  readonly onDidChange = this.changed.event;
   private readonly entitlements = createEntitlements({ catalog, provider: accountPlans });
   ready: Promise<void>;
 
@@ -30,7 +29,6 @@ class EntitlementHostService extends Disposable implements IEntitlementHostServi
     this.register(toDisposable(this.entitlements.subscribe(() => {
       // 요금제를 묻는 동안의 바탕 요금제는 답이 아니다
       if (this.entitlements.getView().isLoading) return;
-      this.changed.fire();
       channel.notify(EntitlementChanged, { state: this.describe() });
     })));
     const follow = async () => {
@@ -50,19 +48,11 @@ class EntitlementHostService extends Disposable implements IEntitlementHostServi
     }));
   }
 
-  has(feature: Feature): boolean {
-    return this.entitlements.check(feature).allowed;
+  check(feature: Feature): Decision {
+    return this.entitlements.check(feature);
   }
-  require(feature: Feature): void {
-    this.demand(feature, this.entitlements.check(feature));
-  }
-  requireRoom(limit: Limit, used: number): void {
-    this.demand(limit, this.entitlements.checkLimit(limit, used));
-  }
-  private demand(name: Feature | Limit, decision: ReturnType<typeof this.entitlements.check>): void {
-    if (decision.allowed) return;
-    const { denial } = decision;
-    throw new BlockedError({ name, title: nameOfFeature(name), needs: 'needs' in denial ? denial.needs : null, signedIn: this.auth.current().identity !== null });
+  checkRoom(limit: Limit, used: number): Decision {
+    return this.entitlements.checkLimit(limit, used);
   }
 
   private describe(): EntitlementState {

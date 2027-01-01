@@ -25,9 +25,9 @@ export const ExportDocument = z.object({
   contents: z.boolean(),
 });
 export type ExportDocument = z.infer<typeof ExportDocument>;
-export const PreviewExport = defineRequest('workbench.export.preview', { document: ExportDocument }, { html: z.string() });
+export const PreviewExport = defineRequest('workbench.export.preview', { document: ExportDocument }, { html: z.string() }, { feature: 'export' });
 /** `beside`는 문서 옆에, `pick`은 고른 곳에. 고르다 그만두면 모두 null */
-export const RunExport = defineRequest('workbench.export.run', { document: ExportDocument, format: ExportFormat, place: z.enum(['beside', 'pick']) }, { uri: Uri.nullable(), path: z.string().nullable() });
+export const RunExport = defineRequest('workbench.export.run', { document: ExportDocument, format: ExportFormat, place: z.enum(['beside', 'pick']) }, { uri: Uri.nullable(), path: z.string().nullable() }, { feature: 'export' });
 
 /** 비우면 보고 있는 문서. 폴더를 주면 그 안의 문서를 이름 차례로 묶는다 */
 export const OpenExport = defineCommand<{ uris: Uri[]; folder?: Uri } | void>('export.open');

@@ -1,5 +1,8 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Badge } from 'design-kit/core/display/badge';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useDragOver } from '../../../../base/browser/useDragOver';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -19,9 +22,8 @@ export function SourceList() {
   const over = useDragOver();
   const [removing, setRemoving] = useState<string | null>(null);
   return (
-    <details
+    <div
       className="app-source-list"
-      open
       data-over={over.isOver || undefined}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes('Files')) return;
@@ -35,30 +37,31 @@ export function SourceList() {
         void sources.add([...event.dataTransfer.files]).catch((error: unknown) => notifications.error(error, '자료를 넣지 못했습니다'));
       }}
     >
-      <summary>
-        폴더 밖 자료 {outside.length > 0 && <span className="app-count">{outside.length}</span>}
-        <span className="app-spacer" />
-        <Button variant="ghost" size="icon" aria-label="자료 들이기" title="자료 들이기" onClick={(event) => { event.preventDefault(); commands.run(AddOutsideSource); }}><Icon name="file-plus" /></Button>
-      </summary>
-      {outside.length === 0 && <p className="app-empty">PDF, 그림, 글 파일을 여기에 놓으세요</p>}
-      <ul>
-        {outside.map((source) => (
-          <li key={source.sourceId}>
-            <button type="button" title={source.title} onClick={() => commands.run(OpenDocument, { target: { uri: null, sourceId: source.sourceId, anchor: null } })}>
-              <span>{source.title}</span>
-              <small>{statusOf(source)}{source.markSets > 0 && ` · 마킹 ${source.markSets}벌`}</small>
-            </button>
-            {removing === source.sourceId ? (
-              <Button size="xs" variant="danger" onBlur={() => setRemoving(null)} onClick={() => { setRemoving(null); commands.run(RemoveOutsideSource, { sourceId: source.sourceId }); }}>정말 빼기</Button>
-            ) : (
-              <>
-                {source.fetchedAt !== null && <Button variant="ghost" size="icon" aria-label="스크랩으로 남기기" title="스크랩으로 남기기" onClick={() => commands.run(KeepAsScrap, { sourceId: source.sourceId })}><Icon name="save" /></Button>}
-                <Button variant="ghost" size="icon" aria-label={`${source.title} 빼기`} title="목록에서 빼기" onClick={() => setRemoving(source.sourceId)}><Icon name="trash" /></Button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </details>
+      <Disclosure
+        defaultOpen
+        summary={<>폴더 밖 자료 {outside.length > 0 && <Badge variant="accent">{outside.length}</Badge>}</>}
+        actions={<IconButton label="자료 들이기" onClick={() => commands.run(AddOutsideSource)}><Icon name="file-plus" /></IconButton>}
+      >
+        {outside.length === 0 && <p className="app-empty">PDF, 그림, 글 파일을 여기에 놓으세요</p>}
+        <ul>
+          {outside.map((source) => (
+            <li key={source.sourceId}>
+              <Pressable variant="row" title={source.title} onClick={() => commands.run(OpenDocument, { target: { uri: null, sourceId: source.sourceId, anchor: null } })}>
+                <span>{source.title}</span>
+                <small>{statusOf(source)}{source.markSets > 0 && ` · 마킹 ${source.markSets}벌`}</small>
+              </Pressable>
+              {removing === source.sourceId ? (
+                <Button size="xs" variant="danger" onBlur={() => setRemoving(null)} onClick={() => { setRemoving(null); commands.run(RemoveOutsideSource, { sourceId: source.sourceId }); }}>정말 빼기</Button>
+              ) : (
+                <>
+                  {source.fetchedAt !== null && <IconButton label="스크랩으로 남기기" onClick={() => commands.run(KeepAsScrap, { sourceId: source.sourceId })}><Icon name="save" /></IconButton>}
+                  <IconButton label={`${source.title} 빼기`} title="목록에서 빼기" onClick={() => setRemoving(source.sourceId)}><Icon name="trash" /></IconButton>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Disclosure>
+    </div>
   );
 }

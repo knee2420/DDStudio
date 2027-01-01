@@ -1,5 +1,7 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { PdfCommands, PdfSearchMatch } from '../../../contract/pdf';
 import { useMessages } from '../../../parts/messages';
@@ -37,8 +39,8 @@ export function SearchPanel({ state, setState, run, show, editable }: { state: S
       <form className="renderer-search" onSubmit={(event) => { event.preventDefault(); void search(); }}>
         <Input size="sm" autoFocus aria-label={m.searchText} placeholder={m.searchText} value={state.text} onValueChange={(text) => setState({ ...state, text })} />
         <div className="renderer-panel-tools">
-          <label><input type="checkbox" checked={state.matchCase} onChange={(e) => setState({ ...state, matchCase: e.target.checked })} /> {m.matchCase}</label>
-          <label><input type="checkbox" checked={state.regex} onChange={(e) => setState({ ...state, regex: e.target.checked })} /> {m.regex}</label>
+          <label><Checkbox checked={state.matchCase} onCheckedChange={(matchCase) => setState({ ...state, matchCase })} /> {m.matchCase}</label>
+          <label><Checkbox checked={state.regex} onCheckedChange={(regex) => setState({ ...state, regex })} /> {m.regex}</label>
           <Button type="submit" size="sm">{m.find}</Button>
         </div>
       </form>
@@ -58,10 +60,10 @@ export function SearchPanel({ state, setState, run, show, editable }: { state: S
       <ul className="renderer-list">
         {matches?.map((match, index) => (
           <li key={index}>
-            <button type="button" className="renderer-row" aria-current={index === active ? 'true' : undefined} onClick={() => activate(state, index)}>
+            <Pressable className="renderer-row" aria-current={index === active ? 'true' : undefined} onClick={() => activate(state, index)}>
               <span>{match.before}<mark>{match.text}</mark>{match.after}</span>
               <small>{match.page}</small>
-            </button>
+            </Pressable>
           </li>
         ))}
       </ul>

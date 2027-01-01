@@ -1,4 +1,4 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { AppError } from '../../../../platform/ipc/common/appError';
 import { BlockedError } from '../../../../platform/entitlement/common/entitlement';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
@@ -24,5 +24,5 @@ export function KeepPage({ page: { url, title } }: { page: ShownPage }) {
       if (!(error instanceof BlockedError)) notifications.error(error, '서재에 담지 못했습니다');
     }
   };
-  return <Button size="icon" variant="ghost" aria-label="서재에 담기" title="서재에 담기" onClick={() => void keep()}><Icon name="library" size={14} /></Button>;
+  return <IconButton label="서재에 담기" onClick={() => void keep()}><Icon name="library" size={14} /></IconButton>;
 }

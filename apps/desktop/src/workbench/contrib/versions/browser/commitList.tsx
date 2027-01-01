@@ -1,4 +1,5 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { changeMarks } from 'version-control/react';
 import { useMemo, useState } from 'react';
 import { baseName, parentOf } from '../../../../base/common/path';
@@ -32,14 +33,14 @@ function Commit({ version: { id, label, createdAt, files, parentId, changeCount,
   return (
     <li>
       <div className="app-commit">
-        <button type="button" aria-expanded={isOpen} title={`${label}\n${new Date(createdAt).toLocaleString('ko-KR')}`} onClick={onToggle}>
+        <Pressable variant="row" aria-expanded={isOpen} title={`${label}\n${new Date(createdAt).toLocaleString('ko-KR')}`} onClick={onToggle}>
           <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={12} />
           <span>{label}</span>
           <time>{timeOf(createdAt)}</time>
-        </button>
+        </Pressable>
         <span className="app-change-actions">
-          <Button variant="ghost" size="icon" aria-label="지금과 견주기" title="지금과 견주기" onClick={() => commands.run(CompareVersion, { from: id })}><Icon name="history" size={13} /></Button>
-          <Button variant="ghost" size="icon" aria-label="이 커밋으로 되돌리기" title="작업 폴더를 이 커밋으로 되돌리기" onClick={() => commands.run(RestoreVersionCommand, { id })}><Icon name="undo" size={13} /></Button>
+          <IconButton label="지금과 견주기" onClick={() => commands.run(CompareVersion, { from: id })}><Icon name="history" size={13} /></IconButton>
+          <IconButton label="이 커밋으로 되돌리기" title="작업 폴더를 이 커밋으로 되돌리기" onClick={() => commands.run(RestoreVersionCommand, { id })}><Icon name="undo" size={13} /></IconButton>
         </span>
       </div>
       {marks && (
@@ -49,16 +50,16 @@ function Commit({ version: { id, label, createdAt, files, parentId, changeCount,
             const mark = marks.get(change.uri)!;
             return (
               <li key={change.uri}>
-                <button type="button" title={`${change.uri} · ${mark.label}`} onClick={() => commands.run(CompareVersion, { from: parentId, to: id, uri: change.uri, oldUri: change.oldUri })}>
+                <Pressable variant="row" title={`${change.uri} · ${mark.label}`} onClick={() => commands.run(CompareVersion, { from: parentId, to: id, uri: change.uri, oldUri: change.oldUri })}>
                   <span>{baseName(change.uri)}</span>
                   <small>{parentOf(change.uri)}</small>
                   <b data-tone={mark.tone}>{mark.letter}</b>
-                </button>
+                </Pressable>
               </li>
             );
           })}
           {parentId !== null && changeCount > changes.length && (
-            <li><button type="button" onClick={() => commands.run(CompareVersion, { from: parentId, to: id })}>외 {changeCount - changes.length}개 모두 보기</button></li>
+            <li><Pressable variant="row" onClick={() => commands.run(CompareVersion, { from: parentId, to: id })}>외 {changeCount - changes.length}개 모두 보기</Pressable></li>
           )}
         </ul>
       )}

@@ -1,6 +1,6 @@
 import './sendMenu.css';
 import type { ReplyBlock } from 'agent-ui/react';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import type { DragEvent } from 'react';
 import { dragMarkdown } from '../../editor/browser/documentDrops';
@@ -29,14 +29,14 @@ export function SendButton({ kind, read, onOpen }: { kind: keyof typeof TITLES; 
     event.dataTransfer.effectAllowed = 'copy';
   };
   return (
-    <Button size="icon" variant="ghost" draggable aria-label={TITLES[kind]} title={`${TITLES[kind]} (Shift+클릭: 지금 문서에 바로)`} onDragStart={drag}
+    <IconButton draggable label={TITLES[kind]} title={`${TITLES[kind]} (Shift+클릭: 지금 문서에 바로)`} onDragStart={drag}
       onClick={(event) => {
         const text = read();
         const [first] = getPlaces(send.services);
         if (event.shiftKey && first) void send.run(first.place, first.feature, text);
         else onOpen({ text, box: event.currentTarget.getBoundingClientRect() });
       }}
-    ><Icon name="send-to" size={14} /></Button>
+    ><Icon name="send-to" size={14} /></IconButton>
   );
 }
 

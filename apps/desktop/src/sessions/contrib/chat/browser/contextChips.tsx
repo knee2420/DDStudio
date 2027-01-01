@@ -1,5 +1,5 @@
 import type { ContextItem } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { Icon } from '../../../../workbench/browser/icons';
@@ -52,9 +52,9 @@ function ComposerChip({ item, isPicked = false }: { item: ContextItem; isPicked?
       {placeOf(item) && <small>{placeOf(item)}</small>}
       {item.stats && <small>{statsOf(item)}</small>}
       {isPicked
-        ? <Button size="icon" variant="ghost" aria-label={`${item.preview} 붙여 두기`} title="붙여 두고 다른 곳을 더 고릅니다 (Ctrl+L)" onClick={() => context.keepPicked()}><Icon name="plus" size={12} /></Button>
-        : <Button size="icon" variant="ghost" aria-label={`${item.preview} 고정`} title="이 대화 내내 보게 합니다" onClick={() => sources.pin(item) && context.remove(item.id)}><Icon name="pin" size={12} /></Button>}
-      <Button size="icon" variant="ghost" aria-label={`${item.preview} 빼기`} onClick={() => (isPicked ? context.dropPicked() : context.remove(item.id))}><Icon name="close" size={12} /></Button>
+        ? <IconButton label={`${item.preview} 붙여 두기`} title="붙여 두고 다른 곳을 더 고릅니다 (Ctrl+L)" onClick={() => context.keepPicked()}><Icon name="plus" size={12} /></IconButton>
+        : <IconButton label={`${item.preview} 고정`} title="이 대화 내내 보게 합니다" onClick={() => sources.pin(item) && context.remove(item.id)}><Icon name="pin" size={12} /></IconButton>}
+      <IconButton label={`${item.preview} 빼기`} onClick={() => (isPicked ? context.dropPicked() : context.remove(item.id))}><Icon name="close" size={12} /></IconButton>
     </li>
   );
 }

@@ -389,10 +389,9 @@
   flex: none;
 }
 
-.dd-seq-settled summary {
+.dd-seq-settled > .dd-disclosure-summary {
   color: var(--dd-text-secondary);
   font-size: var(--dd-ui-size-sm);
-  cursor: pointer;
 }
 
 .dd-seq-settled .dd-seq-change {

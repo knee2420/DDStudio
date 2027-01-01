@@ -1,5 +1,8 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import type { Piece, SourceInfo } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -48,7 +51,7 @@ function Card({ state: { card, cards }, source }: { state: SourceState; source: 
             <ol>
               {card.outline.map((item, index) => (
                 <li key={index} style={{ paddingLeft: `calc(${item.depth} * var(--dd-space-3))` }}>
-                  <button type="button" disabled={item.page === null} onClick={() => goTo(item.page!)}>{item.title}{item.made && <small> · 지은 제목</small>}<span>{item.page}</span></button>
+                  <Pressable disabled={item.page === null} onClick={() => goTo(item.page!)}>{item.title}{item.made && <small> · 지은 제목</small>}<span>{item.page}</span></Pressable>
                 </li>
               ))}
             </ol>
@@ -70,7 +73,7 @@ function Card({ state: { card, cards }, source }: { state: SourceState; source: 
         <h4>
           알아본 글
           {source.pages > 1 && (
-            <label> <input type="number" aria-label="쪽" min={1} max={source.pages} value={page} onChange={(event) => { const next = event.currentTarget.valueAsNumber; if (next >= 1 && next <= source.pages) setPage(next); }} />/{source.pages}쪽</label>
+            <label> <Input size="sm" type="number" aria-label="쪽" min={1} max={source.pages} value={page} onChange={(event) => { const next = event.currentTarget.valueAsNumber; if (next >= 1 && next <= source.pages) setPage(next); }} />/{source.pages}쪽</label>
           )}
         </h4>
         <Pieces source={source} page={page} />
@@ -103,7 +106,8 @@ function Pieces({ source, page }: { source: SourceInfo; page: number }) {
       {state.pieces.map((piece) => (
         <li key={piece.pieceId} data-kind={piece.kind}>
           {editing === piece.pieceId ? (
-            <textarea
+            <Textarea
+              size="sm"
               aria-label="글 바로잡기"
               autoFocus
               defaultValue={piece.text}
@@ -114,7 +118,7 @@ function Pieces({ source, page }: { source: SourceInfo; page: number }) {
               }}
             />
           ) : (
-            <button type="button" title="눌러서 바로잡기" onClick={() => setEditing(piece.pieceId)}>{piece.text || '읽지 못한 자리입니다. 눌러서 직접 적으세요'}</button>
+            <Pressable variant="row" title="눌러서 바로잡기" onClick={() => setEditing(piece.pieceId)}>{piece.text || '읽지 못한 자리입니다. 눌러서 직접 적으세요'}</Pressable>
           )}
           {READ_BY[piece.by] && <small>{READ_BY[piece.by]}{piece.by === 'ocr' && piece.sure > 0 && ` ${Math.round(piece.sure * 100)}%`}</small>}
         </li>

@@ -1,6 +1,6 @@
 import type { TreeProvider, TreeStore } from 'navigator';
 import { TreeView } from 'navigator/react';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { changeMarks } from 'version-control/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -74,8 +74,8 @@ export function ChangesTree({ changes, baseline }: { changes: readonly VersionCh
         return (
           // 줄을 누른 것으로 여기지 않게 한다
           <span className="app-change-actions" onClick={(event) => event.stopPropagation()}>
-            {change && change.kind !== 'deleted' && <Button variant="ghost" size="icon" tabIndex={-1} aria-label={`${item.label} 열기`} title="문서 열기" onClick={() => open(change)}><Icon name="file" size={13} /></Button>}
-            <Button variant="ghost" size="icon" tabIndex={-1} aria-label={`${item.label} 되돌리기`} title="마지막 커밋으로 되돌리기" onClick={() => restore([node])}><Icon name="undo" size={13} /></Button>
+            {change && change.kind !== 'deleted' && <IconButton tabIndex={-1} label={`${item.label} 열기`} title="문서 열기" onClick={() => open(change)}><Icon name="file" size={13} /></IconButton>}
+            <IconButton tabIndex={-1} label={`${item.label} 되돌리기`} title="마지막 커밋으로 되돌리기" onClick={() => restore([node])}><Icon name="undo" size={13} /></IconButton>
           </span>
         );
       }}

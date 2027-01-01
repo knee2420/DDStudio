@@ -1,6 +1,7 @@
 import type { Uri } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Spinner } from 'design-kit/core/display/spinner';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useEffect, useMemo, useState } from 'react';
 import { compareWords } from 'version-control';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -34,7 +35,7 @@ function EditWindow({ view, edit, boxOf }: { view: DocumentLayerProps['view']; e
     <Placed view={view} boxOf={() => boxOf(range)} at={range} className="app-ai-edit" role="dialog" aria-label="AI 편집">
       <header>
         <strong>AI 편집</strong>
-        <Button size="xs" variant="ghost" aria-label="닫기" onClick={close}><Icon name="close" size={12} /></Button>
+        <IconButton size="xs" label="닫기" onClick={close}><Icon name="close" size={12} /></IconButton>
       </header>
       {step.kind !== 'answered' && <blockquote>{selected}</blockquote>}
       {step.kind === 'failed' && <p className="app-ai-edit-failed" role="alert"><Failure error={step.error} /></p>}
@@ -89,14 +90,13 @@ function Answer({ selected, answer: { text, changes } }: { selected: string; ans
       </div>
       <div className="app-ai-edit-tools">
         <Button size="xs" variant="ghost" aria-pressed={isCompared} onClick={() => setIsCompared(!isCompared)}>바뀐 곳 보기</Button>
-        <Button size="xs" variant="ghost" aria-label="좋아요" aria-pressed={feedback === 'up'} onClick={() => toggle('up')}><Icon name="thumbs-up" size={12} /></Button>
-        <Button size="xs" variant="ghost" aria-label="싫어요" aria-pressed={feedback === 'down'} onClick={() => toggle('down')}><Icon name="thumbs-down" size={12} /></Button>
+        <IconButton size="xs" label="좋아요" aria-pressed={feedback === 'up'} onClick={() => toggle('up')}><Icon name="thumbs-up" size={12} /></IconButton>
+        <IconButton size="xs" label="싫어요" aria-pressed={feedback === 'down'} onClick={() => toggle('down')}><Icon name="thumbs-down" size={12} /></IconButton>
       </div>
       {changes.length > 0 && (
-        <details open>
-          <summary>무엇이 변경되었고 이유는</summary>
+        <Disclosure defaultOpen summary="무엇이 변경되었고 이유는">
           <ul>{changes.map(({ what, why }, index) => <li key={index}>{what}{why && <small>{why}</small>}</li>)}</ul>
-        </details>
+        </Disclosure>
       )}
     </>
   );

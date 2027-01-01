@@ -172,15 +172,10 @@
 }
 .app-text-editor {
   display: block;
-  width: 100%;
   height: 100%;
-  box-sizing: border-box;
   padding: var(--dd-space-4);
-  border: 0;
-  outline: none;
   resize: none;
   background: var(--dd-bg);
-  color: var(--dd-text);
   font-family: var(--dd-mono-font);
   font-size: 13px;
   line-height: 1.6;

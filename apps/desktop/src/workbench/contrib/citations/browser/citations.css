@@ -16,23 +16,8 @@
   align-items: center;
   gap: var(--dd-space-1);
 }
-.app-citation-bar > [role='tablist'] {
-  display: flex;
-  gap: 2px;
+.app-citation-bar > .dd-tabs {
   margin-right: auto;
-}
-.app-citation-bar [role='tab'] {
-  border: 0;
-  background: none;
-  font: inherit;
-  padding: 3px 10px;
-  border-radius: var(--dd-radius-sm);
-  color: var(--dd-muted);
-  cursor: pointer;
-}
-.app-citation-bar [role='tab'][aria-selected='true'] {
-  background: var(--dd-hover);
-  color: var(--dd-text);
 }
 .app-citation-list {
   display: flex;
@@ -89,16 +74,9 @@
   display: flex;
   gap: 6px;
 }
-.app-citation-form > div > input:first-child,
 .app-citation-form > div > :last-child {
   flex: 1;
   min-width: 0;
-}
-.app-citation-form :is(select, textarea) {
-  padding: 4px 6px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-sm);
-  background: var(--dd-bg);
 }
 .app-citation-form footer {
   display: flex;

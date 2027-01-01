@@ -109,7 +109,7 @@ test('속성은 원래 줄 그대로이고 바뀐 줄에만 색이 있다', asyn
     />,
   );
   await expect.poll(() => container.querySelectorAll('.dd-property').length).toBe(3);
-  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')).toMatchObject({ checked: true, disabled: true });
+  expect(container.querySelector('.dd-property [role="checkbox"]')).toMatchObject({ ariaChecked: 'true', ariaDisabled: 'true' });
   expect([...container.querySelectorAll('.dd-property-chip')].map((chip) => chip.textContent)).toEqual(['가', '나']);
   expect([...container.querySelectorAll('[data-diff]')].map((line) => (line as HTMLElement).dataset.change)).toEqual(['property:tags']);
   expect(container.querySelector('[data-current]')).not.toBeNull();

@@ -1,4 +1,5 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { PanelLeft, X } from 'lucide-react';
 import type { SectionNote } from '../contract/note';
 import { hasThumbnail } from '../core/noteSources';
@@ -17,13 +18,13 @@ export function NotePopup({ note, number, isSaved, onEnlarge, onClose }: { note:
     <div className="sn-popup">
       <header>
         <span className="sn-title"><NoteNumber number={number} /><span>{note.title}</span></span>
-        <Button size="xs" variant="ghost" aria-label="왼쪽 노트에서 크게 보기" title="왼쪽 노트에서 크게 보기" onClick={() => onEnlarge()}><PanelLeft size={13} aria-hidden /></Button>
+        <IconButton size="xs" label="왼쪽 노트에서 크게 보기" onClick={() => onEnlarge()}><PanelLeft size={13} aria-hidden /></IconButton>
         {isSaved && <ResolveButton note={note} />}
-        <Button size="xs" variant="ghost" aria-label="닫기" title="닫기" onClick={() => onClose()}><X size={13} aria-hidden /></Button>
+        <IconButton size="xs" label="닫기" onClick={() => onClose()}><X size={13} aria-hidden /></IconButton>
       </header>
       <BulletEditor note={note} autoFocus />
       {pictures.length > 0 && <div className="sn-thumbnails">{pictures.map(({ key, material }) => <Thumbnail key={key} material={material} from={note.uri} />)}</div>}
-      {rest.length > 0 && <div className="sn-given">{rest.slice(0, 4).map(({ key, material, kind }) => <button key={key} type="button" title={`${material.title} 열기`} onClick={() => host.open(material)}><SourceIcon kind={kind} size={10} /><span>{material.title}</span></button>)}{rest.length > 4 && <small>외 {rest.length - 4}개</small>}</div>}
+      {rest.length > 0 && <div className="sn-given">{rest.slice(0, 4).map(({ key, material, kind }) => <Pressable key={key} title={`${material.title} 열기`} onClick={() => host.open(material)}><SourceIcon kind={kind} size={10} /><span>{material.title}</span></Pressable>)}{rest.length > 4 && <small>외 {rest.length - 4}개</small>}</div>}
       <footer><AddSource note={note} /><GenerateButton note={note} isCompact /></footer>
     </div>
   );

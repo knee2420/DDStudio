@@ -7,11 +7,12 @@ function Root({ className, ...props }: BaseTabs.Root.Props) {
 }
 
 export type TabsListProps = BaseTabs.List.Props & {
-  variant?: 'line' | 'pill';
+  variant?: 'line' | 'pill' | 'plain';
+  size?: 'sm' | 'md';
 };
 
-function List({ variant = 'line', className, ...props }: TabsListProps) {
-  return <BaseTabs.List data-variant={variant} className={mergeClassName('dd-tabs-list', className)} {...props} />;
+function List({ variant = 'line', size = 'md', className, ...props }: TabsListProps) {
+  return <BaseTabs.List data-variant={variant} data-size={size} className={mergeClassName('dd-tabs-list', className)} {...props} />;
 }
 
 function Tab({ className, ...props }: BaseTabs.Tab.Props) {

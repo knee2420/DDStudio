@@ -24,7 +24,8 @@ describe('화면에서 달고, 고치고, 뗀다', () => {
     await expect.element(page.getByText('둘째', { exact: true })).toHaveAttribute('data-marker', 'note');
 
     await number('1').click();
-    await page.getByRole('combobox', { name: '종류' }).selectOptions('warning');
+    await page.getByRole('combobox', { name: '종류' }).click();
+    await page.getByRole('option', { name: '경고' }).click();
     await page.getByRole('textbox', { name: '설명' }).fill('다시 볼 것');
     expect(summary(opened.editor)).toEqual([['warning', '확인', '다시 볼 것']]);
     await page.getByRole('button', { name: 'Marker 떼기' }).click();

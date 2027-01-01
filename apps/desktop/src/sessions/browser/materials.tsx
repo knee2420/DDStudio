@@ -1,7 +1,8 @@
 import './materials.css';
 import { mentionQuery } from 'comment';
 import type { CommentMaterial } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Chip } from 'design-kit/core/display/chip';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
@@ -29,9 +30,15 @@ export function MaterialList({ materials, view = 'list', onRemove }: { materials
     <ul className="app-materials" data-view={view} aria-label="붙인 자료">
       {materials.map((material, index) => (
         <li key={index} title={material.quote || material.detail || material.url || material.title}>
-          {view === 'grid' && isPicture(material.uri) ? <img src={workspaceFileUrl(material.uri)} alt="" /> : <Icon name={iconOf(material)} size={view === 'grid' ? 20 : 11} />}
-          <span>{material.title}</span>
-          {onRemove && <button type="button" aria-label={`${material.title} 빼기`} onClick={() => onRemove(index)}><Icon name="close" size={10} /></button>}
+          {view === 'list' ? (
+            <Chip removeLabel={`${material.title} 빼기`} onRemove={onRemove && (() => onRemove(index))}><Icon name={iconOf(material)} size={11} /><span>{material.title}</span></Chip>
+          ) : (
+            <>
+              {isPicture(material.uri) ? <img src={workspaceFileUrl(material.uri)} alt="" /> : <Icon name={iconOf(material)} size={20} />}
+              <span>{material.title}</span>
+              {onRemove && <IconButton size="xs" label={`${material.title} 빼기`} onClick={() => onRemove(index)}><Icon name="close" size={11} /></IconButton>}
+            </>
+          )}
         </li>
       ))}
     </ul>

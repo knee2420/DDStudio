@@ -2,8 +2,13 @@ import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import { mergeClassName } from '../../../shared/cn';
 import './toolbar.css';
 
-function Root({ className, ...props }: BaseToolbar.Root.Props) {
-  return <BaseToolbar.Root className={mergeClassName('dd-toolbar', className)} {...props} />;
+export type ToolbarProps = BaseToolbar.Root.Props & {
+  /** floating은 떠 있는 막대, bar는 칸을 가로지르는 막대 */
+  variant?: 'floating' | 'bar';
+};
+
+function Root({ variant = 'floating', className, ...props }: ToolbarProps) {
+  return <BaseToolbar.Root data-variant={variant} className={mergeClassName('dd-toolbar', className)} {...props} />;
 }
 
 function Group({ className, ...props }: BaseToolbar.Group.Props) {
@@ -26,6 +31,8 @@ export const Toolbar = Object.assign(Root, {
   Root,
   Group,
   Button,
+  /** 모양 없이 화살표로 옮겨 다니는 자리만 준다. `render`로 Button 등을 넣는다 */
+  Item: BaseToolbar.Button,
   Link,
   Input: BaseToolbar.Input,
   Separator,

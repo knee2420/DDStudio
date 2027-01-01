@@ -1,5 +1,6 @@
 import './sequence.css';
 import { Button } from 'design-kit/core/inputs/button';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { CornerDownRight, Plus, Redo2, RotateCcw, Undo2 } from 'lucide-react';
 import { useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { gapsFor, insertAt, moveTo, reverse, topmost } from '../core/edit';
@@ -351,53 +352,51 @@ function Editor({ port, sequence, names, library, reveal, actions, history }: { 
 
   return (
     <div className="dd-seq" onKeyDown={onKeyDown}>
-      <div className="dd-seq-toolbar" role="toolbar" aria-label="그림판">
+      <Toolbar variant="bar" className="dd-seq-toolbar" aria-label="그림판">
         {locked ? (
           <>
             <strong className="dd-seq-past">v{history.versions[history.at].number}을 보는 중입니다. 고칠 수 없습니다</strong>
-            <Button size="sm" onClick={() => history.onView(0)}>
+            <Toolbar.Item render={<Button size="sm" onClick={() => history.onView(0)} />}>
               지금 버전으로
-            </Button>
+            </Toolbar.Item>
             {history.canRestore && (
-              <Button size="sm" variant="outline" title="지금 모습을 남긴 뒤에 되돌립니다" onClick={history.onRestore}>
+              <Toolbar.Item render={<Button size="sm" variant="outline" title="지금 모습을 남긴 뒤에 되돌립니다" onClick={history.onRestore} />}>
                 <RotateCcw size={14} /> v{history.versions[history.at].number}로 되돌리기
-              </Button>
+              </Toolbar.Item>
             )}
           </>
         ) : (
           <>
-            <Button size="sm" onClick={() => place(after())}>
+            <Toolbar.Item render={<Button size="sm" onClick={() => place(after())} />}>
               <Plus size={14} /> 단계
-            </Button>
-            <Button
+            </Toolbar.Item>
+            <Toolbar.Item render={<Button
               size="sm"
               variant="ghost"
-              onClick={() => add(after(), '메모')}
-            >
+              onClick={() => add(after(), '메모')} />}>
               <Plus size={14} /> 메모
-            </Button>
+            </Toolbar.Item>
             {library !== NO_LIBRARY && (
-              <Button size="sm" variant="ghost" title="다른 그림에 적은 흐름을 불러 씁니다" onClick={(event) => setCalling({ gap: after(), button: event.currentTarget })}>
+              <Toolbar.Item render={<Button size="sm" variant="ghost" title="다른 그림에 적은 흐름을 불러 씁니다" onClick={(event) => setCalling({ gap: after(), button: event.currentTarget })} />}>
                 <CornerDownRight size={14} /> 부르기
-              </Button>
+              </Toolbar.Item>
             )}
-            <Button
+            <Toolbar.Item render={<Button
               size="sm"
               variant="ghost"
-              onClick={() => addLane(lastLane())}
-            >
+              onClick={() => addLane(lastLane())} />}>
               <Plus size={14} /> 세로줄
-            </Button>
-            <Button size="sm" variant="ghost" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)" onClick={port.undo}>
+            </Toolbar.Item>
+            <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)" onClick={port.undo} />}>
               <Undo2 size={14} />
-            </Button>
-            <Button size="sm" variant="ghost" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)" onClick={port.redo}>
+            </Toolbar.Item>
+            <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)" onClick={port.redo} />}>
               <Redo2 size={14} />
-            </Button>
+            </Toolbar.Item>
           </>
         )}
         <span className="dd-seq-actions">{actions}</span>
-      </div>
+      </Toolbar>
       <CallPicker
         anchor={calling?.button ?? null}
         files={callable}

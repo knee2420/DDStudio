@@ -23,6 +23,8 @@ import {
   usePortalElement,
   type DefaultReactSuggestionItem,
 } from '@blocknote/react';
+import { Button } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from 'react';
 import type { DocumentEditor, MenuItem } from '../common/DocumentEditor';
 import { duplicateBlocks, selectBlockText } from '../common/blockActions';
@@ -291,7 +293,7 @@ function MenuSearch({ label, query, onQuery }: { label: string; query: string; o
   }, [onQuery]);
   return (
     <div className="dd-menu-search-wrap" onClick={(event) => event.stopPropagation()}>
-      <input ref={input} type="search" className="dd-menu-search" value={query} placeholder={label} aria-label={label} onChange={(event) => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
+      <Input variant="plain" ref={input} type="search" className="dd-menu-search" value={query} placeholder={label} aria-label={label} onChange={(event) => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
     </div>
   );
 }

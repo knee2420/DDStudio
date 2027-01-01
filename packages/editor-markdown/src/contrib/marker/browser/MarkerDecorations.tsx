@@ -1,4 +1,5 @@
 import { Decoration, Extension, type Editor } from '@tiptap/core';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import type { DocumentRange } from '../../../common/documentTarget';
 import { getMarkers, markersChanged, markersIn } from '../common/Marker';
 import { nodeIn } from '../common/markerTarget';
@@ -47,9 +48,9 @@ export const MarkerDecorations = Extension.create({
     return {
       attributes: { 'data-marker': markers.at(-1)!.kind, style: { anchorName: markers.map(({ id }) => markerAnchor(id)).join(', ') } },
       widget: markers.map((marker) => (
-        <button key={marker.id} type="button" className="dd-marker-number" data-marker={marker.kind} title={markerSummary(marker)} onClick={() => openMarker(editor, marker.id)}>
+        <Pressable key={marker.id} className="dd-marker-number" data-marker={marker.kind} title={markerSummary(marker)} onClick={() => openMarker(editor, marker.id)}>
           {marker.number} <span>{marker.title}</span>
-        </button>
+        </Pressable>
       )),
     };
   },

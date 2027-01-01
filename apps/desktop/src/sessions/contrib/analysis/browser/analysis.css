@@ -48,12 +48,7 @@
   padding: var(--dd-space-2);
   border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius-sm);
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  text-align: left;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 .app-analysis-columns button[data-weight='key'] { border-color: var(--dd-accent); }
 .app-analysis-columns button[data-weight='unused'] { opacity: 0.5; }

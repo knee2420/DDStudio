@@ -1,4 +1,5 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { ArrowDown, ArrowUp, TriangleAlert, Undo2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from 'react';
@@ -164,7 +165,7 @@ export function ReviewView({ session, views = NO_VIEWS, onApply, readOnly = fals
             </div>
             <div className="dd-vc-ruler" aria-hidden>
               {places.map(({ change, ratio }) => (
-                <button key={change} type="button" tabIndex={-1} data-tone={KIND_COLOR[byId.get(change)?.kind ?? 'modified']} data-current={change === current || undefined} title={byId.get(change)?.label} style={{ top: `${ratio * 100}%` }} onClick={() => open({ path, change })} />
+                <Pressable key={change} tabIndex={-1} data-tone={KIND_COLOR[byId.get(change)?.kind ?? 'modified']} data-current={change === current || undefined} title={byId.get(change)?.label} style={{ top: `${ratio * 100}%` }} onClick={() => open({ path, change })} />
               ))}
             </div>
           </div>

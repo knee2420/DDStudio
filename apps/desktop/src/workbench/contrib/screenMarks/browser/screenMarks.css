@@ -1,13 +1,6 @@
-.app-screen-marks {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
+.app-screen-marks.dd-toolbar {
   gap: var(--dd-space-2) var(--dd-space-3);
-  padding: var(--dd-space-1) var(--dd-space-3);
-  border-bottom: 1px solid var(--dd-border);
   background: var(--dd-panel);
-  font-size: var(--dd-ui-size-sm);
 }
 .app-screen-group,
 .app-screen-picked,
@@ -38,12 +31,7 @@
 }
 .app-screen-name {
   padding: 1px var(--dd-space-2);
-  border: 0;
   border-left: 3px solid var(--screen-color);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 .app-screen-field[data-state='empty'],
 .app-screen-field[data-state='absent'] {

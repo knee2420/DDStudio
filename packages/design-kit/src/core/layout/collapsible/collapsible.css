@@ -1,4 +1,4 @@
-.dd-collapsible {
+:where(.dd-collapsible) {
   display: flex;
   flex-direction: column;
 }
@@ -34,4 +34,31 @@
 .dd-collapsible-panel[data-ending-style] {
   height: 0;
   opacity: 0;
+}
+
+.dd-disclosure-summary {
+  align-self: flex-start;
+  max-width: 100%;
+  text-align: start;
+}
+
+.dd-disclosure-head {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+
+.dd-disclosure-head > .dd-disclosure-summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.dd-disclosure-mark {
+  flex-shrink: 0;
+  color: var(--dd-muted);
+  transition: transform var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+.dd-disclosure-summary[data-panel-open] > .dd-disclosure-mark {
+  transform: rotate(90deg);
 }

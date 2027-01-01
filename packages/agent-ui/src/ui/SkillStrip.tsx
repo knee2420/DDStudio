@@ -1,3 +1,5 @@
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Brain, Loader2, X } from 'lucide-react';
 import type { SkillStripItem } from '../headless/composerTypes';
 import './agentUi.css';
@@ -28,11 +30,11 @@ export function SkillStrip({
   if (!enabled) {
     return (
       <div className="agent-skill-strip" data-testid="skill-strip" data-enabled="false">
-        <button type="button" className="agent-skill-optin-btn" onClick={() => onToggleEnabled(true)}>
+        <Pressable className="agent-skill-optin-btn" onClick={() => onToggleEnabled(true)}>
           <Brain size={12} />
           <span>{label} 켜기</span>
           <span className="agent-settings-meta">{slashHint}</span>
-        </button>
+        </Pressable>
       </div>
     );
   }
@@ -54,25 +56,24 @@ export function SkillStrip({
               {(item.status === 'indexing' || item.status === 'queued') && <Loader2 size={10} className="agent-spin" />}
               <span>{item.title}</span>
               {item.status === 'indexing' && item.progress !== undefined && <span>{item.progress}%</span>}
-              <button
-                type="button"
+              <Pressable
                 aria-label={`${item.title} 빼기`}
                 onClick={() => onToggleExclude(item.id, true)}
               >
                 <X size={10} />
-              </button>
+              </Pressable>
             </span>
           ))
         )}
         {excludedCount > 0 && onRestoreAll && (
-          <button type="button" className="agent-skill-link" onClick={onRestoreAll}>
+          <Pressable className="agent-skill-link" onClick={onRestoreAll}>
             제외 {excludedCount}건 복원
-          </button>
+          </Pressable>
         )}
       </div>
-      <button type="button" className="agent-skill-close" onClick={() => onToggleEnabled(false)} aria-label="끄기" title="스킬 끄기">
+      <IconButton size="xs" onClick={() => onToggleEnabled(false)} label="끄기" title="스킬 끄기">
         <X size={12} />
-      </button>
+      </IconButton>
     </div>
   );
 }

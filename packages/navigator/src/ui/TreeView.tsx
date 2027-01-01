@@ -3,7 +3,8 @@ import { dragAndDropFeature, hotkeysCoreFeature, selectionFeature, syncDataLoade
 import { useTree } from '@headless-tree/react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Spinner } from 'design-kit/core/display/spinner';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import { ChevronRight, FileText, Folder, FolderOpen, X } from 'lucide-react';
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
@@ -277,9 +278,9 @@ function TreeBody({ provider, ref, label, language = 'ko', initialExpanded, onEx
       {state.problem !== null && (
         <div className="dd-nav-problem" role="alert">
           <span>{state.problem}</span>
-          <Button size="xs" variant="ghost" aria-label={text.close} onClick={store.dismissProblem}>
+          <IconButton size="xs" label={text.close} onClick={store.dismissProblem}>
             <X size={12} />
-          </Button>
+          </IconButton>
         </div>
       )}
       {menu ? (
@@ -346,7 +347,7 @@ function RenameInput({ store, node, text, onDone }: { store: TreeStore; node: Tr
   };
   return (
     <span className="dd-nav-rename">
-      <input
+      <Input variant="plain"
         ref={input}
         value={value}
         aria-label={text.renameLabel}

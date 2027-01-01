@@ -44,12 +44,6 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--dd-space-1);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .app-history-open span {
   overflow: hidden;

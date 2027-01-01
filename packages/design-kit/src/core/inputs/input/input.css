@@ -59,3 +59,20 @@
   padding: 0 var(--dd-space-3);
   font-size: var(--dd-ui-size-lg);
 }
+
+/* 쓰는 쪽의 모양이 불러온 차례와 상관없이 이기도록 :where로 둔다 */
+:where(.dd-input-plain) {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.dd-input-plain)::placeholder {
+  color: var(--dd-muted);
+}

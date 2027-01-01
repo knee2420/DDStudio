@@ -12,22 +12,10 @@
   border-right: 1px solid var(--dd-border);
 }
 .app-settings > nav > button {
-  display: block;
-  width: 100%;
   padding: var(--dd-space-2);
-  border: 0;
-  border-radius: var(--dd-radius-sm);
-  background: none;
   color: var(--dd-text-secondary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.app-settings > nav > button:hover {
-  background: var(--dd-hover);
 }
 .app-settings > nav > button[aria-current] {
-  background: var(--dd-accent-soft);
   color: var(--dd-accent);
 }
 .app-settings-page {
@@ -74,19 +62,6 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--dd-space-2);
-}
-.app-setting-reset {
-  display: flex;
-  padding: var(--dd-space-1);
-  border: 0;
-  border-radius: var(--dd-radius-sm);
-  background: none;
-  color: var(--dd-muted);
-  cursor: pointer;
-}
-.app-setting-reset:hover {
-  background: var(--dd-hover);
-  color: var(--dd-text);
 }
 .app-setting-value .dd-number-field-input {
   border: 0;

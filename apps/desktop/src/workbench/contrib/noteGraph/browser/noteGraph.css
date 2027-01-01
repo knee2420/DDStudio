@@ -16,9 +16,6 @@
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-xs);
 }
-.app-graph-small > header > button {
-  cursor: pointer;
-}
 .app-graph-small > header > :nth-child(2) {
   margin-left: auto;
 }

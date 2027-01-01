@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Check, ChevronRight, LayoutGrid, MoreHorizontal } from 'lucide-react';
 import { memo, type DragEvent, type MouseEvent, type ReactNode } from 'react';
 import { isFullyExpanded, type DropPosition, type FlattenedNode, type NodeId } from '../core';
@@ -108,8 +109,7 @@ function RowControls({ item, handlers, isStill }: { item: FlattenedNode; handler
 
   return (
     <div className="dd-outline-controls" data-row-control inert={isStill}>
-      <button
-        type="button"
+      <Pressable
         tabIndex={-1}
         className="dd-outline-icon"
         data-reveal
@@ -122,10 +122,9 @@ function RowControls({ item, handlers, isStill }: { item: FlattenedNode; handler
         }}
       >
         <MoreHorizontal size={14} />
-      </button>
+      </Pressable>
       {hasChildren ? (
-        <button
-          type="button"
+        <Pressable
           tabIndex={-1}
           className="dd-outline-icon dd-outline-fold"
           data-reveal
@@ -136,12 +135,11 @@ function RowControls({ item, handlers, isStill }: { item: FlattenedNode; handler
           onDoubleClick={(event) => act(event, () => store.getState().setFoldDeep(id, isFullyExpanded(node)))}
         >
           <ChevronRight size={14} />
-        </button>
+        </Pressable>
       ) : (
         <span className="dd-outline-icon" aria-hidden />
       )}
-      <button
-        type="button"
+      <Pressable
         tabIndex={-1}
         className="dd-outline-dot"
         draggable
@@ -165,10 +163,9 @@ function RowControls({ item, handlers, isStill }: { item: FlattenedNode; handler
         }}
       >
         <span>{isChoice && <Check size={10} strokeWidth={3} />}</span>
-      </button>
+      </Pressable>
       {node.nodeType === 'todo' && (
-        <button
-          type="button"
+        <Pressable
           tabIndex={-1}
           className="dd-outline-check"
           role="checkbox"
@@ -178,7 +175,7 @@ function RowControls({ item, handlers, isStill }: { item: FlattenedNode; handler
           onClick={(event) => act(event, () => store.getState().toggleCompleted(id))}
         >
           <Check size={12} />
-        </button>
+        </Pressable>
       )}
     </div>
   );

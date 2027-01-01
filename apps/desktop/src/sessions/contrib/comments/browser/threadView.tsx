@@ -1,8 +1,10 @@
 import type { Comment, CommentMaterial, CommentThread } from 'contracts';
 import { Spinner } from 'design-kit/core/display/spinner';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { findMentions } from 'comment';
+import { Avatar as KitAvatar } from 'design-kit/core/display/avatar';
 import { compareWords } from 'version-control';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { agoText } from '../../../../base/common/dates';
@@ -19,7 +21,7 @@ import { Composer } from './composer';
 export const roleOf = ({ author }: Comment): string => author.role ?? 'me';
 export function Avatar({ role }: { role: string }) {
   const name = MANAGERS.find(({ id }) => id === role)?.name;
-  return <span className="app-comment-avatar" data-role={role} title={name ?? '나'}>{name ? name.slice(0, 2) : '나'}</span>;
+  return <KitAvatar size="sm" className="app-comment-avatar" data-role={role} title={name ?? '나'}><KitAvatar.Fallback>{name ? name.slice(0, 2) : '나'}</KitAvatar.Fallback></KitAvatar>;
 }
 
 /** 묶음 하나. 팝오버와 오른쪽 칸이 함께 쓴다 */
@@ -63,8 +65,8 @@ function CommentTools({ thread, comment }: { thread: CommentThread; comment: Com
   const run = (work: Promise<void>) => void work.catch((error: unknown) => notifications.error(error));
   return (
     <span className="app-comment-tools">
-      <Button size="xs" variant="ghost" aria-label="좋아요" aria-pressed={isLiked} onClick={() => run(comments.change(thread.threadId, (now, rules) => rules.toggleReaction(now, comment.commentId, '👍')))}><Icon name="thumbs-up" size={11} /></Button>
-      <Button size="xs" variant="ghost" aria-label="댓글 지우기" onClick={() => run(comments.change(thread.threadId, (now, rules) => rules.removeComment(now, comment.commentId)))}><Icon name="trash" size={11} /></Button>
+      <IconButton size="xs" label="좋아요" aria-pressed={isLiked} onClick={() => run(comments.change(thread.threadId, (now, rules) => rules.toggleReaction(now, comment.commentId, '👍')))}><Icon name="thumbs-up" size={11} /></IconButton>
+      <IconButton size="xs" label="댓글 지우기" onClick={() => run(comments.change(thread.threadId, (now, rules) => rules.removeComment(now, comment.commentId)))}><Icon name="trash" size={11} /></IconButton>
     </span>
   );
 }
@@ -86,8 +88,8 @@ function CommentBody({ thread, comment }: { thread: CommentThread; comment: Comm
               <Button size="xs" variant="outline" onClick={() => run(comments.withdraw(thread.threadId, commentId))}><Icon name="check" size={11} /> 채택됨 · 되돌리기</Button>
             ) : (
               <>
-                <Button size="xs" variant="primary" aria-label="초안 채택" title="본문에 넣기" onClick={() => run(comments.adopt(thread.threadId, commentId))}>✓ 채택</Button>
-                <Button size="xs" variant="ghost" aria-label="초안 버리기" title="쓰지 않기" onClick={() => run(comments.change(thread.threadId, (now, rules) => rules.withdrawDraft(now, commentId, true)))}>✕</Button>
+                <Button size="xs" variant="primary" aria-label="초안 채택" title="본문에 넣기" onClick={() => run(comments.adopt(thread.threadId, commentId))}><Icon name="check" size={11} /> 채택</Button>
+                <IconButton size="xs" label="초안 버리기" title="쓰지 않기" onClick={() => run(comments.change(thread.threadId, (now, rules) => rules.withdrawDraft(now, commentId, true)))}><Icon name="close" size={11} /></IconButton>
               </>
             )}
           </footer>
@@ -134,7 +136,7 @@ function EvidenceCard({ material, thread }: { material: CommentMaterial; thread:
   };
   return (
     <article className="app-comment-evidence" aria-label={`근거: ${title}`}>
-      <button type="button" title="글 옆에서 원문 열기" onClick={open}>{title}</button>
+      <Pressable variant="text" title="글 옆에서 원문 열기" onClick={open}>{title}</Pressable>
       {detail && <small>{detail}</small>}
       {isOpen && <blockquote>{quote}</blockquote>}
       <footer>

@@ -1,4 +1,5 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Field } from 'design-kit/core/inputs/field';
 import { Input } from 'design-kit/core/inputs/input';
 import { Dialog } from 'design-kit/core/overlays/dialog';
@@ -87,12 +88,12 @@ function Manager() {
           }
           return (
             <li key={id} data-current={isCurrent || undefined}>
-              <button type="button" disabled={!exists} onClick={() => void attempt(service.open(id), '열지 못했습니다')}>
+              <Pressable variant="row" disabled={!exists} onClick={() => void attempt(service.open(id), '열지 못했습니다')}>
                 <b>{name}{isCurrent && <Icon name="check" size={12} />}</b>
                 <small>{exists ? location : [location, '폴더가 없어졌거나 옮겨졌습니다'].filter(Boolean).join(' · ')}</small>
-              </button>
+              </Pressable>
               <Menu.Root>
-                <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label={`${name} 더 보기`} title="더 보기" />}><Icon name="more" /></Menu.Trigger>
+                <Menu.Trigger render={<IconButton label={`${name} 더 보기`} title="더 보기" />}><Icon name="more" /></Menu.Trigger>
                 <Menu.Portal>
                   <Menu.Positioner align="end">
                     <Menu.Popup>

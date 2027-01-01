@@ -1,6 +1,10 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { ReactRenderer, useEditorState } from '@tiptap/react';
+import { Input } from 'design-kit/core/inputs/input';
 import { useEffect, useRef } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
@@ -33,7 +37,9 @@ function MarkerCardPanel({ editor, id }: { editor: Editor; id: string }) {
   }, [editor, gone]);
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
-      if (!card.current?.contains(event.target as Node)) openMarker(editor, null);
+      // 종류를 고르는 목록은 카드 밖에 뜬다
+      if (card.current?.contains(event.target as Node) || (event.target as Element).closest?.('.dd-select-positioner')) return;
+      openMarker(editor, null);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
@@ -64,28 +70,27 @@ function MarkerCardPanel({ editor, id }: { editor: Editor; id: string }) {
         <span className="dd-marker-number" data-marker={marker.kind}>
           {marker.number}
         </span>
-        <select value={marker.kind} disabled={readOnly} aria-label={message(services, 'marker.kind')} onChange={(event) => editor.commands.updateMarker(id, { kind: event.target.value as MarkerKind })}>
-          {MARKER_KINDS.map((kind) => (
-            <option key={kind} value={kind}>
-              {message(services, `marker.${kind}`)}
-            </option>
-          ))}
-        </select>
+        <OptionSelect
+          label={message(services, 'marker.kind')}
+          value={marker.kind}
+          disabled={readOnly}
+          options={MARKER_KINDS.map((kind) => ({ value: kind, label: message(services, `marker.${kind}`) }))}
+          onChange={(kind: MarkerKind) => editor.commands.updateMarker(id, { kind })}
+        />
         {marker.author && <small>{marker.author}</small>}
         {!readOnly && (
-          <button
-            type="button"
+          <Pressable
             onClick={() => {
               editor.commands.removeMarker(id);
               close();
             }}
           >
             {message(services, 'marker.remove')}
-          </button>
+          </Pressable>
         )}
       </div>
-      <input ref={title} defaultValue={marker.title} readOnly={readOnly} placeholder={message(services, 'marker.title')} aria-label={message(services, 'marker.title')} onChange={(event) => editor.commands.updateMarker(id, { title: event.target.value })} />
-      <textarea defaultValue={marker.text} readOnly={readOnly} rows={3} placeholder={message(services, 'marker.text')} aria-label={message(services, 'marker.text')} onChange={(event) => editor.commands.updateMarker(id, { text: event.target.value })} />
+      <Input variant="plain" ref={title} defaultValue={marker.title} readOnly={readOnly} placeholder={message(services, 'marker.title')} aria-label={message(services, 'marker.title')} onChange={(event) => editor.commands.updateMarker(id, { title: event.target.value })} />
+      <Textarea variant="plain" defaultValue={marker.text} readOnly={readOnly} rows={3} placeholder={message(services, 'marker.text')} aria-label={message(services, 'marker.text')} onChange={(event) => editor.commands.updateMarker(id, { text: event.target.value })} />
     </div>
   );
 }

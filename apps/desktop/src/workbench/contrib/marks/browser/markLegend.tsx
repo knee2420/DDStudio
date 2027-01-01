@@ -1,5 +1,6 @@
 import type { MarkSet } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -24,10 +25,10 @@ export function MarkLegend({ target, compact = false }: { target: SourceKey; com
   const nameOf = (set: MarkSet) => `${set.request} (${own.filter((mark) => mark.markSetId === set.markSetId).length})`;
   const switchTo = (markSetIds: string[]) => sourceId && commands.run(SwitchMarkSets, { sourceId, markSetIds });
   return (
-    <div className="app-mark-legend" role="toolbar" aria-label="마킹">
+    <Toolbar variant="bar" className="app-mark-legend" aria-label="마킹">
       {sets.length > 0 && (
         <Menu.Root>
-          <Menu.Trigger render={<Button variant="outline" size="xs" title="어느 요청의 마킹을 볼지" />}>{shown.length === 0 ? '마킹 숨김' : shown.map(nameOf).join(' + ')}</Menu.Trigger>
+          <Toolbar.Item render={<Menu.Trigger render={<Button variant="outline" size="xs" title="어느 요청의 마킹을 볼지" />} />}>{shown.length === 0 ? '마킹 숨김' : shown.map(nameOf).join(' + ')}</Toolbar.Item>
           <Menu.Portal>
             <Menu.Positioner align="start">
               <Menu.Popup>
@@ -49,13 +50,13 @@ export function MarkLegend({ target, compact = false }: { target: SourceKey; com
       {state?.source && shown.some((set) => set.request !== MY_REQUEST) && state.source.pages > 1 && <span className="app-mark-read">{Math.max(...shown.map((set) => set.readPages[sourceId!]?.length ?? 0))}/{state.source.pages}쪽 봄</span>}
       <span className="app-spacer" />
       {picked && <span className="app-mark-picked">{picked.reason || picked.quote.slice(0, 60)}</span>}
-      {isMine && <Button size="xs" variant="ghost" onClick={() => commands.run(RemoveMark, { markId: picked.markId })}>마킹 지우기</Button>}
+      {isMine && <Toolbar.Item render={<Button size="xs" variant="ghost" onClick={() => commands.run(RemoveMark, { markId: picked.markId })} />}>마킹 지우기</Toolbar.Item>}
       {!compact && MY_LABELS.map((label) => (
         // 누르는 동안 고른 글이 풀리지 않게 한다
-        <Button key={label.id} size="xs" variant="ghost" title={`고른 글에 표시 · ${label.meaning}`} onMouseDown={(event) => event.preventDefault()} onClick={() => commands.run(AddMark, { labelId: label.id })}>
+        <Toolbar.Item key={label.id} render={<Button size="xs" variant="ghost" title={`고른 글에 표시 · ${label.meaning}`} onMouseDown={(event) => event.preventDefault()} onClick={() => commands.run(AddMark, { labelId: label.id })} />}>
           <i className="app-mark" data-tone={label.tone} data-shape={label.shape} />{label.name}
-        </Button>
+        </Toolbar.Item>
       ))}
-    </div>
+    </Toolbar>
   );
 }

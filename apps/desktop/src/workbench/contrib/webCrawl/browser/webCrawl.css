@@ -1,20 +1,16 @@
 .app-web-grants {
   font-size: var(--dd-ui-size-sm);
 }
-.app-web-grants > summary {
-  color: var(--dd-muted);
-  cursor: pointer;
-}
-.app-web-grants > div {
+.app-web-grants .dd-collapsible-panel > div {
   display: flex;
   align-items: center;
   gap: var(--dd-space-2);
 }
-.app-web-grants > div > span {
+.app-web-grants .dd-collapsible-panel > div > span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.app-web-grants > p {
+.app-web-grants .dd-collapsible-panel > p {
   color: var(--dd-muted);
 }

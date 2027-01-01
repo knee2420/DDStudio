@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { CornerDownRight, Eye, EyeOff, GripVertical, ListChecks, NotebookPen, Plus, Repeat, StickyNote, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { gapsFor, moveTo, renameLane, topmost } from '../core/edit';
@@ -373,14 +374,13 @@ export function Canvas({ port, sequence, layout, names, calls, reveal, selected,
               <>
                 <span>{lane.name}</span>
                 {!locked && lane.id !== null && !isLaneNeeded(sequence, lane.name, calls) && (
-                  <button
-                    type="button"
+                  <Pressable
                     aria-label={`${lane.name} 지우기`}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={() => port.apply([{ op: 'delete', id: lane.id!, recursively: true }])}
                   >
                     <X size={12} />
-                  </button>
+                  </Pressable>
                 )}
               </>
             )}
@@ -437,8 +437,7 @@ export function Canvas({ port, sequence, layout, names, calls, reveal, selected,
           !locked &&
           layout.gaps.map((gap) => (
             <div key={`${gap.parentId}:${gap.afterId}`} className="dd-seq-gap" style={{ top: gap.y - 7, left: gap.depth * 8 }} onPointerDown={pressBlank}>
-              <button
-                type="button"
+              <Pressable
                 aria-label="여기에 단계 끼우기"
                 title="여기에 단계 끼우기"
                 onPointerEnter={() => setHint(gap)}
@@ -451,14 +450,14 @@ export function Canvas({ port, sequence, layout, names, calls, reveal, selected,
                 }}
               >
                 <Plus size={12} />
-              </button>
-              <button type="button" className="dd-seq-gap-memo" aria-label="여기에 메모 넣기" title="여기에 메모 넣기" onClick={() => onAddComment(gap)}>
+              </Pressable>
+              <Pressable className="dd-seq-gap-memo" aria-label="여기에 메모 넣기" title="여기에 메모 넣기" onClick={() => onAddComment(gap)}>
                 <StickyNote size={11} />
-              </button>
+              </Pressable>
               {onAddCall && (
-                <button type="button" className="dd-seq-gap-call" aria-label="여기에 부르기 넣기" title="여기에 부르기 넣기" onClick={(event) => onAddCall(gap, event.currentTarget)}>
+                <Pressable className="dd-seq-gap-call" aria-label="여기에 부르기 넣기" title="여기에 부르기 넣기" onClick={(event) => onAddCall(gap, event.currentTarget)}>
                   <CornerDownRight size={11} />
-                </button>
+                </Pressable>
               )}
               {lanes.map((lane, index) => (
                 <i
@@ -622,8 +621,7 @@ function RowView({ row, width, x, hasLane, call, onToggleCall, onOpenCall, unkno
             {label}
           </span>
           {!inside && (
-            <button
-              type="button"
+            <Pressable
               aria-label={item.off ? `${item.label} 다시 넣기` : `${item.label} 빼고 보기`}
               title={item.off ? '다시 넣기' : '빼고 보기'}
               onPointerDown={(event) => event.stopPropagation()}
@@ -631,7 +629,7 @@ function RowView({ row, width, x, hasLane, call, onToggleCall, onOpenCall, unkno
               onClick={onToggle}
             >
               {item.off ? <EyeOff size={14} /> : <Eye size={14} />}
-            </button>
+            </Pressable>
           )}
         </div>
       </>

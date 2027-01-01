@@ -1,4 +1,5 @@
 import { SessionStatusDot } from 'agent-ui/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { KEEP_SELECTION } from 'editor-blocknote/light';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { setHighlight } from '../../../../base/browser/highlights';
@@ -78,10 +79,10 @@ function useDragging(): boolean {
 
 function Mark({ session: { title, status, unread }, isFront, isSmall, style, onOpen }: { session: InlineSession; isFront: boolean; isSmall: boolean; style: CSSProperties; onOpen: () => void }) {
   return (
-    <button type="button" className="app-session-mark" data-small={isSmall || undefined} aria-pressed={isFront} aria-label={`시킨 일: ${title}`} title={title} style={style} {...{ [KEEP_SELECTION]: '' }} onMouseDown={(event) => event.preventDefault()} onClick={onOpen}>
+    <Pressable className="app-session-mark" data-small={isSmall || undefined} aria-pressed={isFront} aria-label={`시킨 일: ${title}`} title={title} style={style} {...{ [KEEP_SELECTION]: '' }} onMouseDown={(event) => event.preventDefault()} onClick={onOpen}>
       <SessionStatusDot status={status} />
       {!isSmall && <span>{title}</span>}
       {unread && <i aria-label="안 읽음" />}
-    </button>
+    </Pressable>
   );
 }

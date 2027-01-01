@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 /** 스크롤 옆의 점 하나 */
 export interface ScrollMark {
   id: string;
@@ -14,7 +15,7 @@ export function ScrollMap({ label, marks }: { label: string; marks: readonly Scr
   return (
     <nav className="app-scroll-map" aria-label={label}>
       {marks.map(({ id, position, tone, label: name, onOpen }) => (
-        <button key={id} type="button" data-tone={tone} aria-label={name} title={name} style={{ top: `${position * 100}%` }} onClick={onOpen} />
+        <Pressable key={id} data-tone={tone} aria-label={name} title={name} style={{ top: `${position * 100}%` }} onClick={onOpen} />
       ))}
     </nav>
   );

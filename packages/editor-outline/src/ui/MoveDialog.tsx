@@ -1,5 +1,6 @@
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Dialog } from 'design-kit/core/overlays/dialog';
 import { useMemo, useState } from 'react';
 import type { NodeId, OutlineNode } from '../core';
@@ -51,12 +52,12 @@ export function MoveDialog({ ids, onClose }: { ids: NodeId[]; onClose: () => voi
             <Dialog.Description>{t('moveHint')}</Dialog.Description>
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('moveSearch')} aria-label={t('moveSearch')} />
             <div className="dd-outline-destinations">
-              <button type="button" onClick={() => moveTo(null)}>{t('moveTop')}</button>
+              <Pressable onClick={() => moveTo(null)}>{t('moveTop')}</Pressable>
               {destinations.slice(0, LIMIT).map(({ id, text, depth, trail }) => (
-                <button key={id} type="button" onClick={() => moveTo(id)} style={{ paddingLeft: 8 + (query ? 0 : depth * 14) }}>
+                <Pressable key={id} onClick={() => moveTo(id)} style={{ paddingLeft: 8 + (query ? 0 : depth * 14) }}>
                   {text}
                   {query && trail && <small>{trail}</small>}
-                </button>
+                </Pressable>
               ))}
               {destinations.length === 0 && <p>{t('moveNone')}</p>}
               {destinations.length > LIMIT && <p>{t('moveMore', { count: destinations.length - LIMIT })}</p>}

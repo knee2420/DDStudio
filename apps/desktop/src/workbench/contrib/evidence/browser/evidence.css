@@ -15,8 +15,6 @@
   border: 1px solid currentColor;
   border-radius: var(--dd-radius-full);
   background: var(--dd-bg);
-  font: inherit;
-  cursor: pointer;
 }
 .app-evidence > button[data-active] {
   outline: 2px solid var(--dd-ring);
@@ -44,14 +42,7 @@
 .app-quote {
   display: block;
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  text-align: left;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 .app-claims p {
   margin: var(--dd-space-1) 0;

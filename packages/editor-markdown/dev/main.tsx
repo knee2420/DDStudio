@@ -1,3 +1,4 @@
+import 'design-kit/tokens/tokens.css';
 import { StrictMode, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Editor } from '@tiptap/core';

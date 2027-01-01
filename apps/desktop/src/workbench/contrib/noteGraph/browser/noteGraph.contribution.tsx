@@ -1,5 +1,5 @@
 import './noteGraph.css';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
 import { z } from 'zod';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -31,9 +31,9 @@ function SmallGraph({ model }: DocumentSideProps) {
   return (
     <section className="app-graph-small" aria-label="그래프">
       <header>
-        <button type="button" aria-expanded={open} onClick={() => settings.set(GraphSetting, { open: !open, all })}><Icon name="chevron-right" size={11} /> 그래프</button>
-        <button type="button" title="둘레와 전체 바꾸기" onClick={() => settings.set(GraphSetting, { open: true, all: !all })}>{all ? '전체' : '둘레'}</button>
-        <Button variant="ghost" size="icon" aria-label="그래프 크게 보기" title="크게 보기" onClick={() => commands.run(ShowNoteGraph)}><Icon name="external" size={12} /></Button>
+        <Button size="xs" variant="ghost" aria-expanded={open} onClick={() => settings.set(GraphSetting, { open: !open, all })}><Icon name="chevron-right" size={11} /> 그래프</Button>
+        <Button size="xs" variant="ghost" title="둘레와 전체 바꾸기" onClick={() => settings.set(GraphSetting, { open: true, all: !all })}>{all ? '전체' : '둘레'}</Button>
+        <IconButton label="그래프 크게 보기" title="크게 보기" onClick={() => commands.run(ShowNoteGraph)}><Icon name="external" size={12} /></IconButton>
       </header>
       {open && <GraphPane current={model.uri} depth={all ? null : 1} zoom={0.8} />}
     </section>

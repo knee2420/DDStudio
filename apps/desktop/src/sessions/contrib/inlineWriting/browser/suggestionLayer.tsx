@@ -1,4 +1,4 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -53,8 +53,8 @@ function SuggestionBar({ view, session }: { view: DocumentLayerProps['view']; se
           <small>AI 제안</small>
           <Button size="xs" variant="primary" title="Tab 또는 →" onClick={() => session.accept()}>수락 <Icon name="arrow-right" size={12} /></Button>
           <Button size="xs" variant="ghost" aria-expanded={isRefining} onClick={() => ifAllowed(() => setIsRefining(!isRefining))}>제안 다듬기</Button>
-          <Button size="xs" variant="ghost" aria-label="좋아요" title="좋아요" aria-pressed={liked} onClick={() => setLiked(!liked)}><Icon name="thumbs-up" size={12} /></Button>
-          <Button size="xs" variant="ghost" aria-label="싫어요" title="이 제안 숨기기 (Esc)" onClick={() => session.dismiss()}><Icon name="thumbs-down" size={12} /></Button>
+          <IconButton size="xs" label="좋아요" aria-pressed={liked} onClick={() => setLiked(!liked)}><Icon name="thumbs-up" size={12} /></IconButton>
+          <IconButton size="xs" label="싫어요" title="이 제안 숨기기 (Esc)" onClick={() => session.dismiss()}><Icon name="thumbs-down" size={12} /></IconButton>
         </span>
       )}
       {isRefining && text !== null && <InstructionForm label="제안을 어떻게 다듬을까요?" groups={REFINE_GROUPS} onRun={(instruction) => void session.suggest(instruction)} onClose={() => { setIsRefining(false); view.focus(); }} />}

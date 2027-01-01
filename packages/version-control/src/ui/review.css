@@ -338,11 +338,11 @@
   color: inherit;
   font: inherit;
 }
-.dd-vc-conflict details,
-.dd-vc-merge > details {
+.dd-vc-conflict > .dd-collapsible,
+.dd-vc-merge > .dd-collapsible {
   margin: var(--dd-space-2) 0;
 }
-.dd-vc-merge > details {
+.dd-vc-merge > .dd-collapsible {
   padding: 0 var(--dd-space-2);
 }
 

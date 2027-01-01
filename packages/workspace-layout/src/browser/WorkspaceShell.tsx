@@ -1,6 +1,6 @@
 import './dockviewTheme.css';
 import './workspaceShell.css';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Tooltip } from 'design-kit/core/overlays/tooltip';
 import {
   DockviewReact,
@@ -683,9 +683,9 @@ export const WorkspaceShell = forwardRef<WorkspaceShellHandle, WorkspaceShellPro
             <section className="dd-ws-bottom" style={{ height: `${sidebar.bottomHeight}px` }} aria-label={bottomPanelTitle}>
               <div className="dd-ws-sidebar-header">
                 <span>{bottomPanelTitle}</span>
-                <Button size="xs" variant="ghost" aria-label={`${bottomPanelTitle} 닫기`} onClick={toggleBottomPanel}>
+                <IconButton size="xs" label={`${bottomPanelTitle} 닫기`} onClick={toggleBottomPanel}>
                   <X size={13} />
-                </Button>
+                </IconButton>
               </div>
               <div className="dd-ws-bottom-body">{bottomPanelContent}</div>
             </section>

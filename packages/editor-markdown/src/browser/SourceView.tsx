@@ -2,6 +2,7 @@ import { isSuggestChangesEnabled } from '@handlewithcare/prosemirror-suggest-cha
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { MessageKey } from '../common/messageKey';
 import { servicesOf } from '../common/services';
@@ -100,7 +101,7 @@ export function SourceView({ node, editor, getPos, selected, updateAttributes, a
         {shown.trim() ? children(shown) : <span className="dd-source-empty">{message(services, empty)}</span>}
       </Tag>
       {editing && (
-        <textarea
+        <Textarea variant="plain"
           ref={input}
           className="dd-source-text"
           value={draft}

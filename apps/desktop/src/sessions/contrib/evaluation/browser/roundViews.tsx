@@ -1,4 +1,5 @@
 import type { Evaluation, Gap, Round } from 'contracts';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useImage } from '../../../../base/browser/useImage';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { ISourcesService } from '../../../../workbench/contrib/sources/common/sources';
@@ -34,5 +35,5 @@ export function BeforeAfter({ evaluation }: { evaluation: Evaluation }) {
   const first = evaluation.rounds[0];
   const last = evaluation.rounds.at(-1);
   if (!first || !last || first === last) return <RoundList evaluation={evaluation} />;
-  return <><div className="app-before-after">{[first, last].map((round) => <article key={round.number}><Heading round={round} /><Picture round={round} /><Gaps gaps={round.gaps} evaluation={evaluation} /></article>)}</div>{evaluation.rounds.length > 2 && <details><summary>사이의 평가 {evaluation.rounds.length - 2}</summary><RoundList evaluation={{ ...evaluation, rounds: evaluation.rounds.slice(1, -1) }} /></details>}</>;
+  return <><div className="app-before-after">{[first, last].map((round) => <article key={round.number}><Heading round={round} /><Picture round={round} /><Gaps gaps={round.gaps} evaluation={evaluation} /></article>)}</div>{evaluation.rounds.length > 2 && <Disclosure summary={`사이의 평가 ${evaluation.rounds.length - 2}`}><RoundList evaluation={{ ...evaluation, rounds: evaluation.rounds.slice(1, -1) }} /></Disclosure>}</>;
 }

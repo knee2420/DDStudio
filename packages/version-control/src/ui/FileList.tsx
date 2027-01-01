@@ -1,6 +1,7 @@
 import { Badge } from 'design-kit/core/display/badge';
-import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { ReviewSession, ReviewState } from '../review/reviewSession';
@@ -33,7 +34,7 @@ export function FileList({ session, state, active, onOpen, deciding, t }: { sess
           const slash = entry.path.lastIndexOf('/');
           return (
             <li key={entry.path} data-active={entry.path === active || undefined} data-viewed={state.viewed.has(entry.path) || undefined}>
-              <button type="button" aria-current={entry.path === active || undefined} onClick={() => onOpen(entry.path)}>
+              <Pressable aria-current={entry.path === active || undefined} onClick={() => onOpen(entry.path)}>
                 <span className="dd-vc-file-name" data-kind={entry.kind}>{entry.path.slice(slash + 1)}</span>
                 <span className="dd-vc-file-folder">{entry.oldPath ? t('file.movedFrom', { path: entry.oldPath }) : entry.path.slice(0, Math.max(0, slash))}</span>
                 <span className="dd-vc-file-state">
@@ -41,7 +42,7 @@ export function FileList({ session, state, active, onOpen, deciding, t }: { sess
                   {deciding ? <span title={t('file.progress', { decided, total: changes.length })}>{decided}/{changes.length}</span> : <span>{t('changes', { total: changes.length })}</span>}
                   {brokenLinks.length > 0 && <TriangleAlert size={13} aria-label={t('file.brokenLinks')} />}
                 </span>
-              </button>
+              </Pressable>
               {deciding && <Checkbox aria-label={`${entry.path} ${t('file.viewed')}`} title={t('file.viewed')} checked={state.viewed.has(entry.path)} onCheckedChange={(viewed) => session.setViewed(entry.path, viewed)} />}
             </li>
           );

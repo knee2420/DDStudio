@@ -1,5 +1,6 @@
 import { ConversationListPanel, type ConversationAction } from 'agent-ui/react';
 import type { ConversationSummary } from 'agent-ui';
+import { ResizeHandle } from 'design-kit/core/layout/resize-handle';
 import { useEffect, useRef, useState } from 'react';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { IChatService } from '../common/chatService';
@@ -7,7 +8,6 @@ import { IChatService } from '../common/chatService';
 const DEFAULT_WIDTH = 240;
 const MIN_WIDTH = 196;
 const MAX_WIDTH = 360;
-const clampWidth = (width: number) => Math.round(Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width)));
 
 export interface SessionSideProps {
   open: boolean;
@@ -77,33 +77,7 @@ export function SessionSide({ open, searchOpen, onSearchOpenChange, onClose, ext
             if (containerWidth < 620) onClose();
           }}
         />
-        <div
-          className="app-session-resize"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="세션 목록 폭"
-          aria-valuenow={width}
-          aria-valuemin={MIN_WIDTH}
-          aria-valuemax={MAX_WIDTH}
-          tabIndex={0}
-          onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            setDragged(width);
-          }}
-          onPointerMove={(event) => {
-            if (dragged === null || !boxRef.current) return;
-            setDragged(clampWidth(event.clientX - boxRef.current.getBoundingClientRect().left));
-          }}
-          onPointerUp={() => {
-            if (dragged !== null) setWidth(dragged);
-            setDragged(null);
-          }}
-          onKeyDown={({ key }) => {
-            if (key === 'ArrowLeft') setWidth((w) => clampWidth(w - 16));
-            else if (key === 'ArrowRight') setWidth((w) => clampWidth(w + 16));
-          }}
-        />
+        <ResizeHandle label="세션 목록 폭" value={shownWidth} min={MIN_WIDTH} max={MAX_WIDTH} initialValue={DEFAULT_WIDTH} onChange={setDragged} onCommit={(next) => { setWidth(next); setDragged(null); }} />
       </aside>
     </>
   );

@@ -1,5 +1,6 @@
 import { QuotaMeters } from 'agent-ui/react';
 import type { Permission } from 'contracts';
+import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { Activity, Check, ChevronDown, Lock, RefreshCw, Settings2, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
@@ -390,7 +391,7 @@ export function PermissionsPicker() {
                   <span className="app-picker-perm-body">
                     <span className="app-picker-perm-title">
                       {label}
-                      {fromSettings && <span className="app-picker-setting-badge">기본 설정</span>}
+                      {fromSettings && <Badge variant="outline">기본 설정</Badge>}
                     </span>
                     <small>{detail}</small>
                   </span>

@@ -1,0 +1,43 @@
+.dd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 0 var(--dd-space-2);
+  overflow: hidden;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-full);
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size-xs);
+  white-space: nowrap;
+}
+
+.dd-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd-chip-remove {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: -3px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--dd-radius-full);
+  background: none;
+  color: var(--dd-muted);
+  cursor: pointer;
+}
+
+.dd-chip-remove:hover {
+  background: var(--dd-hover);
+  color: var(--dd-text);
+}
+
+.dd-chip-remove:focus-visible {
+  outline: 2px solid var(--dd-ring);
+}

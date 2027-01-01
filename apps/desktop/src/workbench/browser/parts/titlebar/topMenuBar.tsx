@@ -1,4 +1,4 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { MenuId } from '../../../../platform/actions/common/actions';
@@ -26,7 +26,7 @@ export function TopMenuBar() {
   const others = recent.filter((workspace) => workspace.id !== current?.id);
   return (
     <Menu.Root>
-      <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label={`${product.nameShort} 메뉴`} title="메뉴" />}>
+      <Menu.Trigger render={<IconButton label={`${product.nameShort} 메뉴`} title="메뉴" />}>
         <Icon name="menu" />
       </Menu.Trigger>
       <Menu.Portal>

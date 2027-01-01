@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useState, type IframeHTMLAttributes } from 'react';
 import type { MessageKey } from '../common/messageKey';
 import type { EditorServices } from '../common/services';
@@ -25,14 +26,14 @@ export function OnDemandFrame({ src, address, openLabel, services, ...frame }: O
     <div className="dd-media" data-open={isOpen || undefined}>
       {isOpen && <iframe {...frame} src={src} title={address} />}
       {src !== undefined && !isOpen && (
-        <button type="button" className="dd-media-open" onClick={() => setOpened(src)}>
+        <Pressable className="dd-media-open" onClick={() => setOpened(src)}>
           <strong>{message(services, openLabel)}</strong>
           <span>{hostOf(src)}</span>
-        </button>
+        </Pressable>
       )}
       <div className="dd-media-name">
         <span>{address}</span>
-        {isOpen && <button type="button" onClick={() => setOpened(null)}>{message(services, 'embed.close')}</button>}
+        {isOpen && <Pressable onClick={() => setOpened(null)}>{message(services, 'embed.close')}</Pressable>}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { SourceId, Uri } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { useEffect, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -63,13 +64,13 @@ export function ReaderBar({ uri, sourceId, view }: { uri: Uri | null; sourceId: 
     }
   };
   return (
-    <div className="app-reader-bar" role="toolbar" aria-label="자료 읽기">
-      <Button size="xs" variant="ghost" onClick={() => commands.run(SummarizeSource)}><Icon name="sparkles" size={12} /> 요약{isLocked && <PlanLock />}</Button>
-      <Button size="xs" variant="ghost" title="고른 글이나 이 자료를 대화에 붙이기" onClick={allowed(attach)}><Icon name="chat" size={12} /> 이 자료로 질문{isLocked && <PlanLock />}</Button>
-      <Button size="xs" variant="ghost" title="고른 글이 무슨 뜻인지 묻기" onClick={allowed(explain)}><Icon name="help" size={12} /> 고른 글 설명{isLocked && <PlanLock />}</Button>
-      <Button size="xs" variant="ghost" aria-pressed={isPicking} title="끌어서 고른 네모를 그림으로 대화에 붙이기" disabled={!view} onClick={allowed(() => setIsPicking(!isPicking))}><Icon name="crop" size={12} /> 영역 고르기{isLocked && <PlanLock />}</Button>
+    <Toolbar variant="bar" aria-label="자료 읽기">
+      <Toolbar.Item render={<Button size="xs" variant="ghost" onClick={() => commands.run(SummarizeSource)} />}><Icon name="sparkles" size={12} /> 요약{isLocked && <PlanLock />}</Toolbar.Item>
+      <Toolbar.Item render={<Button size="xs" variant="ghost" title="고른 글이나 이 자료를 대화에 붙이기" onClick={allowed(attach)} />}><Icon name="chat" size={12} /> 이 자료로 질문{isLocked && <PlanLock />}</Toolbar.Item>
+      <Toolbar.Item render={<Button size="xs" variant="ghost" title="고른 글이 무슨 뜻인지 묻기" onClick={allowed(explain)} />}><Icon name="help" size={12} /> 고른 글 설명{isLocked && <PlanLock />}</Toolbar.Item>
+      <Toolbar.Item render={<Button size="xs" variant="ghost" aria-pressed={isPicking} title="끌어서 고른 네모를 그림으로 대화에 붙이기" disabled={!view} onClick={allowed(() => setIsPicking(!isPicking))} />}><Icon name="crop" size={12} /> 영역 고르기{isLocked && <PlanLock />}</Toolbar.Item>
       {isPicking && view && createPortal(<RegionPicker onPick={(box) => void capture(box)} onCancel={() => setIsPicking(false)} />, elementOf(view))}
-    </div>
+    </Toolbar>
   );
 }
 

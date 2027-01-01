@@ -1,37 +1,10 @@
 .app-selection-bar {
   position: absolute;
   z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-md);
-  background: var(--dd-elevated);
-  box-shadow: var(--dd-shadow);
-  font-size: var(--dd-ui-size-sm);
   white-space: nowrap;
-}
-.app-selection-bar > button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--dd-space-1);
-  padding: 4px var(--dd-space-2);
-  border: 0;
-  border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 .app-selection-bar > button:first-child {
   color: var(--dd-accent);
-}
-.app-selection-bar > button:hover:not(:disabled) {
-  background: var(--dd-hover);
-}
-.app-selection-bar > button:disabled {
-  opacity: 0.5;
 }
 .app-selection-bar > small {
   padding: 0 var(--dd-space-2);

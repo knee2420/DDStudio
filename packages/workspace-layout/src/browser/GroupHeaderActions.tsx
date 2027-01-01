@@ -1,4 +1,4 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { Tooltip } from 'design-kit/core/overlays/tooltip';
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
@@ -30,14 +30,12 @@ export function createGroupHeaderActions(callbacks: GroupActionCallbacks = {}) {
         <Tooltip.Root>
           <Tooltip.Trigger
             render={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="오른쪽으로 분할"
+              <IconButton
+                label="오른쪽으로 분할"
                 onClick={() => callbacks.onSplitRight?.(props.group.id)}
               >
                 <Columns2 size={14} />
-              </Button>
+              </IconButton>
             }
           />
           <Tooltip.Portal>
@@ -50,9 +48,9 @@ export function createGroupHeaderActions(callbacks: GroupActionCallbacks = {}) {
         <Menu.Root>
           <Menu.Trigger
             render={
-              <Button variant="ghost" size="icon" aria-label="그룹 작업 메뉴">
+              <IconButton label="그룹 작업 메뉴">
                 <MoreHorizontal size={14} />
-              </Button>
+              </IconButton>
             }
           />
           <Menu.Portal>

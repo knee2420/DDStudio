@@ -1,5 +1,6 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { addHeading, moveHeading, readHeadings, removeHeading, renameHeading, shiftHeading, type Heading, type HeadingEdit, type HeadingMove } from 'scaffold-sync';
 import { useEffect, useMemo, useState } from 'react';
@@ -75,8 +76,8 @@ function Scaffold({ model, view }: DocumentSideProps) {
     <div className="app-scaffold" data-side="scaffold">
       <div className="app-library-bar">
         <Input size="sm" type="search" aria-label="절 찾기" placeholder="절 찾기" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <Button variant="ghost" size="icon" aria-label="새 절" title="새 절" onClick={() => add(null)}><Icon name="plus" size={14} /></Button>
-        <Button variant="ghost" size="icon" aria-label="아웃라인으로 보내기" title="아웃라인으로 보내기" onClick={() => commands.run(SendToOutline)}><Icon name="outline" size={14} /></Button>
+        <IconButton label="새 절" onClick={() => add(null)}><Icon name="plus" size={14} /></IconButton>
+        <IconButton label="아웃라인으로 보내기" onClick={() => commands.run(SendToOutline)}><Icon name="outline" size={14} /></IconButton>
       </div>
       <ul role="tree" aria-label="목차">
         {shown.map((heading) => {
@@ -93,22 +94,21 @@ function Scaffold({ model, view }: DocumentSideProps) {
               onDragLeave={() => setOver(null)} onDragEnd={() => setOver(null)}
               onDrop={(event) => { event.preventDefault(); const moved = event.dataTransfer.getData(DRAG_TYPE); setOver(null); if (moved) edit((markdown) => moveHeading(markdown, moved, { to: id, where: placeOf(event) })); }}
             >
-              <button type="button" className="app-scaffold-fold" tabIndex={-1} aria-label={`${title} ${folded.has(id) ? '펴기' : '접기'}`} hidden={!hasChildren} data-folded={folded.has(id) || undefined} onClick={() => setFolded((now) => { const next = new Set(now); if (!next.delete(id)) next.add(id); return next; })}><Icon name="chevron-right" size={11} /></button>
-              <button type="button" className="app-scaffold-dot" tabIndex={-1} aria-label={`${title}만 보기`} title="이 절만 보기" onClick={() => sectionZoom.set({ uri: model.uri, heading: index })} />
+              <Pressable className="app-scaffold-fold" tabIndex={-1} aria-label={`${title} ${folded.has(id) ? '펴기' : '접기'}`} hidden={!hasChildren} data-folded={folded.has(id) || undefined} onClick={() => setFolded((now) => { const next = new Set(now); if (!next.delete(id)) next.add(id); return next; })}><Icon name="chevron-right" size={11} /></Pressable>
+              <Pressable className="app-scaffold-dot" tabIndex={-1} aria-label={`${title}만 보기`} title="이 절만 보기" onClick={() => sectionZoom.set({ uri: model.uri, heading: index })} />
               {editing === id ? (
                 <Rename title={title} onDone={(next) => { setEditing(null); if (next !== null && next !== title) edit((markdown) => renameHeading(markdown, id, next)); }} />
               ) : (
-                <button
-                  type="button" className="app-scaffold-title" title="누르면 이동 · 두 번 누르면 이름 고치기 · Tab으로 깊이 바꾸기"
+                <Pressable className="app-scaffold-title" title="누르면 이동 · 두 번 누르면 이름 고치기 · Tab으로 깊이 바꾸기"
                   onClick={(event) => event.detail < 2 && go(heading)} onDoubleClick={() => setEditing(id)}
                   onKeyDown={(event) => {
                     if (event.key === 'F2') setEditing(id);
                     else if (event.key === 'Tab') { event.preventDefault(); edit((markdown) => shiftHeading(markdown, id, event.shiftKey ? -1 : 1)); }
                   }}
-                >{title || '제목 없음'}</button>
+                >{title || '제목 없음'}</Pressable>
               )}
               <Menu.Root>
-                <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label={`${title} 더 보기`} />}><Icon name="more" size={12} /></Menu.Trigger>
+                <Menu.Trigger render={<IconButton label={`${title} 더 보기`} />}><Icon name="more" size={12} /></Menu.Trigger>
                 <Menu.Portal><Menu.Positioner align="end"><Menu.Popup>
                   <Menu.Item onClick={() => sectionZoom.set({ uri: model.uri, heading: index })}>이 절만 보기</Menu.Item>
                   <Menu.Item onClick={() => setEditing(id)}>이름 고치기</Menu.Item>
@@ -130,5 +130,5 @@ function Scaffold({ model, view }: DocumentSideProps) {
 
 function Rename({ title, onDone }: { title: string; onDone: (title: string | null) => void }) {
   const [text, setText] = useState(title);
-  return <input autoFocus aria-label="절 이름" value={text} onFocus={(event) => event.target.select()} onChange={(event) => setText(event.target.value)} onBlur={() => onDone(text.trim() || null)} onKeyDown={({ key, nativeEvent }) => { if (nativeEvent.isComposing) return; if (key === 'Enter') onDone(text.trim() || null); else if (key === 'Escape') onDone(null); }} />;
+  return <Input size="sm" autoFocus aria-label="절 이름" value={text} onFocus={(event) => event.target.select()} onChange={(event) => setText(event.target.value)} onBlur={() => onDone(text.trim() || null)} onKeyDown={({ key, nativeEvent }) => { if (nativeEvent.isComposing) return; if (key === 'Enter') onDone(text.trim() || null); else if (key === 'Escape') onDone(null); }} />;
 }

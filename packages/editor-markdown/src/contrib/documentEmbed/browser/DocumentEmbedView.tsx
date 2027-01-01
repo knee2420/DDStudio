@@ -1,4 +1,5 @@
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { EditorView } from '../../../browser/EditorView';
 import { useDocumentSection } from '../../../browser/useDocumentSection';
 import { linkText, type DocumentLink } from '../../../common/documentLink';
@@ -15,9 +16,9 @@ function DocumentEmbedView({ node, editor }: NodeViewProps) {
   return (
     <NodeViewWrapper className="dd-document-embed">
       <div className="dd-controls dd-document-embed-head" data-drag-handle>
-        <button type="button" title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
+        <Pressable title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
           {linkText(location)}
-        </button>
+        </Pressable>
       </div>
       {markdown === undefined && <p>{message(services, 'embed.loading')}</p>}
       {markdown === null && <p>{message(services, 'embed.missing')}</p>}

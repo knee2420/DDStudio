@@ -1,3 +1,5 @@
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { FileText, Folder, ListTree, Paperclip, Pin, Plus, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 import type { ComposerContextChip, ContextChipRole } from '../headless/composerTypes';
@@ -58,50 +60,45 @@ export function ContextChipsBar({
           <ChipIcon kind={chip.kind} />
           <span className="agent-context-chip-label">{chip.handle ? `${chip.handle} ${chip.label}` : `@${chip.label}`}</span>
           {onToggleRole && (
-            <button
-              type="button"
+            <Pressable
               className="agent-context-role-btn"
               onClick={() => onToggleRole(chip.id, chip.role === 'target' ? 'reference' : 'target')}
               title="클릭하여 대상 / 참조 역할 전환"
             >
               {chip.role === 'target' ? '대상' : '참조'}
-            </button>
+            </Pressable>
           )}
           {chip.pinnable && onTogglePin && (
-            <button
-              type="button"
+            <IconButton size="xs"
               className="agent-context-icon-btn"
               data-pinned={chip.pinned ? 'true' : undefined}
               onClick={() => onTogglePin(chip.id)}
-              aria-label={chip.pinned ? '고정 해제' : '작업 범위로 고정'}
-              title={chip.pinned ? '고정 해제' : '작업 범위로 고정'}
+              label={chip.pinned ? '고정 해제' : '작업 범위로 고정'}
             >
               <Pin size={10} />
-            </button>
+            </IconButton>
           )}
           {onRemove && (
-            <button
-              type="button"
+            <IconButton size="xs"
               className="agent-context-icon-btn"
               onClick={() => onRemove(chip.id)}
-              aria-label={`${chip.label} 빼기`}
+              label={`${chip.label} 빼기`}
             >
               <X size={10} />
-            </button>
+            </IconButton>
           )}
         </span>
       ))}
 
       {shouldCollapse && (
-        <button type="button" className="agent-context-more" onClick={() => setExpanded((v) => !v)}>
+        <Pressable className="agent-context-more" onClick={() => setExpanded((v) => !v)}>
           {expanded ? '접기 ▴' : `+외 ${hiddenCount}개 ▾`}
-        </button>
+        </Pressable>
       )}
 
       {suggested.map((chip) => (
-        <button
+        <Pressable
           key={`sug:${chip.id}`}
-          type="button"
           className="agent-context-chip agent-context-chip-suggested"
           onClick={() => onAcceptSuggested?.(chip)}
           title={`클릭하여 첨부: ${chip.hint ?? chip.label}`}
@@ -109,7 +106,7 @@ export function ContextChipsBar({
           <Plus size={10} />
           <ChipIcon kind={chip.kind} />
           <span className="agent-context-chip-label">{chip.label}</span>
-        </button>
+        </Pressable>
       ))}
     </div>
   );

@@ -1,5 +1,6 @@
 import './screenMarkFooter.css';
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
@@ -21,9 +22,9 @@ function ScreenMarkJobFooter({ messageId }: { messageId: string }) {
   const stateLabel = isOn ? '켜짐' : isDone ? '이력' : '꺼짐';
   return (
     <span className="app-reply-marks" data-status={job.status} role="group" aria-label="이 답변의 문서 표시">
-      <button type="button" className="app-reply-marks-jump" title="표시된 문서 자리로 이동" onClick={() => commands.run(GoToMark, { jobId: job.jobId })}>
+      <Pressable variant="text" className="app-reply-marks-jump" title="표시된 문서 자리로 이동" onClick={() => commands.run(GoToMark, { jobId: job.jobId })}>
         표시 {job.marks.length}곳 · {stateLabel}
-      </button>
+      </Pressable>
       <Button size="xs" variant={isOn ? 'subtle' : 'outline'} onClick={() => commands.run(SetScreenMarkJobStatus, { jobId: job.jobId, status: isOn ? 'off' : 'on' })}>
         {isOn ? '끄기' : isDone ? '다시 켜기' : '켜기'}
       </Button>

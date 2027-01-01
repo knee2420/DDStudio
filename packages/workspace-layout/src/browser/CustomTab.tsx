@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ContextMenu } from 'design-kit/core/overlays/context-menu';
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin, X } from 'lucide-react';
@@ -73,14 +74,13 @@ export function createCustomTab(callbacks: CustomTabContextCallbacks = {}) {
               {meta.pinned && <Pin size={11} className="dd-ws-tab-pin" aria-label="고정됨" />}
               {meta.dirty && <span className="dd-ws-tab-dirty" aria-label="저장되지 않음" />}
               {!meta.pinned && (
-                <button
-                  type="button"
+                <Pressable
                   className="dd-ws-tab-close"
                   aria-label={`${title} 탭 닫기`}
                   onClick={handleClose}
                 >
                   <X size={12} />
-                </button>
+                </Pressable>
               )}
             </div>
           )}

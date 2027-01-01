@@ -1,3 +1,5 @@
+import { Input } from 'design-kit/core/inputs/input';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { blockWithView, updateProps, type BlockViewProps } from '../../../browser/blockView';
 import { message } from '../../../browser/messages';
 import { CALLOUT_TYPES, calloutConfig, calloutRules } from '../common/Callout';
@@ -14,16 +16,15 @@ function CalloutHead({ block, editor, contentRef }: BlockViewProps<typeof callou
   return (
     <div className="dd-callout-body">
       <div className="dd-controls dd-callout-head" contentEditable={false}>
-        <select value={known ?? type} disabled={!editor.isEditable} aria-label={message(services, 'block.callout')} onChange={(event) => updateProps(editor, block.id, { type: event.target.value })}>
-          {!known && <option value={type}>{type}</option>}
-          {CALLOUT_TYPES.map((name) => (
-            <option key={name} value={name}>
-              {message(services, `callout.${name}`)}
-            </option>
-          ))}
-        </select>
+        <OptionSelect
+          label={message(services, 'block.callout')}
+          value={known ?? type}
+          disabled={!editor.isEditable}
+          options={[...(known ? [] : [{ value: type, label: type }]), ...CALLOUT_TYPES.map((name) => ({ value: name as string, label: message(services, `callout.${name}`) }))]}
+          onChange={(next) => updateProps(editor, block.id, { type: next })}
+        />
         {(editor.isEditable || title) && (
-          <input value={title} readOnly={!editor.isEditable} placeholder={message(services, 'callout.title')} aria-label={message(services, 'callout.title')} onChange={(event) => updateProps(editor, block.id, { title: event.target.value })} />
+          <Input variant="plain" value={title} readOnly={!editor.isEditable} placeholder={message(services, 'callout.title')} aria-label={message(services, 'callout.title')} onChange={(event) => updateProps(editor, block.id, { title: event.target.value })} />
         )}
       </div>
       <div ref={contentRef} />

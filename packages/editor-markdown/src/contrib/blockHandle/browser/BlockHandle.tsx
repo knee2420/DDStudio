@@ -3,6 +3,7 @@ import { DragHandlePlugin, normalizeNestedOptions, type DragHandleRule } from '@
 import { Plugin } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { ReactRenderer } from '@tiptap/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useState } from 'react';
 import { isBlock, isListItem } from '../../../common/blocks';
 import { BlockSelection } from '../../../common/blockSelection';
@@ -57,11 +58,10 @@ function Handle({ editor, pos, items }: HandleProps) {
   };
   return (
     <>
-      <button type="button" title={message(services, 'handle.add')} aria-label={message(services, 'handle.add')} onClick={add}>
+      <Pressable title={message(services, 'handle.add')} aria-label={message(services, 'handle.add')} onClick={add}>
         +
-      </button>
-      <button
-        type="button"
+      </Pressable>
+      <Pressable
         title={message(services, 'handle.menu')}
         aria-label={message(services, 'handle.menu')}
         aria-expanded={open}
@@ -72,7 +72,7 @@ function Handle({ editor, pos, items }: HandleProps) {
         }}
       >
         ⋮⋮
-      </button>
+      </Pressable>
       {open && <BlockMenu editor={editor} items={items} onClose={() => toggle(false)} />}
     </>
   );

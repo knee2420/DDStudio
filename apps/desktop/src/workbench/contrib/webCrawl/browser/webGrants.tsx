@@ -1,4 +1,5 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useEffect, useState } from 'react';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { IWorkbenchChannel } from '../../../../platform/ipc/common/channels';
@@ -27,8 +28,7 @@ export function WebGrants() {
     return () => sub.dispose();
   }, [isOpen, channel]);
   return (
-    <details className="app-web-grants" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>웹 허락과 로그인</summary>
+    <Disclosure className="app-web-grants" open={isOpen} onOpenChange={setOpen} summary="웹 허락과 로그인">
       {grants.length === 0 && <p>항상 허용한 사이트가 없습니다</p>}
       {grants.map(({ kind, site, signedIn }) => (
         <div key={`${kind}:${site}:${signedIn}`}>
@@ -38,6 +38,6 @@ export function WebGrants() {
         </div>
       ))}
       <Button size="xs" variant="outline" onClick={() => act(channel.call(SignOutOfWeb, {}).then(() => notifications.info('웹에서 모두 로그아웃했습니다')))}>웹에서 모두 로그아웃</Button>
-    </details>
+    </Disclosure>
   );
 }

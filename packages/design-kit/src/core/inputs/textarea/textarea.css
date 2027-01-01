@@ -1,0 +1,60 @@
+/* 쓰는 쪽의 클래스가 불러온 차례와 상관없이 이기도록 :where로 둔다 */
+:where(.dd-textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--dd-text);
+  font-family: var(--dd-ui-font);
+  font-size: var(--dd-ui-size);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+:where(.dd-textarea)::placeholder {
+  color: var(--dd-muted);
+}
+
+:where(.dd-textarea:disabled) {
+  color: var(--dd-muted);
+  cursor: not-allowed;
+}
+
+:where(.dd-textarea--sm) {
+  font-size: var(--dd-ui-size-sm);
+}
+
+:where(.dd-textarea--outline) {
+  padding: var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg);
+  transition:
+    border-color var(--dd-motion-fast) var(--dd-ease-out),
+    box-shadow var(--dd-motion-fast) var(--dd-ease-out);
+}
+
+:where(.dd-textarea--outline:hover:not(:disabled)) {
+  border-color: var(--dd-border-strong);
+}
+
+:where(.dd-textarea--outline:focus) {
+  outline: none;
+  border-color: var(--dd-ring);
+  box-shadow: 0 0 0 2px var(--dd-accent-soft);
+}
+
+:where(.dd-textarea--outline[aria-invalid='true']) {
+  border-color: var(--dd-danger);
+}
+
+:where(.dd-textarea--outline:disabled) {
+  background: var(--dd-panel);
+}
+
+:where(.dd-textarea--plain) {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+}

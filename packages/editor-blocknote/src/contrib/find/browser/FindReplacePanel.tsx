@@ -1,4 +1,6 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEditorState } from '@blocknote/react';
+import { Input } from 'design-kit/core/inputs/input';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { message } from '../../../browser/messages';
 import type { MessageKey } from '../../../common/messageKey';
@@ -56,9 +58,9 @@ export function FindReplacePanel({ editor }: { editor: DocumentEditor }) {
 
   if (mode === 'closed') return null;
   const button = (label: MessageKey, run: () => void, icon = message(services, label)) => (
-    <button type="button" aria-label={message(services, label)} title={message(services, label)} disabled={total === 0} onClick={run}>
+    <Pressable aria-label={message(services, label)} title={message(services, label)} disabled={total === 0} onClick={run}>
       {icon}
-    </button>
+    </Pressable>
   );
   return (
     <div
@@ -70,7 +72,7 @@ export function FindReplacePanel({ editor }: { editor: DocumentEditor }) {
       }}
     >
       <div>
-        <input
+        <Input variant="plain"
           ref={input}
           autoFocus
           value={term}
@@ -87,8 +89,7 @@ export function FindReplacePanel({ editor }: { editor: DocumentEditor }) {
         <span aria-live="polite">{total > 0 ? `${(current ?? 0) + 1}/${total}` : '0/0'}</span>
         {button('find.previous', () => editor.commands.goToPreviousResult(), '↑')}
         {button('find.next', () => editor.commands.goToNextResult(), '↓')}
-        <button
-          type="button"
+        <Pressable
           aria-pressed={caseSensitive}
           aria-label={message(services, 'find.caseSensitive')}
           title={message(services, 'find.caseSensitive')}
@@ -98,14 +99,14 @@ export function FindReplacePanel({ editor }: { editor: DocumentEditor }) {
           }}
         >
           Aa
-        </button>
-        <button type="button" aria-label={message(services, 'find.close')} title={message(services, 'find.close')} onClick={close}>
+        </Pressable>
+        <Pressable aria-label={message(services, 'find.close')} title={message(services, 'find.close')} onClick={close}>
           ×
-        </button>
+        </Pressable>
       </div>
       {mode === 'replace' && (
         <div>
-          <input
+          <Input variant="plain"
             value={replacement}
             placeholder={message(services, 'find.replace')}
             aria-label={message(services, 'find.replace')}

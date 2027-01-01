@@ -1,5 +1,6 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { CheckCircle2, ChevronDown, ChevronRight, Loader2, ShieldAlert, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { RichToolMeta, ToolEntityTarget, TurnMeta } from '../headless/composerTypes';
@@ -35,7 +36,7 @@ export function RichToolCard({ tool, meta, onApprove, onDeny, onClickTarget }: R
 
   return (
     <div className="agent-rich-tool" data-testid="composer-tool-card" data-status={statusTone}>
-      <button type="button" className="agent-rich-tool-head" onClick={() => setOpen((v) => !v)}>
+      <Pressable className="agent-rich-tool-head" onClick={() => setOpen((v) => !v)}>
         {statusTone === 'done' ? (
           <CheckCircle2 size={14} className="agent-rich-tool-icon-done" />
         ) : statusTone === 'error' ? (
@@ -53,20 +54,19 @@ export function RichToolCard({ tool, meta, onApprove, onDeny, onClickTarget }: R
           <Badge variant={risk === 'write' || risk === 'stage' ? 'warning' : 'neutral'}>{risk.toUpperCase()}</Badge>
           {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
         </span>
-      </button>
+      </Pressable>
 
       {meta?.targets && meta.targets.length > 0 && (
         <div className="agent-rich-tool-targets">
           {meta.targets.map((t, idx) => (
-            <button
+            <Pressable
               key={`${t.kind}:${t.id}:${idx}`}
-              type="button"
               className="agent-entity-chip"
               onClick={() => onClickTarget?.(t)}
             >
               <span>{t.kind}</span>
               <strong>{t.label ?? t.id}</strong>
-            </button>
+            </Pressable>
           ))}
         </div>
       )}

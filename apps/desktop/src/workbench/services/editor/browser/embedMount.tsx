@@ -1,7 +1,8 @@
 import './embeds.css';
 import type { DocumentLocation } from 'editor-blocknote';
 import type { Uri } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { createRoot } from 'react-dom/client';
 import { baseName, joinPath, parentOf } from '../../../../base/common/path';
 import { findEmbed, type EmbedProps } from '../../../../editor/browser/embeds';
@@ -40,7 +41,7 @@ function EmbedBody({ target, from, part, label }: { target: string; from: Uri; p
   const uri = index.resolveNow(target, from);
   return (
     <div className="app-embed" data-embed={uri}>
-      <Button variant="ghost" size="icon" className="app-embed-open" aria-label={`${documentName(uri)} 열기`} title="원본 열기" onClick={() => host.openLink(part ? `${target}#${part}` : target, from)}><Icon name="external" size={14} /></Button>
+      <IconButton className="app-embed-open" label={`${documentName(uri)} 열기`} title="원본 열기" onClick={() => host.openLink(part ? `${target}#${part}` : target, from)}><Icon name="external" size={14} /></IconButton>
       <FileBody uri={uri} part={part} label={label} isPreview={false} />
     </div>
   );
@@ -55,9 +56,9 @@ export function FileBody(props: EmbedProps) {
 function FileCard({ uri }: { uri: Uri }) {
   const editors = useService(IEditorService);
   return (
-    <button type="button" className="app-embed-card" onClick={() => void editors.open({ uri, sourceId: null, anchor: null })}>
+    <Pressable className="app-embed-card" onClick={() => void editors.open({ uri, sourceId: null, anchor: null })}>
       <Icon name="file" size={16} /> <span>{baseName(uri)}</span> <small>{parentOf(uri) || '맨 위 폴더'}</small>
-    </button>
+    </Pressable>
   );
 }
 
@@ -72,5 +73,5 @@ function MissingFile({ target, from }: { target: string; from: Uri }) {
     await files.write(uri, '', null);
     await editors.open({ uri, sourceId: null, anchor: null });
   };
-  return <button type="button" className="app-embed-missing" onClick={() => void create().catch((error: unknown) => notifications.error(error))}>「{target}」 문서가 아직 없습니다. 눌러서 만듭니다</button>;
+  return <Pressable className="app-embed-missing" onClick={() => void create().catch((error: unknown) => notifications.error(error))}>「{target}」 문서가 아직 없습니다. 눌러서 만듭니다</Pressable>;
 }

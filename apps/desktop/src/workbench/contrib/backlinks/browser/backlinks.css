@@ -18,27 +18,14 @@
 .app-links article {
   margin-bottom: var(--dd-space-2);
 }
-.app-links button {
-  display: block;
-  width: 100%;
-  padding: var(--dd-space-1) var(--dd-space-2);
-  border: 0;
-  border-radius: var(--dd-radius-xs);
-  background: none;
+.app-links [data-line] {
   color: var(--dd-text-secondary);
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.app-links button:hover {
-  background: var(--dd-hover);
 }
 .app-links .app-link-name {
   color: var(--dd-text);
   font-weight: 600;
 }
-.app-links article > button:not(.app-link-name) {
+.app-links [data-line] {
   margin-left: var(--dd-space-2);
   width: calc(100% - var(--dd-space-2));
   border-left: 2px solid var(--dd-border);
@@ -53,15 +40,11 @@
   background: var(--dd-accent-soft);
   color: var(--dd-accent);
 }
-.app-links > details {
+.app-links > .app-links-broken {
   margin-top: var(--dd-space-4);
   padding-top: var(--dd-space-2);
   border-top: 1px solid var(--dd-border);
 }
-.app-links summary {
-  cursor: pointer;
-}
-
 /* 글 끝. 본문과 같은 너비로 */
 .app-document-end > section {
   box-sizing: border-box;
@@ -83,12 +66,7 @@
 .app-document-end button {
   display: block;
   padding: 3px 0;
-  border: 0;
-  background: none;
   color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .app-document-end button:hover {
   color: var(--dd-accent);

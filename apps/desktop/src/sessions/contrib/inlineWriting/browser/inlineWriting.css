@@ -31,18 +31,6 @@
   display: grid;
   gap: var(--dd-space-2);
 }
-.app-instruction textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--dd-space-2);
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-sm);
-  outline-color: var(--dd-ring);
-  resize: vertical;
-  background: var(--dd-bg);
-  color: inherit;
-  font: inherit;
-}
 .app-instruction-field {
   position: relative;
 }

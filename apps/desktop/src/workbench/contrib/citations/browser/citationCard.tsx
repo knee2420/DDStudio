@@ -1,6 +1,6 @@
 import { formatInText } from 'citation-manager';
 import type { Citation } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
 import { useEffect, useRef, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -77,7 +77,7 @@ function Card({ citation, narrative, page, change, onClose }: { citation: Citati
       <footer>
         <Button size="xs" variant="ghost" aria-label="표기 바꾸기" title={`${other}로 바꾸기`} onClick={() => run(change({ narrative: !narrative, page }))}><Icon name="refresh" size={12} /> {narrative ? '괄호로' : '문장 안에'}</Button>
         <Button size="xs" variant="ghost" onClick={() => setIsEditing(true)}>서지 고치기</Button>
-        <Button size="xs" variant="ghost" aria-label="본문에서 빼기" title="본문에서 빼기" onClick={() => { run(change(null)); onClose(); }}><Icon name="trash" size={12} /></Button>
+        <IconButton size="xs" label="본문에서 빼기" onClick={() => { run(change(null)); onClose(); }}><Icon name="trash" size={12} /></IconButton>
         {(citation.url || citation.doi || citation.uri || citation.sourceId) && <Button size="xs" variant="outline" onClick={() => { open(citation); onClose(); }}>원문 보기</Button>}
       </footer>
     </>

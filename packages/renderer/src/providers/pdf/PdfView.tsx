@@ -8,7 +8,9 @@ import { SelectionClipboard, SelectionLayer, SelectionMenu, useSelection, useSel
 import { Stage, useStage, useStageState } from '@embedpdf/react/stage';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Tabs } from 'design-kit/core/layout/tabs';
+import { Toolbar as Bar } from 'design-kit/core/layout/toolbar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Mark, NewMarkKind, PageRegion } from '../../contract/pdf';
 import type { RenderMarker, ViewProps } from '../../contract/types';
@@ -66,12 +68,12 @@ function SelectionBar({ run, editable, onCite }: { run: Run } & Pick<ViewProps, 
   if (!editable && !onCite) return null;
   return (
     <SelectionMenu>
-      <div className="renderer-float" role="toolbar" aria-label={m.selectionTools}>
-        {onCite && <Button size="sm" variant="primary" onClick={() => void cite()}>{m.cite}</Button>}
+      <Bar className="renderer-float" aria-label={m.selectionTools}>
+        {onCite && <Bar.Item render={<Button size="sm" variant="primary" onClick={() => void cite()} />}>{m.cite}</Bar.Item>}
         {editable && (['highlight', 'underline', 'strikeout', 'note', 'redaction'] as const).map((kind) => (
-          <Button key={kind} size="sm" variant="ghost" onClick={() => void mark(kind)}>{m[`kind_${kind}`]}</Button>
+          <Bar.Item key={kind} render={<Button size="sm" variant="ghost" onClick={() => void mark(kind)} />}>{m[`kind_${kind}`]}</Bar.Item>
         ))}
-      </div>
+      </Bar>
     </SelectionMenu>
   );
 }
@@ -84,13 +86,13 @@ function MarkBar({ run, openMark }: { run: Run; openMark: (id: string) => void }
   if (selected.length === 0) return null;
   return (
     <AnnotationMenu>
-      <div className="renderer-float" role="toolbar" aria-label={m.markTools}>
+      <Bar className="renderer-float" aria-label={m.markTools}>
         {one && 'color' in one && one.subtype !== 'redact' && COLORS.map((color) => (
-          <button key={color} type="button" className="renderer-swatch" aria-label={`${m.color} ${color}`} style={{ background: color }} onClick={() => void run('updateMark', { id: ids[0]!, color })} />
+          <Pressable key={color} className="renderer-swatch" aria-label={`${m.color} ${color}`} style={{ background: color }} onClick={() => void run('updateMark', { id: ids[0]!, color })} />
         ))}
-        {one && <Button size="sm" variant="ghost" onClick={() => openMark(ids[0]!)}>{m.memo}</Button>}
-        <Button size="sm" variant="ghost" onClick={() => void run('removeMarks', { ids })}>{m.remove}</Button>
-      </div>
+        {one && <Bar.Item render={<Button size="sm" variant="ghost" onClick={() => openMark(ids[0]!)} />}>{m.memo}</Bar.Item>}
+        <Bar.Item render={<Button size="sm" variant="ghost" onClick={() => void run('removeMarks', { ids })} />}>{m.remove}</Bar.Item>
+      </Bar>
     </AnnotationMenu>
   );
 }
@@ -214,6 +216,7 @@ function Opened({ markers, target, activeMarker, onPageChange, onMarkerClick, on
               {editable && <FormLayer />}
               {editable && <AnnotationLayer />}
               <MarkerLayer
+                press={Pressable}
                 markers={byPage.get(shown.pageIndex + 1) ?? []}
                 active={panel === 'search' && search.active >= 0 ? `search:${search.active}` : activeMarker}
                 onClick={onMarkerClick}

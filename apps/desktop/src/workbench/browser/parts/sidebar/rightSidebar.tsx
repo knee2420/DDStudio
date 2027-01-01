@@ -1,3 +1,4 @@
+import { Tabs } from 'design-kit/core/layout/tabs';
 import { Profiler } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
@@ -16,20 +17,20 @@ export function RightSidebar() {
   if (!current) return null;
   const View = current.component;
   return (
-    <div className="app-right">
-      <div className="app-right-tabs" role="tablist" aria-label="오른쪽 칸">
+    <Tabs className="app-right" value={current.id} onValueChange={(id: string) => layout.showView(id)}>
+      <Tabs.List size="sm" className="app-right-tabs" aria-label="오른쪽 칸">
         {views.map((view) => (
-          <button key={view.id} type="button" role="tab" aria-selected={view === current} onClick={() => layout.showView(view.id)}>
+          <Tabs.Tab key={view.id} value={view.id}>
             {view.title}
             {view.count && <ViewCount count={view.count} />}
-          </button>
+          </Tabs.Tab>
         ))}
-      </div>
-      <div className="app-right-body" role="tabpanel" aria-label={current.title}>
+      </Tabs.List>
+      <Tabs.Panel key={current.id} value={current.id} className="app-right-body">
         <Profiler id={`workbench.right.${current.id}`} onRender={telemetry.onReactRender}>
           <View />
         </Profiler>
-      </div>
-    </div>
+      </Tabs.Panel>
+    </Tabs>
   );
 }

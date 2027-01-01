@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { File, FileText, Globe, Image, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getTargetExtension, getTargetName, isWebTarget, type FileDisplay, type NodeId, type OutlineNodeFile } from '../core';
@@ -41,8 +42,7 @@ export function FileBlock({ nodeId, file, readOnly = false }: { nodeId: NodeId; 
 
   return (
     <div className="dd-outline-file" data-row-control>
-      <button
-        type="button"
+      <Pressable
         data-missing={isMissing || undefined}
         title={isMissing ? t('fileMissing', { target }) : target}
         onClick={open}
@@ -51,11 +51,11 @@ export function FileBlock({ nodeId, file, readOnly = false }: { nodeId: NodeId; 
         {display === 'title' && label}
         {display !== 'title' && kind === 'image' && <img src={url!} alt={name} loading="lazy" draggable={false} data-size={display} />}
         {display !== 'title' && kind === 'pdf' && <PdfCover target={target} width={COVER_WIDTH[display]} name={name} fallback={label} />}
-      </button>
+      </Pressable>
       {!readOnly && (
-        <button type="button" className="dd-outline-icon" data-reveal title={t('detach')} aria-label={t('detach')} onClick={() => store.getState().detachFile(nodeId)}>
+        <Pressable className="dd-outline-icon" data-reveal title={t('detach')} aria-label={t('detach')} onClick={() => store.getState().detachFile(nodeId)}>
           <X size={12} />
-        </button>
+        </Pressable>
       )}
     </div>
   );

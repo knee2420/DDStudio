@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import type { Anchor, Uri } from 'contracts';
 import { useEffect } from 'react';
 import { setHighlight } from '../../../../base/browser/highlights';
@@ -36,7 +37,7 @@ export function OutlineReferences({ model }: DocumentLayerProps) {
       <h4>참고 자료</h4>
       {sources.map(({ documentSourceId, citationId, title }) => {
         const found = citationId ? citations.find(citationId) : undefined;
-        return <button key={documentSourceId} type="button" onClick={() => commands.run(ShowLibrary)}>{found?.authors.length ? `${found.authors[0]!.family}${found.authors.length > 1 ? ' 외' : ''}${found.year ? ` (${found.year})` : ''} — ` : ''}{title}</button>;
+        return <Pressable key={documentSourceId} variant="text" onClick={() => commands.run(ShowLibrary)}>{found?.authors.length ? `${found.authors[0]!.family}${found.authors.length > 1 ? ' 외' : ''}${found.year ? ` (${found.year})` : ''} — ` : ''}{title}</Pressable>;
       })}
     </section>
   );

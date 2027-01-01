@@ -1,4 +1,7 @@
 import type { Uri } from 'contracts';
+import { Badge } from 'design-kit/core/display/badge';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { parentOf } from '../../../../base/common/path';
@@ -66,7 +69,7 @@ function Links({ links: { from, to } }: { links: DocumentLinks }) {
   return (
     <>
       <section aria-label="이 문서를 이은 문서">
-        <h4>이 문서를 이은 문서 <span className="app-count">{from.length}</span></h4>
+        <h4>이 문서를 이은 문서 <Badge variant="accent">{from.length}</Badge></h4>
         {from.length === 0 && <p>{isReading ? '찾는 중입니다' : '아직 없습니다'}</p>}
         {from.map(({ uri, places }) => (
           <article key={uri}>
@@ -75,17 +78,17 @@ function Links({ links: { from, to } }: { links: DocumentLinks }) {
               const [start, end] = ranges[0]!;
               const anchor = isOutline(uri) ? null : { kind: 'quote' as const, exact: text.slice(start, end), prefix: text.slice(Math.max(0, start - 24), start), suffix: text.slice(end, end + 24) };
               return (
-                <button key={line} type="button" onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor } })}>
+                <Pressable key={line} variant="row" data-line onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor } })}>
                   {heading && <small>{heading}</small>}
                   {text.slice(0, start)}<mark>{text.slice(start, end)}</mark>{text.slice(end)}
-                </button>
+                </Pressable>
               );
             })}
           </article>
         ))}
       </section>
       <section aria-label="이 문서가 이은 문서">
-        <h4>이 문서가 이은 문서 <span className="app-count">{found.length}</span></h4>
+        <h4>이 문서가 이은 문서 <Badge variant="accent">{found.length}</Badge></h4>
         {found.length + missing.length === 0 && <p>아직 없습니다</p>}
         {found.map((each) => <OpenButton key={each} uri={each} />)}
         {missing.map((target) => <p key={target} data-broken>{target} <small>없는 파일</small></p>)}
@@ -98,9 +101,9 @@ function OpenButton({ uri }: { uri: Uri }) {
   const commands = useService(ICommandService);
   const documents = useService(IDocumentIndex);
   return (
-    <button type="button" className="app-link-name" title={uri} draggable onDragStart={({ dataTransfer }) => dragMarkdown(dataTransfer, linkToDocument(documents, uri))} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
+    <Pressable variant="row" className="app-link-name" title={uri} draggable onDragStart={({ dataTransfer }) => dragMarkdown(dataTransfer, linkToDocument(documents, uri))} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
       {documentName(uri)} <small>{parentOf(uri)}</small>
-    </button>
+    </Pressable>
   );
 }
 
@@ -109,15 +112,14 @@ function AllBroken() {
   const { value } = useAsked<BrokenLinks>((index) => index.brokenLinks(), 'broken');
   if (!value || value.length === 0) return null;
   return (
-    <details>
-      <summary>끊긴 링크가 있는 문서 {value.length}</summary>
+    <Disclosure className="app-links-broken" summary={`끊긴 링크가 있는 문서 ${value.length}`}>
       {value.map(({ uri, targets }) => (
         <article key={uri}>
           <OpenButton uri={uri} />
           <p data-broken>{targets.join(', ')}</p>
         </article>
       ))}
-    </details>
+    </Disclosure>
   );
 }
 

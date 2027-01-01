@@ -1,4 +1,6 @@
+import { IconButton } from 'design-kit/core/inputs/button';
 import { NumberField } from 'design-kit/core/inputs/number-field';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Select } from 'design-kit/core/inputs/select';
 import { Switch } from 'design-kit/core/inputs/switch';
 import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
@@ -23,7 +25,7 @@ export function SettingsTab({ tabId, params }: { tabId: string; params: Readonly
   return (
     <div className="app-settings">
       <nav aria-label="설정">
-        {pages.map(({ id, title }) => <button key={id} type="button" aria-current={id === page.id ? 'page' : undefined} onClick={() => layout.updateTab(tabId, { params: { page: id } })}>{title}</button>)}
+        {pages.map(({ id, title }) => <Pressable key={id} variant="row" aria-current={id === page.id ? 'page' : undefined} onClick={() => layout.updateTab(tabId, { params: { page: id } })}>{title}</Pressable>)}
       </nav>
       <div className="app-settings-page">
         {Content ? <Suspense fallback={null}><Content /></Suspense> : (
@@ -85,7 +87,7 @@ function Reset({ setting }: { setting: Setting<unknown> }) {
   const settings = useService(ISettingsService);
   const value = useObservable(settings.observe(setting));
   if (value === setting.initial) return null;
-  return <button type="button" className="app-setting-reset" title="처음 값으로" aria-label={`${setting.title} 처음 값으로`} onClick={() => settings.set(setting, setting.initial)}><Icon name="reopen" size={14} /></button>;
+  return <IconButton size="xs" title="처음 값으로" label={`${setting.title} 처음 값으로`} onClick={() => settings.set(setting, setting.initial)}><Icon name="reopen" size={14} /></IconButton>;
 }
 
 function Amount({ setting, range: { min, max, step, unit }, labelId }: { setting: Setting<number>; range: SettingRange; labelId: string }) {

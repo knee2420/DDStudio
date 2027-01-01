@@ -1,5 +1,7 @@
 import { Badge } from 'design-kit/core/display/badge';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import {
   ChevronDown,
   ChevronUp,
@@ -81,16 +83,15 @@ export function ComposerHeader({
         </div>
         <div className="agent-composer-header-actions">
           {onNewSession && (
-            <Button size="xs" variant="ghost" onClick={onNewSession} aria-label="새 대화" title="새 대화">
+            <IconButton size="xs" onClick={onNewSession} label="새 대화">
               <MessageSquarePlus size={14} />
-            </Button>
+            </IconButton>
           )}
           {actions}
         </div>
       </div>
 
-      <button
-        type="button"
+      <Pressable
         className="agent-composer-summary-toggle"
         data-testid="composer-engine-toggle"
         aria-expanded={open}
@@ -106,7 +107,7 @@ export function ComposerHeader({
         <span className="agent-composer-summary-caret">
           {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
-      </button>
+      </Pressable>
 
       {open && (
         <div className="agent-composer-controls">
@@ -116,38 +117,27 @@ export function ComposerHeader({
             </Badge>
           ) : (
             <>
-              <select
-                className="agent-composer-select"
-                data-testid="composer-engine-provider"
+              <OptionSelect
+                label="실행 엔진"
                 value={engine.provider}
-                aria-label="실행 엔진"
-                onChange={(e) => {
-                  const nextProvider = engine.providers.find((p) => p.id === e.target.value);
+                options={engine.providers.map((p) => ({ value: p.id, label: p.label }))}
+                onChange={(id) => {
+                  const nextProvider = engine.providers.find((p) => p.id === id);
                   const firstModel = nextProvider?.models[0]?.id;
                   if (nextProvider && firstModel) onChangeEngine(nextProvider.id, firstModel);
                 }}
-              >
-                {engine.providers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
+              />
 
-              <select
-                className="agent-composer-select agent-composer-select-grow"
-                data-testid="composer-engine-model"
+              <OptionSelect
+                label="모델"
+                className="agent-composer-select-grow"
                 value={engine.model}
-                aria-label="모델"
-                onChange={(e) => onChangeEngine(engine.provider, e.target.value)}
-              >
-                {!models.some((m) => m.id === engine.model) && <option value={engine.model}>{engine.model}</option>}
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  ...(models.some((m) => m.id === engine.model) ? [] : [{ value: engine.model, label: engine.model }]),
+                  ...models.map((m) => ({ value: m.id, label: m.name })),
+                ]}
+                onChange={(model) => onChangeEngine(engine.provider, model)}
+              />
 
               <span
                 className="agent-composer-warm-pill"
@@ -165,20 +155,13 @@ export function ComposerHeader({
             </>
           )}
 
-          <select
-            className="agent-composer-select"
-            data-testid="composer-permission-mode"
-            value={permissionMode}
+          <OptionSelect
+            label="권한 모드"
             title={MODE_META[permissionMode].hint}
-            aria-label="권한 모드"
-            onChange={(e) => onChangePermissionMode(e.target.value as ComposerPermissionMode)}
-          >
-            {(Object.keys(MODE_META) as ComposerPermissionMode[]).map((mode) => (
-              <option key={mode} value={mode}>
-                {MODE_META[mode].label}
-              </option>
-            ))}
-          </select>
+            value={permissionMode}
+            options={(Object.keys(MODE_META) as ComposerPermissionMode[]).map((mode) => ({ value: mode, label: MODE_META[mode].label }))}
+            onChange={onChangePermissionMode}
+          />
         </div>
       )}
 

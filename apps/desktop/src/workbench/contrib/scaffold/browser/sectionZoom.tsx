@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { readHeadings } from 'scaffold-sync';
 import { useEffect, useId, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -41,9 +42,9 @@ export function SectionZoomBar({ model, view }: DocumentLayerProps) {
   return (
     <nav className="app-section-zoom" aria-label="보고 있는 절">
       <style>{`${block}:nth-child(-n+${rows.from}), ${block}:nth-child(n+${rows.to + 1}) { display: none; }`}</style>
-      <button type="button" onClick={() => sectionZoom.set(null)}>{model.uri.split('/').at(-1)}</button>
-      {trail.map((each) => <span key={each.id}>/ {each === heading ? <strong>{each.title}</strong> : <button type="button" onClick={() => sectionZoom.set({ uri: model.uri, heading: headings.indexOf(each) })}>{each.title}</button>}</span>)}
-      <button type="button" data-end onClick={() => sectionZoom.set(null)}>전체 문서 보기</button>
+      <Pressable variant="text" onClick={() => sectionZoom.set(null)}>{model.uri.split('/').at(-1)}</Pressable>
+      {trail.map((each) => <span key={each.id}>/ {each === heading ? <strong>{each.title}</strong> : <Pressable variant="text" onClick={() => sectionZoom.set({ uri: model.uri, heading: headings.indexOf(each) })}>{each.title}</Pressable>}</span>)}
+      <Pressable variant="text" data-end onClick={() => sectionZoom.set(null)}>전체 문서 보기</Pressable>
     </nav>
   );
 }

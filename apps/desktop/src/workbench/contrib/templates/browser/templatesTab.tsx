@@ -1,8 +1,15 @@
 import './templates.css';
 import type { Uri } from 'contracts';
+import { Chip } from 'design-kit/core/display/chip';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
+import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
+import { Textarea } from 'design-kit/core/inputs/textarea';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
+import { Tabs } from 'design-kit/core/layout/tabs';
 import { checkValues, createDocuments, defaultValues, namesIn, validateTemplate } from 'template-engine';
 import { useEffect, useMemo, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -26,6 +33,14 @@ import {
   type TemplateInputInfo,
 } from '../common/templates';
 import { today } from './templatesService';
+
+const INPUT_TYPES: readonly { value: TemplateInputInfo['type']; label: string }[] = [
+  { value: 'text', label: '한 줄' },
+  { value: 'longText', label: '여러 줄' },
+  { value: 'date', label: '날짜' },
+  { value: 'boolean', label: '체크' },
+  { value: 'choice', label: '선택' },
+];
 
 const stripFrontmatter = (markdown: string): string => markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').trimStart();
 
@@ -67,36 +82,22 @@ export function TemplatesTab() {
     service.setMode('author');
   };
 
+  const showMode = (next: typeof mode) => {
+    if (next === 'use') return selected && service.select(selected.id, 'use');
+    if (next === 'author' && mode !== 'author') service.setAuthorDraft(null);
+    service.setMode(next);
+  };
+
   return (
     <div className="app-templates-shell">
       <header className="app-templates-topbar">
-        <div className="app-templates-tabs" role="tablist" aria-label="틀 화면">
-          <button type="button" role="tab" aria-selected={mode === 'hub'} onClick={() => service.setMode('hub')}>
-            <Icon name="grid" size={13} /> 허브
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'use'}
-            disabled={!selected}
-            onClick={() => {
-              if (selected) service.select(selected.id, 'use');
-            }}
-          >
-            <Icon name="file-plus" size={13} /> 틀로 만들기{selected ? ` · ${selected.title}` : ''}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'author'}
-            onClick={() => {
-              if (mode !== 'author') service.setAuthorDraft(null);
-              service.setMode('author');
-            }}
-          >
-            <Icon name="pencil" size={13} /> {authorDraft?.templateId ? '내 틀 편집' : '새 틀 만들기'}
-          </button>
-        </div>
+        <Tabs value={mode} onValueChange={showMode}>
+          <Tabs.List variant="plain" aria-label="틀 화면">
+            <Tabs.Tab value="hub"><Icon name="grid" size={13} /> 허브</Tabs.Tab>
+            <Tabs.Tab value="use" disabled={!selected}><Icon name="file-plus" size={13} /> 틀로 만들기{selected ? ` · ${selected.title}` : ''}</Tabs.Tab>
+            <Tabs.Tab value="author"><Icon name="pencil" size={13} /> {authorDraft?.templateId ? '내 틀 편집' : '새 틀 만들기'}</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
       </header>
 
       <div className="app-templates-content">
@@ -172,11 +173,9 @@ function HubView({ kits, onEdit }: { kits: readonly KitInfo[]; onEdit: (kit: Kit
         <Input value={query} placeholder="제목, 설명, 태그로 틀 찾기…" aria-label="틀 허브 검색" onChange={(event) => setQuery(event.target.value)} />
         {allTags.length > 0 && (
           <div className="app-tpl-tags" role="group" aria-label="태그 필터">
-            <button type="button" aria-pressed={activeTag === null} onClick={() => setActiveTag(null)}>전체</button>
+            <Button size="xs" variant={activeTag === null ? 'subtle' : 'ghost'} aria-pressed={activeTag === null} onClick={() => setActiveTag(null)}>전체</Button>
             {allTags.map((tag) => (
-              <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)}>
-                #{tag}
-              </button>
+              <Button key={tag} size="xs" variant={activeTag === tag ? 'subtle' : 'ghost'} aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)}>#{tag}</Button>
             ))}
           </div>
         )}
@@ -333,7 +332,7 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
           const checked = value === 'true' || value === '1' || value === 'yes';
           return (
             <label key={input.id} className="app-tpl-check">
-              <input type="checkbox" checked={checked} onChange={(event) => change(event.target.checked ? 'true' : '')} />
+              <Checkbox checked={checked} onCheckedChange={(on) => change(on ? 'true' : '')} />
               <span>{input.label}{input.hint && <small> — {input.hint}</small>}</span>
             </label>
           );
@@ -342,12 +341,9 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
           <label key={input.id}>
             <span>{input.label}{input.required && <em aria-label="꼭 채울 것"> *</em>}</span>
             {input.type === 'choice' ? (
-              <select value={value} onChange={(event) => change(event.target.value)}>
-                <option value="">{input.required ? '고르세요' : '안 함'}</option>
-                {input.options.map((option) => <option key={option}>{option}</option>)}
-              </select>
+              <OptionSelect label={input.label} size="md" value={value} options={[{ value: '', label: input.required ? '고르세요' : '안 함' }, ...input.options.map((option) => ({ value: option, label: option }))]} onChange={change} />
             ) : input.type === 'longText' ? (
-              <textarea rows={3} value={value} placeholder={input.hint} onChange={(event) => change(event.target.value)} />
+              <Textarea rows={3} value={value} placeholder={input.hint} onChange={(event) => change(event.target.value)} />
             ) : (
               <Input type={input.type === 'date' ? 'date' : 'text'} value={value} placeholder={input.hint} onChange={(event) => change(event.target.value)} />
             )}
@@ -357,10 +353,7 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
 
       <label>
         <span>만들 폴더</span>
-        <select value={folder} onChange={(event) => service.setFolder(event.target.value)}>
-          <option value="">맨 위</option>
-          {folders.map((each) => <option key={each}>{each}</option>)}
-        </select>
+        <OptionSelect label="만들 폴더" size="md" value={folder} options={[{ value: '', label: '맨 위' }, ...folders.map((each) => ({ value: each, label: each }))]} onChange={(next) => service.setFolder(next)} />
       </label>
 
       <section className="app-tpl-refs" aria-label="참고 자료 연결">
@@ -369,9 +362,7 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
         {references.length > 0 && (
           <div className="app-tpl-ref-chips">
             {references.map((uri) => (
-              <button key={uri} type="button" onClick={() => setReferences(references.filter((r) => r !== uri))}>
-                {baseName(uri)} ×
-              </button>
+              <Chip key={uri} title={uri} removeLabel={`${baseName(uri)} 빼기`} onRemove={() => setReferences(references.filter((r) => r !== uri))}><span>{baseName(uri)}</span></Chip>
             ))}
           </div>
         )}
@@ -379,16 +370,16 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
         {refCandidates.length > 0 && (
           <div className="app-tpl-ref-list">
             {refCandidates.map((uri) => (
-              <button
+              <Pressable
                 key={uri}
-                type="button"
+                variant="row"
                 onClick={() => {
                   setReferences([...references, uri]);
                   setRefQuery('');
                 }}
               >
                 + {uri}
-              </button>
+              </Pressable>
             ))}
           </div>
         )}
@@ -400,10 +391,7 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
           <p>채울 것: {missing.map((id) => template.inputs.find((input) => input.id === id)?.label ?? id).join(', ')}</p>
         ) : (
           files.map(({ path, text }) => (
-            <details key={path}>
-              <summary>{joinPath(folder, path)}</summary>
-              <pre>{text}</pre>
-            </details>
+            <Disclosure key={path} summary={joinPath(folder, path)}><pre>{text}</pre></Disclosure>
           ))
         )}
       </section>
@@ -416,10 +404,7 @@ function Fill({ template, kit, onEdit }: { template: TemplateInfo; kit: KitInfo;
       )}
 
       {template.guide && (
-        <details>
-          <summary>작성 지침 미리 보기</summary>
-          <pre>{template.guide}</pre>
-        </details>
+        <Disclosure summary="작성 지침 미리 보기"><pre>{template.guide}</pre></Disclosure>
       )}
 
       <footer>
@@ -574,13 +559,7 @@ function AuthorView({ draft, kits }: { draft: AuthorDraft | null; kits: readonly
           <div key={idx} className="app-tpl-input-row">
             <Input value={item.id} placeholder="변수 ID" aria-label="변수 ID" onChange={(event) => updateInput(idx, { id: event.target.value })} />
             <Input value={item.label} placeholder="표시 이름" aria-label="표시 이름" onChange={(event) => updateInput(idx, { label: event.target.value })} />
-            <select value={item.type} aria-label="입력 종류" onChange={(event) => updateInput(idx, { type: event.target.value as TemplateInputInfo['type'] })}>
-              <option value="text">한 줄</option>
-              <option value="longText">여러 줄</option>
-              <option value="date">날짜</option>
-              <option value="boolean">체크</option>
-              <option value="choice">선택</option>
-            </select>
+            <OptionSelect label="입력 종류" size="md" value={item.type} options={INPUT_TYPES} onChange={(type) => updateInput(idx, { type })} />
             <Button type="button" size="xs" variant="ghost" onClick={() => setInputs(inputs.filter((_, i) => i !== idx))}>삭제</Button>
           </div>
         ))}
@@ -598,17 +577,17 @@ function AuthorView({ draft, kits }: { draft: AuthorDraft | null; kits: readonly
 
       <label>
         <span>본문 마크다운 ({'{{변수}}'} 사용 가능)</span>
-        <textarea rows={10} value={body} onChange={(event) => setBody(event.target.value)} />
+        <Textarea rows={10} value={body} onChange={(event) => setBody(event.target.value)} />
       </label>
 
       <label>
         <span>완료 기준 (한 줄에 하나씩 — 검토 탭과 AI 지침에 반영)</span>
-        <textarea rows={3} value={criteriaText} placeholder="핵심 결론이 첫 단락에 요약되어 있는가" onChange={(event) => setCriteriaText(event.target.value)} />
+        <Textarea rows={3} value={criteriaText} placeholder="핵심 결론이 첫 단락에 요약되어 있는가" onChange={(event) => setCriteriaText(event.target.value)} />
       </label>
 
       <label>
         <span>AI 작성 지침 (선택)</span>
-        <textarea rows={3} value={guide} placeholder="이 틀로 문서를 채울 때 에이전트가 지킬 규칙" onChange={(event) => setGuide(event.target.value)} />
+        <Textarea rows={3} value={guide} placeholder="이 틀로 문서를 채울 때 에이전트가 지킬 규칙" onChange={(event) => setGuide(event.target.value)} />
       </label>
 
       {problems.length > 0 && (

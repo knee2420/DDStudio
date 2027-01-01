@@ -1,4 +1,6 @@
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
+import { Input } from 'design-kit/core/inputs/input';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { Callout, CALLOUT_TYPES } from '../common/Callout';
@@ -14,16 +16,15 @@ function CalloutView({ node, editor, updateAttributes }: NodeViewProps) {
   return (
     <NodeViewWrapper className="dd-callout" data-callout={known ?? 'note'}>
       <div className="dd-controls dd-callout-head" contentEditable={false}>
-        <select value={known ?? type} disabled={!editor.isEditable} aria-label={message(services, 'block.callout')} onChange={(event) => updateAttributes({ type: event.target.value })}>
-          {!known && <option value={type}>{type}</option>}
-          {CALLOUT_TYPES.map((name: CalloutType) => (
-            <option key={name} value={name}>
-              {message(services, `callout.${name}`)}
-            </option>
-          ))}
-        </select>
+        <OptionSelect
+          label={message(services, 'block.callout')}
+          value={known ?? type}
+          disabled={!editor.isEditable}
+          options={[...(known ? [] : [{ value: type, label: type }]), ...CALLOUT_TYPES.map((name) => ({ value: name as string, label: message(services, `callout.${name}`) }))]}
+          onChange={(next) => updateAttributes({ type: next })}
+        />
         {(editor.isEditable || title) && (
-          <input value={title} readOnly={!editor.isEditable} placeholder={message(services, 'callout.title')} aria-label={message(services, 'callout.title')} onChange={(event) => updateAttributes({ title: event.target.value })} />
+          <Input variant="plain" value={title} readOnly={!editor.isEditable} placeholder={message(services, 'callout.title')} aria-label={message(services, 'callout.title')} onChange={(event) => updateAttributes({ title: event.target.value })} />
         )}
       </div>
       <NodeViewContent />

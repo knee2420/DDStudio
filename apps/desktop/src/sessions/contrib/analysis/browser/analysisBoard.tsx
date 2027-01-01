@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import type { Mark, MarkLabel, SourceInfo } from 'contracts';
 import { useEffect, useState } from 'react';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -65,11 +66,11 @@ function Column({ label, marks, sources }: { label: MarkLabel; marks: readonly M
     <section aria-label={label.name}>
       <h3 title={label.meaning}><i className="app-mark" data-tone={label.tone} data-shape={label.shape} /> {label.name} {marks.length}</h3>
       {marks.map((mark) => (
-        <button key={mark.markId} type="button" data-weight={mark.weight ?? undefined} onClick={() => open(mark)}>
+        <Pressable key={mark.markId} data-weight={mark.weight ?? undefined} onClick={() => open(mark)}>
           {mark.quote}
           {mark.reason && <small>{mark.reason}</small>}
           {mark.fields.some((field) => field.value !== null) && <small>{mark.fields.filter((field) => field.value !== null).map((field) => `${field.name} ${field.value}`).join(' · ')}</small>}
-        </button>
+        </Pressable>
       ))}
     </section>
   );

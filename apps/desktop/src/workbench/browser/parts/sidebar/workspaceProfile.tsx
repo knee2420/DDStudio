@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -32,7 +33,7 @@ export function WorkspaceProfile() {
   return (
     <div className="app-profile">
       <Menu.Root onOpenChange={(open) => open && count()}>
-        <Menu.Trigger render={<button type="button" className="app-profile-name" title={[current.name, size].filter(Boolean).join('\n')} aria-label={`작업 폴더 ${current.name}`} onPointerEnter={count} />}>
+        <Menu.Trigger render={<Pressable className="app-profile-name" title={[current.name, size].filter(Boolean).join('\n')} aria-label={`작업 폴더 ${current.name}`} onPointerEnter={count} />}>
           <Icon name="chevrons-up-down" size={14} />
           <span>{current.name}</span>
         </Menu.Trigger>

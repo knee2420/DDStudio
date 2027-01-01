@@ -15,17 +15,8 @@
   gap: var(--dd-space-1);
 }
 .app-versions form > textarea {
-  box-sizing: border-box;
-  width: 100%;
   min-height: 3.4em;
   max-height: 12em;
-  padding: var(--dd-space-1) var(--dd-space-2);
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-sm);
-  background: var(--dd-bg);
-  color: var(--dd-text);
-  font: inherit;
-  resize: vertical;
 }
 .app-versions h3 {
   display: flex;
@@ -86,24 +77,13 @@
   align-items: center;
   border-radius: var(--dd-radius-sm);
 }
-.app-commits button[type='button']:not(.app-change-actions > button) {
+.app-commits .dd-pressable {
   display: flex;
-  flex: 1;
   align-items: center;
   gap: var(--dd-space-1);
-  width: 100%;
-  min-width: 0;
   padding: var(--dd-space-1);
-  border: 0;
-  border-radius: var(--dd-radius-sm);
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
-.app-commit:hover,
-.app-commits ul button[type='button']:hover {
+.app-commit:hover {
   background: var(--dd-hover);
 }
 .app-commits svg {

@@ -1,5 +1,6 @@
 import type { Anchor } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useMemo, useState } from 'react';
 import { plainNote } from 'section-notes';
 import { NotePopup } from 'section-notes/react';
@@ -85,12 +86,12 @@ export function NoteLayer({ model, view }: DocumentLayerProps) {
         taken.set(line, nth + 1);
         const summary = plainNote(note.text).replace(/^\s*-\s*/gm, '').replace(/\n/g, ' · ').trim() || note.title;
         return (
-          <button
-            key={note.noteId} type="button" className="app-note-pin" aria-label={`노트 ${index + 1}: ${summary}`} title={`노트 ${index + 1}: ${summary}`} aria-pressed={note.noteId === active}
+          <Pressable
+            key={note.noteId} className="app-note-pin" aria-label={`노트 ${index + 1}: ${summary}`} title={`노트 ${index + 1}: ${summary}`} aria-pressed={note.noteId === active}
             style={{ top: point.top, left: point.left + nth * NUMBER }}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => (own?.noteId === note.noteId ? notes.closePopup() : notes.openPopup(note.noteId))}
-          >{index + 1}</button>
+          >{index + 1}</Pressable>
         );
       })}
       {own && (
@@ -154,8 +155,8 @@ function BulletButtons({ model, view }: DocumentLayerProps) {
   const quote = () => readBlocks(model.uri, model.text).find(({ nodeId }) => nodeId === over.nodeId)?.text ?? '';
   return (
     <div className="app-bullet-buttons" style={{ top: over.top, right: over.right }} onMouseDown={(event) => event.preventDefault()}>
-      <Button size="xs" variant="ghost" aria-label="이 불릿에 메모" title="이 불릿에 메모" onClick={() => commands.run(FillHere, { anchor })}><Icon name="memo" size={13} /></Button>
-      <Button size="xs" variant="ghost" aria-label="이 불릿에 댓글" title="이 불릿에 댓글" onClick={() => commands.run(AddComment, { anchor, quote: quote() })}><Icon name="comment" size={13} /></Button>
+      <IconButton size="xs" label="이 불릿에 메모" onClick={() => commands.run(FillHere, { anchor })}><Icon name="memo" size={13} /></IconButton>
+      <IconButton size="xs" label="이 불릿에 댓글" onClick={() => commands.run(AddComment, { anchor, quote: quote() })}><Icon name="comment" size={13} /></IconButton>
     </div>
   );
 }

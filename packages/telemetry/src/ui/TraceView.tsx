@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import './traceView.css';
 import { Badge } from 'design-kit/core/display/badge';
 import { useMemo, useState } from 'react';
@@ -32,11 +33,11 @@ export function TraceView({ records, language = 'ko' }: TraceViewProps) {
       <ul className="dd-tm-traces" aria-label={t('traces')}>
         {traces.slice(0, MAX_TRACES).map((item) => (
           <li key={item.traceId}>
-            <button type="button" aria-current={item === trace || undefined} onClick={() => (setChosen(item.traceId), setSpanId(null))}>
+            <Pressable aria-current={item === trace || undefined} onClick={() => (setChosen(item.traceId), setSpanId(null))}>
               <span className="dd-tm-name">{item.roots[0]!.span.name}</span>
               <small>{formatMs(item.durationMs)} · {t('steps', { count: item.spanCount })}</small>
               <Status span={item.roots[0]!.span} t={t} />
-            </button>
+            </Pressable>
           </li>
         ))}
         {traces.length > MAX_TRACES && <li className="dd-tm-empty">{t('more', { count: traces.length - MAX_TRACES })}</li>}
@@ -62,11 +63,11 @@ function Waterfall({ trace, spanId, onSelect, logs, t }: { trace: Trace; spanId:
           const { span } = node;
           return (
             <li key={span.spanId}>
-              <button type="button" data-status={span.status} aria-pressed={node === picked} onClick={() => onSelect(span.spanId)}>
+              <Pressable data-status={span.status} aria-pressed={node === picked} onClick={() => onSelect(span.spanId)}>
                 <span className="dd-tm-name" style={{ paddingInlineStart: depth * 14 }} title={span.name}>{span.name}</span>
                 <span className="dd-tm-track"><i style={{ insetInlineStart: percent(span.at - trace.at), inlineSize: percent(span.durationMs) }} /></span>
                 <small>{formatMs(span.durationMs)}</small>
-              </button>
+              </Pressable>
             </li>
           );
         })}

@@ -1,4 +1,8 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { AlertDialog } from 'design-kit/core/overlays/alert-dialog';
+import { Dialog } from 'design-kit/core/overlays/dialog';
 import { AlertTriangle, CheckCircle2, Send, Sparkles, X, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import type { CompletionConfirmState, SessionToastItem } from '../headless/composerTypes';
@@ -21,13 +25,13 @@ export function SessionToasts({
           <span className="agent-toast-icon" aria-hidden>
             {t.tone === 'error' ? <XCircle size={15} /> : t.tone === 'attention' ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}
           </span>
-          <button type="button" className="agent-toast-body" onClick={() => onOpen(t.sessionKey)}>
+          <Pressable className="agent-toast-body" onClick={() => onOpen(t.sessionKey)}>
             <strong>{t.title}</strong>
             <span>{t.message}</span>
-          </button>
-          <button type="button" className="agent-dash-icon-btn" onClick={() => onDismiss(t.id)} aria-label="닫기">
+          </Pressable>
+          <IconButton size="xs" onClick={() => onDismiss(t.id)} label="닫기">
             <X size={13} />
-          </button>
+          </IconButton>
         </div>
       ))}
     </div>
@@ -45,30 +49,30 @@ export function CompletionConfirm({
   readonly onDiscardAndComplete: () => void;
   readonly onCancel: () => void;
 }) {
-  if (!request) return null;
+  // 닫히는 동안에도 묻던 글이 남게 마지막 것을 둔다
+  const [shown, setShown] = useState(request);
+  if (request && request !== shown) setShown(request);
   return (
-    <div className="agent-dialog-backdrop" role="dialog" aria-modal="true" aria-label="세션 완료 확인" onKeyDown={(event) => event.key === 'Escape' && onCancel()}>
-      <div className="agent-dialog-card">
-        <div className="agent-dialog-title">
-          <AlertTriangle size={15} />
-          <strong>검토하지 않은 변경안 {request.reviewCount}건이 있습니다</strong>
-        </div>
-        <p className="agent-note">
-          <strong>{request.title}</strong> 세션을 완료하면 진행 중인 실행이 종료됩니다. 남아 있는 변경안을 어떻게 처리할까요?
-        </p>
-        <div className="agent-dialog-actions">
-          <Button size="sm" variant="ghost" autoFocus onClick={onCancel}>
-            취소
-          </Button>
-          <Button size="sm" variant="outline" onClick={onDiscardAndComplete}>
-            변경안 버리고 완료
-          </Button>
-          <Button size="sm" variant="primary" onClick={onKeepAndComplete}>
-            변경안 남기고 완료
-          </Button>
-        </div>
-      </div>
-    </div>
+    <AlertDialog open={request !== null} onOpenChange={(open) => !open && onCancel()}>
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop />
+        <AlertDialog.Viewport>
+          <AlertDialog.Popup>
+            <AlertDialog.Title className="agent-dialog-title">
+              <AlertTriangle size={15} /> 검토하지 않은 변경안 {shown?.reviewCount}건이 있습니다
+            </AlertDialog.Title>
+            <AlertDialog.Description>
+              <strong>{shown?.title}</strong> 세션을 완료하면 진행 중인 실행이 종료됩니다. 남아 있는 변경안을 어떻게 처리할까요?
+            </AlertDialog.Description>
+            <AlertDialog.Footer>
+              <AlertDialog.Close render={<Button size="sm" variant="ghost" />}>취소</AlertDialog.Close>
+              <Button size="sm" variant="outline" onClick={onDiscardAndComplete}>변경안 버리고 완료</Button>
+              <Button size="sm" variant="primary" onClick={onKeepAndComplete}>변경안 남기고 완료</Button>
+            </AlertDialog.Footer>
+          </AlertDialog.Popup>
+        </AlertDialog.Viewport>
+      </AlertDialog.Portal>
+    </AlertDialog>
   );
 }
 
@@ -84,43 +88,38 @@ export function DirectivePromptDialog({
   readonly onClose: () => void;
 }) {
   const [text, setText] = useState('');
-  if (!open) return null;
   return (
-    <div className="agent-dialog-backdrop" role="dialog" aria-modal="true" aria-label="AI Direct 지시">
-      <div className="agent-dialog-card">
-        <div className="agent-dialog-title">
-          <Sparkles size={15} />
-          <strong>AI Direct · {targetLabel}</strong>
-        </div>
-        <p className="agent-note">백그라운드 기준점 세션으로 실행되며, 완료되거나 검토가 필요할 때 알림으로 알려줍니다.</p>
-        <form
-          className="agent-directive-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const clean = text.trim();
-            if (!clean) return;
-            onSubmit(clean);
-            setText('');
-            onClose();
-          }}
-        >
-          <input
-            className="agent-settings-search"
-            autoFocus
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="지시 내용을 입력하세요..."
-          />
-          <div className="agent-dialog-actions">
-            <Button size="sm" variant="ghost" type="button" onClick={onClose}>
-              취소
-            </Button>
-            <Button size="sm" variant="primary" type="submit" disabled={!text.trim()}>
-              <Send size={12} /> 백그라운드 실행
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Backdrop />
+        <Dialog.Viewport>
+          <Dialog.Popup>
+            <Dialog.Title className="agent-dialog-title">
+              <Sparkles size={15} /> AI Direct · {targetLabel}
+            </Dialog.Title>
+            <Dialog.Description>백그라운드 기준점 세션으로 실행되며, 완료되거나 검토가 필요할 때 알림으로 알려줍니다.</Dialog.Description>
+            <form
+              className="agent-directive-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const clean = text.trim();
+                if (!clean) return;
+                onSubmit(clean);
+                setText('');
+                onClose();
+              }}
+            >
+              <Input autoFocus aria-label="지시 내용" value={text} onChange={(e) => setText(e.target.value)} placeholder="지시 내용을 입력하세요..." />
+              <div className="agent-dialog-actions">
+                <Button size="sm" variant="ghost" type="button" onClick={onClose}>취소</Button>
+                <Button size="sm" variant="primary" type="submit" disabled={!text.trim()}>
+                  <Send size={12} /> 백그라운드 실행
+                </Button>
+              </div>
+            </form>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog>
   );
 }

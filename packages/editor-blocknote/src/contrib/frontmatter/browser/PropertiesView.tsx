@@ -1,4 +1,8 @@
 import { useEditorState } from '@blocknote/react';
+import { Checkbox } from 'design-kit/core/inputs/checkbox';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { message } from '../../../browser/messages';
 import { ViewFrame } from '../../../browser/ViewFrame';
@@ -179,8 +183,7 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
 
               {editable && isMenuOpen && (
                 <div className="dd-property-menu" role="menu" aria-label={name}>
-                  <button
-                    type="button"
+                  <Pressable
                     role="menuitem"
                     onClick={() => {
                       setMenuFor(null);
@@ -188,29 +191,27 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
                     }}
                   >
                     {message(services, 'properties.rename')}
-                  </button>
+                  </Pressable>
                   <div className="dd-property-menu-sep" />
                   <div className="dd-property-menu-label">{message(services, 'properties.kind')}</div>
                   <div className="dd-property-kind-grid">
                     {PROPERTY_KINDS.map((option) => (
-                      <button
+                      <Pressable
                         key={option}
-                        type="button"
                         role="menuitem"
                         aria-current={kind === option || undefined}
                         onClick={() => changeKind(name, value, option)}
                       >
                         <PropertyKindIcon kind={option} />
                         <span>{message(services, `kind.${option}`)}</span>
-                      </button>
+                      </Pressable>
                     ))}
                   </div>
                   <div className="dd-property-menu-sep" />
-                  <button type="button" role="menuitem" onClick={() => duplicateProperty(name, value, kind)}>
+                  <Pressable role="menuitem" onClick={() => duplicateProperty(name, value, kind)}>
                     {message(services, 'properties.duplicate')}
-                  </button>
-                  <button
-                    type="button"
+                  </Pressable>
+                  <Pressable
                     role="menuitem"
                     data-variant="danger"
                     onClick={() => {
@@ -219,7 +220,7 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
                     }}
                   >
                     {message(services, 'properties.remove')}
-                  </button>
+                  </Pressable>
                 </div>
               )}
             </div>
@@ -243,9 +244,9 @@ export function PropertiesView({ editor, collapsed, defaultCollapsed = false, on
             }}
           />
         ) : (
-          <button type="button" className="dd-property-add" onClick={() => setAdding(true)}>
+          <Pressable className="dd-property-add" onClick={() => setAdding(true)}>
             + {message(services, 'properties.add')}
-          </button>
+          </Pressable>
         ))}
     </ViewFrame>
   );
@@ -297,20 +298,20 @@ export function PropertiesDiffView({ rows, services = {}, current = null }: Prop
 
 function PropertiesToggle({ title, count, isCollapsed, onClick }: { title: string; count: number; isCollapsed: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="dd-properties-toggle" aria-expanded={!isCollapsed} onClick={onClick}>
+    <Pressable className="dd-properties-toggle" aria-expanded={!isCollapsed} onClick={onClick}>
       <ChevronIcon />
       <span>{title}</span>
       {isCollapsed && <span className="dd-properties-count">{count}</span>}
-    </button>
+    </Pressable>
   );
 }
 
 function PropertyKey({ name, kind, editable, isMenuOpen, onClick }: { name: string; kind: PropertyKind | null; editable: boolean; isMenuOpen?: boolean; onClick?: () => void }) {
   return (
-    <button type="button" className="dd-property-key" disabled={!editable} aria-expanded={editable ? isMenuOpen : undefined} onClick={onClick}>
+    <Pressable className="dd-property-key" disabled={!editable} aria-expanded={editable ? isMenuOpen : undefined} onClick={onClick}>
       <PropertyKindIcon kind={kind} />
       <span>{name}</span>
-    </button>
+    </Pressable>
   );
 }
 
@@ -322,9 +323,8 @@ function PropertyField({ kind, onChange = () => undefined, ...rest }: Omit<Prope
 function RenameInput({ initial, label, onCommit }: { initial: string; label: string; onCommit: (next: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <input
+    <Input variant="plain"
       ref={ref}
-      type="text"
       autoFocus
       className="dd-property-rename"
       defaultValue={initial}
@@ -353,17 +353,16 @@ function NewProperty({ editor, onDone }: { editor: DocumentEditor; onDone: (name
       onKeyDown={(event) => event.key === 'Escape' && onDone('', kind)}
     >
       <div className="dd-property-name">
-        <input autoFocus value={name} placeholder={message(services, 'properties.name')} aria-label={message(services, 'properties.name')} onChange={(event) => setName(event.target.value)} />
+        <Input variant="plain" autoFocus value={name} placeholder={message(services, 'properties.name')} aria-label={message(services, 'properties.name')} onChange={(event) => setName(event.target.value)} />
       </div>
       <div className="dd-property-new-actions">
-        <select value={kind} aria-label={message(services, 'properties.kind')} onChange={(event) => setPickedKind(event.target.value as PropertyKind)}>
-          {PROPERTY_KINDS.map((option) => (
-            <option key={option} value={option}>
-              {message(services, `kind.${option}`)}
-            </option>
-          ))}
-        </select>
-        <button type="submit">{message(services, 'properties.add')}</button>
+        <OptionSelect
+          label={message(services, 'properties.kind')}
+          value={kind}
+          options={PROPERTY_KINDS.map((option) => ({ value: option, label: message(services, `kind.${option}`) }))}
+          onChange={setPickedKind}
+        />
+        <Pressable type="submit">{message(services, 'properties.add')}</Pressable>
       </div>
     </form>
   );
@@ -386,14 +385,14 @@ function PropertyInput({ name, kind, value, placeholder, readOnly, onChange }: P
     if (input.current) input.current.value = shown;
   }, [shown]);
 
-  if (kind === 'checkbox') return <input type="checkbox" aria-label={name} checked={value === true} disabled={readOnly} onChange={(event) => onChange(event.target.checked)} />;
+  if (kind === 'checkbox') return <Checkbox aria-label={name} checked={value === true} disabled={readOnly} onCheckedChange={(next) => onChange(next)} />;
 
   const commit = () => {
     const text = input.current!.value;
     if (text !== shown) onChange(parseProperty(kind, text));
   };
   const type = { number: 'number', date: 'date', datetime: 'datetime-local' }[kind as string] ?? 'text';
-  return <input ref={input} type={type} aria-label={name} placeholder={placeholder} defaultValue={shown} readOnly={readOnly} onBlur={commit} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />;
+  return <Input variant="plain" ref={input} type={type} aria-label={name} placeholder={placeholder} defaultValue={shown} readOnly={readOnly} onBlur={commit} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />;
 }
 
 function ChipsInput({ name, kind, value, placeholder, readOnly, onChange }: PropertyInputProps) {
@@ -424,8 +423,7 @@ function ChipsInput({ name, kind, value, placeholder, readOnly, onChange }: Prop
         <span key={`${item}-${index}`} className="dd-property-chip">
           <span>{item}</span>
           {!readOnly && (
-            <button
-              type="button"
+            <Pressable
               tabIndex={-1}
               aria-label={`${item} 제거`}
               onClick={(event) => {
@@ -434,13 +432,12 @@ function ChipsInput({ name, kind, value, placeholder, readOnly, onChange }: Prop
               }}
             >
               ×
-            </button>
+            </Pressable>
           )}
         </span>
       ))}
-      <input
+      <Input variant="plain"
         ref={input}
-        type="text"
         aria-label={name}
         placeholder={items.length === 0 ? placeholder : undefined}
         readOnly={readOnly}

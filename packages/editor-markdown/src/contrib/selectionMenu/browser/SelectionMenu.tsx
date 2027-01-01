@@ -1,6 +1,10 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { posToDOMRect } from '@tiptap/core';
 import { TextSelection } from '@tiptap/pm/state';
 import { useEditorState } from '@tiptap/react';
+import { Input } from 'design-kit/core/inputs/input';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { useState } from 'react';
 import { floatingPanel, type FloatingPanelProps } from '../../../browser/floatingPanel';
 import type { MenuItem } from '../../../common/menuItem';
@@ -33,40 +37,36 @@ function SelectionMenuPanel({ editor, items }: FloatingPanelProps & { items: Men
           setAddress(null);
         }}
       >
-        <input autoFocus value={address} placeholder={message(services, 'source.address')} aria-label={message(services, 'source.address')} onChange={(event) => setAddress(event.target.value)} />
-        <button type="submit">{message(services, 'action.apply')}</button>
-        <button type="button" onClick={() => setAddress(null)}>
+        <Input variant="plain" autoFocus value={address} placeholder={message(services, 'source.address')} aria-label={message(services, 'source.address')} onChange={(event) => setAddress(event.target.value)} />
+        <Pressable type="submit">{message(services, 'action.apply')}</Pressable>
+        <Pressable onClick={() => setAddress(null)}>
           {message(services, 'action.cancel')}
-        </button>
+        </Pressable>
       </form>
     );
   }
   return (
-    <div className="dd-controls dd-doc-toolbar" role="toolbar">
-      <select value="" aria-label={message(services, 'handle.turnInto')} onChange={(event) => items.find((item) => item.id === event.target.value)?.run(editor)}>
-        <option value="" disabled>
-          {message(services, 'handle.turnInto')}
-        </option>
-        {items.filter((item) => item.turnInto).map((item) => (
-          <option key={item.id} value={item.id}>
-            {message(services, item.label)}
-          </option>
-        ))}
-      </select>
+    <Toolbar className="dd-controls dd-doc-toolbar">
+      <OptionSelect
+        label={message(services, 'handle.turnInto')}
+        value=""
+        options={[{ value: '', label: message(services, 'handle.turnInto'), disabled: true }, ...items.filter((item) => item.turnInto).map((item) => ({ value: item.id, label: message(services, item.label) }))]}
+        onChange={(id) => items.find((item) => item.id === id)?.run(editor)}
+      />
       {MARKS.map(([name, icon], index) => (
-        <button key={name} type="button" data-mark={name} title={message(services, `mark.${name}`)} aria-label={message(services, `mark.${name}`)} aria-pressed={active[index]} onClick={() => editor.chain().focus().toggleMark(name).run()}>
+        <Toolbar.Item key={name} render={<Pressable data-mark={name} title={message(services, `mark.${name}`)} aria-label={message(services, `mark.${name}`)} aria-pressed={active[index]} onClick={() => editor.chain().focus().toggleMark(name).run()} />}>
           {icon}
-        </button>
+        </Toolbar.Item>
       ))}
-      <button type="button" aria-pressed={active.at(-1)} onClick={() => setAddress(editor.getAttributes('link').href ?? '')}>
+      <Toolbar.Item render={<Pressable aria-pressed={active.at(-1)} onClick={() => setAddress(editor.getAttributes('link').href ?? '')} />}>
         {message(services, 'mark.link')}
-      </button>
+      </Toolbar.Item>
       {items.filter((item) => item.onText).map((item) => (
-        <button key={item.id} type="button" onClick={() => item.run(editor)}>
+        <Toolbar.Item key={item.id} render={<Pressable onClick={() => item.run(editor)} />}>
           {message(services, item.label)}
-        </button>
+        </Toolbar.Item>
       ))}
-    </div>
+    </Toolbar>
   );
 }
 

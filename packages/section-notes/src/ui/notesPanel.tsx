@@ -1,4 +1,5 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ChevronDown, ChevronRight, ChevronsLeft, Maximize2, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { NotesLook, SectionNote } from '../contract/note';
@@ -32,7 +33,7 @@ export function NotesPanel<A>({ open, resolved, look, onLook, onAdd, onJump, hin
   const opened = look.opened === undefined ? open[0]?.noteId : look.opened;
   return (
     <div className="sn-panel">
-      <header><h3>영역 메모</h3><Button variant="ghost" size="icon" aria-label="새 메모" title="커서 자리에 새 메모" disabled={!host.canEdit || !onAdd} onClick={() => void onAdd?.().catch((error: unknown) => host.fail(error))}><Plus size={14} aria-hidden /></Button></header>
+      <header><h3>영역 메모</h3><IconButton label="새 메모" title="커서 자리에 새 메모" disabled={!host.canEdit || !onAdd} onClick={() => void onAdd?.().catch((error: unknown) => host.fail(error))}><Plus size={14} aria-hidden /></IconButton></header>
       {open.length === 0 && <p className="sn-empty">아직 등록된 메모가 없습니다.<br />{hint}</p>}
       <ol>
         {open.map((note, index) => (
@@ -40,14 +41,14 @@ export function NotesPanel<A>({ open, resolved, look, onLook, onAdd, onJump, hin
             {note.noteId === opened ? (
               <>
                 <header>
-                  <button type="button" className="sn-title" title="본문의 그 줄로 가서 메모 창 열기" onClick={() => onJump(note)}><NoteNumber number={index + 1} /><span>{note.title}</span></button>
+                  <Pressable className="sn-title" title="본문의 그 줄로 가서 메모 창 열기" onClick={() => onJump(note)}><NoteNumber number={index + 1} /><span>{note.title}</span></Pressable>
                   <ResolveButton note={note} /><CopyButton note={note} />
-                  <Button size="xs" variant="ghost" aria-label="전체 화면으로 펼치기" title="전체 화면으로 펼치기" onClick={() => onLook({ large: note.noteId })}><Maximize2 size={13} aria-hidden /></Button>
+                  <IconButton size="xs" label="전체 화면으로 펼치기" onClick={() => onLook({ large: note.noteId })}><Maximize2 size={13} aria-hidden /></IconButton>
                 </header>
                 <NoteBody note={note} />
               </>
             ) : (
-              <button type="button" className="sn-title" onClick={() => { onLook({ opened: note.noteId }); onJump(note); }}><NoteNumber number={index + 1} /><span>{note.title}</span><ChevronDown size={14} aria-hidden /></button>
+              <Pressable className="sn-title" onClick={() => { onLook({ opened: note.noteId }); onJump(note); }}><NoteNumber number={index + 1} /><span>{note.title}</span><ChevronDown size={14} aria-hidden /></Pressable>
             )}
           </li>
         ))}
@@ -60,7 +61,7 @@ export function NotesPanel<A>({ open, resolved, look, onLook, onAdd, onJump, hin
 function LargeNote({ note, number, onBack }: { note: SectionNote; number: number; onBack: () => void }) {
   return (
     <article className="sn-large" aria-label={note.title}>
-      <nav aria-label="메모의 자리"><button type="button" onClick={onBack}><ChevronsLeft size={14} aria-hidden /> 영역 메모</button> / <span>{note.title}</span></nav>
+      <nav aria-label="메모의 자리"><Pressable onClick={onBack}><ChevronsLeft size={14} aria-hidden /> 영역 메모</Pressable> / <span>{note.title}</span></nav>
       <header><span className="sn-title"><NoteNumber number={number} /><span>{note.title}</span></span><ResolveButton note={note} /><CopyButton note={note} /></header>
       <NoteBody note={note} isLarge />
     </article>
@@ -73,7 +74,7 @@ function History({ notes, onReopened }: { notes: readonly PlacedNote[]; onReopen
   if (notes.length === 0) return null;
   return (
     <section className="sn-history" aria-label="완료된 메모">
-      <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>{isOpen ? <ChevronDown size={13} aria-hidden /> : <ChevronRight size={13} aria-hidden />} 완료된 메모 히스토리 <span className="sn-count">{notes.length}</span></button>
+      <Pressable aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>{isOpen ? <ChevronDown size={13} aria-hidden /> : <ChevronRight size={13} aria-hidden />} 완료된 메모 히스토리 <span className="sn-count">{notes.length}</span></Pressable>
       {isOpen && <ul>{[...notes].sort((a, b) => b.note.resolvedAt! - a.note.resolvedAt!).map(({ note, line }) => <Resolved key={note.noteId} note={note} line={line} onReopened={onReopened} />)}</ul>}
     </section>
   );
@@ -89,8 +90,8 @@ function Resolved({ note, line, onReopened }: PlacedNote & { onReopened: (noteId
   return (
     <li>
       <div><strong>{note.title}</strong>{preview && <span>{preview}</span>}<small>{[line === null ? null : `L${line}`, dateOf(note.resolvedAt!)].filter(Boolean).join(' · ')}</small></div>
-      <Button size="xs" variant="ghost" aria-label="다시 열기" title="다시 열기: 본문의 번호도 돌아옵니다" onClick={() => run(reopen(), '메모를 다시 열었습니다.')}><RotateCcw size={12} aria-hidden /></Button>
-      <Button size="xs" variant="ghost" aria-label="영구 삭제" title="영구 삭제" onClick={() => run(host.remove(note.noteId), '완료된 메모를 영구 삭제했습니다.')}><Trash2 size={12} aria-hidden /></Button>
+      <IconButton size="xs" label="다시 열기" title="다시 열기: 본문의 번호도 돌아옵니다" onClick={() => run(reopen(), '메모를 다시 열었습니다.')}><RotateCcw size={12} aria-hidden /></IconButton>
+      <IconButton size="xs" label="영구 삭제" onClick={() => run(host.remove(note.noteId), '완료된 메모를 영구 삭제했습니다.')}><Trash2 size={12} aria-hidden /></IconButton>
     </li>
   );
 }

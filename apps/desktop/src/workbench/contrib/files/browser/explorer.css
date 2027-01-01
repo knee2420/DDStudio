@@ -33,21 +33,3 @@
   max-height: 320px;
   overflow: auto;
 }
-.app-move-list button {
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.app-move-list button:hover:not(:disabled),
-.app-move-list button:focus-visible {
-  background: var(--dd-hover);
-}
-.app-move-list button:disabled {
-  color: var(--dd-muted);
-  cursor: default;
-}

@@ -1,23 +1,8 @@
-.app-change-bar {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--dd-space-1);
-  padding: var(--dd-space-1) var(--dd-space-3);
-  border-bottom: 1px solid var(--dd-border);
+.app-change-bar.dd-toolbar {
   background: var(--dd-success-soft);
-  font-size: var(--dd-ui-size-sm);
 }
 .app-spacer {
   flex: 1;
-}
-.app-change-count {
-  border: 0;
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  cursor: pointer;
 }
 .app-change-count small {
   margin-left: var(--dd-space-2);
@@ -49,19 +34,6 @@
   border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius-sm);
   background: var(--dd-bg);
-}
-.app-hunk-buttons > button,
-.app-change > span > button {
-  width: 24px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.app-hunk-buttons > button:hover,
-.app-change > span > button:hover {
-  background: var(--dd-hover);
 }
 .app-hunk-before {
   max-height: 160px;
@@ -117,12 +89,6 @@
   margin: 0 0 var(--dd-space-1);
   font-size: var(--dd-ui-size-sm);
 }
-.app-change-list summary {
-  display: flex;
-  align-items: center;
-  gap: var(--dd-space-1);
-  cursor: pointer;
-}
 .app-change {
   display: flex;
   align-items: flex-start;
@@ -136,21 +102,12 @@
 .app-change > span {
   display: flex;
 }
-.app-change > button:first-child,
-.app-change-file {
-  flex: 1;
-  min-width: 0;
-  padding: var(--dd-space-1) var(--dd-space-2);
-  border: 0;
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
+.app-change-text {
   white-space: pre-wrap;
-  cursor: pointer;
 }
-.app-change-file {
-  display: block;
-  width: 100%;
+.app-approve.dd-btn {
+  color: var(--dd-success);
+}
+.app-reject.dd-btn {
+  color: var(--dd-danger);
 }

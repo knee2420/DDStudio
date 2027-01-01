@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
 import { getHeadings } from '../common/TableOfContents';
@@ -20,9 +21,9 @@ export function HeadingList({ editor }: { editor: Editor }) {
     <ul className="dd-toc-list">
       {headings.map(({ id, level, text, pos }) => (
         <li key={id} style={{ paddingInlineStart: `${(level - top) * 16}px` }}>
-          <button type="button" onClick={() => go(pos)}>
+          <Pressable onClick={() => go(pos)}>
             {text}
-          </button>
+          </Pressable>
         </li>
       ))}
     </ul>

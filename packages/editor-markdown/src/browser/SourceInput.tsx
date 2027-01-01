@@ -1,4 +1,6 @@
 import type { Editor } from '@tiptap/core';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useRef, useState } from 'react';
 import { message } from './messages';
 import type { MessageKey } from '../common/messageKey';
@@ -39,18 +41,18 @@ export function SourceInput({ editor, label, accept, onSubmit }: SourceInputProp
       }}
     >
       <strong>{message(services, label)}</strong>
-      <input
+      <Input variant="plain"
         value={source}
         placeholder={message(services, 'source.address')}
         aria-label={message(services, 'source.address')}
         onChange={(event) => setSource(event.target.value)}
       />
-      <button type="submit">{message(services, 'source.insert')}</button>
+      <Pressable type="submit">{message(services, 'source.insert')}</Pressable>
       {accept && services.saveFile && (
         <>
-          <button type="button" onClick={() => file.current?.click()}>
+          <Pressable onClick={() => file.current?.click()}>
             {message(services, 'source.choose')}
-          </button>
+          </Pressable>
           <input ref={file} type="file" accept={accept} hidden onChange={(event) => void choose(event.target.files?.[0])} />
         </>
       )}

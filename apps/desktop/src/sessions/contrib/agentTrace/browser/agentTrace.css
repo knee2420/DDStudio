@@ -75,11 +75,7 @@
   display: inline-block;
   width: 40px;
 }
-.app-trace summary {
-  padding: 2px 0;
-  cursor: pointer;
-}
-.app-trace summary > small {
+.app-trace .dd-disclosure-summary > small {
   margin-left: var(--dd-space-2);
 }
 .app-trace-piece {

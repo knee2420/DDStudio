@@ -4,6 +4,7 @@ import { Badge } from 'design-kit/core/display/badge';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Tabs } from 'design-kit/core/layout/tabs';
 import { Dialog } from 'design-kit/core/overlays/dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -109,7 +110,9 @@ function Search({ initial }: { initial: string }) {
     <>
       <Input type="search" autoFocus aria-label="인용 찾기" placeholder="제목, 저자, 주제" value={text} onChange={(event) => setText(event.target.value)} />
       <div className="app-citation-bar">
-        <span role="tablist" aria-label="찾을 곳">{(Object.keys(TABS) as (keyof typeof TABS)[]).map((id) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{TABS[id]}</button>)}</span>
+        <Tabs value={tab} onValueChange={(next: keyof typeof TABS) => setTab(next)}>
+          <Tabs.List variant="plain" size="sm" aria-label="찾을 곳">{Object.entries(TABS).map(([id, title]) => <Tabs.Tab key={id} value={id}>{title}</Tabs.Tab>)}</Tabs.List>
+        </Tabs>
         <Button size="xs" variant="ghost" title="차례 바꾸기" onClick={() => setSort(NEXT[sort])}>{SORTS[sort]}</Button>
         <Button size="xs" variant={openOnly ? 'subtle' : 'ghost'} aria-pressed={openOnly} title="무료로 볼 수 있는 것만" onClick={() => setOpenOnly(!openOnly)}>오픈 액세스</Button>
       </div>

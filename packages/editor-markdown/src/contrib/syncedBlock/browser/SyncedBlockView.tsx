@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useRef, useState } from 'react';
 import { EditorView } from '../../../browser/EditorView';
 import { useDocumentSection } from '../../../browser/useDocumentSection';
@@ -61,9 +62,9 @@ function SyncedBlockView({ node, editor }: NodeViewProps) {
   return (
     <NodeViewWrapper className="dd-synced-block">
       <div className="dd-controls dd-document-embed-head" data-drag-handle>
-        <button type="button" title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
+        <Pressable title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
           {linkText(location)}
-        </button>
+        </Pressable>
         {failed && <span role="alert">{message(services, 'embed.failed')}</span>}
       </div>
       {shown === undefined && <p>{message(services, 'embed.loading')}</p>}

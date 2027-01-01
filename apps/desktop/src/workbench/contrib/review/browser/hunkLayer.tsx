@@ -8,6 +8,7 @@ import { useAnchorPlaces } from '../../../../editor/browser/useAnchorRanges';
 import { ICommandService } from '../../../../platform/commands/common/commands';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { IReviewService, KeepEdits, RevertEdits } from '../common/review';
+import { ApproveButtons } from './approveButtons';
 
 const NONE: readonly Hunk[] = [];
 function useHunkPlaces({ model, view }: DocumentLayerProps) {
@@ -39,8 +40,7 @@ export function HunkLayer(props: DocumentLayerProps) {
   return placed.map(({ hunk, place }) => (
     <div key={hunk.hunkId} className="app-hunk" data-active={isActive(hunk) || undefined} style={{ top: place.top }} onMouseDown={(event) => event.preventDefault()}>
       <span className="app-hunk-buttons" role="group" aria-label={summary(hunk)}>
-        <button type="button" data-tone="success" aria-label="승인" title={`승인 · ${hunk.reason}`} onClick={() => commands.run(KeepEdits, { uri: model.uri, hunkIds: [hunk.hunkId] })}>✓</button>
-        <button type="button" data-tone="danger" aria-label="거절" title="거절" onClick={() => commands.run(RevertEdits, { uri: model.uri, hunkIds: [hunk.hunkId] })}>✕</button>
+        <ApproveButtons reason={hunk.reason} onApprove={() => commands.run(KeepEdits, { uri: model.uri, hunkIds: [hunk.hunkId] })} onReject={() => commands.run(RevertEdits, { uri: model.uri, hunkIds: [hunk.hunkId] })} />
       </span>
       {(isActive(hunk) || hunk.after === '' || hunk.as === 'suggestion') && (
         <div className="app-hunk-before">

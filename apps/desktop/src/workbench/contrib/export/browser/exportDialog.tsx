@@ -1,6 +1,8 @@
 import './export.css';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
+import { Radio, RadioGroup } from 'design-kit/core/inputs/radio-group';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { Switch } from 'design-kit/core/inputs/switch';
 import { Dialog } from 'design-kit/core/overlays/dialog';
 import { useEffect, useState } from 'react';
@@ -64,12 +66,12 @@ function Body({ request }: { request: ExportRequest }) {
       <Dialog.Description>{request.uris.length === 1 ? request.title : `「${request.title}」 문서 ${request.uris.length}개를 하나로 묶습니다`}</Dialog.Description>
       <div className="app-export-body">
         <div className="app-export-options">
-          <div role="radiogroup" aria-label="형식">
-            {EXPORT_FORMATS.map((each) => <Button key={each.id} size="sm" variant={each.id === format ? 'subtle' : 'ghost'} role="radio" aria-checked={each.id === format} onClick={() => change({ format: each.id })}>{each.title}</Button>)}
-          </div>
+          <RadioGroup aria-label="형식" value={format} onValueChange={(next) => change({ format: next as typeof format })}>
+            {EXPORT_FORMATS.map((each) => <label key={each.id} className="dd-radio-row"><Radio value={each.id} />{each.title}</label>)}
+          </RadioGroup>
           {info.hasPages && (
             <label>종이
-              <select value={paper} onChange={(event) => change({ paper: ExportPaper.parse(event.target.value) })}>{ExportPaper.options.map((each) => <option key={each}>{each}</option>)}</select>
+              <OptionSelect label="종이" value={paper} options={ExportPaper.options.map((each) => ({ value: each, label: each }))} onChange={(next) => change({ paper: next })} />
             </label>
           )}
           {info.hasPages && <label>차례 넣기<Switch checked={contents} onCheckedChange={(checked) => change({ contents: checked })} /></label>}

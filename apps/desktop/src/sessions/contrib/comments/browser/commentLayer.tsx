@@ -1,5 +1,6 @@
 import type { Anchor, CommentThread } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useMemo } from 'react';
 import { setHighlight } from '../../../../base/browser/highlights';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -78,9 +79,8 @@ export function CommentLayer(props: DocumentLayerProps) {
         const roles = [...new Set(thread.comments.map(roleOf))].slice(-2);
         const working = progress.get(thread.threadId);
         return (
-          <button
+          <Pressable
             key={thread.threadId}
-            type="button"
             className="app-comment-pin"
             data-active={thread.threadId === active || undefined}
             data-working={working !== undefined || undefined}
@@ -91,7 +91,7 @@ export function CommentLayer(props: DocumentLayerProps) {
             onClick={() => comments.setActive(thread.threadId === active ? null : thread.threadId)}
           >
             {roles.map((role) => <Avatar key={role} role={role} />)}
-          </button>
+          </Pressable>
         );
       })}
       {shown && <AnchoredPopover key={shown.thread.threadId} view={view} place={shown.place} left={popoverLeft} width={WIDTH} inside={INSIDE} label="댓글" onClose={() => comments.setActive(null)}><ThreadPopup thread={shown.thread} /></AnchoredPopover>}
@@ -108,8 +108,8 @@ export function ThreadPopup({ thread }: { thread: CommentThread }) {
       <header className="app-comment-head">
         <strong>댓글</strong>
         <ThreadActions thread={thread} />
-        <Button size="xs" variant="ghost" aria-label="오른쪽 칸에서 크게 보기" title="오른쪽 칸에서 크게 보기" onClick={() => commands.run(ShowComments, { threadId: thread.threadId })}><Icon name="panel-right" size={12} /></Button>
-        <Button size="xs" variant="ghost" aria-label="닫기" onClick={() => comments.setActive(null)}><Icon name="close" size={12} /></Button>
+        <IconButton size="xs" label="오른쪽 칸에서 크게 보기" onClick={() => commands.run(ShowComments, { threadId: thread.threadId })}><Icon name="panel-right" size={12} /></IconButton>
+        <IconButton size="xs" label="닫기" onClick={() => comments.setActive(null)}><Icon name="close" size={12} /></IconButton>
       </header>
       <ThreadView thread={thread} autoFocus />
     </>
@@ -123,8 +123,8 @@ export function ThreadActions({ thread }: { thread: CommentThread }) {
   const run = (work: Promise<void>) => void work.catch((error: unknown) => notifications.error(error));
   return (
     <>
-      <Button size="xs" variant="ghost" aria-label={isResolved ? '다시 열기' : '마무리'} title={isResolved ? '다시 열기' : '마무리'} aria-pressed={isResolved} onClick={() => run(comments.resolve(thread.threadId, !isResolved))}><Icon name="check" size={12} /></Button>
-      <Button size="xs" variant="ghost" aria-label="묶음 지우기" title="묶음 지우기" onClick={() => run(comments.remove(thread.threadId))}><Icon name="trash" size={12} /></Button>
+      <IconButton size="xs" label={isResolved ? '다시 열기' : '마무리'} aria-pressed={isResolved} onClick={() => run(comments.resolve(thread.threadId, !isResolved))}><Icon name="check" size={12} /></IconButton>
+      <IconButton size="xs" label="묶음 지우기" onClick={() => run(comments.remove(thread.threadId))}><Icon name="trash" size={12} /></IconButton>
     </>
   );
 }
@@ -135,7 +135,7 @@ export function NewThread({ draft }: { draft: CommentDraftPlace }) {
   const { uri, anchor, quote } = draft;
   return (
     <>
-      <header className="app-comment-head"><strong>{anchor ? '댓글' : '문서 전체에 댓글'}</strong><Button size="xs" variant="ghost" aria-label="닫기" onClick={() => comments.cancelDraft()}><Icon name="close" size={12} /></Button></header>
+      <header className="app-comment-head"><strong>{anchor ? '댓글' : '문서 전체에 댓글'}</strong><IconButton size="xs" label="닫기" onClick={() => comments.cancelDraft()}><Icon name="close" size={12} /></IconButton></header>
       {quote && <blockquote className="app-comment-quote">{quote}</blockquote>}
       <Composer autoFocus label="댓글" submitLabel="달기" onContinue={(written) => commands.run(ContinueHere, { uri, anchor, ...written })} onSubmit={(written) => comments.open({ uri, anchor, quote, ...written })} />
     </>

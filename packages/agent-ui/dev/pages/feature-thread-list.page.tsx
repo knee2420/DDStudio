@@ -32,7 +32,7 @@ export default featurePage({
     },
     {
       title: '더 보기 메뉴로 이름을 바꾸고 보관했다가 꺼낸다',
-      steps: '더 보기(⋮) → 이름 바꾸기 후 「보관」을 누른다. 보관함에서 다시 꺼낸다.',
+      steps: '더 보기(⋮) → 이름 바꾸기 후 「보관」을 누른다. 보관함을 펼쳐 다시 꺼낸다.',
       async run(t) {
         await t.ask('안녕');
         await t.idle();
@@ -42,7 +42,8 @@ export default featurePage({
         await t.press('Enter', '이름 바꾸기');
         await t.expect('이름이 바뀐다', () => t.text('.agent-list-title'), (s) => s === '첫 대화');
         await t.click('보관');
-        await t.expect('보관함으로 간다', () => t.text('.agent-list details .agent-list-title'), (s) => s === '첫 대화');
+        await t.act('보관함 펼치기', () => t.all('.agent-list-archived [aria-expanded]')[0], (el) => (el as HTMLElement).click());
+        await t.expect('보관함으로 간다', () => t.text('.agent-list .agent-list-archived .agent-list-title'), (s) => s === '첫 대화');
         await t.click('보관함에서 꺼내기');
         await t.expect('목록으로 돌아온다', () => t.demo.list!.getState().items.filter((i) => !i.archived).length, (n) => n === 2);
       },

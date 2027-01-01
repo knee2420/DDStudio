@@ -32,26 +32,6 @@
   padding: var(--dd-space-2);
   border-bottom: 1px solid var(--dd-border);
 }
-.app-document-side button:not([class*='dd-']) {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-}
-.app-document-side > header [role='tab'] {
-  padding: 4px 8px;
-  border-radius: var(--dd-radius-sm);
-  color: var(--dd-muted);
-  cursor: pointer;
-}
-.app-document-side > header [role='tab']:hover {
-  color: var(--dd-text);
-}
-.app-document-side > header button[role='tab'][aria-selected='true'] {
-  background: var(--dd-subtle);
-  color: var(--dd-text);
-  font-weight: 600;
-}
 .app-document-side > header > :last-child {
   margin-left: auto;
 }
@@ -80,17 +60,7 @@
   background: var(--dd-border-strong);
 }
 .app-document-side > [role='separator'] {
-  position: absolute;
-  z-index: 2;
   top: var(--dd-space-2);
   right: -5px;
   bottom: var(--dd-space-2);
-  width: 6px;
-  border-radius: var(--dd-radius-full);
-  cursor: col-resize;
-  touch-action: none;
-}
-.app-document-side > [role='separator']:is(:hover, :focus-visible) {
-  background: var(--dd-accent-soft);
-  outline: none;
 }

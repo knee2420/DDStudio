@@ -1,5 +1,5 @@
 import type { WebviewTag } from 'electron';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
 import { useEffect, useRef, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -113,14 +113,14 @@ function Web({ tabId, first }: { tabId: string; first: string }) {
   return (
     <div className="app-web">
       <header>
-        <Button size="icon" variant="ghost" aria-label="뒤로" title="뒤로" disabled={!canBack} onClick={() => web.current?.goBack()}><Icon name="arrow-left" size={14} /></Button>
-        <Button size="icon" variant="ghost" aria-label="앞으로" title="앞으로" disabled={!canForward} onClick={() => web.current?.goForward()}><Icon name="arrow-right" size={14} /></Button>
-        <Button size="icon" variant="ghost" aria-label={loading ? '그만 읽기' : '새로고침'} title={loading ? '그만 읽기' : '새로고침'} disabled={url === ''} onClick={() => (loading ? web.current?.stop() : web.current?.reload())}><Icon name={loading ? 'close' : 'refresh'} size={14} /></Button>
+        <IconButton label="뒤로" disabled={!canBack} onClick={() => web.current?.goBack()}><Icon name="arrow-left" size={14} /></IconButton>
+        <IconButton label="앞으로" disabled={!canForward} onClick={() => web.current?.goForward()}><Icon name="arrow-right" size={14} /></IconButton>
+        <IconButton label={loading ? '그만 읽기' : '새로고침'} disabled={url === ''} onClick={() => (loading ? web.current?.stop() : web.current?.reload())}><Icon name={loading ? 'close' : 'refresh'} size={14} /></IconButton>
         <form onSubmit={(event) => { event.preventDefault(); go(); }}>
           <Input aria-label="주소" placeholder="https://..." spellCheck={false} value={typed} onChange={(event) => setTyped(event.target.value)} />
         </form>
         {url !== '' && getWebActions().map(({ id, component: Action }) => <Action key={id} page={{ url, title: title || hostOf(url), read: () => readPage(web.current!), pick: () => pickRegion(web.current!), cancelPick: () => web.current && cancelPick(web.current) }} />)}
-        <Button size="icon" variant="ghost" aria-label="브라우저에서 열기" title="브라우저에서 열기" disabled={url === ''} onClick={() => channel.call(OpenLinkExternally, { url }).catch((error: unknown) => notifications.error(error))}><Icon name="external" size={14} /></Button>
+        <IconButton label="브라우저에서 열기" disabled={url === ''} onClick={() => channel.call(OpenLinkExternally, { url }).catch((error: unknown) => notifications.error(error))}><Icon name="external" size={14} /></IconButton>
       </header>
       {problem !== '' && <p className="app-notice" role="alert">{describeProblem(problem)}</p>}
       {start === '' ? <p className="app-empty">주소를 적고 Enter를 누르세요</p> : <webview ref={web} src={start} partition={WEB_PARTITION} />}

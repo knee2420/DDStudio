@@ -1,7 +1,9 @@
 import './documentSide.css';
 import type { Uri } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
-import { useEffect, useRef, useState } from 'react';
+import { IconButton } from 'design-kit/core/inputs/button';
+import { ResizeHandle } from 'design-kit/core/layout/resize-handle';
+import { Tabs } from 'design-kit/core/layout/tabs';
+import { useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ObservableValue } from '../../../../base/common/observable';
 import { MenuId, registerAction } from '../../../../platform/actions/common/actions';
@@ -60,15 +62,17 @@ export function DocumentSideButton({ tabId, uri }: { tabId: string; uri: Uri }) 
   const commands = useService(ICommandService);
   const settings = useService(ISettingsService);
   const { open } = useObservable(getTabSideState(tabId, uri, settings));
-  return <Button variant="ghost" size="icon" aria-label="글 옆의 칸" aria-pressed={open} title="목차, 서재, 노트" onClick={() => commands.run(ShowDocumentSide, { tabId })}><Icon name="panel-left" /></Button>;
+  return <IconButton label="글 옆의 칸" aria-pressed={open} title="목차, 서재, 노트" onClick={() => commands.run(ShowDocumentSide, { tabId })}><Icon name="panel-left" /></IconButton>;
 }
+
+const MIN_WIDTH = 220;
+const MAX_WIDTH = 460;
 
 /** 글 왼쪽의 칸. 열림·활성 탭·폭과 조작 이벤트는 각 탭(tabId)에만 속하며, 마지막 상태는 문서(uri)별로 기억한다 */
 export function DocumentSide({ tabId, model, view }: DocumentSideProps & { tabId: string }) {
   const settings = useService(ISettingsService);
   const saved = useObservable(getTabSideState(tabId, model.uri, settings));
   const [dragged, setDragged] = useState<number | null>(null);
-  const box = useRef<HTMLElement>(null);
 
   useEffect(() => () => releaseDocumentSide(tabId, model.uri), [tabId, model.uri]);
 
@@ -77,23 +81,18 @@ export function DocumentSide({ tabId, model, view }: DocumentSideProps & { tabId
   if (!saved.open || !shown) return null;
 
   const update = (patch: Partial<DocumentSideState>) => setTabSideState(tabId, model.uri, settings, { ...saved, ...patch });
-  const clamp = (width: number) => Math.round(Math.max(220, Math.min(460, width)));
-  const resizeTo = (width: number) => update({ width: clamp(width) });
   return (
-    <aside ref={box} className="app-document-side" aria-label="글 옆의 칸" style={{ width: dragged ?? saved.width }}>
-      <header role="tablist" aria-label="글 옆의 칸">
-        {sides.map(({ id, title, badge: Badge }) => <button key={id} type="button" role="tab" aria-selected={id === shown.id} onClick={() => update({ side: id })}>{title}{Badge && <Badge model={model} />}</button>)}
-        <Button variant="ghost" size="icon" aria-label="칸 접기" title="접기" onClick={() => update({ open: false })}><Icon name="close" size={12} /></Button>
+    <aside className="app-document-side" aria-label="글 옆의 칸" style={{ width: dragged ?? saved.width }}>
+      <header>
+        <Tabs value={shown.id} onValueChange={(side: string) => update({ side })}>
+          <Tabs.List variant="plain" size="sm" aria-label="글 옆의 칸">
+            {sides.map(({ id, title, badge: Badge }) => <Tabs.Tab key={id} value={id}>{title}{Badge && <Badge model={model} />}</Tabs.Tab>)}
+          </Tabs.List>
+        </Tabs>
+        <IconButton label="칸 접기" title="접기" onClick={() => update({ open: false })}><Icon name="close" size={12} /></IconButton>
       </header>
       <div className="app-document-side-body">{getDocumentSideSections(shown.id).map((section) => <section.component key={section.id} model={model} view={view} />)}<shown.component key={`${shown.id}:${model.uri}`} model={model} view={view} /></div>
-      <div
-        onDoubleClick={() => resizeTo(DEFAULT_DOCUMENT_SIDE.width)}
-        role="separator" aria-orientation="vertical" aria-label="칸의 폭" aria-valuenow={saved.width} aria-valuemin={220} aria-valuemax={460} tabIndex={0}
-        onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setDragged(saved.width); }}
-        onPointerMove={(event) => dragged !== null && setDragged(clamp(event.clientX - box.current!.getBoundingClientRect().left))}
-        onPointerUp={() => { if (dragged !== null) resizeTo(dragged); setDragged(null); }}
-        onKeyDown={({ key }) => { if (key === 'ArrowLeft') resizeTo(saved.width - 16); else if (key === 'ArrowRight') resizeTo(saved.width + 16); }}
-      />
+      <ResizeHandle label="칸의 폭" value={dragged ?? saved.width} min={MIN_WIDTH} max={MAX_WIDTH} initialValue={DEFAULT_DOCUMENT_SIDE.width} onChange={setDragged} onCommit={(width) => { update({ width }); setDragged(null); }} />
     </aside>
   );
 }

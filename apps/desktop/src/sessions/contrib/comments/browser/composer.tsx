@@ -1,6 +1,7 @@
 import { completeMention, matchMentions } from 'comment';
 import type { CommentMaterial } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { useRef, useState } from 'react';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
 import { INotificationService } from '../../../../platform/notification/common/notification';
@@ -46,7 +47,8 @@ export function Composer({ label, submitLabel, autoFocus = false, onContinue, on
   return (
     <form className="app-comment-composer" onSubmit={(event) => { event.preventDefault(); void submit(); }} {...materialDrop(attach)}>
       {mentions.menu}
-      <textarea
+      <Textarea
+        size="sm"
         ref={area}
         autoFocus={autoFocus}
         rows={2}
@@ -63,7 +65,7 @@ export function Composer({ label, submitLabel, autoFocus = false, onContinue, on
         <span>
           <Button size="xs" variant="ghost" aria-label="부르기" title="매니저나 자료 부르기 (@)" onClick={mentions.call}>@</Button>
           <AttachMenu onAttach={attach} />
-          {attached.length > 0 && <Button size="xs" variant="ghost" aria-label="자료를 격자로" title="자료를 격자로" aria-pressed={view === 'grid'} onClick={() => setView(view === 'grid' ? 'list' : 'grid')}><Icon name="grid" size={12} /></Button>}
+          {attached.length > 0 && <IconButton size="xs" label="자료를 격자로" aria-pressed={view === 'grid'} onClick={() => setView(view === 'grid' ? 'list' : 'grid')}><Icon name="grid" size={12} /></IconButton>}
         </span>
         <Button type="submit" size="xs" variant="primary" disabled={text.trim() === '' || isSending}>{submitLabel}</Button>
       </footer>

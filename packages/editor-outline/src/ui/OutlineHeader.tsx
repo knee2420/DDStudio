@@ -1,3 +1,5 @@
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Toggle, ToggleGroup } from 'design-kit/core/inputs/toggle';
 import { ChevronRight, Home, LayoutGrid, List } from 'lucide-react';
 import { Fragment, useState, type KeyboardEvent, type ReactNode } from 'react';
@@ -33,18 +35,18 @@ export function OutlineHeader({ title, onTitleChange, actions }: OutlineHeaderPr
     <header className="dd-outline-header">
       {zoomed && (
         <nav aria-label={t('path')}>
-          <button type="button" onClick={() => store.getState().setZoom(null)}><Home size={13} /> {t('home')}</button>
+          <Pressable onClick={() => store.getState().setZoom(null)}><Home size={13} /> {t('home')}</Pressable>
           {path.map((node) => (
             <Fragment key={node.id}>
               <ChevronRight size={12} aria-hidden />
-              <button type="button" aria-current={node === zoomed || undefined} onClick={() => store.getState().setZoom(node.id)}>{node.text || t('untitled')}</button>
+              <Pressable aria-current={node === zoomed || undefined} onClick={() => store.getState().setZoom(node.id)}>{node.text || t('untitled')}</Pressable>
             </Fragment>
           ))}
         </nav>
       )}
       <div className="dd-outline-heading">
         {zoomed ? (
-          <input value={zoomed.text} placeholder={t('untitled')} aria-label={t('title')} onKeyDown={(event) => void (!handleHistoryKey(event, store) && blurOnEnter(event))} onChange={(event) => store.getState().updateText(zoomed.id, event.target.value)} />
+          <Input variant="plain" value={zoomed.text} placeholder={t('untitled')} aria-label={t('title')} onKeyDown={(event) => void (!handleHistoryKey(event, store) && blurOnEnter(event))} onChange={(event) => store.getState().updateText(zoomed.id, event.target.value)} />
         ) : (
           <DocumentTitle key={title} title={title} onChange={onTitleChange} />
         )}
@@ -67,7 +69,7 @@ function DocumentTitle({ title, onChange }: { title: string; onChange: (title: s
   const { t } = useOutline();
   const [draft, setDraft] = useState(title);
   return (
-    <input
+    <Input variant="plain"
       value={draft}
       placeholder={t('untitled')}
       aria-label={t('title')}

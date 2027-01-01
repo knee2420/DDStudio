@@ -1,5 +1,7 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
+import { Textarea } from 'design-kit/core/inputs/textarea';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useMemo, useState } from 'react';
 import { resolveMerge } from '../apply/merge';
 import type { MergeChoice, MergeRegion, MergeResult } from '../contract/types';
@@ -44,10 +46,9 @@ export function MergeView({ merge, labels, onChange, language = 'ko' }: MergeVie
         region.type === 'merged' ? <Unchanged key={i} lines={region.lines} t={t} /> : <ConflictRegion key={region.id} region={region} choice={choices.get(region.id)} onChoose={(choice) => choose(region.id, choice)} names={names} t={t} />,
       )}
       {text !== null && (
-        <details>
-          <summary>{t('merge.result')}</summary>
+        <Disclosure summary={t('merge.result')}>
           <pre className="dd-vc-plain">{text}</pre>
-        </details>
+        </Disclosure>
       )}
     </section>
   );
@@ -80,15 +81,14 @@ function ConflictRegion({ region, choice, onChoose, names, t }: { region: Confli
         {side('local', names.local)}
         {side('external', names.external)}
       </div>
-      <details>
-        <summary>{t('merge.base')}</summary>
+      <Disclosure summary={t('merge.base')}>
         {side('base', t('merge.base'))}
-      </details>
+      </Disclosure>
       <div className="dd-vc-decide">
         <Button size="xs" variant={choice === 'both' ? 'primary' : 'outline'} aria-pressed={choice === 'both'} onClick={() => onChoose('both')}>{t('merge.both')}</Button>
         <Button size="xs" variant={written ? 'primary' : 'outline'} aria-pressed={written} onClick={() => !written && onChoose({ text: (typeof choice === 'string' && choice !== 'both' ? region[choice] : [...region.local, ...region.external]).join('\n') })}>{t('merge.edit')}</Button>
       </div>
-      {written && <textarea aria-label={t('merge.edit')} value={choice.text} rows={Math.min(12, choice.text.split('\n').length + 1)} onChange={(event) => onChoose({ text: event.target.value })} />}
+      {written && <Textarea aria-label={t('merge.edit')} value={choice.text} rows={Math.min(12, choice.text.split('\n').length + 1)} onChange={(event) => onChoose({ text: event.target.value })} />}
     </div>
   );
 }

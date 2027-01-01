@@ -1,4 +1,5 @@
 import './agentUi.css';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useConversationState } from './context';
 import { useMessages } from './messages';
 import { ToolStatus } from './ToolStatus';
@@ -14,13 +15,9 @@ export function TaskPanel() {
       <ul>
         {tools.toReversed().map((tool) => (
           <li key={tool.callId}>
-            <details>
-              <summary>
-                <span className="agent-tool-name">{tool.name}</span>
-                <ToolStatus status={tool.status} />
-              </summary>
+            <Disclosure summary={<><span className="agent-tool-name">{tool.name}</span><ToolStatus status={tool.status} /></>}>
               <pre>{JSON.stringify({ input: tool.input, output: tool.output, error: tool.error }, null, 2)}</pre>
-            </details>
+            </Disclosure>
           </li>
         ))}
       </ul>

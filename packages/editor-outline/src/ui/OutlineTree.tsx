@@ -1,4 +1,5 @@
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Plus } from 'lucide-react';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flattenTree, type NodeId } from '../core';
@@ -124,9 +125,9 @@ export function OutlineTree() {
             );
           })}
         </div>
-        <button type="button" className="dd-outline-icon dd-outline-add" data-row-control title={t('addBullet')} aria-label={t('addBullet')} onClick={() => store.getState().addBulletAtEnd()}>
+        <Pressable className="dd-outline-icon dd-outline-add" data-row-control title={t('addBullet')} aria-label={t('addBullet')} onClick={() => store.getState().addBulletAtEnd()}>
           <Plus size={16} />
-        </button>
+        </Pressable>
         {selectedIds.length > 0 && <SelectionBar ids={selectedIds} onMove={setMovingIds} />}
       </div>
       {menu && menuItem && <OutlineMenu item={menuItem} ids={menu.ids} x={menu.x} y={menu.y} onMove={setMovingIds} onClose={closeMenu} />}

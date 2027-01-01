@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ChevronDown, ChevronRight, CornerDownRight, ExternalLink, NotebookPen, TriangleAlert } from 'lucide-react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import type { CallInfo } from '../core/calls';
@@ -73,14 +74,14 @@ export function CallView({ row, item, info, width, x, badge, common, place, isPo
               </span>
             )}
             {info?.file && !info.isLoop && (
-              <button type="button" {...button} aria-expanded={isOpen} aria-label={`${name} ${isOpen ? '접기' : '펼치기'}`} title={isOpen ? '접기' : '여기서 펼쳐 보기'} onClick={onToggle}>
+              <Pressable {...button} aria-expanded={isOpen} aria-label={`${name} ${isOpen ? '접기' : '펼치기'}`} title={isOpen ? '접기' : '여기서 펼쳐 보기'} onClick={onToggle}>
                 {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              </button>
+              </Pressable>
             )}
             {info?.file && (
-              <button type="button" {...button} aria-label={`${name} 원문으로 가기`} title="원문으로 가기" onClick={onOpen}>
+              <Pressable {...button} aria-label={`${name} 원문으로 가기`} title="원문으로 가기" onClick={onOpen}>
                 <ExternalLink size={13} />
-              </button>
+              </Pressable>
             )}
           </div>
           {only.map((line) => (

@@ -1,4 +1,5 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { CheckCircle2, Copy, MoveRight, Shapes, Trash2, X } from 'lucide-react';
 import type { NodeId } from '../core';
@@ -11,13 +12,13 @@ export function SelectionBar({ ids, onMove }: { ids: NodeId[]; onMove: (ids: Nod
   const actions = useActions();
   const state = store.getState();
   return (
-    <div className="dd-outline-selection" role="toolbar" aria-label={t('selected', { count: ids.length })} data-row-control>
+    <Toolbar className="dd-outline-selection" aria-label={t('selected', { count: ids.length })} data-row-control>
       <strong>{t('selected', { count: ids.length })}</strong>
-      <Button size="sm" variant="ghost" onClick={() => state.setNodesCompleted(ids)}><CheckCircle2 size={14} /> {t('complete')}</Button>
-      <Button size="sm" variant="ghost" onClick={() => state.duplicateNodes(ids)}><Copy size={14} /> {t('duplicate')}</Button>
-      <Button size="sm" variant="ghost" onClick={() => onMove(ids)}><MoveRight size={14} /> {t('move')}</Button>
+      <Toolbar.Item render={<Button size="sm" variant="ghost" onClick={() => state.setNodesCompleted(ids)} />}><CheckCircle2 size={14} /> {t('complete')}</Toolbar.Item>
+      <Toolbar.Item render={<Button size="sm" variant="ghost" onClick={() => state.duplicateNodes(ids)} />}><Copy size={14} /> {t('duplicate')}</Toolbar.Item>
+      <Toolbar.Item render={<Button size="sm" variant="ghost" onClick={() => onMove(ids)} />}><MoveRight size={14} /> {t('move')}</Toolbar.Item>
       <Menu.Root>
-        <Menu.Trigger render={<Button size="sm" variant="ghost" />}><Shapes size={14} /> {t('turnInto')}</Menu.Trigger>
+        <Toolbar.Item render={<Menu.Trigger render={<Button size="sm" variant="ghost" />} />}><Shapes size={14} /> {t('turnInto')}</Toolbar.Item>
         <Menu.Portal>
           <Menu.Positioner side="top">
             <Menu.Popup data-outline-overlay>
@@ -26,8 +27,8 @@ export function SelectionBar({ ids, onMove }: { ids: NodeId[]; onMove: (ids: Nod
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
-      <Button size="sm" variant="ghost" onClick={() => void actions.remove(ids)}><Trash2 size={14} /> {t('delete')}</Button>
-      <Button size="sm" variant="ghost" aria-label={t('clearSelection')} title={t('clearSelection')} onClick={() => state.clearSelection()}><X size={14} /></Button>
-    </div>
+      <Toolbar.Item render={<Button size="sm" variant="ghost" onClick={() => void actions.remove(ids)} />}><Trash2 size={14} /> {t('delete')}</Toolbar.Item>
+      <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={t('clearSelection')} title={t('clearSelection')} onClick={() => state.clearSelection()} />}><X size={14} /></Toolbar.Item>
+    </Toolbar>
   );
 }

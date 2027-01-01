@@ -10,7 +10,7 @@
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-small);
 }
-.dd-code-bar select {
+.dd-code-bar > .dd-select-trigger {
   margin-inline-end: auto;
 }
 .dd-code-block pre {

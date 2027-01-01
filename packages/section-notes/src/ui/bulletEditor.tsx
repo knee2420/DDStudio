@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Plus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import type { NoteMaterial, SectionNote } from '../contract/note';
@@ -248,7 +249,7 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
           onPointerEnter={(event) => { if (event.buttons === 1 && dragging.current !== null && dragging.current !== bullet.id) pick(dragging.current, bullet.id); }}
           onPointerUp={() => { dragging.current = null; }}
         >
-          <button type="button" tabIndex={-1} aria-label={bullet.isFolded ? '하위 펴기' : '하위 접기'} disabled={!hasChildren} data-folded={(hasChildren && bullet.isFolded) || undefined} onClick={() => setBullets(bullets.map((each) => (each === bullet ? { ...each, isFolded: !each.isFolded } : each)))}><i /></button>
+          <Pressable tabIndex={-1} aria-label={bullet.isFolded ? '하위 펴기' : '하위 접기'} disabled={!hasChildren} data-folded={(hasChildren && bullet.isFolded) || undefined} onClick={() => setBullets(bullets.map((each) => (each === bullet ? { ...each, isFolded: !each.isFolded } : each)))}><i /></Pressable>
           <Line
             canEdit={canEdit} text={bullet.text} label={`지침 ${at + 1}`} placeholder={bullets.length === 1 ? hint : ''}
             onInput={(line) => input(bullet.id, line)}
@@ -270,7 +271,7 @@ export function BulletEditor({ note, autoFocus = false, isLarge = false }: { not
           {found.length === 0 && <li className="sn-empty">{asked.pick.nothing}</li>}
         </ul>
       )}
-      {isLarge && canEdit && <button type="button" className="sn-add-bullet" onClick={() => { const added = createBullet(); change([...bullets, added], { id: added.id, at: 0 }); }}><Plus size={12} aria-hidden /> 항목 추가</button>}
+      {isLarge && canEdit && <Pressable className="sn-add-bullet" onClick={() => { const added = createBullet(); change([...bullets, added], { id: added.id, at: 0 }); }}><Plus size={12} aria-hidden /> 항목 추가</Pressable>}
     </div>
   );
 }

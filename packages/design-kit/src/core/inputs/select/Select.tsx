@@ -14,9 +14,11 @@ const Clear = BaseSelect.Clear;
 const FilterProvider = BaseSelect.FilterProvider;
 const useFilter = BaseSelect.useFilter;
 
-function Trigger({ className, children, ...props }: BaseSelect.Trigger.Props) {
+export type SelectTriggerProps = BaseSelect.Trigger.Props & { size?: 'sm' | 'md' };
+
+function Trigger({ size = 'md', className, children, ...props }: SelectTriggerProps) {
   return (
-    <BaseSelect.Trigger className={mergeClassName('dd-select-trigger', className)} {...props}>
+    <BaseSelect.Trigger data-size={size} className={mergeClassName('dd-select-trigger', className)} {...props}>
       {children}
       <BaseSelect.Icon className="dd-select-icon">
         <ChevronDown size={14} />

@@ -1,3 +1,4 @@
+import { Input } from 'design-kit/core/inputs/input';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { FlattenedNode, NodeId } from '../core';
@@ -66,7 +67,7 @@ export function OutlineMenu({ item, ids, x, y, onMove, onClose }: OutlineMenuPro
       <Menu.Portal>
         <Menu.Positioner anchor={{ getBoundingClientRect: () => new DOMRect(x, y, 0, 0) }} side="left" align="start" sideOffset={8}>
           <Menu.Popup data-outline-overlay aria-label={t('menu')} finalFocus={false}>
-            <input
+            <Input variant="plain"
               type="search"
               className="dd-menu-input"
               value={query}

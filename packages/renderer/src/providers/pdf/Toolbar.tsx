@@ -2,6 +2,8 @@ import { useHistoryState } from '@embedpdf/react/history';
 import { useInteraction, useInteractionState } from '@embedpdf/react/interaction';
 import { useStage, useStageSettings, useStageState } from '@embedpdf/react/stage';
 import { Button } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
+import { Toolbar as Bar } from 'design-kit/core/layout/toolbar';
 import {
   BookOpen, Moon, ChevronLeft, ChevronRight, Circle, EyeOff, Hand, Highlighter, Minus, MousePointer2, MoveHorizontal, PanelLeft, Pencil, Plus, Redo2, Save, Square, StickyNote, Strikethrough, Type, Underline, Undo2, type LucideIcon,
 } from 'lucide-react';
@@ -16,7 +18,7 @@ function Group({ tools }: { tools: Tool[] }) {
   return (
     <div className="renderer-tools">
       {tools.map(({ label, icon: Icon, run, disabled, pressed }) => (
-        <Button key={label} size="sm" variant={pressed ? 'subtle' : 'ghost'} aria-label={label} title={label} aria-pressed={pressed} disabled={disabled} onClick={run}><Icon size={16} /></Button>
+        <Bar.Item key={label} render={<Button size="sm" variant={pressed ? 'subtle' : 'ghost'} aria-label={label} title={label} aria-pressed={pressed} disabled={disabled} onClick={run} />}><Icon size={16} /></Bar.Item>
       ))}
     </div>
   );
@@ -33,7 +35,7 @@ function PageInput({ page, count, goTo }: { page: number; count: number; goTo: G
   };
   return (
     <form className="renderer-page" onSubmit={(event) => { event.preventDefault(); commit(); }}>
-      <input inputMode="numeric" aria-label={m.pageNumber} value={text} onChange={(event) => setText(event.target.value)} onBlur={() => setText(String(page))} />
+      <Bar.Input render={<Input variant="plain" />} inputMode="numeric" aria-label={m.pageNumber} value={text} onChange={(event) => setText(event.target.value)} onBlur={() => setText(String(page))} />
       {/* 번호가 길어져도 도구 막대의 줄이 바뀌지 않게 가장 긴 폭을 잡아 둔다 */}
       <span aria-live="polite" style={{ minWidth: `${String(count).length * 2 + 3}ch` }}>{page} / {count}</span>
     </form>
@@ -51,7 +53,7 @@ export function Toolbar({ run, goTo, panelOpen, togglePanel, isDark, toggleDark,
   const home = interaction.getDefaultToolId();
   const tool = (id: string, label: string, icon: LucideIcon): Tool => ({ label, icon, pressed: activeTool === id, run: () => interaction.activateTool(activeTool === id ? home : id) });
   return (
-    <div className="renderer-toolbar" role="toolbar" aria-label={m.toolbar}>
+    <Bar variant="bar" className="renderer-toolbar" aria-label={m.toolbar}>
       <Group tools={[
         { label: m.panel, icon: PanelLeft, pressed: panelOpen, run: togglePanel },
         { label: m.previous, icon: ChevronLeft, run: () => stage.previousPage(), disabled: currentPageIndex <= 0 },
@@ -87,6 +89,6 @@ export function Toolbar({ run, goTo, panelOpen, togglePanel, isDark, toggleDark,
           ]} />
         </>
       )}
-    </div>
+    </Bar>
   );
 }

@@ -1,5 +1,6 @@
 import { Button } from 'design-kit/core/inputs/button';
 import { Select } from 'design-kit/core/inputs/select';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ListTraces, parseTrace, ReadTrace, type TraceEntry, type TraceInfo } from '../../../../platform/agentTrace/common/agentTrace';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
@@ -167,9 +168,8 @@ const Raw = ({ exchange: { direction, channel, name, body, at } }: { exchange: E
 function Fold({ title, note, children }: { title: ReactNode; note?: string; children: () => ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <details onToggle={(event) => event.target === event.currentTarget && setIsOpen(event.currentTarget.open)}>
-      <summary>{title}{note && <small>{note}</small>}</summary>
+    <Disclosure open={isOpen} onOpenChange={setIsOpen} summary={<>{title}{note && <small>{note}</small>}</>}>
       {isOpen && children()}
-    </details>
+    </Disclosure>
   );
 }

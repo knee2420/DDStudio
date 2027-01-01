@@ -1,6 +1,8 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { AlertDialog } from 'design-kit/core/overlays/alert-dialog';
 import { Menu } from 'design-kit/core/overlays/menu';
 import {
@@ -241,8 +243,7 @@ function SessionRow({
       data-phase={item.phase}
       data-menu-open={menuOpen || undefined}
     >
-      <button
-        type="button"
+      <Pressable
         className="agent-list-trigger"
         aria-current={active ? 'page' : undefined}
         onClick={() => {
@@ -257,7 +258,7 @@ function SessionRow({
         {item.kind === 'inline' && item.targetUri && (
           <span className="agent-list-target">{baseLabel(item.targetUri)}</span>
         )}
-      </button>
+      </Pressable>
       <span className="agent-list-slot">
         <StatusSlot item={item} />
       </span>
@@ -454,14 +455,11 @@ export function ConversationListPanel({
           })
         )}
         {archived.length > 0 && (
-          <details className="agent-list-archived">
-            <summary className="agent-note">
-              {m.archived} ({archived.length})
-            </summary>
+          <Disclosure className="agent-list-archived" summary={<span className="agent-note">{m.archived} ({archived.length})</span>}>
             {archived.map((item) => (
               <SessionRow key={item.id} item={item} active={item.id === state.currentId} onSelect={onSelect} extraActions={extraActions} />
             ))}
-          </details>
+          </Disclosure>
         )}
       </div>
     </div>

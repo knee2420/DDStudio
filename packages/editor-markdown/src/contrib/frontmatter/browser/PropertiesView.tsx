@@ -1,5 +1,9 @@
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
+import { Checkbox } from 'design-kit/core/inputs/checkbox';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { useEffect, useRef, useState } from 'react';
 import { message } from '../../../browser/messages';
 import { ViewFrame } from '../../../browser/ViewFrame';
@@ -48,9 +52,9 @@ export function PropertiesView({ editor }: { editor: Editor }) {
             <span>{name}</span>
             {kind ? <PropertyInput name={name} kind={kind} value={value} readOnly={!editable} onChange={(next) => editor.commands.setProperties({ [name]: next })} /> : <code>{JSON.stringify(value)}</code>}
             {editable && (
-              <button type="button" aria-label={`${message(services, 'properties.remove')}: ${name}`} onClick={() => editor.commands.setProperties({ [name]: undefined })}>
+              <Pressable aria-label={`${message(services, 'properties.remove')}: ${name}`} onClick={() => editor.commands.setProperties({ [name]: undefined })}>
                 ×
-              </button>
+              </Pressable>
             )}
           </div>
         );
@@ -65,9 +69,9 @@ export function PropertiesView({ editor }: { editor: Editor }) {
             }}
           />
         ) : (
-          <button type="button" className="dd-property-add" onClick={() => setAdding(true)}>
+          <Pressable className="dd-property-add" onClick={() => setAdding(true)}>
             + {message(services, 'properties.add')}
-          </button>
+          </Pressable>
         ))}
     </ViewFrame>
   );
@@ -86,15 +90,14 @@ function NewProperty({ editor, onDone }: { editor: Editor; onDone: (name: string
       }}
       onKeyDown={(event) => event.key === 'Escape' && onDone('', kind)}
     >
-      <input autoFocus value={name} placeholder={message(services, 'properties.name')} aria-label={message(services, 'properties.name')} onChange={(event) => setName(event.target.value)} />
-      <select value={kind} aria-label={message(services, 'properties.kind')} onChange={(event) => setKind(event.target.value as PropertyKind)}>
-        {PROPERTY_KINDS.map((option) => (
-          <option key={option} value={option}>
-            {message(services, `kind.${option}`)}
-          </option>
-        ))}
-      </select>
-      <button type="submit">{message(services, 'properties.add')}</button>
+      <Input variant="plain" autoFocus value={name} placeholder={message(services, 'properties.name')} aria-label={message(services, 'properties.name')} onChange={(event) => setName(event.target.value)} />
+      <OptionSelect
+          label={message(services, 'properties.kind')}
+          value={kind}
+          options={PROPERTY_KINDS.map((option) => ({ value: option, label: message(services, `kind.${option}`) }))}
+          onChange={setKind}
+        />
+      <Pressable type="submit">{message(services, 'properties.add')}</Pressable>
     </form>
   );
 }
@@ -115,12 +118,12 @@ function PropertyInput({ name, kind, value, readOnly, onChange }: PropertyInputP
     if (input.current) input.current.value = shown;
   }, [shown]);
 
-  if (kind === 'checkbox') return <input type="checkbox" aria-label={name} checked={value === true} disabled={readOnly} onChange={(event) => onChange(event.target.checked)} />;
+  if (kind === 'checkbox') return <Checkbox aria-label={name} checked={value === true} disabled={readOnly} onCheckedChange={(next) => onChange(next)} />;
 
   const commit = () => {
     const text = input.current!.value;
     if (text !== shown) onChange(parseProperty(kind, text));
   };
   const type = { number: 'number', date: 'date', datetime: 'datetime-local' }[kind as string] ?? 'text';
-  return <input ref={input} type={type} aria-label={name} defaultValue={shown} readOnly={readOnly} onBlur={commit} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />;
+  return <Input variant="plain" ref={input} type={type} aria-label={name} defaultValue={shown} readOnly={readOnly} onBlur={commit} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />;
 }

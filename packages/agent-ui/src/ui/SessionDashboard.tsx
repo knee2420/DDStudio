@@ -1,3 +1,5 @@
+import { IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Brain, CheckCircle2, ChevronDown, ChevronRight, Loader2, LocateFixed, MessageSquare, RotateCcw, Square } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { BackgroundJobItem, ComposerSessionItem } from '../headless/composerTypes';
@@ -37,18 +39,15 @@ const GROUPS: readonly SessionGroupDef[] = [
 
 function ActionBtn({ title, onClick, children }: { title: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      className="agent-dash-icon-btn"
-      title={title}
-      aria-label={title}
+    <IconButton
+      size="xs" label={title}
       onClick={(e) => {
         e.stopPropagation();
         onClick();
       }}
     >
       {children}
-    </button>
+    </IconButton>
   );
 }
 
@@ -137,11 +136,11 @@ export function SessionDashboard({
 
         {activeBg.length > 0 && (
           <div className="agent-dash-group">
-            <button type="button" className="agent-dash-group-head" onClick={() => toggleGroup('bg-active')}>
+            <Pressable className="agent-dash-group-head" onClick={() => toggleGroup('bg-active')}>
               {collapsed['bg-active'] ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
               <span>백그라운드 작업</span>
               <span className="agent-note">{activeBg.length}</span>
-            </button>
+            </Pressable>
             {!collapsed['bg-active'] &&
               activeBg.map((job) => <BackgroundJobRow key={job.id} job={job} />)}
           </div>
@@ -156,11 +155,11 @@ export function SessionDashboard({
         {grouped.map(({ group, items }) =>
           items.length === 0 ? null : (
             <div key={group.id} className="agent-dash-group" data-testid={`session-group-${group.id}`}>
-              <button type="button" className="agent-dash-group-head" onClick={() => toggleGroup(group.id)}>
+              <Pressable className="agent-dash-group-head" onClick={() => toggleGroup(group.id)}>
                 {collapsed[group.id] ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                 <span>{group.label}</span>
                 <span className="agent-note">{items.length}</span>
-              </button>
+              </Pressable>
               {!collapsed[group.id] &&
                 items.map((v) => (
                   <div
@@ -221,11 +220,11 @@ export function SessionDashboard({
 
         {doneBg.length > 0 && (
           <div className="agent-dash-group">
-            <button type="button" className="agent-dash-group-head" onClick={() => toggleGroup('bg-done')}>
+            <Pressable className="agent-dash-group-head" onClick={() => toggleGroup('bg-done')}>
               {collapsed['bg-done'] ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
               <span>완료된 백그라운드 작업</span>
               <span className="agent-note">{doneBg.length}</span>
-            </button>
+            </Pressable>
             {!collapsed['bg-done'] && doneBg.map((job) => <BackgroundJobRow key={job.id} job={job} />)}
           </div>
         )}

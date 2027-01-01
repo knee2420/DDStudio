@@ -2,6 +2,8 @@ import { createCitations, parseBibtex, parseNames, parseRis, type NewCitation } 
 import type { Citation } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { OptionSelect } from 'design-kit/core/inputs/select';
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { useState } from 'react';
 import { createId } from '../../../../base/common/ids';
 import { useService } from '../../../../platform/instantiation/browser/serviceContext';
@@ -27,7 +29,7 @@ export function CitationForm({ citation, submitLabel, onSubmit, onCancel }: { ci
   return (
     <form className="app-citation-form" onSubmit={(event) => { event.preventDefault(); if (values.title.trim()) submit(); }}>
       <div>
-        <select aria-label="종류" value={kind} onChange={(event) => setKind(event.target.value as Citation['kind'])}>{Object.entries(KINDS).map(([value, title]) => <option key={value} value={value}>{title}</option>)}</select>
+        <OptionSelect label="종류" value={kind} options={(Object.keys(KINDS) as Citation['kind'][]).map((value) => ({ value, label: KINDS[value] }))} onChange={setKind} />
         {field('title', '제목', true)}
       </div>
       <div>{field('authors', '저자 (여럿이면 ;)')}{field('year', '연도')}</div>
@@ -45,7 +47,7 @@ export function CitationImport({ onSubmit, onCancel }: { onSubmit: (given: NewCi
   const found = /^TY\s{2}-/m.test(text) ? parseRis(text) : parseBibtex(text);
   return (
     <form className="app-citation-form" onSubmit={(event) => { event.preventDefault(); void onSubmit(found).catch((error: unknown) => notifications.error(error)); }}>
-      <textarea autoFocus rows={6} aria-label="BibTeX나 RIS" placeholder={'@article{…} 이나 TY  - JOUR …'} value={text} onChange={(event) => setText(event.target.value)} />
+      <Textarea size="sm" autoFocus rows={6} aria-label="BibTeX나 RIS" placeholder={'@article{…} 이나 TY  - JOUR …'} value={text} onChange={(event) => setText(event.target.value)} />
       <footer><small>{text.trim() !== '' && (found.length > 0 ? `${found.length}개를 읽었습니다` : '읽을 수 있는 서지가 없습니다')}</small><Button size="xs" variant="ghost" onClick={onCancel}>그만두기</Button><Button type="submit" size="xs" variant="primary" disabled={found.length === 0}>가져오기</Button></footer>
     </form>
   );

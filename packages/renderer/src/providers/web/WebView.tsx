@@ -1,4 +1,6 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { AArrowDown, AArrowUp, ExternalLink, Images, Quote } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { QuoteFound, Region, RenderMarker, ViewProps } from '../../contract/types';
@@ -102,13 +104,13 @@ export default function WebView({ source, markers, quotes = NO_QUOTES, onQuotesF
   const host = source.url && URL.parse(source.url)?.host;
   return (
     <div className="renderer-pdf">
-      <div className="renderer-toolbar" role="toolbar" aria-label={m.toolbar}>
-        <Button size="sm" variant="ghost" aria-label={m.smallerText} title={m.smallerText} disabled={size === SIZES[0]} onClick={() => step(-1)}><AArrowDown size={16} /></Button>
-        <Button size="sm" variant="ghost" aria-label={m.largerText} title={m.largerText} disabled={size === SIZES.at(-1)} onClick={() => step(1)}><AArrowUp size={16} /></Button>
-        {safe.hasImages && !images && <Button size="sm" variant="ghost" title={m.imagesNote} onClick={() => setImages(true)}><Images size={16} /> {m.loadImages}</Button>}
+      <Toolbar variant="bar" className="renderer-toolbar" aria-label={m.toolbar}>
+        <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={m.smallerText} title={m.smallerText} disabled={size === SIZES[0]} onClick={() => step(-1)} />}><AArrowDown size={16} /></Toolbar.Item>
+        <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={m.largerText} title={m.largerText} disabled={size === SIZES.at(-1)} onClick={() => step(1)} />}><AArrowUp size={16} /></Toolbar.Item>
+        {safe.hasImages && !images && <Toolbar.Item render={<Button size="sm" variant="ghost" title={m.imagesNote} onClick={() => setImages(true)} />}><Images size={16} /> {m.loadImages}</Toolbar.Item>}
         <span className="renderer-web-source" title={source.url}>{m.savedPage}{host && ` · ${host}`}</span>
-        {source.url && onOpenLink && <Button size="sm" variant="ghost" aria-label={m.openOriginal} title={m.openOriginal} onClick={() => onOpenLink(source.url!)}><ExternalLink size={16} /></Button>}
-      </div>
+        {source.url && onOpenLink && <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={m.openOriginal} title={m.openOriginal} onClick={() => onOpenLink(source.url!)} />}><ExternalLink size={16} /></Toolbar.Item>}
+      </Toolbar>
       <div ref={area} className="renderer-web">
         <div className="renderer-web-page">
           {/* allow-scripts를 넣지 않는다. 같은 출처로 두는 것은 표시할 자리를 재기 위해서다 */}
@@ -124,7 +126,7 @@ export default function WebView({ source, markers, quotes = NO_QUOTES, onQuotesF
               setPage(event.currentTarget.contentDocument);
             }}
           />
-          <MarkerLayer markers={[...markers, ...places]} active={activeMarker} onClick={onMarkerClick} />
+          <MarkerLayer press={Pressable} markers={[...markers, ...places]} active={activeMarker} onClick={onMarkerClick} />
           {picked && onCite && (
             <div className="renderer-web-pick" style={{ left: `${picked.region.x * 100}%`, top: `${(picked.region.y + picked.region.height) * 100}%` }}>
               <Button size="sm" variant="primary" onClick={() => onCite({ quote: picked.text, parts: [] })}><Quote size={14} /> {m.cite}</Button>

@@ -1,5 +1,7 @@
 import type { Hunk, Uri } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -7,6 +9,7 @@ import { useService } from '../../../../platform/instantiation/browser/serviceCo
 import { IEditorService, OpenDocument } from '../../../services/editor/common/editorService';
 import { IPendingFilesService, urisOf, type PendingFileItem } from '../../pendingFiles/common/pendingFiles';
 import { IncludeSkipped, IReviewService, KeepEdits, RevertEdits, type DocumentReview } from '../common/review';
+import { ApproveButtons } from './approveButtons';
 import { groupsOf } from './changeBar';
 
 const PENDING_KIND_LABELS: Readonly<Record<PendingFileItem['kind'], string>> = {
@@ -34,9 +37,9 @@ export function ChangeList() {
         <section aria-label="다른 문서">
           <h3>다른 문서</h3>
           {others.map(([uri, count]) => (
-            <button key={uri} type="button" className="app-change-file" title={uri} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
+            <Pressable key={uri} variant="row" className="app-change-text" title={uri} onClick={() => commands.run(OpenDocument, { target: { uri, sourceId: null, anchor: null } })}>
               {baseName(uri)} <b>{count}</b>
-            </button>
+            </Pressable>
           ))}
           <Button size="sm" variant="outline" onClick={() => commands.run(KeepEdits)}>모든 문서 승인</Button>
         </section>
@@ -51,8 +54,7 @@ export function ChangeList() {
                 <ul>{urisOf(item).map((uri) => <li key={uri}>{uri}</li>)}</ul>
               </div>
               <span>
-                <button type="button" data-tone="success" aria-label={`파일 변경 승인 · ${baseName(item.uri)}`} onClick={() => void pendingFiles.approve(item.id)}>✓</button>
-                <button type="button" data-tone="danger" aria-label={`파일 변경 거절 · ${baseName(item.uri)}`} onClick={() => void pendingFiles.reject(item.id)}>✕</button>
+                <ApproveButtons approveLabel={`파일 변경 승인 · ${baseName(item.uri)}`} rejectLabel={`파일 변경 거절 · ${baseName(item.uri)}`} onApprove={() => void pendingFiles.approve(item.id)} onReject={() => void pendingFiles.reject(item.id)} />
               </span>
             </div>
           ))}
@@ -74,27 +76,30 @@ function Changes({ review: { uri, hunks, skipped } }: { review: DocumentReview }
       {[...groupsOf(hunks)].map(([group, own]) => {
         const hunkIds = own.map((hunk) => hunk.hunkId);
         return (
-          <details key={group} open>
-            <summary>
-              {group} <b>{own.length}</b>
-              <span className="app-spacer" />
-              <Button size="sm" variant="ghost" onClick={(event) => { event.preventDefault(); commands.run(RevertEdits, { uri, hunkIds }); }}>거절</Button>
-              <Button size="sm" variant="ghost" onClick={(event) => { event.preventDefault(); commands.run(KeepEdits, { uri, hunkIds }); }}>승인</Button>
-            </summary>
+          <Disclosure
+            key={group}
+            defaultOpen
+            summary={<>{group} <b>{own.length}</b></>}
+            actions={
+              <>
+                <Button size="xs" variant="ghost" onClick={() => commands.run(RevertEdits, { uri, hunkIds })}>거절</Button>
+                <Button size="xs" variant="ghost" onClick={() => commands.run(KeepEdits, { uri, hunkIds })}>승인</Button>
+              </>
+            }
+          >
             {own.map((hunk) => <Change key={hunk.hunkId} uri={uri} hunk={hunk} />)}
-          </details>
+          </Disclosure>
         );
       })}
       {skipped.length > 0 && (
-        <details>
-          <summary>건너뜀 <b>{skipped.length}</b></summary>
+        <Disclosure summary={<>건너뜀 <b>{skipped.length}</b></>}>
           {skipped.map((hit) => (
             <div key={hit.hitId} className="app-change">
-              <button type="button" onClick={() => commands.run(OpenDocument, { target: hit.target })}>{hit.before}<mark>{hit.text}</mark>{hit.after}</button>
+              <Pressable variant="row" className="app-change-text" onClick={() => commands.run(OpenDocument, { target: hit.target })}>{hit.before}<mark>{hit.text}</mark>{hit.after}</Pressable>
               <Button size="sm" variant="ghost" onClick={() => commands.run(IncludeSkipped, { uri, hitIds: [hit.hitId] })}>이것도 고치기</Button>
             </div>
           ))}
-        </details>
+        </Disclosure>
       )}
     </section>
   );
@@ -111,15 +116,14 @@ function Change({ uri, hunk }: { uri: Uri; hunk: Hunk }) {
   const choice = { uri, hunkIds: [hunk.hunkId] };
   return (
     <div className="app-change" data-active={active?.hunkId === hunk.hunkId || undefined}>
-      <button type="button" onClick={open}>
+      <Pressable variant="row" className="app-change-text" onClick={open}>
         {hunk.before !== '' && <del>{hunk.before}</del>}
         {hunk.after !== '' && <ins>{hunk.after}</ins>}
         {hunk.before === '' && hunk.after === '' && <div>{hunk.target.label}</div>}
         {hunk.reason !== '' && <small>{hunk.reason}</small>}
-      </button>
+      </Pressable>
       <span>
-        <button type="button" data-tone="success" aria-label="승인" onClick={() => commands.run(KeepEdits, choice)}>✓</button>
-        <button type="button" data-tone="danger" aria-label="거절" onClick={() => commands.run(RevertEdits, choice)}>✕</button>
+        <ApproveButtons onApprove={() => commands.run(KeepEdits, choice)} onReject={() => commands.run(RevertEdits, choice)} />
       </span>
     </div>
   );

@@ -8,39 +8,30 @@
   list-style: none;
 }
 .app-materials > li {
-  position: relative;
   display: inline-flex;
-  align-items: center;
-  gap: 3px;
   max-width: 100%;
-  padding: 1px 6px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-full);
-  font-size: var(--dd-ui-size-xs);
-}
-.app-materials > li > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.app-materials button {
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 .app-materials[data-view='grid'] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
 }
 .app-materials[data-view='grid'] > li {
+  position: relative;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 3px;
   min-height: 72px;
   padding: 6px;
+  border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius-sm);
+  font-size: var(--dd-ui-size-xs);
+}
+.app-materials[data-view='grid'] > li > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .app-materials[data-view='grid'] img {
   width: 100%;

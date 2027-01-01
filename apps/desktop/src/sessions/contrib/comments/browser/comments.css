@@ -33,27 +33,23 @@
 .app-comment-pin > .app-comment-avatar + .app-comment-avatar {
   margin-left: -8px;
 }
-.app-comment-avatar {
-  display: inline-grid;
+.app-comment-avatar.dd-avatar {
   flex: none;
-  place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
   background: var(--dd-subtle);
   color: var(--dd-text-secondary);
   font-size: 9px;
-  font-weight: 600;
 }
-.app-comment-avatar[data-role='research'] {
+.app-comment-avatar.dd-avatar[data-role='research'] {
   background: var(--dd-info-soft);
   color: var(--dd-info);
 }
-.app-comment-avatar[data-role='reference'] {
+.app-comment-avatar.dd-avatar[data-role='reference'] {
   background: var(--dd-success-soft);
   color: var(--dd-success);
 }
-.app-comment-avatar[data-role='resource'] {
+.app-comment-avatar.dd-avatar[data-role='resource'] {
   background: var(--dd-warning-soft);
   color: var(--dd-warning);
 }
@@ -82,10 +78,6 @@
   font: inherit;
   text-align: left;
 }
-button.app-comment-quote {
-  cursor: pointer;
-}
-
 .app-thread {
   display: flex;
   flex-direction: column;
@@ -184,13 +176,7 @@ button.app-comment-quote {
 }
 .app-comment-evidence > button {
   display: block;
-  padding: 0;
-  border: 0;
-  background: transparent;
   color: var(--dd-accent);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .app-comment-evidence > blockquote {
   margin: var(--dd-space-1) 0;
@@ -202,18 +188,6 @@ button.app-comment-quote {
   position: relative;
   display: grid;
   gap: var(--dd-space-1);
-}
-.app-comment-composer textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--dd-space-2);
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-sm);
-  outline-color: var(--dd-ring);
-  resize: vertical;
-  background: var(--dd-bg);
-  color: inherit;
-  font: inherit;
 }
 .app-comment-composer > footer {
   display: flex;
@@ -238,19 +212,6 @@ button.app-comment-quote {
 .app-comments-bar {
   display: flex;
   justify-content: space-between;
-}
-.app-comments-bar [role='tab'] {
-  padding: 4px var(--dd-space-2);
-  border: 0;
-  border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.app-comments-bar [aria-selected='true'] {
-  background: var(--dd-hover);
-  font-weight: 600;
 }
 .app-comments-list {
   margin: 0;
@@ -280,12 +241,6 @@ button.app-comment-quote {
   gap: 2px;
   width: 100%;
   padding: var(--dd-space-1) 0 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .app-comments-list q {
   overflow: hidden;
@@ -297,7 +252,6 @@ button.app-comment-quote {
 /* 원문 머리의 댓글. 창은 막대 아래 오른쪽에 뜬다 */
 .app-source-comments {
   position: relative;
-  padding: 0 var(--dd-space-3) var(--dd-space-1);
 }
 .app-source-comments > .app-popover {
   top: 100%;

@@ -1,5 +1,6 @@
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Check, MessageSquareText, Undo2, X } from 'lucide-react';
 import type { FileChangeKind, ReviewChange } from '../contract/types';
 import type { Translate } from './messages';
@@ -67,7 +68,7 @@ export function ChangeActions({ id }: { id: string }) {
   return (
     <span className="dd-vc-actions" role="group" aria-label={nameOf(change, t)}>
       {change.reason && (
-        <button type="button" className="dd-vc-why" title={change.reason} aria-label={`${t('reason')}: ${change.reason}`} onClick={() => setCurrent(id)}><MessageSquareText size={14} aria-hidden /></button>
+        <Pressable className="dd-vc-why" title={change.reason} aria-label={`${t('reason')}: ${change.reason}`} onClick={() => setCurrent(id)}><MessageSquareText size={14} aria-hidden /></Pressable>
       )}
       <DecisionButtons change={change} isSmall />
     </span>

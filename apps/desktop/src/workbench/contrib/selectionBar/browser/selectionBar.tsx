@@ -1,3 +1,4 @@
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { useEffect, useState } from 'react';
 import type { DocumentLayerProps } from '../../../../editor/browser/documentLayers';
 import { MenuId } from '../../../../platform/actions/common/actions';
@@ -78,11 +79,10 @@ export function SelectionBar(props: DocumentLayerProps) {
   const actions = useMenuActions(MenuId.DocumentSelection).flat();
   if (!picked || actions.length === 0) return null;
   return (
-    <div className="app-selection-bar" role="toolbar" aria-label="고른 글" style={{ top: picked.top, left: picked.left }} onMouseDown={(event) => event.preventDefault()}>
+    <Toolbar className="app-selection-bar" aria-label="고른 글" style={{ top: picked.top, left: picked.left }} onMouseDown={(event) => event.preventDefault()}>
       {actions.map(({ action, enabled, locked }) => (
-        <button
+        <Toolbar.Button
           key={action.id}
-          type="button"
           disabled={!enabled}
           title={action.keybinding ? `${action.title} (${keysLabel(action.keybinding, isMac)})` : action.title}
           onClick={() => {
@@ -93,9 +93,9 @@ export function SelectionBar(props: DocumentLayerProps) {
           <Icon name={action.icon} size={13} />
           {action.title}
           {locked && <PlanLock />}
-        </button>
+        </Toolbar.Button>
       ))}
       <small>{picked.words}단어</small>
-    </div>
+    </Toolbar>
   );
 }

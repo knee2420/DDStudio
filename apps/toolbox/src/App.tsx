@@ -1,4 +1,5 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { OutlineEditor } from 'editor-outline/react';
 import type { LibraryPort } from 'editor-sequence';
 import { SequenceEditor } from 'editor-sequence/react';
@@ -339,10 +340,10 @@ function Clashes({ clashes, onResolve }: { clashes: Extract<FileState, { kind: '
         <div key={clash.id} role="group" aria-label={clash.where ?? clash.mine}>
           <span>{clash.where ? `${clash.where} (${clash.field})` : clash.field}</span>
           {(['mine', 'theirs'] as const).map((side) => (
-            <button type="button" key={side} aria-pressed={sides.get(clash.id) === side} onClick={() => choose([[clash.id, side]])}>
+            <Pressable key={side} aria-pressed={sides.get(clash.id) === side} onClick={() => choose([[clash.id, side]])}>
               <small>{side === 'mine' ? '내 것' : '저쪽 것'}</small>
               {clash[side] || '(비움)'}
-            </button>
+            </Pressable>
           ))}
         </div>
       ))}

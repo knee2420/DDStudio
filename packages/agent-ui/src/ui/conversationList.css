@@ -67,11 +67,6 @@
   margin-top: var(--dd-space-3);
 }
 
-.agent-list-archived summary {
-  padding: var(--dd-space-1);
-  cursor: pointer;
-}
-
 .agent-list-item {
   position: relative;
   display: flex;

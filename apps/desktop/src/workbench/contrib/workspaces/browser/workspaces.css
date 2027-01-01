@@ -23,20 +23,7 @@
   background: var(--dd-accent-soft);
 }
 .app-workspaces li > button:first-child {
-  flex: 1;
-  min-width: 0;
   padding: var(--dd-space-2);
-  border: 0;
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.app-workspaces li > button:first-child:disabled {
-  color: var(--dd-muted);
-  cursor: default;
 }
 .app-workspaces li:hover {
   background: var(--dd-hover);

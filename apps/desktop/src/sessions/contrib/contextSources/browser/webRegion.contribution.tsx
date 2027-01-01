@@ -1,4 +1,4 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -36,6 +36,6 @@ registerWebAction({
       }
     };
     const label = isPicking ? '자리 짚기 그만두기' : '자리를 짚어 대화에 붙이기';
-    return <Button size="icon" variant="ghost" aria-label={label} title={label} aria-pressed={isPicking} onClick={() => (isPicking ? cancelPick() : void start())}><Icon name="crop" size={14} /></Button>;
+    return <IconButton label={label} aria-pressed={isPicking} onClick={() => (isPicking ? cancelPick() : void start())}><Icon name="crop" size={14} /></IconButton>;
   },
 });

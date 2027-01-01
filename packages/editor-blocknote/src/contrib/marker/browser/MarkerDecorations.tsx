@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Decoration, Extension } from '@tiptap/core';
 import type { ViewContribution } from '../../../browser/viewContribution';
 import type { DocumentEditor } from '../../../common/DocumentEditor';
@@ -54,9 +55,9 @@ export const decorateView: ViewContribution['decorateView'] = (editor, view) => 
     key: markers.map(({ id, kind, number, title, text }) => `${id}:${kind}:${number}:${title}:${text}`).join('|'),
     attributes: { 'data-marker': markers.at(-1)!.kind, style: { anchorName: markers.map(({ id }) => markerAnchor(id)).join(', ') } },
     widget: markers.map((marker) => (
-      <button key={marker.id} type="button" className="dd-marker-number" data-marker={marker.kind} title={markerSummary(marker)} onClick={() => openMarker(editor, marker.id)}>
+      <Pressable key={marker.id} className="dd-marker-number" data-marker={marker.kind} title={markerSummary(marker)} onClick={() => openMarker(editor, marker.id)}>
         {marker.number} <span>{marker.title}</span>
-      </button>
+      </Pressable>
     )),
   };
 };

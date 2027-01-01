@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { PositionPopover, useEditorState } from '@blocknote/react';
 import { message } from '../../../browser/messages';
 import type { EditorUiProps } from '../../../browser/viewContribution';
@@ -23,12 +24,12 @@ export function SuggestionCard({ editor }: EditorUiProps) {
         {author && <small>{author}</small>}
         {deleted && <del>{deleted}</del>}
         {inserted && <ins>{inserted}</ins>}
-        <button type="button" onClick={() => editor.chain().focus().acceptSuggestion(id).run()}>
+        <Pressable onClick={() => editor.chain().focus().acceptSuggestion(id).run()}>
           {message(services, 'suggestion.accept')}
-        </button>
-        <button type="button" onClick={() => editor.chain().focus().rejectSuggestion(id).run()}>
+        </Pressable>
+        <Pressable onClick={() => editor.chain().focus().rejectSuggestion(id).run()}>
           {message(services, 'suggestion.reject')}
-        </button>
+        </Pressable>
       </div>
     </PositionPopover>
   );

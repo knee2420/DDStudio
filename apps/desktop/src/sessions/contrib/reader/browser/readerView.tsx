@@ -1,6 +1,8 @@
 import type { Anchor, Piece } from 'contracts';
 import { Spinner } from 'design-kit/core/display/spinner';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Tabs } from 'design-kit/core/layout/tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
@@ -58,9 +60,9 @@ function Reader({ tab: { uri, sourceId: outsideId } }: { tab: DocumentTab }) {
   const start = () => void reader.summarize(sourceId, title).catch((error: unknown) => notifications.error(error, '요약하지 못했습니다'));
   const line = (key: string, text: string, anchor: Anchor, quote: string) => (
     <li key={key} aria-current={shown === key || undefined}>
-      <button type="button" title={`원문에서 보기: ${quote}`} onClick={() => go(key, anchor)}>{text}{pageOf(anchor) && <small> {pageOf(anchor)}쪽</small>}</button>
+      <Pressable title={`원문에서 보기: ${quote}`} onClick={() => go(key, anchor)}>{text}{pageOf(anchor) && <small> {pageOf(anchor)}쪽</small>}</Pressable>
       <span>
-        <Button size="icon" variant="ghost" aria-label="이 부분으로 질문하기" title="이 부분으로 질문하기" onClick={() => ask(quote, anchor)}><Icon name="chat" size={12} /></Button>
+        <IconButton label="이 부분으로 질문하기" onClick={() => ask(quote, anchor)}><Icon name="chat" size={12} /></IconButton>
         <SendButton kind="item" read={() => `${text} (${title}${pageOf(anchor) ? `, ${pageOf(anchor)}쪽` : ''})`} onOpen={setSending} />
       </span>
     </li>
@@ -68,10 +70,12 @@ function Reader({ tab: { uri, sourceId: outsideId } }: { tab: DocumentTab }) {
   return (
     <div className="app-reader">
       <header>
-        <div role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'summary'} onClick={() => setTab('summary')}>요약</button>
-          <button type="button" role="tab" aria-selected={tab === 'figures'} onClick={() => setTab('figures')}>그림과 표</button>
-        </div>
+        <Tabs value={tab} onValueChange={(next: typeof tab) => setTab(next)}>
+          <Tabs.List variant="plain" size="sm" aria-label="자료 읽기">
+            <Tabs.Tab value="summary">요약</Tabs.Tab>
+            <Tabs.Tab value="figures">그림과 표</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
         {tab === 'summary' && summary && !isRunning && <Button size="xs" variant="ghost" onClick={start}>다시 요약</Button>}
       </header>
       {tab === 'figures' ? (

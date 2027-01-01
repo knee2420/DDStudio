@@ -1,7 +1,9 @@
 import type { CommentThread } from 'contracts';
 import { sortThreads } from 'comment';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Tabs } from 'design-kit/core/layout/tabs';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useState } from 'react';
 import { isMarkdown, isOutline } from '../../../../editor/common/editorRegistry';
@@ -48,7 +50,7 @@ function Focused({ thread }: { thread: CommentThread }) {
         <Button size="xs" variant="ghost" onClick={() => focusedThread.set(null)}>← 모두 보기</Button>
         <ThreadActions thread={thread} />
       </header>
-      <button type="button" className="app-comment-quote" title={`${baseName(thread.uri)}의 이 자리로`} onClick={() => goTo(thread)}>{thread.quote || baseName(thread.uri)}</button>
+      <Pressable className="app-comment-quote" title={`${baseName(thread.uri)}의 이 자리로`} onClick={() => goTo(thread)}>{thread.quote || baseName(thread.uri)}</Pressable>
       <ThreadView thread={thread} autoFocus />
     </>
   );
@@ -80,10 +82,12 @@ function AllThreads({ threads }: { threads: readonly CommentThread[] }) {
   return (
     <>
       <div className="app-comments-bar">
-        <span role="tablist" aria-label="댓글의 범위">
-          <button type="button" role="tab" aria-selected={!isOnlyHere} onClick={() => setIsOnlyHere(false)}>모든 문서 <small>{kept.length}</small></button>
-          <button type="button" role="tab" aria-selected={isOnlyHere} onClick={() => setIsOnlyHere(true)}>이 문서 <small>{here.length}</small></button>
-        </span>
+        <Tabs value={isOnlyHere ? 'here' : 'all'} onValueChange={(range: string) => setIsOnlyHere(range === 'here')}>
+          <Tabs.List variant="plain" size="sm" aria-label="댓글의 범위">
+            <Tabs.Tab value="all">모든 문서 <small>{kept.length}</small></Tabs.Tab>
+            <Tabs.Tab value="here">이 문서 <small>{here.length}</small></Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
         <Menu.Root>
           <Menu.Trigger render={<Button size="xs" variant="ghost" aria-label="거르고 차례 바꾸기" />}><Icon name="more" size={13} /></Menu.Trigger>
           <Menu.Portal><Menu.Positioner align="end"><Menu.Popup>
@@ -124,14 +128,14 @@ function Row({ thread }: { thread: CommentThread }) {
       <header>
         {[...new Set(thread.comments.map(roleOf))].map((role) => <Avatar key={role} role={role} />)}
         <small>{baseName(thread.uri)} · {agoText(thread.updatedAt)}</small>
-        <Button size="xs" variant="ghost" aria-label="크게 보기" title="크게 보기" onClick={() => commands.run(ShowComments, { threadId: thread.threadId })}><Icon name="chevron-right" size={12} /></Button>
+        <IconButton size="xs" label="크게 보기" onClick={() => commands.run(ShowComments, { threadId: thread.threadId })}><Icon name="chevron-right" size={12} /></IconButton>
         <ThreadActions thread={thread} />
       </header>
-      <button type="button" onClick={open}>
+      <Pressable onClick={open}>
         {thread.quote && <q>{thread.quote}</q>}
         <span>{first?.text}</span>
         {working ? <small role="status">{working.text}</small> : replies > 0 && <small>답 {replies}개</small>}
-      </button>
+      </Pressable>
     </li>
   );
 }

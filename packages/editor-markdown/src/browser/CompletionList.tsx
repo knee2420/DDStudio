@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import './completionList.css';
 
@@ -47,8 +48,7 @@ export function CompletionList({ entries, onSelect, ref }: CompletionListProps) 
       {entries.map((entry, index) => (
         <div key={entry.key} role="presentation">
           {entry.group && entry.group !== entries[index - 1]?.group && <div className="dd-completion-group">{entry.group}</div>}
-          <button
-            type="button"
+          <Pressable
             role="option"
             aria-selected={index === active}
             onMouseMove={() => setActive(index)}
@@ -58,7 +58,7 @@ export function CompletionList({ entries, onSelect, ref }: CompletionListProps) 
             {entry.icon && <span className="dd-completion-icon" aria-hidden>{entry.icon}</span>}
             <span>{entry.label}</span>
             {entry.detail && <small>{entry.detail}</small>}
-          </button>
+          </Pressable>
         </div>
       ))}
     </div>

@@ -99,20 +99,6 @@
   list-style: none;
 }
 
-.agent-tasks summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--dd-space-2);
-  padding: var(--dd-space-2);
-  border-radius: var(--dd-radius-sm);
-  cursor: pointer;
-}
-
-.agent-tasks summary:hover {
-  background: var(--dd-hover);
-}
-
 .agent-tasks pre {
   margin: 0;
   padding: var(--dd-space-2);
@@ -177,9 +163,6 @@
   border-radius: var(--dd-radius-md);
   background: var(--dd-bg);
   color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .agent-suggestion:hover {
@@ -221,13 +204,6 @@
 .agent-thought {
   color: var(--dd-text-secondary);
   font-size: var(--dd-ui-size-sm);
-}
-
-.agent-thought summary {
-  display: flex;
-  align-items: center;
-  gap: var(--dd-space-2);
-  cursor: pointer;
 }
 
 .agent-thought .agent-text {
@@ -598,10 +574,6 @@
   margin-top: var(--dd-space-3);
 }
 
-.agent-list summary {
-  cursor: pointer;
-}
-
 .agent-list-item {
   display: flex;
   align-items: center;
@@ -773,13 +745,8 @@
   gap: 6px;
   width: 100%;
   padding: 2px 0;
-  border: none;
-  background: transparent;
   color: var(--dd-muted);
-  font: inherit;
   font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
-  text-align: left;
 }
 
 .agent-composer-summary-toggle:hover {
@@ -802,18 +769,6 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-}
-
-.agent-composer-select {
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--dd-border-strong);
-  border-radius: var(--dd-radius-sm);
-  background: var(--dd-bg);
-  color: var(--dd-text);
-  font: inherit;
-  font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
 }
 
 .agent-composer-select-grow {
@@ -859,9 +814,7 @@
   border-radius: var(--dd-radius-sm);
   background: var(--dd-panel);
   color: var(--dd-muted);
-  font: inherit;
   font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
 }
 
 .agent-settings-pill[data-active='true'] {
@@ -916,14 +869,9 @@
   gap: 6px;
   width: 100%;
   padding: 4px 6px;
-  border: none;
   border-radius: var(--dd-radius-sm);
-  background: transparent;
   color: var(--dd-text);
-  font: inherit;
   font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
-  text-align: left;
 }
 
 .agent-settings-check-row:hover {
@@ -997,9 +945,6 @@
   border-radius: var(--dd-radius-sm);
   background: var(--dd-bg);
   color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .agent-settings-option[data-selected='true'] {
@@ -1044,24 +989,8 @@
 
 .agent-mini-chip button {
   display: inline-flex;
-  border: none;
-  background: transparent;
   color: var(--dd-muted);
-  cursor: pointer;
   padding: 0;
-}
-
-.agent-settings-search {
-  width: 100%;
-  box-sizing: border-box;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--dd-border-strong);
-  border-radius: var(--dd-radius-sm);
-  background: var(--dd-bg);
-  color: var(--dd-text);
-  font: inherit;
-  font-size: var(--dd-ui-size-xs);
 }
 
 .agent-settings-list {
@@ -1084,17 +1013,6 @@
   gap: 6px;
 }
 
-.agent-settings-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  color: var(--dd-muted);
-  cursor: pointer;
-  padding: 2px;
-}
-
 /* Skill strip */
 .agent-skill-strip {
   display: flex;
@@ -1111,10 +1029,7 @@
   padding: 3px 8px;
   border: 1px dashed var(--dd-border-strong);
   border-radius: var(--dd-radius-sm);
-  background: transparent;
   color: var(--dd-muted);
-  font: inherit;
-  cursor: pointer;
 }
 
 .agent-skill-optin-btn:hover {
@@ -1140,20 +1055,8 @@
 }
 
 .agent-skill-link {
-  border: none;
-  background: transparent;
   color: var(--dd-accent);
-  font: inherit;
   font-size: 11px;
-  cursor: pointer;
-}
-
-.agent-skill-close {
-  border: none;
-  background: transparent;
-  color: var(--dd-muted);
-  cursor: pointer;
-  display: inline-flex;
 }
 
 /* Context chips */
@@ -1206,23 +1109,16 @@
 }
 
 .agent-context-role-btn {
-  border: none;
   border-radius: 3px;
   background: var(--dd-hover);
   color: var(--dd-muted);
-  font: inherit;
   font-size: 10px;
   padding: 0 4px;
-  cursor: pointer;
 }
 
 .agent-context-icon-btn {
   display: inline-flex;
-  border: none;
-  background: transparent;
   color: var(--dd-muted);
-  padding: 0;
-  cursor: pointer;
 }
 
 .agent-context-icon-btn[data-pinned='true'] {
@@ -1234,10 +1130,8 @@
   border-radius: var(--dd-radius-sm);
   background: var(--dd-bg);
   color: var(--dd-muted);
-  font: inherit;
   font-size: 11px;
   padding: 2px 6px;
-  cursor: pointer;
 }
 
 .agent-drop-overlay {
@@ -1281,12 +1175,7 @@
   gap: 6px;
   width: 100%;
   padding: 6px 10px;
-  border: none;
-  background: transparent;
   color: var(--dd-text);
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
 }
 
 .agent-rich-tool-head:hover {
@@ -1340,9 +1229,7 @@
   border-radius: var(--dd-radius-sm);
   background: var(--dd-bg);
   color: var(--dd-text);
-  font: inherit;
   font-size: 10.5px;
-  cursor: pointer;
 }
 
 .agent-entity-chip span {
@@ -1413,24 +1300,6 @@
   background: var(--dd-panel);
 }
 
-.agent-session-tab-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: var(--dd-muted);
-  cursor: pointer;
-}
-
-.agent-session-tab-back:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
 .agent-session-tab-list {
   display: flex;
   align-items: center;
@@ -1461,11 +1330,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: none;
-  background: transparent;
   color: inherit;
-  font: inherit;
-  cursor: pointer;
   padding: 0;
 }
 
@@ -1474,15 +1339,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.agent-session-tab-close {
-  display: inline-flex;
-  border: none;
-  background: transparent;
-  color: var(--dd-muted);
-  cursor: pointer;
-  padding: 0;
 }
 
 .agent-session-dot {
@@ -1542,24 +1398,6 @@
   white-space: nowrap;
 }
 
-.agent-anchor-bar-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: var(--dd-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.agent-anchor-bar-complete {
-  border-color: var(--dd-success);
-  color: var(--dd-success);
-}
-
 /* Session Dashboard */
 .agent-session-dashboard {
   display: flex;
@@ -1600,12 +1438,8 @@
   align-items: center;
   gap: 4px;
   padding: 4px 6px;
-  border: none;
-  background: transparent;
   color: var(--dd-muted);
-  font: inherit;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .agent-dash-row {
@@ -1614,7 +1448,6 @@
   gap: 8px;
   padding: 6px 8px;
   border-radius: var(--dd-radius-sm);
-  cursor: pointer;
 }
 
 .agent-dash-row:hover {
@@ -1672,24 +1505,6 @@
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-}
-
-.agent-dash-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: none;
-  border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: var(--dd-muted);
-  cursor: pointer;
-}
-
-.agent-dash-icon-btn:hover {
-  background: var(--dd-hover);
-  color: var(--dd-text);
 }
 
 .agent-dash-progress {
@@ -1752,40 +1567,12 @@
   flex-direction: column;
   gap: 2px;
   flex: 1 1 auto;
-  border: none;
-  background: transparent;
   color: var(--dd-text);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
   padding: 0;
 }
 
 .agent-toast-body span {
   color: var(--dd-muted);
-}
-
-.agent-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--dd-z-popover);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--dd-text) 35%, transparent);
-  padding: 16px;
-}
-
-.agent-dialog-card {
-  width: min(440px, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--dd-border-strong);
-  border-radius: var(--dd-radius-md);
-  background: var(--dd-bg);
-  color: var(--dd-text);
 }
 
 .agent-dialog-title {
@@ -1824,11 +1611,8 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border: none;
   border-radius: var(--dd-radius-md);
-  background: transparent;
   color: var(--dd-accent);
-  cursor: pointer;
 }
 
 .agent-inline-badge {

@@ -1,4 +1,5 @@
 import { useEditorState } from '@blocknote/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { message } from '../../../browser/messages';
 import type { DocumentEditor } from '../../../common/DocumentEditor';
 import { getHeadings } from '../common/TableOfContents';
@@ -20,9 +21,9 @@ export function HeadingList({ editor, marksCurrent = false }: { editor: Document
     <ul className="dd-toc-list">
       {headings.map(({ id, level, text, pos }) => (
         <li key={id} style={{ paddingInlineStart: `${(level - top) * 16}px` }}>
-          <button type="button" aria-current={id === current ? 'location' : undefined} onClick={() => go(id, pos)}>
+          <Pressable aria-current={id === current ? 'location' : undefined} onClick={() => go(id, pos)}>
             {text}
-          </button>
+          </Pressable>
         </li>
       ))}
     </ul>

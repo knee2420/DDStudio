@@ -1,3 +1,4 @@
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { useEffect, useRef, useState } from 'react';
 import type { EditorPaneProps } from '../editorPane';
 
@@ -19,7 +20,8 @@ export default function TextEditor({ model, editable, onReady, onLayout }: Edito
     };
   }, [model, onReady, onLayout]);
   return (
-    <textarea
+    <Textarea
+      variant="plain"
       ref={area}
       className="app-text-editor"
       aria-label={model.uri}

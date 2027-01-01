@@ -1,12 +1,5 @@
-.app-mark-legend {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
+.app-mark-legend.dd-toolbar {
   gap: var(--dd-space-2);
-  padding: var(--dd-space-1) var(--dd-space-3);
-  border-bottom: 1px solid var(--dd-border);
-  font-size: var(--dd-ui-size-sm);
 }
 .app-mark-label,
 .app-mark-legend .dd-btn {

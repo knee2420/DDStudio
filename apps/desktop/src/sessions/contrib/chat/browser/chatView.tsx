@@ -1,7 +1,7 @@
 import { AgentThread, AgentUiProvider, ConversationMenu, useQuote, type ReplyBlock } from 'agent-ui/react';
 import type { ChatMessage, ConversationList, ToolRecord } from 'agent-ui';
 import { KEEP_SELECTION } from 'editor-blocknote/light';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
 import { useCallback, useMemo, useState, useSyncExternalStore, type ComponentProps, type DragEvent } from 'react';
 import { useDragOver } from '../../../../base/browser/useDragOver';
@@ -137,18 +137,16 @@ function Chat({ list: given }: { list: ConversationList }) {
               </span>
             )}
           </Button>
-          <Button
+          <IconButton
             size="xs"
-            variant="ghost"
-            aria-label="대화 검색"
-            title="대화 검색"
+            label="대화 검색"
             onClick={() => {
               setShowSide(true);
               setSearchOpen(true);
             }}
           >
             <Icon name="search" size={14} />
-          </Button>
+          </IconButton>
           {renamingHeader && activeSummary ? (
             <Input
               size="sm"
@@ -169,9 +167,9 @@ function Chat({ list: given }: { list: ConversationList }) {
               {activeSummary?.title || '새 대화'}
             </span>
           )}
-          <Button size="xs" variant="ghost" aria-label="새 대화" title="새 대화" onClick={() => commands.run(NewChat)}>
+          <IconButton size="xs" label="새 대화" onClick={() => commands.run(NewChat)}>
             <Icon name="chat-new" size={14} />
-          </Button>
+          </IconButton>
           {activeSummary && (
             <ConversationMenu item={activeSummary} onRenameRequest={startHeaderRename} extraActions={extraActions(activeSummary)} />
           )}

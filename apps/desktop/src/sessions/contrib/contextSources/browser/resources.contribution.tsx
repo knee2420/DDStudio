@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ContextItem, type Uri } from 'contracts';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
@@ -68,8 +69,7 @@ function DirectoryNode({
     <li className="app-context-dir-item">
       <div className="app-context-dir-row">
         {hasChildren ? (
-          <button
-            type="button"
+          <Pressable
             className="app-context-toggle"
             aria-expanded={isExpanded}
             aria-label={`${label} ${isExpanded ? '접기' : '펼치기'}`}
@@ -77,7 +77,7 @@ function DirectoryNode({
             onClick={() => onToggleExpand(uri)}
           >
             <Icon name="chevron-right" size={12} />
-          </button>
+          </Pressable>
         ) : (
           <span className="app-context-toggle-spacer" aria-hidden />
         )}
@@ -87,13 +87,13 @@ function DirectoryNode({
           aria-label={label}
           onCheckedChange={(on) => onToggleDirectory(uri, on)}
         />
-        <button type="button" className="app-context-dir-btn" title={uri} onClick={() => hasChildren && onToggleExpand(uri)}>
+        <Pressable className="app-context-dir-btn" title={uri} onClick={() => hasChildren && onToggleExpand(uri)}>
           <Icon name={isExpanded ? 'folder-open' : 'folder-closed'} size={13} />
           <span className="app-context-item-text">
             <span className="app-context-item-name">{label}</span>
             {detail && <small className="app-context-path">{detail}</small>}
           </span>
-        </button>
+        </Pressable>
         <span className="app-context-count">{countText}</span>
       </div>
       {isExpanded && (

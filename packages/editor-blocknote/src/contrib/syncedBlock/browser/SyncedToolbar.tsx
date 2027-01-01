@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useComponentsContext, usePortalElement } from '@blocknote/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { message } from '../../../browser/messages';
@@ -83,11 +84,11 @@ export function SyncedToolbar({ editor, location, isOriginal = false, isActive =
         {places ? (
           <Root position="bottom-end" portalElement={portalElement} onOpenChange={onOpenChange}>
             <Trigger>
-              <button type="button" className="dd-synced-title">
+              <Pressable className="dd-synced-title">
                 <Icon>{isOriginal ? <path d="M17 7 7 17M7 8v9h9" /> : <path d="M7 17 17 7M8 7h9v9" />}</Icon>
                 <span>{title}</span>
                 <Icon><path d="m6 9 6 6 6-6" /></Icon>
-              </button>
+              </Pressable>
             </Trigger>
             <Dropdown className="bn-menu-dropdown">
               {placeItem(places.original, true)}
@@ -95,20 +96,20 @@ export function SyncedToolbar({ editor, location, isOriginal = false, isActive =
             </Dropdown>
           </Root>
         ) : (
-          <button type="button" className="dd-synced-title" title={message(services, 'embed.open')} disabled={services.findSyncedPlaces !== undefined} onClick={() => services.openDocument?.(location)}>
+          <Pressable className="dd-synced-title" title={message(services, 'embed.open')} disabled={services.findSyncedPlaces !== undefined} onClick={() => services.openDocument?.(location)}>
             <span>{title}</span>
-          </button>
+          </Pressable>
         )}
-        <button type="button" title={message(services, isCopied ? 'synced.copied' : 'synced.copy')} aria-label={message(services, 'synced.copy')} onClick={() => void copyReference(editor, location).then(() => setCopied(true))}>
+        <Pressable title={message(services, isCopied ? 'synced.copied' : 'synced.copy')} aria-label={message(services, 'synced.copy')} onClick={() => void copyReference(editor, location).then(() => setCopied(true))}>
           <Icon>{isCopied ? <path d="m5 12 5 5L20 7" /> : <path d="M9 9h11v11H9zM5 15H4V4h11v1" />}</Icon>
-        </button>
+        </Pressable>
         {isCopied && <span role="status">{message(services, 'synced.copied')}</span>}
         {editor.isEditable && (
           <Root position="bottom-end" portalElement={portalElement} onOpenChange={onOpenChange}>
             <Trigger>
-              <button type="button" aria-label={message(services, 'synced.more')}>
+              <Pressable aria-label={message(services, 'synced.more')}>
                 <Icon><path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" /></Icon>
-              </button>
+              </Pressable>
             </Trigger>
             <Dropdown className="bn-menu-dropdown">
               {onRelease && isOriginal && count > 0 && <Label className="bn-menu-label">{message(services, 'synced.releaseHint')}</Label>}

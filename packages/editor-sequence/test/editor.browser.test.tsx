@@ -70,7 +70,7 @@ it('Esc를 누르면 끌던 것을 그만둔다', () => {
 it('줄 사이에서 세로줄 사이를 끌어 화살표를 끼우고 바로 이름을 쓴다', async () => {
   const dot = document.querySelectorAll('.dd-seq-gap')[1]!.querySelector('[data-lane="에이전트"]')!;
   drag(dot, center(dot), { ...center(lane('사람')), y: center(dot).y });
-  await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
+  await expect.poll(() => document.activeElement?.classList.contains('dd-seq-inline')).toBe(true);
   await userEvent.keyboard('끼운 것{Enter}');
   expect(doc.steps()).toEqual(['사람 → 화면 : 가', '에이전트 → 사람 : 끼운 것', '화면 → 에이전트 : 나', '에이전트 → 화면 : 다']);
 });
@@ -89,7 +89,7 @@ it('여러 개를 골라 묶고, 빼고 보고, 푼다', async () => {
   press('다', { shiftKey: true });
   await expect.poll(() => button('묶기')).toBeTruthy();
   await userEvent.click(button('묶기'));
-  await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
+  await expect.poll(() => document.activeElement?.classList.contains('dd-seq-inline')).toBe(true);
   await userEvent.keyboard('실험{Enter}');
   expect(doc.steps()).toEqual(['사람 → 화면 : 가', '[실험]', '  화면 → 에이전트 : 나', '  에이전트 → 화면 : 다']);
 
@@ -116,7 +116,7 @@ it('자판으로 고르고, 옮기고, 지운다', async () => {
 
 it('세로줄을 두 번 눌러 이름을 바꾸고, 끌어서 옮긴다', async () => {
   await userEvent.dblClick(lane('화면'));
-  await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
+  await expect.poll(() => document.activeElement?.classList.contains('dd-seq-inline')).toBe(true);
   await userEvent.keyboard('브라우저{Enter}');
   expect(doc.steps()).toEqual(['사람 → 브라우저 : 가', '브라우저 → 에이전트 : 나', '에이전트 → 브라우저 : 다']);
   await expect.poll(() => lane('브라우저')).toBeTruthy();
@@ -168,7 +168,7 @@ it('+를 누르면 줄을 비우고, 보내는 곳과 받는 곳을 차례로 �
   await expect.poll(() => document.querySelector('.dd-seq-place-hint')?.textContent).toBe('받는 곳 에이전트 → 사람');
   fire(placer()!, 'pointerdown', overLane('사람'));
   fire(placer()!, 'pointerup', overLane('사람'));
-  await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
+  await expect.poll(() => document.activeElement?.classList.contains('dd-seq-inline')).toBe(true);
   expect(doc.steps()[1]).toBe('에이전트 → 사람 : 새 단계');
 });
 
@@ -298,7 +298,7 @@ it('메뉴에서 방향을 뒤집고, 고른 것이 여럿이면 한꺼번에 �
 it('메뉴에서 고른 이름 고치기와 끼우기는 메뉴가 닫힌 뒤에도 초점을 지킨다', async () => {
   await menuOn(grab('나'), '이름 고치기');
   await userEvent.click(item('이름 고치기')!);
-  await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
+  await expect.poll(() => document.activeElement?.classList.contains('dd-seq-inline')).toBe(true);
   await new Promise((resolve) => setTimeout(resolve, 300));
   await userEvent.keyboard('고친 것{Enter}');
   expect(doc.steps()[1]).toBe('화면 → 에이전트 : 고친 것');
@@ -341,7 +341,7 @@ it('버전을 남기고 고치면 달라진 곳을 보이고, 지난 버전은 �
   expect(document.querySelectorAll('.dd-seq-changed')).toHaveLength(0);
 
   await userEvent.dblClick(row('가').querySelector('.dd-seq-label')!);
-  await expect.poll(() => document.activeElement?.className).toBe('dd-seq-inline');
+  await expect.poll(() => document.activeElement?.classList.contains('dd-seq-inline')).toBe(true);
   await userEvent.keyboard('풀어 쓴 가{Enter}');
   await expect.poll(() => row('풀어 쓴 가')?.dataset.changed).toBe('changed');
   await expect.poll(() => document.querySelector('.dd-seq-before')?.textContent).toContain('이름 : 가');
@@ -371,7 +371,7 @@ it('바뀐 단계를 수락하면 표시가 사라지고, 또 고치면 다시 �
   await userEvent.click(button('가가 수락'));
   await expect.poll(() => row('가가').dataset.changed).toBeUndefined();
   expect(accepted).toHaveLength(1);
-  expect(document.querySelector('.dd-seq-settled summary')?.textContent).toBe('수락한 것 1개');
+  expect(document.querySelector('.dd-seq-settled [aria-expanded]')?.textContent).toBe('수락한 것 1개');
 
   doc.port.apply([{ op: 'replace', id: items[0]!.id, text: '사람 → 화면 : 가가가' }]);
   await expect.poll(() => row('가가가')?.dataset.changed).toBe('changed');
@@ -421,7 +421,7 @@ it('뺀 묶음을 수락해도 그 안에서 나온 단계는 따로 정한다',
   doc.port.apply([{ op: 'move', ids: group!.children.map((node) => node.id), under: group!.id, inside: false }, { op: 'delete', id: group!.id, recursively: true }]);
   await expect.poll(() => document.querySelectorAll('.dd-seq-change').length).toBe(3);
   await userEvent.click(button('묶음 수락'));
-  await expect.poll(() => document.querySelector('.dd-seq-settled summary')?.textContent).toBe('수락한 것 1개');
+  await expect.poll(() => document.querySelector('.dd-seq-settled [aria-expanded]')?.textContent).toBe('수락한 것 1개');
   expect(document.querySelectorAll('.dd-seq-changed')).toHaveLength(2);
 });
 

@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEditorState } from '@blocknote/react';
 import type { CSSProperties } from 'react';
 import { message } from '../../../browser/messages';
@@ -41,7 +42,7 @@ export function MarkerNotes({ editor, placement = 'side' }: MarkerNotesProps) {
         const before = placement === 'side' && index > 0 ? `calc(anchor(${noteAnchor(notes[index - 1].id)} bottom, 0px) + 8px)` : '0px';
         const place = { anchorName: noteAnchor(id), '--dd-marker-target': markerAnchor(id), '--dd-marker-before': before } as CSSProperties;
         return (
-          <button key={id} type="button" className="dd-marker-note" data-marker={kind} style={place} onClick={() => openMarker(editor, id)}>
+          <Pressable key={id} className="dd-marker-note" data-marker={kind} style={place} onClick={() => openMarker(editor, id)}>
             <span className="dd-marker-number" data-marker={kind}>
               {number}
             </span>
@@ -49,7 +50,7 @@ export function MarkerNotes({ editor, placement = 'side' }: MarkerNotesProps) {
               <strong>{title}</strong>
               {text && <span>{text}</span>}
             </span>
-          </button>
+          </Pressable>
         );
       })}
     </aside>

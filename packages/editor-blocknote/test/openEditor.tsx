@@ -1,3 +1,4 @@
+import 'design-kit/tokens/tokens.css';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { onTestFinished } from 'vitest';

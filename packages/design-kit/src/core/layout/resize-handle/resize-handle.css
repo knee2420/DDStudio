@@ -1,0 +1,41 @@
+.dd-resize-handle {
+  position: absolute;
+  z-index: 2;
+  border-radius: var(--dd-radius-full);
+  touch-action: none;
+}
+
+.dd-resize-handle:is([data-edge='left'], [data-edge='right']) {
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.dd-resize-handle:is([data-edge='top'], [data-edge='bottom']) {
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: row-resize;
+}
+
+.dd-resize-handle[data-edge='left'] {
+  left: -3px;
+}
+
+.dd-resize-handle[data-edge='right'] {
+  right: -3px;
+}
+
+.dd-resize-handle[data-edge='top'] {
+  top: -3px;
+}
+
+.dd-resize-handle[data-edge='bottom'] {
+  bottom: -3px;
+}
+
+.dd-resize-handle:is(:hover, :focus-visible, :active) {
+  outline: none;
+  background: var(--dd-accent-soft);
+}

@@ -1,5 +1,6 @@
 import type { CommentMaterial } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
+import { Textarea } from 'design-kit/core/inputs/textarea';
 import { useRef, useState, type ReactNode } from 'react';
 import { materialDrop, MaterialList, useMentions, withMaterials } from '../../../browser/materials';
 import type { QuickGroup } from '../common/prompts';
@@ -26,7 +27,8 @@ export function InstructionForm({ label, groups, initial = '', given, options, o
   return (
     <form className="app-instruction" onSubmit={(event) => { event.preventDefault(); run(); }} onKeyDown={(event) => event.key === 'Escape' && (event.stopPropagation(), onClose())} {...(given && materialDrop(attach))}>
       <div className="app-instruction-field">
-        <textarea
+        <Textarea
+          size="sm"
           ref={area}
           autoFocus
           rows={2}

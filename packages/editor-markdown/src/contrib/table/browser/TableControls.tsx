@@ -1,3 +1,5 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import type { ChainedCommands, Editor } from '@tiptap/core';
 import { addColumn, addRow, TableMap } from '@tiptap/pm/tables';
 import { useEditorState } from '@tiptap/react';
@@ -41,41 +43,39 @@ function TableControlsPanel({ editor }: FloatingPanelProps) {
   const can = useEditorState({ editor, selector: ({ editor }) => ({ merge: editor.can().mergeCells(), split: editor.can().splitCell() }) });
 
   return (
-    <div className="dd-controls dd-doc-toolbar" role="toolbar" aria-label={message(services, 'block.table')}>
+    <Toolbar className="dd-controls dd-doc-toolbar" aria-label={message(services, 'block.table')}>
       {ACTIONS.map((group, index) => (
         <div key={index}>
           {group.map(([icon, label, run]) => (
-            <button
-              key={label}
-              type="button"
+            <Toolbar.Item
+              key={label} render={<Pressable
               title={message(services, label)}
               aria-label={message(services, label)}
               disabled={(label === 'table.merge' && !can.merge) || (label === 'table.split' && !can.split)}
-              onClick={() => run(editor.chain().focus()).run()}
-            >
+              onClick={() => run(editor.chain().focus()).run()} />}>
               {icon}
-            </button>
+            </Toolbar.Item>
           ))}
         </div>
       ))}
       <div>
         {ALIGNMENTS.map(([icon, label, align]) => (
-          <button key={label} type="button" title={message(services, label)} aria-label={message(services, label)} onClick={() => editor.chain().focus().alignTableColumn(align).run()}>
+          <Toolbar.Item key={label} render={<Pressable title={message(services, label)} aria-label={message(services, label)} onClick={() => editor.chain().focus().alignTableColumn(align).run()} />}>
             {icon}
-          </button>
+          </Toolbar.Item>
         ))}
       </div>
       <div role="group" aria-label={message(services, 'table.color')}>
         {[null, ...CELL_COLORS].map((color) => {
           const label = message(services, color ? `color.${color}` : 'table.noColor');
           return (
-            <button key={label} type="button" className="dd-swatch" title={label} aria-label={label} data-color={color ?? undefined} onClick={() => editor.chain().focus().setCellAttribute('color', color).run()}>
+            <Toolbar.Item key={label} render={<Pressable className="dd-swatch" title={label} aria-label={label} data-color={color ?? undefined} onClick={() => editor.chain().focus().setCellAttribute('color', color).run()} />}>
               {color ? '' : '∅'}
-            </button>
+            </Toolbar.Item>
           );
         })}
       </div>
-    </div>
+    </Toolbar>
   );
 }
 
@@ -108,9 +108,9 @@ const addButton = (label: MessageKey, add: typeof addRow, end: (map: TableMap) =
     };
     return (
       <div className="dd-controls dd-doc-toolbar">
-        <button type="button" title={text} aria-label={text} onClick={run}>
+        <Pressable title={text} aria-label={text} onClick={run}>
           +
-        </button>
+        </Pressable>
       </div>
     );
   };

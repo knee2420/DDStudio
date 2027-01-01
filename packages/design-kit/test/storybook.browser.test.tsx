@@ -32,8 +32,9 @@ describe('design-kit Storybook page', () => {
     await expect.poll(() => host.querySelectorAll('.dk-nav-item').length).toBeGreaterThanOrEqual(35);
 
     const search = host.querySelector('input[placeholder="컴포넌트 검색..."]') as HTMLInputElement;
+    // Button과, 같은 바탕(@base-ui/react/button)을 쓰는 Pressable
     await userEvent.fill(search, 'Button');
-    await expect.poll(() => host.querySelectorAll('.dk-nav-item').length).toBe(1);
+    await expect.poll(() => host.querySelectorAll('.dk-nav-item').length).toBe(2);
 
     await userEvent.click(host.querySelector('.dk-nav-item')!);
     await expect.poll(() => host.querySelector('.dk-stage')?.textContent?.includes('저장하기')).toBe(true);

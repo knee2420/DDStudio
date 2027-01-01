@@ -1,5 +1,7 @@
 import type { Mark } from 'contracts';
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useEffect, useRef, useState } from 'react';
 import { useImage } from '../../../../base/browser/useImage';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -31,10 +33,9 @@ export function ClaimRail() {
     <div className="app-claims">
       {needed.map((row) => <ClaimItem key={row.claim.claimId} row={row} />)}
       {rest.length > 0 && (
-        <details>
-          <summary>근거가 필요 없는 것 {rest.length}</summary>
+        <Disclosure summary={`근거가 필요 없는 것 ${rest.length}`}>
           {rest.map(({ claim }) => <p key={claim.claimId}>{claim.text} <small>{claim.why}</small></p>)}
-        </details>
+        </Disclosure>
       )}
     </div>
   );
@@ -68,9 +69,9 @@ function ClaimItem({ row }: { row: ClaimRow }) {
   const { label, tone } = badgeOf(row);
   return (
     <article ref={box} aria-label={claim.text} data-active={isActive || undefined}>
-      <button type="button" onClick={() => { activeClaim.set(claim.claimId); commands.run(OpenDocument, { target: claim.target }); }}>
+      <Pressable onClick={() => { activeClaim.set(claim.claimId); commands.run(OpenDocument, { target: claim.target }); }}>
         <b data-tone={tone}>{label}</b> {claim.text}
-      </button>
+      </Pressable>
       {isStale && <p className="app-notice">그 뒤에 글이 바뀌었습니다. 다시 확인해야 합니다</p>}
       {verdict && <p>{verdict.reason}</p>}
       {isActive && verdict && verdict.comparisons.length > 0 && (
@@ -101,9 +102,9 @@ function Quote({ mark }: { mark: Mark }) {
   const image = useImage(sources, mark.imageId, 600);
   const page = mark.anchor.kind === 'page' ? ` · ${mark.anchor.parts[0]!.page}쪽` : '';
   return (
-    <button type="button" className="app-quote" title="원문에서 보기" onClick={() => commands.run(ViewSource, { target: { uri: title?.uri ?? null, sourceId: title?.uri ? null : mark.sourceId, snapshotId: null, anchor: mark.anchor, label: title?.title ?? '' } })}>
+    <Pressable className="app-quote" title="원문에서 보기" onClick={() => commands.run(ViewSource, { target: { uri: title?.uri ?? null, sourceId: title?.uri ? null : mark.sourceId, snapshotId: null, anchor: mark.anchor, label: title?.title ?? '' } })}>
       {image ? <img src={image} alt={mark.quote} /> : mark.quote}
       <small>{title?.title ?? '자료'}{page}{mark.state !== 'placed' && ' · 원문이 바뀜'}</small>
-    </button>
+    </Pressable>
   );
 }

@@ -49,13 +49,6 @@ button.sn-title {
   gap: var(--dd-space-2);
   font-size: var(--dd-ui-size-sm);
 }
-.sn-panel button:not([class]) {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
 .sn-panel > header,
 .sn-panel ol > li > header,
 .sn-large > header,
@@ -132,18 +125,10 @@ button.sn-title {
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-xs);
 }
-.sn-sources summary {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.sn-sources .dd-disclosure-summary {
   padding: 4px 0;
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-xs);
-  list-style: none;
-  cursor: pointer;
-}
-.sn-sources details[open] > summary > svg {
-  transform: rotate(90deg);
 }
 .sn-sources li {
   display: flex;

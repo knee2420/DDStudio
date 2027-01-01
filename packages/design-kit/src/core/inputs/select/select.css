@@ -19,6 +19,13 @@
     background-color var(--dd-motion-fast) var(--dd-ease-out);
 }
 
+.dd-select-trigger[data-size='sm'] {
+  height: var(--dd-control-height-sm);
+  min-width: 0;
+  padding: 0 var(--dd-space-2);
+  font-size: var(--dd-ui-size-sm);
+}
+
 .dd-select-trigger:hover:not([data-disabled]) {
   background: var(--dd-hover);
   border-color: var(--dd-border-strong);

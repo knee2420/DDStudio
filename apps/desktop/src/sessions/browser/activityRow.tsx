@@ -1,6 +1,9 @@
 import type { Activity, ActivityItem, ActivityStatus, ImageId, Target } from 'contracts';
+import { Badge } from 'design-kit/core/display/badge';
 import { Spinner } from 'design-kit/core/display/spinner';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Collapsible } from 'design-kit/core/layout/collapsible';
 import { memo, useState, type ReactNode } from 'react';
 import './activityRow.css';
 import { useImage } from '../../base/browser/useImage';
@@ -33,7 +36,7 @@ export function StatusIcon({ status }: { status: ActivityStatus }) {
 export function TargetText({ target, children }: { target: Target | null; children: ReactNode }) {
   const commands = useService(ICommandService);
   if (!target || (target.uri === null && target.sourceId === null)) return <span>{children}</span>;
-  return <button type="button" className="app-link" title={target.label} onClick={() => commands.run(OpenDocument, { target })}>{children}</button>;
+  return <Pressable variant="text" className="app-link" title={target.label} onClick={() => commands.run(OpenDocument, { target })}>{children}</Pressable>;
 }
 
 /** 줄에서는 높이 96px로 보인다. 선명한 화면에서도 이만하면 된다 */
@@ -46,7 +49,7 @@ function Shot({ imageId, label }: { imageId: ImageId; label: string }) {
   const small = useImage(sources, imageId, SMALL);
   const full = useImage(sources, large ? imageId : null, LARGE);
   const url = full ?? small;
-  return url && <button type="button" className="app-activity-shot" aria-expanded={large} title={label} onClick={() => setLarge(!large)}><img src={url} alt={label} /></button>;
+  return url && <Pressable className="app-activity-shot" aria-expanded={large} title={label} onClick={() => setLarge(!large)}><img src={url} alt={label} /></Pressable>;
 }
 function Shots({ items }: { items: readonly ActivityItem[] }) {
   const shown = items.flatMap(({ imageId, label }) => (imageId ? [{ imageId, label }] : []));
@@ -57,6 +60,7 @@ function Shots({ items }: { items: readonly ActivityItem[] }) {
 export const ActivityRow = memo(function ActivityRow({ activity, action }: { activity: Activity; action?: ReactNode }) {
   const { callId, status, text, stage, done, total, items, reason, target } = activity;
   const { children } = useObservable(useService(ITaskViewService).rowOf(callId));
+  const [isOpen, setIsOpen] = useState(false);
   const line = (
     <>
       <StatusIcon status={status} />
@@ -65,7 +69,7 @@ export const ActivityRow = memo(function ActivityRow({ activity, action }: { act
         {stage && <small> {stage}</small>}
         {total !== null && total > 0 && status === 'running' && <small> {done ?? 0}/{total}</small>}
       </span>
-      {children.length > 0 && <span className="app-count">{children.length}</span>}
+      {children.length > 0 && <Badge variant="accent">{children.length}</Badge>}
       {action}
     </>
   );
@@ -74,8 +78,10 @@ export const ActivityRow = memo(function ActivityRow({ activity, action }: { act
   // 본 화면은 펼치지 않아도 보인다
   return (
     <>
-      <details className="app-activity" data-command={activity.command}>
-        <summary className="app-activity-line">{line}<Icon name="chevron-right" size={14} /></summary>
+      <Collapsible className="app-activity" data-command={activity.command} open={isOpen} onOpenChange={setIsOpen}>
+        {/* 줄 안에 다른 단추가 있어서, 줄의 빈 데를 눌러도 펼쳐지게 따로 받는다 */}
+        <div className="app-activity-line" data-foldable onClick={({ target }) => !(target as Element).closest('button') && setIsOpen(!isOpen)}>{line}<Collapsible.Trigger render={<IconButton size="xs" label="자세히" />}><Icon name="chevron-right" size={14} /></Collapsible.Trigger></div>
+        <Collapsible.Panel>
         {items.length > 0 && (
           <ul>
             {items.map((item, index) => <li key={index}><StatusIcon status={item.status} /><TargetText target={item.target}>{item.label}</TargetText>{item.note && <small>{item.note}</small>}</li>)}
@@ -83,7 +89,8 @@ export const ActivityRow = memo(function ActivityRow({ activity, action }: { act
         )}
         {children.length > 0 && <div className="app-activity-children">{children.map((child) => <ActivityRow key={child.callId} activity={child} />)}</div>}
         {why}
-      </details>
+        </Collapsible.Panel>
+      </Collapsible>
       <Shots items={items} />
     </>
   );

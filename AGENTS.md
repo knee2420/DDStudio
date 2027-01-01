@@ -12,6 +12,7 @@ VS Code처럼 층을 나누고, 지켜졌는지는 자동 검사가 본다. 아�
 
 - 화면과 저장만 뺀다고 공통 패키지가 되지 않는다. 이 제품에만 있는 기능은 `apps/desktop`의 `contrib`에 둔다.
 - 패키지끼리는 서로 모른다. 함께 쓰는 것은 `design-kit`뿐이다.
+- 단추·입력·선택 목록·탭·접는 칸·막대는 `design-kit`의 부품을 쓴다. `<button>` 같은 태그를 직접 쓰면 `scripts/check-ui-elements.mjs`에 걸린다. 맞는 부품이 없으면 `design-kit`에 더한다.
 - 앱의 층은 base ← platform ← editor ← workbench ← sessions ← code 로만 쌓인다.
 
 ## 에이전트만 쓰는 것

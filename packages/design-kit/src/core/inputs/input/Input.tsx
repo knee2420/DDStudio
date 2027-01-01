@@ -19,8 +19,10 @@ export const inputVariants = cva('dd-input', {
 export type InputProps = Omit<BaseInput.Props, 'size'> &
   VariantProps<typeof inputVariants> & {
     htmlSize?: number;
+    /** plain은 테두리 없이 글이 있던 자리에서 바로 고치는 칸 */
+    variant?: 'outline' | 'plain';
   };
 
-export function Input({ size, htmlSize, className, ...props }: InputProps) {
-  return <BaseInput size={htmlSize} className={mergeClassName(inputVariants({ size }), className)} {...props} />;
+export function Input({ size, variant = 'outline', htmlSize, className, ...props }: InputProps) {
+  return <BaseInput size={htmlSize} className={mergeClassName(variant === 'plain' ? 'dd-input-plain' : inputVariants({ size }), className)} {...props} />;
 }

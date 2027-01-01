@@ -13,14 +13,6 @@
   flex-direction: column;
   gap: var(--dd-space-3);
 }
-.app-export-options > [role='radiogroup'] {
-  display: grid;
-  gap: 2px;
-  justify-items: stretch;
-}
-.app-export-options > [role='radiogroup'] > button {
-  justify-content: flex-start;
-}
 .app-export-options > label {
   display: flex;
   justify-content: space-between;

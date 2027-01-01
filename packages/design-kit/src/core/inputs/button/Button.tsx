@@ -18,6 +18,7 @@ export const buttonVariants = cva('dd-btn', {
       md: 'dd-btn--md',
       lg: 'dd-btn--lg',
       icon: 'dd-btn--icon',
+      'icon-xs': 'dd-btn--icon-xs',
     },
   },
   defaultVariants: {

@@ -1,7 +1,8 @@
-import { AlertDialog } from 'design-kit/core/overlays/alert-dialog';
 import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { AlertDialog } from 'design-kit/core/overlays/alert-dialog';
 import { useState } from 'react';
 import type { Mark } from '../../../contract/pdf';
 import { useMessages } from '../../../parts/messages';
@@ -22,14 +23,14 @@ function MarkCard({ mark, active, editable, show, run }: { mark: Mark; active: b
   const waiting = mark.agent !== null && mark.status === 'open' && mark.kind !== 'redaction';
   return (
     <li className="renderer-mark" data-active={active}>
-      <button type="button" className="renderer-row" aria-current={active ? 'true' : undefined} onClick={show}>
+      <Pressable className="renderer-row" aria-current={active ? 'true' : undefined} onClick={show}>
         <span className="renderer-swatch" style={{ background: mark.color ?? undefined }} aria-hidden />
         <span>
           <strong>{m[`kind_${mark.kind}`]}</strong> {mark.text}
           <em>{mark.agent ?? mark.author}{mark.status !== 'open' && ` · ${m[`status_${mark.status}`]}`}</em>
         </span>
         <small>{mark.page}</small>
-      </button>
+      </Pressable>
       {mark.replies.map((reply) => <p key={reply.id} className="renderer-reply"><strong>{reply.author ?? m.unknownAuthor}</strong> {reply.text}</p>)}
       {editable && waiting && (
         <div className="renderer-panel-tools">

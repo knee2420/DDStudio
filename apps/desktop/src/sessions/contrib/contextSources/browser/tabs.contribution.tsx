@@ -1,4 +1,5 @@
 import type { OpenPage, Uri } from 'contracts';
+import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { combineObservables, type IObservable } from '../../../../base/common/observable';
@@ -60,7 +61,7 @@ function TabsPanel({ value, onChange }: { value: TabsValue; onChange: (value: Ta
                 <Checkbox checked={included.has(uri)} onCheckedChange={(on) => onChange({ ...toggleTabSelection(open, activeUri, value, uri, on), pages: shownPages })} />
                 <span>{baseName(uri)}</span>
               </label>
-              {uri === activeUri && <span className="app-context-badge">현재</span>}
+              {uri === activeUri && <Badge variant="accent">현재</Badge>}
             </li>
           ))}
           {webTabs.map(({ tabId, title, url, isActive }) => (
@@ -69,7 +70,7 @@ function TabsPanel({ value, onChange }: { value: TabsValue; onChange: (value: Ta
                 <Checkbox checked={shownPages.includes(tabId)} onCheckedChange={(on) => onChange({ mode: 'picked', uris: [...included], pages: on ? [...shownPages, tabId] : shownPages.filter((id) => id !== tabId) })} />
                 <span>{title}</span>
               </label>
-              <span className="app-context-badge">{isActive ? '웹 · 현재' : '웹'}</span>
+              <Badge variant="accent">{isActive ? '웹 · 현재' : '웹'}</Badge>
             </li>
           ))}
         </ul>

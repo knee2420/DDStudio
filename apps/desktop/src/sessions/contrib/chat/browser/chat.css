@@ -92,19 +92,6 @@
   background: var(--dd-panel);
   box-shadow: var(--dd-shadow-lg);
 }
-.app-session-resize {
-  position: absolute;
-  top: 0;
-  right: -3px;
-  bottom: 0;
-  width: 6px;
-  cursor: col-resize;
-  touch-action: none;
-}
-.app-session-resize:is(:hover, :focus-visible) {
-  background: var(--dd-accent-soft);
-  outline: none;
-}
 /* 채팅 패널이 충분히 넓을 때는 DocumentSide처럼 나란히 고정 분할 */
 @container app-chat (min-width: 620px) {
   .app-session-scrim {
@@ -311,13 +298,6 @@
   align-items: center;
   gap: var(--dd-space-1);
   min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .app-context-dir-btn > svg {
   flex-shrink: 0;
@@ -396,14 +376,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.app-context-list > li > .app-context-badge {
-  flex: none;
-  padding: 0 var(--dd-space-1);
-  border-radius: var(--dd-radius-xs);
-  background: var(--dd-accent-soft);
-  color: var(--dd-accent);
-  font-size: var(--dd-ui-size-xs);
 }
 .app-context-section {
   display: flex;
@@ -670,16 +642,6 @@
   align-items: center;
   gap: 6px;
   font-weight: 500;
-}
-.app-picker-setting-badge {
-  padding: 0 6px;
-  border: 1px solid var(--dd-border);
-  border-radius: 999px;
-  background: var(--dd-bg);
-  color: var(--dd-text-secondary);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.6;
 }
 .app-usage-summary {
   display: flex;

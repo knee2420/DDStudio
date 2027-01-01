@@ -115,7 +115,7 @@ it('껐다 켜도 표시와 탭이 그대로다', async () => {
 });
 
 it('남은 승인 대기가 있으면 완료하기 전에 묻고, Esc면 그대로 둔다', async () => {
-  const ask = () => app.page.getByRole('dialog', { name: '세션 완료 확인' });
+  const ask = () => app.page.getByRole('alertdialog', { name: /^검토하지 않은 변경안/ });
   const complete = () => chat().getByTestId('composer-session-complete').click();
   await complete();
   await ask().getByText('변경안 1건').waitFor();

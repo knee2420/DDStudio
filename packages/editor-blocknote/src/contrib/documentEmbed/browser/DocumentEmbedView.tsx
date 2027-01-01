@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { blockWithView, type BlockViewProps } from '../../../browser/blockView';
 import { EditorView } from '../../../browser/EditorView';
@@ -41,9 +42,9 @@ function DocumentEmbedView({ block, editor }: BlockViewProps<typeof documentEmbe
   return (
     <div className="dd-document-embed">
       <div className="dd-controls dd-document-embed-head">
-        <button type="button" title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
+        <Pressable title={message(services, 'embed.open')} onClick={() => services.openDocument?.(location)}>
           {linkText(location)}
-        </button>
+        </Pressable>
       </div>
       {markdown === undefined && <p>{message(services, 'embed.loading')}</p>}
       {markdown === null && <p>{message(services, 'embed.missing')}</p>}

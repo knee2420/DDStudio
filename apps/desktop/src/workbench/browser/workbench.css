@@ -53,37 +53,25 @@ body,
 .app-right {
   display: flex;
   flex-direction: column;
+  gap: 0;
   /* 바깥의 스크롤 칸은 안에 든 것만큼 넓어진다. 긴 이름이 칸을 넓히지 않게 한다 */
   contain: inline-size;
   height: 100%;
 }
-.app-right-tabs {
+.app-right > .app-right-tabs {
   display: flex;
   flex-shrink: 0;
   /* 좁으면 줄을 바꾼다. 가려진 탭은 있는 줄 모른다 */
   flex-wrap: wrap;
   border-bottom: 1px solid var(--dd-border);
 }
-.app-right-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--dd-space-1);
-  padding: var(--dd-space-2) 6px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--dd-text-secondary);
-  font: inherit;
-  font-size: var(--dd-ui-size-sm);
-  white-space: nowrap;
-  cursor: pointer;
+.app-right-tabs > [role='tab'] {
+  height: 32px;
+  padding: 0 6px;
 }
-.app-right-tabs button:hover {
-  color: var(--dd-text);
-}
-.app-right-tabs button[aria-selected='true'] {
-  border-bottom-color: var(--dd-accent);
-  color: var(--dd-text);
+.app-right-tabs > [role='tab'][data-active] {
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--dd-accent);
 }
 .app-right-body > * {
   box-sizing: border-box;
@@ -92,17 +80,6 @@ body,
   flex: 1;
   min-height: 0;
   overflow: auto;
-}
-
-.app-count {
-  min-width: 16px;
-  padding: 0 var(--dd-space-1);
-  box-sizing: border-box;
-  border-radius: var(--dd-radius-full);
-  background: var(--dd-accent-soft);
-  color: var(--dd-accent);
-  font-size: var(--dd-ui-size-xs);
-  text-align: center;
 }
 
 .app-empty {
@@ -151,15 +128,9 @@ body,
   gap: var(--dd-space-1);
   min-width: 0;
   padding: var(--dd-space-1);
-  border: 0;
   border-radius: var(--dd-radius-xs);
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
   font-size: var(--dd-ui-size-sm);
   font-weight: 600;
-  text-align: left;
-  cursor: pointer;
 }
 .app-profile-name:hover {
   background: var(--dd-hover);

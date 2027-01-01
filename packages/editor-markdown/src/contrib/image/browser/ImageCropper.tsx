@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useRef, useState, type PointerEvent } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
@@ -76,17 +77,17 @@ export function ImageCropper({ editor, url, name, onDone }: ImageCropperProps) {
       </div>
       <div className="dd-controls dd-image-bar">
         {SHAPES.map((name) => (
-          <button key={name} type="button" aria-pressed={shape === name} onClick={() => setShape(name)}>
+          <Pressable key={name} aria-pressed={shape === name} onClick={() => setShape(name)}>
             {message(services, `crop.${name}`)}
-          </button>
+          </Pressable>
         ))}
         <span>{message(services, 'crop.guide')}</span>
-        <button type="button" onClick={() => void apply()}>
+        <Pressable onClick={() => void apply()}>
           {message(services, 'action.apply')}
-        </button>
-        <button type="button" onClick={() => onDone()}>
+        </Pressable>
+        <Pressable onClick={() => onDone()}>
           {message(services, 'action.cancel')}
-        </button>
+        </Pressable>
         {failed && <span role="alert">{message(services, 'image.failed')}</span>}
       </div>
     </div>

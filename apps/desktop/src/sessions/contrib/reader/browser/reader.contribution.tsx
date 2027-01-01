@@ -1,5 +1,5 @@
 import './reader.css';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { useState } from 'react';
 import { registerAction } from '../../../../platform/actions/common/actions';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -44,6 +44,6 @@ registerWebAction({
         setIsAdding(false);
       }
     };
-    return <Button size="icon" variant="ghost" aria-label="이 페이지를 대화에 붙이기" title="이 페이지를 대화에 붙이기" disabled={isAdding} onClick={() => void attach()}><Icon name="chat-new" size={14} /></Button>;
+    return <IconButton label="이 페이지를 대화에 붙이기" disabled={isAdding} onClick={() => void attach()}><Icon name="chat-new" size={14} /></IconButton>;
   },
 });

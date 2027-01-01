@@ -1,6 +1,8 @@
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Tabs } from 'design-kit/core/layout/tabs';
 import { useMemo, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { ICommandService } from '../../../../platform/commands/common/commands';
@@ -68,13 +70,14 @@ export function TemplatesSidebar() {
           </Button>
         </div>
         <Input value={query} placeholder="틀 검색…" aria-label="틀 검색" onChange={(event) => setQuery(event.target.value)} />
-        <div className="app-tpl-filter" role="tablist" aria-label="틀 출처">
-          {([['all', '전체'], ['builtin', '기본'], ['workspace', '내 틀']] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <Tabs value={filter} onValueChange={(next: typeof filter) => setFilter(next)}>
+          <Tabs.List variant="pill" size="sm" className="app-tpl-filter" aria-label="틀 출처">
+            {([['all', '전체'], ['builtin', '기본'], ['workspace', '내 틀']] as const).map(([id, label]) => (
+              <Tabs.Tab key={id} value={id}>{label}</Tabs.Tab>
+            ))}
+            <Tabs.Indicator />
+          </Tabs.List>
+        </Tabs>
       </div>
 
       <div className="app-tpl-sidebar-list">
@@ -82,13 +85,13 @@ export function TemplatesSidebar() {
           <section className="app-tpl-group" aria-label="최근 쓴 틀">
             <h4>최근 쓴 틀</h4>
             {recent.map((item) => (
-              <button key={`recent-${item.id}`} type="button" className="app-tpl-item" aria-pressed={selectedId === item.id} onClick={() => pick(item.id)}>
+              <Pressable key={`recent-${item.id}`} variant="row" className="app-tpl-item" aria-pressed={selectedId === item.id} onClick={() => pick(item.id)}>
                 <span className="app-tpl-item-head">
                   <strong>{item.title}</strong>
                   {item.source === 'workspace' && <span className="app-tpl-pill">내 틀</span>}
                 </span>
                 <small>{item.description}</small>
-              </button>
+              </Pressable>
             ))}
           </section>
         )}
@@ -100,13 +103,13 @@ export function TemplatesSidebar() {
             <section key={kit.id} className="app-tpl-group" aria-label={kit.title}>
               <h4>{kit.title}</h4>
               {kit.templates.map((item) => (
-                <button key={item.id} type="button" className="app-tpl-item" aria-pressed={selectedId === item.id} onClick={() => pick(item.id)}>
+                <Pressable key={item.id} variant="row" className="app-tpl-item" aria-pressed={selectedId === item.id} onClick={() => pick(item.id)}>
                   <span className="app-tpl-item-head">
                     <strong>{item.title}</strong>
                     {item.source === 'workspace' && <span className="app-tpl-pill">내 틀</span>}
                   </span>
                   <small>{item.description}</small>
-                </button>
+                </Pressable>
               ))}
             </section>
           ))

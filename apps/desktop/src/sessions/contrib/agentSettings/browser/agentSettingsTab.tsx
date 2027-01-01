@@ -3,6 +3,7 @@ import { Badge } from 'design-kit/core/display/badge';
 import { Button } from 'design-kit/core/inputs/button';
 import { Field } from 'design-kit/core/inputs/field';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Select } from 'design-kit/core/inputs/select';
 import { useEffect, useState } from 'react';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -116,8 +117,7 @@ function PresetCandidates({ presets, currentCommand, disabled, onSelect, onConne
           const isCurrent = preset.command === currentCommand.trim();
           return (
             <div key={preset.id} className="app-agent-preset" data-active={isCurrent || undefined}>
-              <button
-                type="button"
+              <Pressable
                 className="app-agent-preset-pick"
                 aria-pressed={isCurrent}
                 disabled={disabled}
@@ -129,7 +129,7 @@ function PresetCandidates({ presets, currentCommand, disabled, onSelect, onConne
                 </span>
                 <small>{preset.description}</small>
                 <code>{preset.command}</code>
-              </button>
+              </Pressable>
               {isCurrent && (
                 <Button size="sm" variant="outline" disabled={disabled} onClick={() => onConnect(preset.command)}>연동하기</Button>
               )}

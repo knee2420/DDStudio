@@ -92,7 +92,7 @@ it('계정이 없던 때의 대화와 보관 표시가 처음 로그인한 계�
   await app.page.screenshot({ path: 'out/e2e/sessionOwner-moved.png' });
 
   // 한 번 옮긴 뒤에는 사람이 되돌린 것을 다시 보관하지 않는다
-  await chat().locator('.agent-list-archived summary').click();
+  await chat().locator('.agent-list-archived').getByRole('button', { name: /^보관함/ }).click();
   await rows().last().hover();
   await rows().last().getByRole('button', { name: /보관 해제|되돌리기|꺼내기/ }).click();
   await until(async () => expect((await saved()).some(({ archived }) => archived)).toBe(false));

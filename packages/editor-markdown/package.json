@@ -71,6 +71,7 @@
     "@tiptap/starter-kit": "3.35.3",
     "@tiptap/suggestion": "3.35.3",
     "@tiptap/y-tiptap": "3.3.3",
+    "design-kit": "workspace:*",
     "docx": "9.19.0",
     "highlight.js": "11.11.1",
     "katex": "0.18.10",

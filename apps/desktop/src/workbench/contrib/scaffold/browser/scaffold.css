@@ -39,7 +39,6 @@
   margin-left: -10px;
   padding: 2px;
   color: var(--dd-muted);
-  cursor: pointer;
 }
 .app-scaffold-fold:not([data-folded]) > svg {
   transform: rotate(90deg);
@@ -48,7 +47,6 @@
   width: 16px;
   height: 16px;
   margin-left: 4px;
-  cursor: pointer;
 }
 .app-scaffold-dot::before {
   display: block;
@@ -69,19 +67,12 @@
   overflow: hidden;
   padding: 2px 0;
   white-space: nowrap;
-  text-align: left;
   text-overflow: ellipsis;
-  cursor: pointer;
 }
 .app-scaffold li > input {
   flex: 1;
-  min-width: 0;
+  height: 22px;
   padding: 1px 4px;
-  border: 1px solid var(--dd-accent);
-  border-radius: var(--dd-radius-xs);
-  background: var(--dd-elevated);
-  color: inherit;
-  font: inherit;
 }
 .app-section-zoom {
   display: flex;
@@ -92,13 +83,6 @@
   background: var(--dd-subtle);
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-sm);
-}
-.app-section-zoom button {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 .app-section-zoom button:hover {
   color: var(--dd-text);

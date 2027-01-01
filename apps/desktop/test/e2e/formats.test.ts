@@ -43,6 +43,10 @@ const closeUpgrade = async () => {
   await upgrade().getByRole('button', { name: '닫기', exact: true }).click();
   await upgrade().waitFor({ state: 'detached' });
 };
+const pickOption = async (form: ReturnType<typeof dialog>, name: string, option: string) => {
+  await form.getByRole('combobox', { name }).click();
+  await app.page.getByRole('option', { name: option, exact: true }).click();
+};
 const fromAppMenu = async (name: RegExp) => {
   await app.page.getByRole('button', { name: /메뉴$/ }).first().click();
   await app.page.getByRole('menuitem', { name: '파일' }).hover();
@@ -172,8 +176,8 @@ it('틀: 채우면 만들 파일이 보이고, 만들면 열린다', async () =>
   expect(await form.getByRole('button', { name: '문서 만들기' }).isDisabled()).toBe(true);
   await form.getByLabel('게임 이름').fill('모래성');
   await form.getByLabel('한 문장 소개').fill('파도가 오기 전에 쌓는다');
-  await form.getByLabel('장르').selectOption('퍼즐');
-  await form.getByLabel('만들 폴더').selectOption('책');
+  await pickOption(form, '장르', '퍼즐');
+  await pickOption(form, '만들 폴더', '책');
   await form.getByText('책/모래성 기획서.md').click();
   await app.page.screenshot({ path: 'out/e2e/templates.png' });
   await form.getByRole('button', { name: '문서 만들기' }).click();

@@ -1,7 +1,8 @@
 import './documentVersions.css';
 import type { Uri } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { onUnexpectedError } from '../../../../base/common/event';
@@ -95,15 +96,15 @@ function VersionRow({ uri, version, previous }: { uri: Uri; version: DocumentVer
           }}
         />
       ) : (
-        <button type="button" className="app-history-open" title="지금 글과 견주기" onClick={() => commands.run(CompareDocumentVersion, { uri, from: version.id })}>
+        <Pressable className="app-history-open" title="지금 글과 견주기" onClick={() => commands.run(CompareDocumentVersion, { uri, from: version.id })}>
           <span>{version.label}</span>
           <time>{timeOf(version.createdAt)}</time>
-        </button>
+        </Pressable>
       )}
       <span className="app-history-actions">
-        {previous && <Button variant="ghost" size="icon" aria-label="앞 버전과 견주기" title="앞 버전과 견주기" onClick={() => commands.run(CompareDocumentVersion, { uri, from: previous.id, to: version.id })}><Icon name="history" size={13} /></Button>}
-        <Button variant="ghost" size="icon" aria-label="이름 바꾸기" title="이름 바꾸기" onClick={() => setNaming(version.label)}><Icon name="pencil" size={13} /></Button>
-        <Button variant="ghost" size="icon" aria-label="이 버전으로 되돌리기" title="이 버전으로 되돌리기" onClick={() => commands.run(RestoreDocumentVersion, { uri, id: version.id })}><Icon name="undo" size={13} /></Button>
+        {previous && <IconButton label="앞 버전과 견주기" onClick={() => commands.run(CompareDocumentVersion, { uri, from: previous.id, to: version.id })}><Icon name="history" size={13} /></IconButton>}
+        <IconButton label="이름 바꾸기" onClick={() => setNaming(version.label)}><Icon name="pencil" size={13} /></IconButton>
+        <IconButton label="이 버전으로 되돌리기" onClick={() => commands.run(RestoreDocumentVersion, { uri, id: version.id })}><Icon name="undo" size={13} /></IconButton>
       </span>
     </li>
   );

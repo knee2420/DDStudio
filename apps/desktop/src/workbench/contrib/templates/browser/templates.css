@@ -18,27 +18,9 @@
 }
 .app-tpl-filter {
   display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--dd-radius-sm);
-  background: var(--dd-subtle);
 }
-.app-tpl-filter > button {
+.app-tpl-filter > [role='tab'] {
   flex: 1;
-  padding: 3px 6px;
-  border: 0;
-  border-radius: var(--dd-radius-xs);
-  background: transparent;
-  color: var(--dd-muted);
-  font: inherit;
-  font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
-}
-.app-tpl-filter > button[aria-selected='true'] {
-  background: var(--dd-bg);
-  color: var(--dd-text);
-  font-weight: 600;
-  box-shadow: var(--dd-shadow-xs);
 }
 .app-tpl-sidebar-list {
   flex: 1;
@@ -61,21 +43,10 @@
 .app-tpl-item {
   display: grid;
   gap: 2px;
-  width: 100%;
   padding: 7px 8px;
-  border: 0;
   border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.app-tpl-item:hover {
-  background: var(--dd-hover);
 }
 .app-tpl-item[aria-pressed='true'] {
-  background: var(--dd-accent-soft);
   box-shadow: inset 2px 0 0 var(--dd-accent);
 }
 .app-tpl-item-head {
@@ -125,32 +96,6 @@
   border-bottom: 1px solid var(--dd-border);
   flex-shrink: 0;
 }
-.app-templates-tabs {
-  display: inline-flex;
-  gap: var(--dd-space-1);
-}
-.app-templates-tabs > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border: 0;
-  border-radius: var(--dd-radius-sm);
-  background: transparent;
-  color: var(--dd-muted);
-  font: inherit;
-  font-size: var(--dd-ui-size-sm);
-  cursor: pointer;
-}
-.app-templates-tabs > button:hover:not(:disabled) {
-  background: var(--dd-hover);
-  color: var(--dd-text);
-}
-.app-templates-tabs > button[aria-selected='true'] {
-  background: var(--dd-subtle);
-  color: var(--dd-text);
-  font-weight: 600;
-}
 .app-templates-content {
   flex: 1;
   min-height: 0;
@@ -188,21 +133,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--dd-space-1);
-}
-.app-tpl-tags > button {
-  padding: 3px 8px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-full);
-  background: var(--dd-bg);
-  color: var(--dd-text-secondary);
-  font: inherit;
-  font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
-}
-.app-tpl-tags > button[aria-pressed='true'] {
-  border-color: var(--dd-accent);
-  background: var(--dd-accent-soft);
-  color: var(--dd-accent);
 }
 .app-tpl-hub-section h3 {
   margin: 0 0 var(--dd-space-2);
@@ -314,16 +244,6 @@
   flex-wrap: wrap;
   gap: var(--dd-space-2);
 }
-.app-template-form textarea,
-.app-template-form select,
-.app-export select {
-  padding: 6px 8px;
-  border: 1px solid var(--dd-border);
-  border-radius: 6px;
-  background: var(--dd-bg);
-  color: inherit;
-  font: inherit;
-}
 .app-tpl-refs {
   display: grid;
   gap: var(--dd-space-2);
@@ -337,33 +257,9 @@
   flex-wrap: wrap;
   gap: var(--dd-space-1);
 }
-.app-tpl-ref-chips > button {
-  padding: 2px 8px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-full);
-  background: var(--dd-bg);
-  color: var(--dd-text);
-  font: inherit;
-  font-size: var(--dd-ui-size-xs);
-  cursor: pointer;
-}
 .app-tpl-ref-list {
   display: grid;
   gap: 2px;
-}
-.app-tpl-ref-list > button {
-  padding: 4px 8px;
-  border: 0;
-  border-radius: var(--dd-radius-xs);
-  background: transparent;
-  color: var(--dd-text-secondary);
-  font: inherit;
-  font-size: var(--dd-ui-size-xs);
-  text-align: start;
-  cursor: pointer;
-}
-.app-tpl-ref-list > button:hover {
-  background: var(--dd-hover);
 }
 .app-tpl-warn {
   display: flex;

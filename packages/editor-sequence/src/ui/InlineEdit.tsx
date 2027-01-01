@@ -1,3 +1,4 @@
+import { Input } from 'design-kit/core/inputs/input';
 import { useRef } from 'react';
 
 interface InlineEditProps {
@@ -15,7 +16,7 @@ export function InlineEdit({ value, label, onDone }: InlineEditProps) {
     onDone(next);
   };
   return (
-    <input
+    <Input variant="plain"
       className="dd-seq-inline"
       aria-label={label}
       defaultValue={value}

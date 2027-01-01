@@ -1,6 +1,6 @@
 import './documentTab.css';
 import type { Uri } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useMemo } from 'react';
 import { parentOf } from '../../../../base/common/path';
@@ -18,7 +18,7 @@ export function TabHeader({ uri, title, status, children }: { uri: Uri | null; t
   const folders = useMemo(() => (uri ? parentOf(uri).split('/').filter(Boolean) : []), [uri]);
   return (
     <header className="app-tab-header">
-      {moves.map(({ action, enabled }) => <Button key={action.id} variant="ghost" size="icon" disabled={!enabled} aria-label={action.title} title={action.title} onClick={() => commands.runById(action.id)}><Icon name={action.icon} size={14} /></Button>)}
+      {moves.map(({ action, enabled }) => <IconButton key={action.id} disabled={!enabled} label={action.title} onClick={() => commands.runById(action.id)}><Icon name={action.icon} size={14} /></IconButton>)}
       <nav aria-label="문서의 자리">
         {folders.map((folder, index) => <span key={index}>{folder} /</span>)}
         <strong>{title ?? uri?.split('/').at(-1)}</strong>
@@ -34,7 +34,7 @@ export function TabHeader({ uri, title, status, children }: { uri: Uri | null; t
           </Button>
         ))}
         <Menu.Root>
-          <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label="더 보기" title="더 보기" />}><Icon name="more" /></Menu.Trigger>
+          <Menu.Trigger render={<IconButton label="더 보기" />}><Icon name="more" /></Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner align="end">
               <Menu.Popup><MenuActionItems menu={MenuId.DocumentMore} /></Menu.Popup>

@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { Button } from '../../../src/core/inputs/button';
+import { Button, IconButton } from '../../../src/core/inputs/button';
 import type { StoryMeta } from '../../story';
 
 const story: StoryMeta = {
@@ -12,11 +12,12 @@ const story: StoryMeta = {
   description: '전 화면 공용 버튼 (primary, subtle, outline, ghost, danger, icon).',
   tuningNotes: [
     'render prop 으로 링크나 트리거 부품과 안전하게 합성할 수 있습니다.',
+    '그림만 있으면 IconButton을 씁니다. label이 읽어 주는 이름이자 말풍선이 됩니다.',
     '[data-disabled] 상태로 비활성 시 포커스·포인터가 일관되게 제어됩니다.',
   ],
   propsSpec: [
     { name: 'variant', type: "'primary' | 'subtle' | 'outline' | 'ghost' | 'danger'", defaultValue: "'subtle'", description: '버튼 시각 계층' },
-    { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'icon'", defaultValue: "'md'", description: '높이 및 여백 밀도' },
+    { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'icon-xs'", defaultValue: "'md'", description: '높이 및 여백 밀도' },
     { name: 'disabled', type: 'boolean', defaultValue: 'false', description: '비활성 상태' },
   ],
   render: (log) => (
@@ -32,6 +33,8 @@ const story: StoryMeta = {
         <Button variant="outline" size="icon" aria-label="새 항목 추가" onClick={() => log('Icon button clicked')}>
           <Plus size={14} />
         </Button>
+        <IconButton label="항목 지우기" onClick={() => log('IconButton clicked')}><Trash2 size={14} /></IconButton>
+        <IconButton size="xs" label="작은 추가"><Plus size={13} /></IconButton>
         <Button variant="primary" disabled>비활성</Button>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>

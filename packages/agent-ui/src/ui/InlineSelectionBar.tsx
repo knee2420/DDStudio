@@ -1,4 +1,6 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ArrowUp, Check, ChevronUp, ClipboardCopy, MessageSquareShare, MoreHorizontal, Sparkles, Wand2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { InlineQuickAction } from '../headless/composerTypes';
@@ -44,15 +46,14 @@ export function InlineSelectionBar({
   return (
     <div className="agent-inline-bar" data-testid="inline-selection-ai-bar" data-stage={stage}>
       {stage === 'icon' && (
-        <button
-          type="button"
+        <Pressable
           className="agent-inline-trigger"
           onClick={() => setStage('menu')}
           title={`선택 도구 · ${countLabel}`}
         >
           <MoreHorizontal size={15} />
           <span className="agent-inline-badge">{count}</span>
-        </button>
+        </Pressable>
       )}
 
       {stage === 'menu' && (
@@ -83,9 +84,9 @@ export function InlineSelectionBar({
               {copied ? <Check size={12} /> : <ClipboardCopy size={12} />} {copied ? '복사됨' : '복사'}
             </Button>
           )}
-          <button type="button" className="agent-dash-icon-btn" onClick={() => setStage('icon')} aria-label="접기">
+          <IconButton size="xs" onClick={() => setStage('icon')} label="접기">
             <X size={12} />
-          </button>
+          </IconButton>
         </div>
       )}
 
@@ -100,21 +101,19 @@ export function InlineSelectionBar({
                 {act.label}
               </Button>
             ))}
-            <button type="button" className="agent-dash-icon-btn" onClick={() => setStage('icon')} aria-label="접기">
+            <IconButton size="xs" onClick={() => setStage('icon')} label="접기">
               <ChevronUp size={12} />
-            </button>
+            </IconButton>
             {onClear && (
-              <button
-                type="button"
-                className="agent-dash-icon-btn"
+              <IconButton size="xs"
                 onClick={() => {
                   setStage('icon');
                   onClear();
                 }}
-                aria-label="선택 해제"
+                label="선택 해제"
               >
                 <X size={12} />
-              </button>
+              </IconButton>
             )}
           </div>
           <form
@@ -124,8 +123,8 @@ export function InlineSelectionBar({
               send(prompt);
             }}
           >
-            <input
-              className="agent-settings-search"
+            <Input
+              size="sm"
               autoFocus
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}

@@ -1,6 +1,9 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, useEditorState, type NodeViewProps } from '@tiptap/react';
+import { Input } from 'design-kit/core/inputs/input';
+import { Tabs as KitTabs } from 'design-kit/core/layout/tabs';
 import { useState } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
@@ -39,40 +42,43 @@ function TabsView({ node, editor, getPos }: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="dd-doc-tabs">
-      <div className="dd-controls dd-tabs-bar" role="tablist" contentEditable={false}>
-        {Array.from({ length: node.childCount }, (_, index) => {
-          const title = node.child(index).attrs.title as string;
-          return renaming === index ? (
-            <input
-              key={index}
-              autoFocus
-              defaultValue={title}
-              aria-label={message(services, 'tabs.title')}
-              onBlur={(event) => {
-                editor.commands.renameTab({ pos: position(), index, title: event.target.value.trim() });
-                setRenaming(null);
-              }}
-              onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-            />
-          ) : (
-            <span key={index} className="dd-tabs-item">
-              <button type="button" role="tab" aria-selected={index === active} onClick={() => open(index)} onDoubleClick={() => editor.isEditable && setRenaming(index)}>
-                {title || message(services, 'tabs.untitled')}
-              </button>
-              {editor.isEditable && node.childCount > 1 && index === active && (
-                <button type="button" aria-label={message(services, 'tabs.remove')} onClick={() => editor.commands.removeTab({ pos: position(), index })}>
-                  ×
-                </button>
-              )}
-            </span>
-          );
-        })}
-        {editor.isEditable && (
-          <button type="button" aria-label={message(services, 'tabs.add')} onClick={() => editor.commands.addTab({ pos: position() })}>
-            +
-          </button>
-        )}
-      </div>
+      {/* 열린 탭은 커서가 정한다. 그래서 누르면 커서를 옮긴다 */}
+      <KitTabs value={active}>
+        <KitTabs.List variant="plain" className="dd-controls dd-tabs-bar" contentEditable={false}>
+          {Array.from({ length: node.childCount }, (_, index) => {
+            const title = node.child(index).attrs.title as string;
+            return renaming === index ? (
+              <Input variant="plain"
+                key={index}
+                autoFocus
+                defaultValue={title}
+                aria-label={message(services, 'tabs.title')}
+                onBlur={(event) => {
+                  editor.commands.renameTab({ pos: position(), index, title: event.target.value.trim() });
+                  setRenaming(null);
+                }}
+                onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+              />
+            ) : (
+              <span key={index} className="dd-tabs-item">
+                <KitTabs.Tab value={index} onClick={() => open(index)} onDoubleClick={() => editor.isEditable && setRenaming(index)}>
+                  {title || message(services, 'tabs.untitled')}
+                </KitTabs.Tab>
+                {editor.isEditable && node.childCount > 1 && index === active && (
+                  <Pressable aria-label={message(services, 'tabs.remove')} onClick={() => editor.commands.removeTab({ pos: position(), index })}>
+                    ×
+                  </Pressable>
+                )}
+              </span>
+            );
+          })}
+          {editor.isEditable && (
+            <Pressable aria-label={message(services, 'tabs.add')} onClick={() => editor.commands.addTab({ pos: position() })}>
+              +
+            </Pressable>
+          )}
+        </KitTabs.List>
+      </KitTabs>
       <NodeViewContent />
     </NodeViewWrapper>
   );

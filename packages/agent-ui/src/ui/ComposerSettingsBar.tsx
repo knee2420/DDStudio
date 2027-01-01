@@ -1,4 +1,6 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import {
   Check,
   ChevronDown,
@@ -87,8 +89,7 @@ export function ComposerSettingsBar({
   return (
     <div className="agent-settings-bar" data-testid="composer-settings-bar">
       <div className="agent-settings-slots">
-        <button
-          type="button"
+        <Pressable
           className="agent-settings-pill"
           data-active={openSlot === 'tabs' || activeTabCount > 0 ? 'true' : undefined}
           onClick={() => toggle('tabs')}
@@ -96,20 +97,18 @@ export function ComposerSettingsBar({
           <Layers size={12} />
           <span>열린 탭</span>
           <span className="agent-settings-count">{state.tabContextMode === 'off' ? '끔' : activeTabCount}</span>
-        </button>
+        </Pressable>
 
-        <button
-          type="button"
+        <Pressable
           className="agent-settings-pill"
           data-active={openSlot === 'scope' || state.scopeMode !== 'off' ? 'true' : undefined}
           onClick={() => toggle('scope')}
         >
           <Crosshair size={12} />
           <span>{state.pinnedScopeLabel ? `📌 ${state.pinnedScopeLabel}` : scopeLabels[state.scopeMode].label}</span>
-        </button>
+        </Pressable>
 
-        <button
-          type="button"
+        <Pressable
           className="agent-settings-pill"
           data-active={openSlot === 'resources' || resourceCount > 0 ? 'true' : undefined}
           onClick={() => toggle('resources')}
@@ -117,7 +116,7 @@ export function ComposerSettingsBar({
           <FolderOpen size={12} />
           <span>리소스</span>
           <span className="agent-settings-count">{state.sourcesOn ? resourceCount : '끔'}</span>
-        </button>
+        </Pressable>
       </div>
 
       {openSlot === 'tabs' && (
@@ -150,16 +149,13 @@ export function ComposerSettingsBar({
             return (
               <div key={g.id} className="agent-settings-group">
                 <div className="agent-settings-group-head">
-                  <button
-                    type="button"
-                    className="agent-settings-icon-btn"
+                  <IconButton size="xs"
                     onClick={() => setCollapsedGroups((prev) => ({ ...prev, [g.id]: !prev[g.id] }))}
-                    aria-label={isCollapsed ? '펼치기' : '접기'}
+                    label={isCollapsed ? '펼치기' : '접기'}
                   >
                     {isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-                  </button>
-                  <button
-                    type="button"
+                  </IconButton>
+                  <Pressable
                     className="agent-settings-check-row"
                     onClick={() => onToggleTabPaths(paths, !allChecked)}
                   >
@@ -172,15 +168,14 @@ export function ComposerSettingsBar({
                     <span className="agent-settings-meta">
                       {checkedCount}/{paths.length}
                     </span>
-                  </button>
+                  </Pressable>
                 </div>
                 {!isCollapsed &&
                   g.tabs.map((t) => {
                     const checked = selectedTabSet.has(t.path);
                     return (
-                      <button
+                      <Pressable
                         key={t.tabId}
-                        type="button"
                         className="agent-settings-check-row agent-settings-indent"
                         onClick={() => onToggleTabPaths([t.path], !checked)}
                       >
@@ -189,7 +184,7 @@ export function ComposerSettingsBar({
                         </span>
                         <span className="agent-settings-row-label">{t.title}</span>
                         {t.active && <span className="agent-settings-tag">현재</span>}
-                      </button>
+                      </Pressable>
                     );
                   })}
               </div>
@@ -202,9 +197,8 @@ export function ComposerSettingsBar({
               {state.ungroupedTabs.map((t) => {
                 const checked = selectedTabSet.has(t.path);
                 return (
-                  <button
+                  <Pressable
                     key={t.tabId}
-                    type="button"
                     className="agent-settings-check-row"
                     onClick={() => onToggleTabPaths([t.path], !checked)}
                   >
@@ -212,7 +206,7 @@ export function ComposerSettingsBar({
                       {checked && <Check size={10} />}
                     </span>
                     <span className="agent-settings-row-label">{t.title}</span>
-                  </button>
+                  </Pressable>
                 );
               })}
             </div>
@@ -227,16 +221,15 @@ export function ComposerSettingsBar({
             {state.activeDocumentLabel ? ` · ${state.activeDocumentLabel}` : ''}
           </div>
           {(['selection', 'section', 'document', 'off'] as const).map((mode) => (
-            <button
+            <Pressable
               key={mode}
-              type="button"
               className="agent-settings-option"
               data-selected={state.scopeMode === mode ? 'true' : undefined}
               onClick={() => onChangeScopeMode(mode)}
             >
               <span className="agent-settings-option-label">{scopeLabels[mode].label}</span>
               <span className="agent-settings-option-hint">{scopeLabels[mode].hint}</span>
-            </button>
+            </Pressable>
           ))}
           {state.pinnedScopeLabel && onClearScopePin && (
             <div className="agent-settings-pin-bar">
@@ -251,31 +244,30 @@ export function ComposerSettingsBar({
 
       {openSlot === 'resources' && (
         <div className="agent-settings-popover" data-testid="settings-popover-resources">
-          <button
-            type="button"
+          <Pressable
             className="agent-settings-option"
             data-selected={state.sourcesOn ? 'true' : undefined}
             onClick={() => onToggleSources(!state.sourcesOn)}
           >
             <span className="agent-settings-option-label">이 대화에 리소스 사용</span>
             <span className="agent-settings-option-hint">끄면 리소스 검색·열람 도구를 차단합니다</span>
-          </button>
+          </Pressable>
 
           {state.selectedResourceFolders.length > 0 && (
             <div className="agent-settings-chips">
               {state.selectedResourceFolders.map((f) => (
                 <span key={f || '/'} className="agent-mini-chip">
                   <span>{f || '워크스페이스 전체'}</span>
-                  <button type="button" onClick={() => onToggleResourceFolder(f)} aria-label="해제">
+                  <Pressable onClick={() => onToggleResourceFolder(f)} aria-label="해제">
                     <X size={10} />
-                  </button>
+                  </Pressable>
                 </span>
               ))}
             </div>
           )}
 
-          <input
-            className="agent-settings-search"
+          <Input
+            size="sm"
             value={folderQuery}
             onChange={(e) => setFolderQuery(e.target.value)}
             placeholder="워크스페이스 폴더 검색"
@@ -285,9 +277,8 @@ export function ComposerSettingsBar({
             {filteredFolders.map((f) => {
               const checked = state.selectedResourceFolders.includes(f.path);
               return (
-                <button
+                <Pressable
                   key={f.path}
-                  type="button"
                   className="agent-settings-check-row"
                   onClick={() => onToggleResourceFolder(f.path)}
                 >
@@ -297,7 +288,7 @@ export function ComposerSettingsBar({
                   <Folder size={12} />
                   <span className="agent-settings-row-label">{f.name}</span>
                   <span className="agent-settings-meta">{f.fileCount}</span>
-                </button>
+                </Pressable>
               );
             })}
           </div>
@@ -309,9 +300,9 @@ export function ComposerSettingsBar({
               <span className="agent-settings-row-label" title={p}>
                 {p}
               </span>
-              <button type="button" className="agent-settings-icon-btn" onClick={() => onRemoveExternalFolder(p)} aria-label="제거">
+              <IconButton size="xs" onClick={() => onRemoveExternalFolder(p)} label="제거">
                 <Trash2 size={12} />
-              </button>
+              </IconButton>
             </div>
           ))}
           <form
@@ -329,8 +320,8 @@ export function ComposerSettingsBar({
               setExtInput('');
             }}
           >
-            <input
-              className="agent-settings-search"
+            <Input
+              size="sm"
               value={extInput}
               onChange={(e) => {
                 setExtInput(e.target.value);

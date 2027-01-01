@@ -1,6 +1,8 @@
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { ArrowRight, Check, ChevronDown, ChevronRight, CircleCheck, Copy, FolderSearch, Library, Plus, Square, StickyNote, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -15,7 +17,7 @@ import { SourceIcon, Thumbnail } from './sources';
 export const NoteNumber = ({ number }: { number: number }) => <b className="sn-number">{number}</b>;
 export function ResolveButton({ note }: { note: SectionNote }) {
   const { resolve } = useNoteActions(note);
-  return <Button size="xs" variant="ghost" aria-label="완료 처리" title="완료 처리: 본문의 번호를 숨기고 히스토리로 옮깁니다" onClick={resolve}><CircleCheck size={14} aria-hidden /></Button>;
+  return <IconButton size="xs" label="완료 처리" title="완료 처리: 본문의 번호를 숨기고 히스토리로 옮깁니다" onClick={resolve}><CircleCheck size={14} aria-hidden /></IconButton>;
 }
 export function CopyButton({ note }: { note: SectionNote }) {
   const host = useHost();
@@ -30,7 +32,7 @@ export function CopyButton({ note }: { note: SectionNote }) {
     setIsCopied(true);
     host.notify('메모 내용을 클립보드에 복사했습니다');
   };
-  return <Button size="xs" variant="ghost" aria-label="메모 내용 복사" title="메모 내용 복사" onClick={() => void copy().catch((error: unknown) => host.fail(error))}>{isCopied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}</Button>;
+  return <IconButton size="xs" label="메모 내용 복사" onClick={() => void copy().catch((error: unknown) => host.fail(error))}>{isCopied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}</IconButton>;
 }
 
 type PickablePlace = SourcePlace & { pick: SourcePick };
@@ -90,25 +92,24 @@ function Sources({ note }: { note: SectionNote }) {
     <div className="sn-sources">
       <div className="sn-sources-bar">
         <AddSource note={note} />
-        {sources.length > 0 && <button type="button" onClick={() => host.edit(note.noteId, { excluded: toggleAll(sources) })}><span aria-label="고른 자료">{checked}/{sources.length}</span> · {checked === sources.length ? '모두 해제' : '모두 선택'}</button>}
+        {sources.length > 0 && <Pressable onClick={() => host.edit(note.noteId, { excluded: toggleAll(sources) })}><span aria-label="고른 자료">{checked}/{sources.length}</span> · {checked === sources.length ? '모두 해제' : '모두 선택'}</Pressable>}
       </div>
       {sources.length === 0 && <p className="sn-empty">자료를 추가하면 그 내용을 근거로 씁니다</p>}
       {host.sourcePlaces.map(({ id, title, isOpen }) => {
         const own = sources.filter(({ placeId }) => placeId === id);
         if (own.length === 0) return null;
         return (
-          <details key={id} open={isOpen}>
-            <summary><ChevronRight size={12} aria-hidden /> {title} <span className="sn-count">{own.length}</span></summary>
+          <Disclosure key={id} defaultOpen={isOpen} summary={<>{title} <span className="sn-count">{own.length}</span></>}>
             <ul aria-label={title}>
               {own.map(({ key, material, kind, isChecked }) => (
                 <li key={key} data-off={!isChecked || undefined}>
                   <SourceIcon kind={kind} size={13} />
-                  <button type="button" title={material.quote || material.uri || material.url || material.title} onClick={() => host.open(material)}>{material.title}</button>
+                  <Pressable title={material.quote || material.uri || material.url || material.title} onClick={() => host.open(material)}>{material.title}</Pressable>
                   <Checkbox aria-label={`${material.title} 참고 포함`} checked={isChecked} onCheckedChange={() => host.edit(note.noteId, { excluded: toggleOne(note.excluded, key) })} />
                 </li>
               ))}
             </ul>
-          </details>
+          </Disclosure>
         );
       })}
     </div>
@@ -123,10 +124,10 @@ export function NoteBody({ note, isLarge = false }: { note: SectionNote; isLarge
     <>
       <Sources note={note} />
       <section className="sn-guide" aria-label="지침 · 메모">
-        <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        <Pressable aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
           <StickyNote size={14} aria-hidden /> 지침 · 메모 {isOpen ? <ChevronDown size={13} aria-hidden /> : <ChevronRight size={13} aria-hidden />}
           <small>{isOpen ? '접기' : count > 0 ? `${count}줄` : '추가'}</small>
-        </button>
+        </Pressable>
         {isOpen && <BulletEditor note={note} isLarge={isLarge} />}
       </section>
       {isLarge && <Referenced note={note} />}
@@ -150,12 +151,12 @@ function Referenced({ note }: { note: SectionNote }) {
   if (all.length === 0) return null;
   const remove = (id: string) => host.edit(note.noteId, { text: withoutRef(note.text, id) });
   const [pictures, rest] = [all.filter(({ material }) => hasThumbnail(material)), all.filter(({ material }) => !hasThumbnail(material))];
-  const Remove = ({ id, title }: { id: string; title: string }) => <button type="button" aria-label={`${title} 지침에서 빼기`} onClick={() => remove(id)}><X size={11} aria-hidden /></button>;
+  const Remove = ({ id, title }: { id: string; title: string }) => <Pressable aria-label={`${title} 지침에서 빼기`} onClick={() => remove(id)}><X size={11} aria-hidden /></Pressable>;
   return (
     <section className="sn-referenced" aria-label="프롬프트에 포함된 자료">
       <h4>프롬프트에 포함된 자료 ({all.length})</h4>
       {pictures.length > 0 && <ul data-view="grid">{pictures.map(({ id, material }) => <li key={id}><Thumbnail material={material} from={note.uri} /><span>{material.title}</span><Remove id={id} title={material.title} /></li>)}</ul>}
-      {rest.length > 0 && <ul>{rest.map(({ id, material }) => <li key={id}><SourceIcon kind={kindOf(material)} size={13} /><button type="button" onClick={() => host.open(material)}>{material.title}</button><Remove id={id} title={material.title} /></li>)}</ul>}
+      {rest.length > 0 && <ul>{rest.map(({ id, material }) => <li key={id}><SourceIcon kind={kindOf(material)} size={13} /><Pressable onClick={() => host.open(material)}>{material.title}</Pressable><Remove id={id} title={material.title} /></li>)}</ul>}
     </section>
   );
 }

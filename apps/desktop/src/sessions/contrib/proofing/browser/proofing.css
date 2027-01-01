@@ -31,16 +31,12 @@
   margin: 0;
   font-weight: 500;
 }
-.app-proofing h4 > .app-count {
-  margin-left: var(--dd-space-1);
-}
 .app-proofing p {
   margin: var(--dd-space-1) 0 0;
   color: var(--dd-text-secondary);
 }
 .app-proof-ok > time,
-.app-proofing small,
-.app-proofing summary {
+.app-proofing small {
   color: var(--dd-muted);
   font-size: var(--dd-ui-size-xs);
 }
@@ -60,15 +56,8 @@
 .app-finding > button {
   display: block;
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
   line-height: 1.5;
-  text-align: left;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 .app-finding del {
   color: var(--dd-muted);

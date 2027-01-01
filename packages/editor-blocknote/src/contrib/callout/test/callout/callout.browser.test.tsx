@@ -4,7 +4,8 @@ import { openEditor } from '../../../../../test/openEditor';
 
 test('종류와 제목을 고친다', async () => {
   const opened = await openEditor(':::callout {type="note"}\n\n글자\n\n:::\n');
-  await userEvent.selectOptions(page.getByRole('combobox', { name: '콜아웃' }), 'warning');
+  await page.getByRole('combobox', { name: '콜아웃' }).click();
+  await page.getByRole('option', { name: '주의' }).click();
   await userEvent.fill(page.getByLabelText('콜아웃 제목'), '조심');
   await expect.poll(opened.markdown).toBe(':::callout {type="warning" title="조심"}\n\n글자\n\n:::\n');
 });

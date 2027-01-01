@@ -1,6 +1,9 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { getNodeById } from '@blocknote/core';
 import { useEditorState } from '@blocknote/react';
 import { TextSelection } from '@tiptap/pm/state';
+import { Input } from 'design-kit/core/inputs/input';
+import { Tabs as KitTabs } from 'design-kit/core/layout/tabs';
 import { useState } from 'react';
 import { blockWithView, type BlockViewProps } from '../../../browser/blockView';
 import { message } from '../../../browser/messages';
@@ -34,29 +37,32 @@ function TabsView({ block, editor, slotRef }: BlockViewProps<typeof tabsConfig>)
 
   return (
     <div className="dd-doc-tabs">
-      <div className="dd-controls dd-tabs-bar" role="tablist" contentEditable={false}>
-        {titles.map((title, index) =>
-          renaming === index ? (
-            <input key={index} autoFocus defaultValue={title} aria-label={message(services, 'tabs.title')} onBlur={(event) => rename(index, event.target.value.trim())} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />
-          ) : (
-            <span key={index} className="dd-tabs-item">
-              <button type="button" role="tab" aria-selected={index === active} onClick={() => open(index)} onDoubleClick={() => editor.isEditable && setRenaming(index)}>
-                {title || message(services, 'tabs.untitled')}
-              </button>
-              {editor.isEditable && titles.length > 1 && index === active && (
-                <button type="button" aria-label={message(services, 'tabs.remove')} onClick={() => editor.commands.removeTab({ pos: find()?.pos, index })}>
-                  ×
-                </button>
-              )}
-            </span>
-          ),
-        )}
-        {editor.isEditable && (
-          <button type="button" aria-label={message(services, 'tabs.add')} onClick={() => editor.commands.addTab({ pos: find()?.pos })}>
-            +
-          </button>
-        )}
-      </div>
+      {/* 열린 탭은 커서가 정한다. 그래서 누르면 커서를 옮긴다 */}
+      <KitTabs value={active}>
+        <KitTabs.List variant="plain" className="dd-controls dd-tabs-bar" contentEditable={false}>
+          {titles.map((title, index) =>
+            renaming === index ? (
+              <Input variant="plain" key={index} autoFocus defaultValue={title} aria-label={message(services, 'tabs.title')} onBlur={(event) => rename(index, event.target.value.trim())} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()} />
+            ) : (
+              <span key={index} className="dd-tabs-item">
+                <KitTabs.Tab value={index} onClick={() => open(index)} onDoubleClick={() => editor.isEditable && setRenaming(index)}>
+                  {title || message(services, 'tabs.untitled')}
+                </KitTabs.Tab>
+                {editor.isEditable && titles.length > 1 && index === active && (
+                  <Pressable aria-label={message(services, 'tabs.remove')} onClick={() => editor.commands.removeTab({ pos: find()?.pos, index })}>
+                    ×
+                  </Pressable>
+                )}
+              </span>
+            ),
+          )}
+          {editor.isEditable && (
+            <Pressable aria-label={message(services, 'tabs.add')} onClick={() => editor.commands.addTab({ pos: find()?.pos })}>
+              +
+            </Pressable>
+          )}
+        </KitTabs.List>
+      </KitTabs>
       <div ref={slotRef} />
     </div>
   );

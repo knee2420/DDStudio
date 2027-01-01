@@ -1,6 +1,7 @@
 import './explorer.css';
+import { Badge } from 'design-kit/core/display/badge';
 import { blockNoteMediaKind } from 'editor-blocknote/light';
-import { Button } from 'design-kit/core/inputs/button';
+import { IconButton } from 'design-kit/core/inputs/button';
 import { Menu } from 'design-kit/core/overlays/menu';
 import type { TreeEdgeMark, TreeMark, TreeStore } from 'navigator';
 import { createFileTreeProvider } from 'navigator/files';
@@ -166,10 +167,10 @@ function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
     <div className="app-explorer">
       <header>
         <span className="app-workspace-name" title={name}>{name}</span>
-        <Button variant="ghost" size="icon" aria-label="새 문서" title="새 문서" onClick={() => commands.run(NewDocument)}><Icon name="file-plus" /></Button>
-        <Button variant="ghost" size="icon" aria-label="새 폴더" title="새 폴더" onClick={() => commands.run(NewFolder)}><Icon name="folder-plus" /></Button>
+        <IconButton label="새 문서" onClick={() => commands.run(NewDocument)}><Icon name="file-plus" /></IconButton>
+        <IconButton label="새 폴더" onClick={() => commands.run(NewFolder)}><Icon name="folder-plus" /></IconButton>
         <Menu.Root>
-          <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label="목록 보기 방식" title="목록 보기 방식" />}><Icon name="more" /></Menu.Trigger>
+          <Menu.Trigger render={<IconButton label="목록 보기 방식" />}><Icon name="more" /></Menu.Trigger>
           <Menu.Portal><Menu.Positioner align="end"><Menu.Popup>
             {Object.entries(SORTS).map(([id, label]) => <Menu.Item key={id} role="menuitemradio" aria-checked={id === sort} onClick={() => settings.set(SortSetting, id as SortOrder)}>{label}{id === sort && <Icon name="check" size={13} />}</Menu.Item>)}
             <Menu.Separator />
@@ -192,7 +193,7 @@ function Explorer({ name, sort }: { name: string; sort: SortOrder }) {
           edgeMarks={edgeMarks}
           renderBadge={(item) => {
             const badge = decorations.get(item.id)?.badge;
-            return badge ? <span className="app-count">{badge}</span> : null;
+            return badge ? <Badge variant="accent">{badge}</Badge> : null;
           }}
           initialExpanded={Array.isArray(expanded) ? (expanded as string[]) : []}
           onExpandedChange={(ids) => layout.setViewState(EXPLORER_VIEW, ids)}

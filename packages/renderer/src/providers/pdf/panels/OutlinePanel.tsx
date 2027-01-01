@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useMessages } from '../../../parts/messages';
 import { useCommand, type GoTo } from '../useSession';
 
@@ -11,10 +12,10 @@ export function OutlinePanel({ page, goTo }: { page: number; goTo: GoTo }) {
     <ul className="renderer-list">
       {outline.items.map((item, index) => (
         <li key={index}>
-          <button type="button" className="renderer-row" aria-current={item === current ? 'location' : undefined} disabled={item.page === null} style={{ paddingInlineStart: `calc(var(--dd-space-3) * ${item.depth + 1})` }} onClick={() => goTo({ page: item.page! })}>
+          <Pressable className="renderer-row" aria-current={item === current ? 'location' : undefined} disabled={item.page === null} style={{ paddingInlineStart: `calc(var(--dd-space-3) * ${item.depth + 1})` }} onClick={() => goTo({ page: item.page! })}>
             <span>{item.title}</span>
             <small>{item.page}</small>
-          </button>
+          </Pressable>
         </li>
       ))}
     </ul>

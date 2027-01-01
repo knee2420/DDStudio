@@ -25,10 +25,10 @@ src/
 ├ tokens/          Light/Dark/Compact 베이스 토큰 (tokens.css, base.css, index.ts)
 ├ shared/          공용 클래스 병합 유틸 (cn.ts)
 └ core/
-   ├ inputs/       button, toggle, input, select, combobox, checkbox, switch, radio-group, number-field, slider, field, password-field, otp-field
+   ├ inputs/       button, pressable, toggle, input, textarea, select, combobox, checkbox, switch, radio-group, number-field, slider, field, password-field, otp-field
    ├ overlays/     menu, context-menu, popover, tooltip, preview-card, dialog, alert-dialog, drawer, toast, menubar, navigation-menu
-   ├ layout/       toolbar, tabs, accordion, collapsible, scroll-area, separator, card
-   ├ display/      badge, kbd, avatar, progress, meter, skeleton, spinner
+   ├ layout/       toolbar, tabs, accordion, collapsible, scroll-area, separator, resize-handle, card
+   ├ display/      badge, chip, kbd, avatar, progress, meter, skeleton, spinner
    └ composite/    listbox, providers  (트리·팔레트는 navigator 패키지)
 dev/               Storybook 스타일 Design Book (`dev/stories/**/*.story.tsx`)
 test/              규약·토큰·출구·Chromium 브라우저 테스트

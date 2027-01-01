@@ -14,13 +14,6 @@
   outline: 2px dashed var(--dd-accent);
   outline-offset: -4px;
 }
-.app-source-list > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--dd-space-1);
-  padding: var(--dd-space-1) var(--dd-space-2);
-  cursor: pointer;
-}
 .app-source-list ul,
 .app-piece-list,
 .app-source-card ol {
@@ -32,23 +25,6 @@
   display: flex;
   align-items: center;
   padding-right: var(--dd-space-2);
-}
-.app-source-list li > button:first-child,
-.app-source-card li > button {
-  flex: 1;
-  min-width: 0;
-  padding: var(--dd-space-1) var(--dd-space-2);
-  border: 0;
-  background: none;
-  color: var(--dd-text);
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.app-source-list li > button:first-child:hover,
-.app-source-card li > button:hover:enabled {
-  background: var(--dd-hover);
 }
 .app-source-list li > button:first-child > span {
   display: block;
@@ -81,25 +57,12 @@
   display: flex;
   justify-content: space-between;
   gap: var(--dd-space-2);
-  width: 100%;
 }
 .app-source-card input {
-  width: 48px;
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-xs);
-  background: var(--dd-bg);
-  color: inherit;
-  font: inherit;
+  width: 56px;
 }
 .app-source-card textarea {
-  width: 100%;
   min-height: 60px;
-  box-sizing: border-box;
-  border: 1px solid var(--dd-accent);
-  border-radius: var(--dd-radius-xs);
-  background: var(--dd-bg);
-  color: inherit;
-  font: inherit;
 }
 .app-source-card blockquote {
   margin: 0 0 var(--dd-space-2);

@@ -1,6 +1,9 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import type { Uri } from 'contracts';
+import { Badge } from 'design-kit/core/display/badge';
 import { Spinner } from 'design-kit/core/display/spinner';
 import { Button } from 'design-kit/core/inputs/button';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { baseName } from '../../../../base/common/path';
@@ -86,7 +89,7 @@ function Check({ check, uri, text, run, onRun }: { check: ProofCheck; uri: Uri; 
   return (
     <section aria-label={check.title}>
       <header>
-        <h4>{check.title}{open.length > 0 && <span className="app-count">{open.length}</span>}</h4>
+        <h4>{check.title}{open.length > 0 && <Badge variant="accent">{open.length}</Badge>}</h4>
         {progress ? (
           <span><Spinner label="검토하는 중" />{progress.total > 1 && <small>{progress.done + 1}/{progress.total}</small>}<Button size="xs" variant="ghost" onClick={() => proofing.stop(uri, check.id)}>그만두기</Button></span>
         ) : (
@@ -97,7 +100,7 @@ function Check({ check, uri, text, run, onRun }: { check: ProofCheck; uri: Uri; 
       {run && open.length === 0 && !progress && <p className="app-proof-ok"><Icon name="check" size={13} /> {run.findings.length === 0 ? '고칠 곳을 찾지 못했습니다' : '모두 살폈습니다'} <time>{new Date(run.ranAt).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time></p>}
       {run && <ul>{open.map((finding) => <FindingCard key={finding.findingId} run={run} finding={finding} text={text} />)}</ul>}
       {run && ignored.length > 0 && (
-        <details><summary>넘긴 것 {ignored.length}</summary><ul>{ignored.map((finding) => <li key={finding.findingId}><p>{finding.problem}</p><Button size="xs" variant="ghost" onClick={() => void proofing.setStatus(run.runId, finding.findingId, 'open')}>다시 보기</Button></li>)}</ul></details>
+        <Disclosure summary={`넘긴 것 ${ignored.length}`}><ul>{ignored.map((finding) => <li key={finding.findingId}><p>{finding.problem}</p><Button size="xs" variant="ghost" onClick={() => void proofing.setStatus(run.runId, finding.findingId, 'open')}>다시 보기</Button></li>)}</ul></Disclosure>
       )}
     </section>
   );
@@ -124,7 +127,7 @@ function FindingCard({ run, finding, text }: { run: ProofRun; finding: Finding; 
   };
   return (
     <li ref={card} className="app-finding" aria-current={isActive || undefined}>
-      <button type="button" disabled={isGone} title="문서에서 보기" onClick={show}>{finding.fix === null ? <q>{finding.quote}</q> : <><del>{finding.quote}</del> <ins>{finding.fix || '(지움)'}</ins></>}</button>
+      <Pressable disabled={isGone} title="문서에서 보기" onClick={show}>{finding.fix === null ? <q>{finding.quote}</q> : <><del>{finding.quote}</del> <ins>{finding.fix || '(지움)'}</ins></>}</Pressable>
       <p>{finding.problem}</p>
       <div>
         {isGone ? <small>글이 바뀌었습니다</small> : finding.fix !== null && <Button size="xs" variant="primary" onClick={() => proofing.accept(run.runId, finding.findingId).catch(tell)}>받기</Button>}

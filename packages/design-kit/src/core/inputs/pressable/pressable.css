@@ -1,0 +1,47 @@
+/* 쓰는 쪽의 클래스가 불러온 차례와 상관없이 이기도록 :where로 둔다 */
+:where(.dd-pressable) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dd-radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+:where(.dd-pressable:focus-visible) {
+  outline: 2px solid var(--dd-ring);
+  outline-offset: 1px;
+}
+
+:where(.dd-pressable[data-disabled]) {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+:where(.dd-pressable--row) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: var(--dd-space-1) var(--dd-space-2);
+  overflow-wrap: anywhere;
+}
+
+:where(.dd-pressable--row:hover:not([data-disabled])) {
+  background: var(--dd-hover);
+}
+
+:where(.dd-pressable--row:is([aria-pressed='true'], [aria-current]:not([aria-current='false']))) {
+  background: var(--dd-accent-soft);
+}
+
+:where(.dd-pressable--text) {
+  overflow-wrap: anywhere;
+}
+
+:where(.dd-pressable--text:hover:not([data-disabled])) {
+  text-decoration: underline;
+}

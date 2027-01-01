@@ -105,3 +105,9 @@
   height: var(--dd-control-height-sm);
   padding: 0;
 }
+
+.dd-btn--icon-xs {
+  width: var(--dd-control-height-xs);
+  height: var(--dd-control-height-xs);
+  padding: 0;
+}

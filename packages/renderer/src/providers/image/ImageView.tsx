@@ -1,4 +1,6 @@
 import { Button } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { Toolbar } from 'design-kit/core/layout/toolbar';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import type { ViewProps } from '../../contract/types';
@@ -81,12 +83,12 @@ export default function ImageView({ source, markers, target, activeMarker, onMar
 
   return (
     <div className="renderer-pdf">
-      <div className="renderer-toolbar" role="toolbar" aria-label={m.toolbar}>
-        <Button size="sm" variant="ghost" aria-label={m.zoomOut} title={m.zoomOut} onClick={() => zoomBy(1 / STEP)}><Minus size={16} /></Button>
-        <Button size="sm" variant="ghost" aria-label={m.zoomIn} title={m.zoomIn} onClick={() => zoomBy(STEP)}><Plus size={16} /></Button>
-        <Button size="sm" variant="ghost" aria-label={m.fitImage} title={m.fitImage} onClick={() => setZoom(null)}><Maximize size={16} /></Button>
+      <Toolbar variant="bar" className="renderer-toolbar" aria-label={m.toolbar}>
+        <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={m.zoomOut} title={m.zoomOut} onClick={() => zoomBy(1 / STEP)} />}><Minus size={16} /></Toolbar.Item>
+        <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={m.zoomIn} title={m.zoomIn} onClick={() => zoomBy(STEP)} />}><Plus size={16} /></Toolbar.Item>
+        <Toolbar.Item render={<Button size="sm" variant="ghost" aria-label={m.fitImage} title={m.fitImage} onClick={() => setZoom(null)} />}><Maximize size={16} /></Toolbar.Item>
         <span>{Math.round(scale * 100)}%</span>
-      </div>
+      </Toolbar>
       <div
         ref={area}
         className="renderer-image"
@@ -112,7 +114,7 @@ export default function ImageView({ source, markers, target, activeMarker, onMar
               onError={() => onError(source.name)}
             />
           )}
-          <MarkerLayer markers={markers} active={activeMarker} onClick={onMarkerClick} />
+          <MarkerLayer press={Pressable} markers={markers} active={activeMarker} onClick={onMarkerClick} />
         </div>
       </div>
     </div>

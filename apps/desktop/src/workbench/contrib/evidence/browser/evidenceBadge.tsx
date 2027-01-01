@@ -1,3 +1,4 @@
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import type { Claim } from 'contracts';
 import { useEffect, useMemo } from 'react';
 import { setHighlight } from '../../../../base/browser/highlights';
@@ -34,9 +35,9 @@ export function EvidenceBadge({ model, view }: DocumentLayerProps) {
         const { label, sign, tone } = badgeOf(row);
         const { claimId } = row.claim;
         return (
-          <button key={claimId} type="button" data-tone={tone} data-active={claimId === active || undefined} aria-label={`${label} · ${row.claim.text}`} title={`${label} · ${row.claim.text}`} onClick={() => commands.run(ShowClaim, { claimId })}>
+          <Pressable key={claimId} data-tone={tone} data-active={claimId === active || undefined} aria-label={`${label} · ${row.claim.text}`} title={`${label} · ${row.claim.text}`} onClick={() => commands.run(ShowClaim, { claimId })}>
             {sign}{row.marks.length > 0 && ` ${row.marks.length}`}
-          </button>
+          </Pressable>
         );
       })}
     </div>

@@ -13,7 +13,8 @@ test('굵게, 링크, 블록 전환', async () => {
   await userEvent.keyboard('{Enter}');
   await expect.poll(opened.markdown).toBe('하나 [**둘**](https://example.com)\n');
 
-  await userEvent.selectOptions(page.getByLabelText('블록 전환'), '제목 1');
+  await page.getByRole('combobox', { name: '블록 전환' }).click();
+  await page.getByRole('option', { name: '제목 1' }).click();
   await expect.poll(opened.markdown).toBe('# 하나 [**둘**](https://example.com)\n');
 });
 

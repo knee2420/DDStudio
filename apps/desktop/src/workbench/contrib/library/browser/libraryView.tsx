@@ -1,7 +1,9 @@
 import type { DocumentSource } from 'contracts';
-import { Button } from 'design-kit/core/inputs/button';
+import { Badge } from 'design-kit/core/display/badge';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { Checkbox } from 'design-kit/core/inputs/checkbox';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Menu } from 'design-kit/core/overlays/menu';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { useDragOver } from '../../../../base/browser/useDragOver';
@@ -102,7 +104,7 @@ function Library({ model, view }: DocumentSideProps) {
       {kept.length > 0 && (
         <label className="app-library-all"><Checkbox aria-label="모두 AI 근거로" checked={included.length === kept.length} indeterminate={included.length > 0 && included.length < kept.length} onCheckedChange={(on) => void library.include(kept.map((source) => source.documentSourceId), on).catch(report)} /> AI가 읽을 근거 {included.length}/{kept.length}</label>
       )}
-      {groups.map(({ title, entries: own }) => own.length > 0 && <section key={title} aria-label={title}><h4>{title} <span className="app-count">{own.length}</span></h4><ul>{own.map((entry) => <Row key={entry.key} entry={entry} isNear={near.has(entry.key)} model={model} view={view} />)}</ul></section>)}
+      {groups.map(({ title, entries: own }) => own.length > 0 && <section key={title} aria-label={title}><h4>{title} <Badge variant="accent">{own.length}</Badge></h4><ul>{own.map((entry) => <Row key={entry.key} entry={entry} isNear={near.has(entry.key)} model={model} view={view} />)}</ul></section>)}
       {shown.length === 0 && adding === null && <p className="app-empty">{wanted ? '맞는 자료가 없습니다' : '자료를 끌어다 놓거나 +로 더하세요. 본문에 적은 링크와 인용은 저절로 나옵니다'}</p>}
     </div>
   );
@@ -157,14 +159,14 @@ function Row({ entry, isNear, model, view }: { entry: LibraryEntry; isNear: bool
   return (
     <li data-near={isNear || undefined} draggable title={isOutline(model.uri) ? undefined : '본문으로 끌어 넣을 수 있습니다'} onDragStart={drag} onMouseEnter={light} onMouseLeave={() => litEntry.set(null)}>
       {isFound ? <span title="본문에서 찾은 것"><Icon name={ICONS[source.kind]} size={13} /></span> : <Checkbox aria-label={`${source.title}: AI 근거로`} checked={source.included} onCheckedChange={(on) => void library.include([source.documentSourceId], on).catch(report)} />}
-      <button type="button" className="app-library-name" title={source.excerpt || source.fileUri || source.url || source.title} onClick={open}>
+      <Pressable className="app-library-name" title={source.excerpt || source.fileUri || source.url || source.title} onClick={open}>
         <span>{source.kind === 'excerpt' ? source.excerpt.replace(/^#+\s+/gm, '') : source.title}</span>
         {source.kind === 'excerpt' && <small>{ORIGINS[source.origin]} · {source.title}</small>}
-      </button>
-      {uses.length > 0 && <button type="button" className="app-count" aria-label={`본문 ${uses.length}곳`} title="본문의 다음 자리로" onClick={nextUse}>{uses.length}</button>}
-      <Button variant="ghost" size="icon" aria-label={`${source.title} 넣기`} title="커서 자리에 넣기" onClick={() => void insert().catch(report)}><Icon name="plus" size={12} /></Button>
+      </Pressable>
+      {uses.length > 0 && <Pressable aria-label={`본문 ${uses.length}곳`} title="본문의 다음 자리로" onClick={nextUse}><Badge variant="accent">{uses.length}</Badge></Pressable>}
+      <IconButton label={`${source.title} 넣기`} title="커서 자리에 넣기" onClick={() => void insert().catch(report)}><Icon name="plus" size={12} /></IconButton>
       <Menu.Root>
-        <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label={`${source.title} 더 보기`} />}><Icon name="more" size={12} /></Menu.Trigger>
+        <Menu.Trigger render={<IconButton label={`${source.title} 더 보기`} />}><Icon name="more" size={12} /></Menu.Trigger>
         <Menu.Portal><Menu.Positioner align="end"><Menu.Popup>
           <Menu.Item onClick={open}>원본 열기</Menu.Item>
           <Menu.Item disabled={uses.length === 0} onClick={nextUse}>본문의 자리로</Menu.Item>
@@ -185,7 +187,7 @@ function AddMenu({ model, onPick }: { model: DocumentSideProps['model']; onPick:
   };
   return (
     <Menu.Root>
-      <Menu.Trigger render={<Button variant="ghost" size="icon" aria-label="자료 더하기" title="자료 더하기" />}><Icon name="plus" size={14} /></Menu.Trigger>
+      <Menu.Trigger render={<IconButton label="자료 더하기" />}><Icon name="plus" size={14} /></Menu.Trigger>
       <Menu.Portal><Menu.Positioner align="end"><Menu.Popup>
         <Menu.Item onClick={() => onPick('file')}>작업 폴더에서</Menu.Item>
         <Menu.Item onClick={() => void upload().catch((error: unknown) => notifications.error(error))}>컴퓨터에서</Menu.Item>
@@ -210,7 +212,7 @@ function PickFile({ model, taken, onClose }: { model: DocumentSideProps['model']
   return (
     <div className="app-library-add" role="group" aria-label="작업 폴더에서 더하기" onKeyDown={({ key }) => key === 'Escape' && onClose()}>
       <Input size="sm" autoFocus aria-label="더할 파일" placeholder="파일 이름" value={query} onChange={(event) => setQuery(event.target.value)} />
-      {found.map(({ uri, name, folder }) => <button key={uri} type="button" onClick={() => void library.add(model.uri, { kind: 'file', fileUri: uri, title: nameOf(uri) }).catch((error: unknown) => notifications.error(error))}>{name} <small>{folder}</small></button>)}
+      {found.map(({ uri, name, folder }) => <Pressable key={uri} variant="row" onClick={() => void library.add(model.uri, { kind: 'file', fileUri: uri, title: nameOf(uri) }).catch((error: unknown) => notifications.error(error))}>{name} <small>{folder}</small></Pressable>)}
       <Button size="xs" variant="ghost" onClick={onClose}>닫기</Button>
     </div>
   );

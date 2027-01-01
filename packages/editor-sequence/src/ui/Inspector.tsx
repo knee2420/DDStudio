@@ -1,7 +1,11 @@
-import { Autocomplete } from 'design-kit/core/inputs/combobox';
 import { Button } from 'design-kit/core/inputs/button';
+import { Checkbox } from 'design-kit/core/inputs/checkbox';
+import { Autocomplete } from 'design-kit/core/inputs/combobox';
 import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { Select } from 'design-kit/core/inputs/select';
+import { Textarea } from 'design-kit/core/inputs/textarea';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, ExternalLink, TriangleAlert } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { pointCall, writeLines, type Caller, type CallInfo } from '../core/calls';
@@ -101,9 +105,9 @@ function Summary(props: InspectorProps) {
         <>
           <h3>스펙에 없는 이름 {wrong.length}개</h3>
           {wrong.map((arrow) => (
-            <button type="button" key={arrow.id} className="dd-seq-wrong" onClick={() => onSelect([arrow.id])}>
+            <Pressable key={arrow.id} className="dd-seq-wrong" onClick={() => onSelect([arrow.id])}>
               <TriangleAlert size={12} /> {arrow.name}
-            </button>
+            </Pressable>
           ))}
         </>
       )}
@@ -111,9 +115,9 @@ function Summary(props: InspectorProps) {
         <>
           <h3>손볼 부르기 {troubled.length}개</h3>
           {troubled.map(({ item, trouble }) => (
-            <button type="button" key={item.id} className="dd-seq-wrong" data-plain title={trouble} onClick={() => onSelect([item.id])}>
+            <Pressable key={item.id} className="dd-seq-wrong" data-plain title={trouble} onClick={() => onSelect([item.id])}>
               <TriangleAlert size={12} /> {item.label} : {trouble}
-            </button>
+            </Pressable>
           ))}
         </>
       )}
@@ -175,9 +179,9 @@ function Uses({ port, sequence, callers, library, history }: InspectorProps & { 
       <h3>쓰이는 곳 {callers.length}</h3>
       {callers.length === 0 && <p>아직 없습니다</p>}
       {callers.map(({ file, call, isDrifted }) => (
-        <button type="button" key={`${file.id}:${call.id}`} className="dd-seq-version" title={file.folder} onClick={() => library.open(file.id, { rowId: call.id })}>
+        <Pressable key={`${file.id}:${call.id}`} className="dd-seq-version" title={file.folder} onClick={() => library.open(file.id, { rowId: call.id })}>
           <strong>{file.name}</strong> {isDrifted && <small className="dd-seq-drifted">맞춰야 함</small>}
-        </button>
+        </Pressable>
       ))}
     </>
   );
@@ -192,10 +196,10 @@ function Versions(props: History & Pick<InspectorProps, 'onSelect' | 'onPoint'>)
     <>
       <h3>버전</h3>
       {versions.map((version, index) => (
-        <button type="button" key={version.number} className="dd-seq-version" aria-pressed={index === at} disabled={index > 0 && !version.roots} title={index > 0 && !version.roots ? '적힌 것이 모자라 그때의 모습을 되살릴 수 없습니다' : undefined} onClick={() => onView(index)}>
+        <Pressable key={version.number} className="dd-seq-version" aria-pressed={index === at} disabled={index > 0 && !version.roots} title={index > 0 && !version.roots ? '적힌 것이 모자라 그때의 모습을 되살릴 수 없습니다' : undefined} onClick={() => onView(index)}>
           <strong>v{version.number}</strong> {index === 0 && '(지금) '}
           {version.reason} <small>{dateOf(version.createdAt)}</small>
-        </button>
+        </Pressable>
       ))}
       {at === 0 && shown.id && (
         <Field label={`v${shown.number}에서 바꾼 까닭`}>
@@ -209,7 +213,7 @@ function Versions(props: History & Pick<InspectorProps, 'onSelect' | 'onPoint'>)
       )}
       {canCompare && (
         <label className="dd-seq-compare">
-          <input type="checkbox" checked={isComparing} onChange={(event) => onCompare(event.target.checked)} />v{versions[at + 1].number}과 달라진 곳 보기 ({pending.length})
+          <Checkbox checked={isComparing} onCheckedChange={(next) => onCompare(next)} />v{versions[at + 1].number}과 달라진 곳 보기 ({pending.length})
         </label>
       )}
       {canCompare && isComparing && (
@@ -230,8 +234,7 @@ function Versions(props: History & Pick<InspectorProps, 'onSelect' | 'onPoint'>)
             </ChangeRow>
           ))}
           {settled.length > 0 && (
-            <details className="dd-seq-settled">
-              <summary>수락한 것 {settled.length}개</summary>
+            <Disclosure className="dd-seq-settled" summary={`수락한 것 ${settled.length}개`}>
               {settled.map((change) => (
                 <ChangeRow key={change.id} change={change} onSelect={onSelect} onPoint={onPoint}>
                   <Button size="xs" variant="ghost" onClick={() => onDecide([change.id], null)}>
@@ -239,7 +242,7 @@ function Versions(props: History & Pick<InspectorProps, 'onSelect' | 'onPoint'>)
                   </Button>
                 </ChangeRow>
               ))}
-            </details>
+            </Disclosure>
           )}
         </>
       )}
@@ -254,13 +257,13 @@ function ChangeRow({ change, onSelect, onPoint, children }: { change: Change; ch
   useEffect(() => () => onPoint(null), [onPoint]);
   return (
     <div className="dd-seq-change" data-kind={kind} onPointerEnter={() => onPoint(rowId)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(rowId)} onBlur={() => onPoint(null)}>
-      <button type="button" title={describeChange(change)} disabled={rowId === null} onClick={() => rowId && onSelect([rowId])}>
+      <Pressable title={describeChange(change)} disabled={rowId === null} onClick={() => rowId && onSelect([rowId])}>
         {kind === 'removed' && <del>{label}</del>}
         {name && <del>{name.from || '이름 없음'}</del>}
         {kind !== 'removed' && <strong>{label}</strong>}
         {(kind === 'new' || kind === 'removed') && <span>{kind === 'new' ? '새로 넣음' : '뺌'}</span>}
         {details.map((detail) => detail !== name && <DetailLine key={detail.field} {...detail} isShort={detail.field === '메모'} />)}
-      </button>
+      </Pressable>
       <div>{children}</div>
     </div>
   );
@@ -360,7 +363,7 @@ function One(props: InspectorProps & { item: Item }) {
           </>
         )}
         <Field label="메모">
-          <textarea
+          <Textarea variant="plain"
             key={item.note}
             aria-label="메모"
             rows={5}
@@ -466,7 +469,7 @@ function CallFields({ port, call, calls, callable, library }: InspectorProps & {
         </Field>
       ))}
       <Field label="여기서만 (한 줄에 하나씩)">
-        <textarea key={only} aria-label="여기서만" rows={3} defaultValue={only} placeholder="원문과 다르게 하는 것만" onBlur={(event) => event.target.value !== only && port.apply(writeLines(call, 'only', event.target.value.split('\n')))} />
+        <Textarea variant="plain" key={only} aria-label="여기서만" rows={3} defaultValue={only} placeholder="원문과 다르게 하는 것만" onBlur={(event) => event.target.value !== only && port.apply(writeLines(call, 'only', event.target.value.split('\n')))} />
       </Field>
     </>
   );

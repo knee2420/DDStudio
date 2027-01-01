@@ -1,4 +1,6 @@
 import { NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
+import { Input } from 'design-kit/core/inputs/input';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useState } from 'react';
 import { SourceInput } from '../../../browser/SourceInput';
 import { message } from '../../../browser/messages';
@@ -37,11 +39,11 @@ function ImageView({ node, editor, selected, updateAttributes }: NodeViewProps) 
       )}
       {selected && editor.isEditable && !cropping && (
         <div className="dd-controls dd-image-bar">
-          <input value={alt ?? ''} placeholder={message(services, 'image.alt')} aria-label={message(services, 'image.alt')} onChange={(event) => updateAttributes({ alt: event.target.value })} />
+          <Input variant="plain" value={alt ?? ''} placeholder={message(services, 'image.alt')} aria-label={message(services, 'image.alt')} onChange={(event) => updateAttributes({ alt: event.target.value })} />
           {services.saveFile && (
-            <button type="button" onClick={() => setCropping(true)}>
+            <Pressable onClick={() => setCropping(true)}>
               {message(services, 'image.crop')}
-            </button>
+            </Pressable>
           )}
         </div>
       )}

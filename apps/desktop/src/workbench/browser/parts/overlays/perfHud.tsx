@@ -1,5 +1,5 @@
 import './perfHud.css';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
 import { useEffect, useState } from 'react';
 import { ObservableValue } from '../../../../base/common/observable';
 import { useObservable } from '../../../../base/browser/useObservable';
@@ -71,7 +71,7 @@ function PerfHudBody({ onClose }: { onClose: () => void }) {
     <aside className="app-perf-hud" aria-label="성능 진단">
       <header>
         <strong>성능 진단</strong>
-        <Button size="xs" variant="ghost" aria-label="닫기" onClick={onClose}><Icon name="close" size={12} /></Button>
+        <IconButton size="xs" label="닫기" onClick={onClose}><Icon name="close" size={12} /></IconButton>
       </header>
       {!telemetry.enabled && <p>재고 있지 않습니다. `pnpm dev`나 `--telemetry`로 켜면 잽니다.</p>}
       {state && (

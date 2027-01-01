@@ -1,3 +1,4 @@
+import 'design-kit/tokens/tokens.css';
 import type { Editor } from '@tiptap/core';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';

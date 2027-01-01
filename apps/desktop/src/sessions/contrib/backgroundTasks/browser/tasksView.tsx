@@ -1,5 +1,7 @@
+import { Badge } from 'design-kit/core/display/badge';
 import { Progress } from 'design-kit/core/display/progress';
-import { Button } from 'design-kit/core/inputs/button';
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { useEffect, useMemo, useState } from 'react';
 import { useObservable } from '../../../../base/browser/useObservable';
 import { agoText, spentText } from '../../../../base/common/dates';
@@ -30,7 +32,7 @@ export function TasksView() {
         return (
           own.length > 0 && (
             <section key={id} aria-label={title}>
-              <h4>{title} <span className="app-count">{own.length}</span></h4>
+              <h4>{title} <Badge variant="accent">{own.length}</Badge></h4>
               {own.map((row) => <Row key={row.job.id} row={row} now={now} />)}
             </section>
           )
@@ -58,7 +60,7 @@ function Row({ row: { job, group, done, total }, now }: { row: TaskRow; now: num
   const isFinished = group === 'finished';
   return (
     <article className="app-task-row" data-unseen={isFinished && !job.seen ? '' : undefined}>
-      <button type="button" className="app-task-title" title={job.title} onClick={() => commands.run(OpenBackgroundTask, { jobId: job.id })}>
+      <Pressable className="app-task-title" title={job.title} onClick={() => commands.run(OpenBackgroundTask, { jobId: job.id })}>
         <span className="app-task-head"><strong>{job.title}</strong>{isFinished && <TaskStatus status={job.status} />}</span>
         <small>
           <span>{job.label}{!isFinished && total > 1 && ` · ${done}/${total}`}</span>
@@ -67,13 +69,13 @@ function Row({ row: { job, group, done, total }, now }: { row: TaskRow; now: num
         </small>
         {/* 묻고 있는 것은 바로 아래에 답할 자리와 함께 보인다 */}
         {group !== 'asking' && job.note && <span className="app-task-note" title={job.note} role={job.overdue > 0 ? 'alert' : undefined}>{job.note}</span>}
-      </button>
+      </Pressable>
       {!isFinished && total > 1 && <Progress value={done} max={Math.max(total, 1)} aria-label={`${job.title} 진행률`}><Progress.Track><Progress.Indicator /></Progress.Track></Progress>}
       {group === 'asking' && <TaskQuestions jobId={job.id} kind={job.kind} />}
       <div className="app-task-actions">
         <AskedBy job={job} />
         {isFinished ? (
-          <Button size="icon" variant="ghost" aria-label={`${job.title} 지우기`} title="지우기" onClick={() => act(tasks.forget(job.id))}><Icon name="trash" size={14} /></Button>
+          <IconButton label={`${job.title} 지우기`} title="지우기" onClick={() => act(tasks.forget(job.id))}><Icon name="trash" size={14} /></IconButton>
         ) : (
           <Button size="xs" variant="ghost" aria-label={`${job.title} 멈추기`} disabled={job.status === 'stopping'} onClick={() => act(tasks.stop(job.id))}><Icon name="stop" size={12} /> 멈추기</Button>
         )}

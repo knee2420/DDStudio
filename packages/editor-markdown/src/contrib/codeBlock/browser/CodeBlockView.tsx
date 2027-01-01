@@ -1,4 +1,6 @@
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from '@tiptap/react';
+import { Pressable } from 'design-kit/core/inputs/pressable';
+import { OptionSelect } from 'design-kit/core/inputs/select';
 import { useState } from 'react';
 import { message } from '../../../browser/messages';
 import { servicesOf } from '../../../common/services';
@@ -19,20 +21,20 @@ function CodeBlockView({ node, editor, updateAttributes }: NodeViewProps) {
   return (
     <NodeViewWrapper className="dd-code-block" data-wrap={wrap}>
       <div className="dd-controls dd-code-bar" contentEditable={false}>
-        <select value={language ?? ''} disabled={!editor.isEditable} aria-label={message(services, 'code.language')} onChange={(event) => updateAttributes({ language: event.target.value || null })}>
-          <option value="">{message(services, 'code.plain')}</option>
-          {/* 목록에 없는 언어도 적힌 이름을 지킨다 */}
-          {language && !CODE_LANGUAGES.includes(language) && <option value={language}>{language}</option>}
-          {CODE_LANGUAGES.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        <button type="button" aria-pressed={wrap} onClick={() => updateAttributes({ wrap: !wrap })}>
+        <OptionSelect
+          label={message(services, 'code.language')}
+          value={language ?? ''}
+          disabled={!editor.isEditable}
+          // 목록에 없는 언어도 적힌 이름을 지킨다
+          options={[{ value: '', label: message(services, 'code.plain') }, ...[...(language && !CODE_LANGUAGES.includes(language) ? [language] : []), ...CODE_LANGUAGES].map((name) => ({ value: name as string, label: name as string }))]}
+          onChange={(next) => updateAttributes({ language: next || null })}
+        />
+        <Pressable aria-pressed={wrap} onClick={() => updateAttributes({ wrap: !wrap })}>
           {message(services, 'code.wrap')}
-        </button>
-        <button type="button" onClick={() => void copy()}>
+        </Pressable>
+        <Pressable onClick={() => void copy()}>
           {message(services, copied ? 'code.copied' : 'code.copy')}
-        </button>
+        </Pressable>
       </div>
       <pre>
         <NodeViewContent<'code'> as="code" />

@@ -1,5 +1,6 @@
 import { ComposerPrimitive, groupPartByType, MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { Button } from 'design-kit/core/inputs/button';
+import { Disclosure } from 'design-kit/core/layout/collapsible';
 import { Brain, CornerDownRight, Wrench } from 'lucide-react';
 import { memo, useCallback, useContext, type ComponentProps, type ReactNode } from 'react';
 import { ComposerAttachments, MessageAttachments } from './Attachments';
@@ -43,13 +44,9 @@ const ToolCard = memo(function ToolCard({ callId }: { callId: string }) {
 function Thought({ running, children }: { running: boolean; children: ReactNode }) {
   const m = useMessages();
   return (
-    <details className="agent-thought">
-      <summary>
-        <Brain size={14} aria-hidden />
-        {running ? m.thinking : m.thought}
-      </summary>
+    <Disclosure className="agent-thought" summary={<><Brain size={14} aria-hidden /> {running ? m.thinking : m.thought}</>}>
       {children}
-    </details>
+    </Disclosure>
   );
 }
 

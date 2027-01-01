@@ -1,3 +1,5 @@
+import { Button, IconButton } from 'design-kit/core/inputs/button';
+import { Pressable } from 'design-kit/core/inputs/pressable';
 import { ArrowLeft, CheckCircle2, LocateFixed, MessageSquare, X } from 'lucide-react';
 import type { ComposerSessionItem, ComposerSessionStatus } from '../headless/composerTypes';
 import './agentUi.css';
@@ -52,17 +54,15 @@ export function SessionTabs({
   return (
     <div className="agent-session-tabs-wrap">
       <div className="agent-session-tabs" data-testid="composer-tabs">
-        <button
-          type="button"
-          className="agent-session-tab-back"
+        <IconButton
           data-testid="composer-tab-back"
           disabled={!canGoBack}
           onClick={onBack}
           title="직전 탭 (Alt+[)"
-          aria-label="직전 탭"
+          size="xs" label="직전 탭"
         >
           <ArrowLeft size={13} />
-        </button>
+        </IconButton>
 
         <div className="agent-session-tab-list">
           {openTabKeys.map((key) => {
@@ -76,8 +76,7 @@ export function SessionTabs({
                 data-active={active ? 'true' : undefined}
                 data-testid={isMain ? 'composer-tab-main' : 'composer-tab'}
               >
-                <button
-                  type="button"
+                <Pressable
                   className="agent-session-tab-btn"
                   aria-pressed={active}
                   onClick={() => onSelect(key)}
@@ -86,17 +85,15 @@ export function SessionTabs({
                   {isMain ? <MessageSquare size={12} /> : view ? <SessionStatusDot status={view.status} /> : null}
                   <span className="agent-session-tab-label">{isMain ? '메인' : view?.title ?? key}</span>
                   {!isMain && view?.unread && <span className="agent-unread-dot" />}
-                </button>
+                </Pressable>
                 {!isMain && (
-                  <button
-                    type="button"
-                    className="agent-session-tab-close"
+                  <IconButton size="xs"
                     onClick={() => onCloseTab(key)}
                     title="탭 닫기 (백그라운드 세션 유지)"
-                    aria-label={`${view?.title ?? key} 탭 닫기`}
+                    label={`${view?.title ?? key} 탭 닫기`}
                   >
                     <X size={11} />
-                  </button>
+                  </IconButton>
                 )}
               </div>
             );
@@ -111,19 +108,19 @@ export function SessionTabs({
             {fg.lifecycle === 'anchor-lost' ? ' (삭제됨)' : ''}
           </span>
           {onRevealAnchor && (
-            <button type="button" className="agent-anchor-bar-btn" onClick={() => onRevealAnchor(fg.key)}>
+            <Button size="xs" variant="outline" onClick={() => onRevealAnchor(fg.key)}>
               <LocateFixed size={11} /> 보기
-            </button>
+            </Button>
           )}
           {onComplete && (
-            <button
-              type="button"
-              className="agent-anchor-bar-btn agent-anchor-bar-complete"
+            <Button
+              size="xs"
+              variant="outline"
               data-testid="composer-session-complete"
               onClick={() => onComplete(fg.key)}
             >
               <CheckCircle2 size={11} /> 완료
-            </button>
+            </Button>
           )}
         </div>
       )}

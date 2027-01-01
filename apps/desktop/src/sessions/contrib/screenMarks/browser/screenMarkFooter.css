@@ -10,12 +10,4 @@
 }
 .app-reply-marks-jump {
   padding: 0 var(--dd-space-1);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.app-reply-marks-jump:hover {
-  text-decoration: underline;
 }
